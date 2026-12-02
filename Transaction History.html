@@ -649,6 +649,30 @@
 
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  /* ── Redesign: Main / Reward tabs, search, days grouped in one card ── */
+  .acct-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 5px; margin: 4px 0 14px; background: #FFF; border-radius: 999px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+  .acct-tabs button { height: 42px; border: none; border-radius: 999px; background: none; font-family: Switzer, sans-serif; font-size: 14px; font-weight: 500; color: var(--On-Surface-Low); cursor: pointer; transition: background .2s, color .2s; }
+  .acct-tabs button.on { background: linear-gradient(160deg, #F0404A, #D91F29); color: #FFF; font-weight: 600; box-shadow: 0 4px 12px rgba(254,53,61,0.3); }
+  .th-search { display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 14px; margin-bottom: 18px; background: #FFF; border: 1px solid #D8D8DE; border-radius: 14px; }
+  .th-search svg { width: 22px; height: 22px; stroke: var(--On-Surface); stroke-width: 2; fill: none; stroke-linecap: round; flex-shrink: 0; }
+  .th-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: Switzer, sans-serif; font-size: 14px; color: var(--On-Surface); }
+  .th-search input::placeholder { color: #A0A0AA; }
+  .day-h { margin: 4px 2px 10px; font-size: 15px; font-weight: 600; color: var(--On-Surface); }
+  .day-card { background: #FFF; border-radius: 20px; padding: 6px 14px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+  .tx { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+  .tx .ic { width: 42px; height: 42px; border-radius: 12px; background: #FFE4E6; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .tx .ic svg { width: 18px; height: 18px; stroke: var(--Primary); stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .tx .in { flex: 1; min-width: 0; }
+  .tx .in b { display: block; font-size: 14px; font-weight: 500; color: var(--On-Surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx .in small { display: block; margin-top: 3px; font-size: 11px; color: var(--On-Surface-Low); }
+  .tx .amt { text-align: right; flex-shrink: 0; }
+  .tx .amt b { display: block; font-size: 14px; font-weight: 700; }
+  .tx .amt b.up { color: #2FA84F; } .tx .amt b.down { color: var(--Primary); }
+  .tx .amt small { display: block; margin-top: 3px; font-size: 11px; color: var(--On-Surface-Low); }
+  .th-empty { padding: 30px 10px; text-align: center; font-size: 13px; color: var(--On-Surface-Low); }
+  .more-btn { width: 36px; height: 36px; border: none; background: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .more-btn svg { width: 22px; height: 22px; fill: var(--On-Surface); }
 </style>
 <link rel="stylesheet" href="styles/device.css">
 </head>
@@ -677,159 +701,19 @@
           </svg>
         </button>
         <span class="header-title">Transaction History</span>
-        <div style="width: 36px;"></div>
+        <button class="more-btn" type="button" onclick="openFilters()" aria-label="Filter"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
       </div>
     </div>
 
     <!-- Scrollable Content -->
     <div class="main-content">
-
-      <!-- Search & Filter Bar -->
-      <div class="search-filter-bar">
-        <div class="search-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.35-4.35"></path>
-          </svg>
-          <input type="text" placeholder="Search by date, card, vendor">
-        </div>
-        <button class="filter-btn" onclick="openFilters()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
-          </svg>
-        </button>
+      <div class="acct-tabs" role="tablist">
+        <button class="on" type="button" data-acct="main" onclick="setAcct('main')">Main Account</button>
+        <button type="button" data-acct="reward" onclick="setAcct('reward')">Reward Account</button>
       </div>
-
-      <!-- Transactions List -->
-      <div class="transactions-list">
-
-        <!-- Today -->
-        <div class="date-section">
-          <div class="date-header">Today</div>
-
-          <div class="transaction-card">
-            <div class="tx-icon airtime">
-              <img src="assets/Airtime Package.svg" alt="Airtime">
-            </div>
-            <div class="tx-content">
-              <div class="tx-header">
-                <span class="tx-title">Airtime Top-up</span>
-                <span class="tx-time">Today</span>
-              </div>
-              <div class="tx-footer">
-                <div>
-                  <span class="amount negative">-50.00 ETB</span>
-                  <div class="tx-type">Airtime Purchase</div>
-                </div>
-                <button class="copy-btn" onclick="copyId(this)">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                  <span class="copy-text">Copy ID</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- July 14, 2027 -->
-        <div class="date-section">
-          <div class="date-header">July 14, 2027</div>
-
-          <div class="transaction-card">
-            <div class="tx-icon transfer" style="background:#E8F9EC;">
-              <img src="assets/Transfer Money.svg" alt="Transfer">
-            </div>
-            <div class="tx-content">
-              <div class="tx-header">
-                <span class="tx-title">From Mikias Dereje</span>
-                <span class="tx-time">July 14, 2027</span>
-              </div>
-              <div class="tx-footer">
-                <div>
-                  <span class="amount positive">+1,000.00 ETB</span>
-                  <div class="tx-type">Transfer Money</div>
-                </div>
-                <button class="copy-btn" onclick="copyId(this)">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                  <span class="copy-text">Copy ID</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="transaction-card">
-            <div class="tx-icon transfer">
-              <img src="assets/Transfer Money.svg" alt="Transfer">
-            </div>
-            <div class="tx-content">
-              <div class="tx-header">
-                <span class="tx-title">To Hana Kagnew</span>
-                <span class="tx-time">July 14, 2027</span>
-              </div>
-              <div class="tx-footer">
-                <div>
-                  <span class="amount negative">-1,000.00 ETB</span>
-                  <div class="tx-type">Transfer Money</div>
-                </div>
-                <button class="copy-btn" onclick="copyId(this)">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                  <span class="copy-text">Copy ID</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="transaction-card">
-            <div class="tx-icon merchant">
-              <img src="assets/Merchant Payemnt.svg" alt="Merchant Payment">
-            </div>
-            <div class="tx-content">
-              <div class="tx-header">
-                <span class="tx-title">London Cafe</span>
-                <span class="tx-time">July 14, 2027</span>
-              </div>
-              <div class="tx-footer">
-                <div>
-                  <span class="amount negative">-350.00 ETB</span>
-                  <div class="tx-type">Merchant Payment</div>
-                </div>
-                <button class="copy-btn" onclick="copyId(this)">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                  <span class="copy-text">Copy ID</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- July 14, 2026 -->
-        <div class="date-section">
-          <div class="date-header">July 14, 2026</div>
-
-          <div class="transaction-card">
-            <div class="tx-icon bill">
-              <img src="assets/Bill Payment.svg" alt="Bill Payment">
-            </div>
-            <div class="tx-content">
-              <div class="tx-header">
-                <span class="tx-title">Ethiopia Electric Utility</span>
-                <span class="tx-time">July 14, 2026</span>
-              </div>
-              <div class="tx-footer">
-                <div>
-                  <span class="amount negative">-5,000.00 ETB</span>
-                  <div class="tx-type">Bill Payment</div>
-                </div>
-                <button class="copy-btn" onclick="copyId(this)">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                  <span class="copy-text">Copy ID</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
+      <label class="th-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.6-4.6"/></svg>
+        <input id="thQ" type="text" placeholder="Search by month or amount" oninput="renderTx()"></label>
+      <div id="txList"></div>
     </div>
 
   </div>
@@ -943,6 +827,56 @@
 </div>
 
 <script>
+  // Transactions per account; grouped by day (Today · Yesterday · "October 20,2026")
+  const DAY = 864e5, now = new Date();
+  const at = (daysAgo, h, m) => { const d = new Date(now.getTime() - daysAgo * DAY); d.setHours(h, m, 0, 0); return d; };
+  const TX = {
+    main: [
+      { t: 'Money Withdrawal', ref: 'UG7VQSLPVR', amt: 220, d: at(0, 13, 23) },
+      { t: 'Airtime Top-up', ref: 'UG7VQK2M4D', amt: -50, d: at(0, 9, 41) },
+      { t: 'Received from Mikias Dereje', ref: 'UG6TR8XW2N', amt: 1000, d: at(1, 18, 5) },
+      { t: 'Sent to Hana Kagnew', ref: 'UG6TQ1ZP7A', amt: -1000, d: at(1, 13, 23) },
+      { t: 'London Cafe', ref: 'UG6TN4CV9E', amt: -350, d: at(1, 8, 12) },
+      { t: 'Ethiopia Electric Utility', ref: 'UG5SL0BH3K', amt: -5000, d: at(43, 13, 23) },
+      { t: 'Term Loan Disbursed', ref: 'UG5SK7FD1Q', amt: 3000, d: at(43, 10, 2) }
+    ],
+    reward: [
+      { t: 'Cashback Reward', ref: 'RW8KD2LQ0P', amt: 25, d: at(0, 11, 4) },
+      { t: 'Referral Bonus', ref: 'RW8KC9MX3T', amt: 100, d: at(3, 16, 40) },
+      { t: 'Reward Redeemed', ref: 'RW7JB5NV8S', amt: -60, d: at(12, 12, 15) }
+    ]
+  };
+  let acct = 'main';
+  const IN = '<svg viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="M15 17H7V9"/></svg>';
+  const OUT = '<svg viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>';
+  const fmt = n => Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const sameDay = (a, b) => a.toDateString() === b.toDateString();
+  const dayLabel = d => sameDay(d, now) ? 'Today' : sameDay(d, new Date(now.getTime() - DAY)) ? 'Yesterday'
+    : d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + ',' + d.getFullYear();
+  const time = d => d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+  function setAcct(a) {
+    acct = a;
+    document.querySelectorAll('.acct-tabs button').forEach(b => b.classList.toggle('on', b.dataset.acct === a));
+    renderTx();
+  }
+  // Search by month (e.g. "oct", "October") or amount (e.g. "220")
+  function renderTx() {
+    const q = document.getElementById('thQ').value.trim().toLowerCase();
+    const list = TX[acct].filter(x => !q || x.d.toLocaleDateString('en-US', { month: 'long' }).toLowerCase().includes(q)
+      || fmt(x.amt).replace(/,/g, '').includes(q.replace(/,/g, '')) || x.t.toLowerCase().includes(q) || x.ref.toLowerCase().includes(q))
+      .sort((a, b) => b.d - a.d);
+    const groups = [];
+    list.forEach(x => { const k = dayLabel(x.d), g = groups.find(g => g.k === k); g ? g.items.push(x) : groups.push({ k, items: [x] }); });
+    document.getElementById('txList').innerHTML = groups.length ? groups.map(g => `<div class="day-h">${g.k}</div><div class="day-card">${g.items.map(x => `
+      <div class="tx"><span class="ic">${x.amt > 0 ? IN : OUT}</span>
+        <span class="in"><b>${x.t}</b><small>Ref: ${x.ref}</small></span>
+        <span class="amt"><b class="${x.amt > 0 ? 'up' : 'down'}">${x.amt > 0 ? '+' : '-'}${fmt(x.amt)} ETB</b><small>${time(x.d)}</small></span></div>`).join('')}</div>`).join('')
+      : '<p class="th-empty">No transactions match your search.</p>';
+  }
+  renderTx();
+</script>
+<script>
   // Toggle date range inputs
   function toggleDateRange(show) {
     document.getElementById('dateRangeInputs').style.display = show ? 'flex' : 'none';
@@ -991,7 +925,7 @@
 
   // Go back
   function goBack() {
-    console.log('Navigate back');
+    if (history.length > 1 && document.referrer) history.back(); else location.href = 'Lehulum Home.html';
   }
 </script>
 
