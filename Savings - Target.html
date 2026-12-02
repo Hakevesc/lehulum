@@ -16,6 +16,18 @@
      more than is already saved) and a target date (3M / 6M / 1Y or the
      picker), with the monthly amount that reaches it. Save → back to the saving.
      A saving that already has a target can Remove it (the money stays). */
+  /* Upgrade Target Saving (design): red banner, the saving, one form card, Auto Recurring Deposit */
+  .tg-banner { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(120deg, #FF4048, #B3121A); color: #FFF; box-shadow: 0 4px 14px rgba(224,38,45,0.2); }
+  .tg-banner .bi { width: 38px; height: 38px; border-radius: 11px; background: #FFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .tg-banner .bi svg { width: 22px; height: 22px; stroke: var(--Primary); stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .tg-banner b { display: block; font-size: 15px; font-weight: 600; }
+  .tg-banner small { display: block; margin-top: 2px; font-size: 11.5px; color: rgba(255,255,255,0.9); }
+  .fcard { background: #FFF; border-radius: 20px; padding: 16px 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+  .fcard .lbl { display: block; margin: 0 0 10px; font-size: 15px; font-weight: 400; color: var(--On-Surface); }
+  .fcard .lbl.sm { font-size: 13.5px; margin-top: 14px; }
+  .fcard .amount-in, .fcard .input { background: #F7F7F9; }
+  #autoRow.on .switch { background: var(--Primary) !important; opacity: 1; }
+  .auto-min { margin: 8px 2px 0; font-size: 12px; color: var(--Primary); }
   .lead { font-size: 13.5px; line-height: 1.5; color: #55555E; padding: 0 2px; }
   .lead b { color: var(--On-Surface); }
   .now { display: flex; align-items: center; gap: 12px; }
@@ -49,21 +61,24 @@
       <span class="spacer"></span>
     </div>
     <p class="lead" id="lead"></p>
-    <div style="position:relative;background:linear-gradient(135deg,#FF4A50,#E0262D);border-radius:18px;padding:12px 16px;color:#FFF;overflow:hidden;box-shadow:0 4px 14px rgba(224,38,45,0.2);display:flex;align-items:center;justify-content:space-between">
-      <div style="max-width:210px">
-        <b style="font-size:14px;display:block">Save with Mudaye</b>
-        <small style="font-size:11.5px;color:rgba(255,255,255,0.9);margin-top:2px;display:block">Mudaye keeps your coins safe until your goal date!</small>
-      </div>
-      <div class="mudaye-art-box state-about" style="position:relative;right:auto;bottom:auto;width:68px;height:68px">
-        <img src="assets/Mudaye/Mudaye About to save.png" alt="Mudaye" style="width:100%;height:100%;object-fit:contain">
-      </div>
-    </div>
+    <div class="tg-banner"><span class="bi" id="bIc"></span><span><b>Target Saving</b><small id="bSub">Save toward a goal by a date · 7% Interest</small></span></div>
     <div class="card now"><span class="p-ic" id="pIc"></span><span><b id="pName"></b><small id="pSub"></small></span></div>
-    <div><label class="field"><span>Target amount</span><div class="amount-in"><input id="goal" inputmode="decimal" placeholder="0.00" oninput="paint()"><small>ETB</small></div></label>
-      <p class="hint" id="goalHint" style="margin-top:6px"></p></div>
-    <div class="field"><span>Target date</span>
+    <div class="fcard">
+      <span class="lbl">Goal Amount</span>
+      <div class="amount-in"><input id="goal" inputmode="decimal" placeholder="0.00" oninput="paint()"><small>ETB</small></div>
+      <p class="hint" id="goalHint" style="margin-top:6px"></p>
+      <span class="lbl sm">Target date</span>
       <div class="quick" id="quick"><button type="button" data-m="3">3 months</button><button type="button" data-m="6">6 months</button><button type="button" data-m="12">1 year</button></div>
+      <span class="lbl" style="margin-top:16px">Custom Date</span>
       <input class="input" id="by" type="date" onchange="byChanged()">
+    </div>
+    <div class="card">
+      <div class="switch-row" id="autoRow" onclick="toggleAuto()"><span><b>Auto Recurring Deposit</b><small>Move money from your wallet on a schedule</small></span><i class="switch"></i></div>
+      <div id="autoFields" style="display:none;margin-top:14px">
+        <div class="amount-in"><input id="autoAmt" inputmode="decimal" placeholder="0.00" oninput="paint()"><small>ETB</small></div>
+        <p class="hint auto-min" id="autoHint"></p>
+        <div class="quick" id="autoFreq" style="margin-top:12px"><button type="button" data-f="daily">Daily</button><button type="button" data-f="weekly">Weekly</button><button type="button" data-f="monthly" class="on">Monthly</button></div>
+      </div>
     </div>
     <div class="plan" id="plan"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><span id="planTxt"></span></div>
     <div class="bottom-bar"><div id="actions"></div></div>
@@ -98,20 +113,31 @@
   const plusMonths = m => { const d = new Date(); d.setMonth(d.getMonth() + m); return d; };
   const back = `Savings - Pocket.html?id=${p.id}`;
 
-  $('hTitle').textContent = document.title = t ? 'Increase Target' : 'Set a Target';
+  $('hTitle').textContent = document.title = t ? 'Upgrade Target Saving' : 'Set a Target';
+  $('bIc').innerHTML = IC.target; $('bSub').textContent = `Save toward a goal by a date · ${SV.RATE}% Interest`;
   const suggestedTarget = t ? Math.max(t.amount + 10000, Math.ceil((bal + 1) / 10000) * 10000) : 0;
   $('lead').innerHTML = t
     ? `Increase <b>${p.name}</b>'s target from <b>${fmt(t.amount)} ETB</b> to <b>${fmt(suggestedTarget)} ETB</b> by <b>${SV.dateStr(t.by)}</b>. Adjust the amount or deadline below.`
     : `Give <b>${p.name}</b> a goal and see how close you are.`;
+  if (t) $('lead').style.display = 'none';   // upgrade layout has no intro line
   $('pIc').innerHTML = IC[p.kind];
   $('pName').textContent = p.name;
-  $('pSub').textContent = `Saved so far: ${fmt(bal)} ETB`;
+  $('pSub').textContent = `Saved: ${fmt(bal)} ETB`;
   $('removeTxt').textContent = `Your money stays in ${p.name}. Only the goal is removed.`;
   $('by').min = ymd(Date.now() + 864e5); $('by').max = ymd(plusMonths(60));
   if (t) {
     $('goal').value = fmt(suggestedTarget);
     $('by').value = ymd(t.by);
   }
+
+  // Auto Recurring Deposit: on when the saving already has one
+  let autoOn = !!p.auto, autoFreq = (p.auto && p.auto.freq) || 'monthly';
+  const autoAmount = () => parseFloat(($('autoAmt').value || '').replace(/,/g, '')) || 0;
+  function toggleAuto() { autoOn = !autoOn; $('autoRow').classList.toggle('on', autoOn); $('autoFields').style.display = autoOn ? '' : 'none'; paint(); }
+  document.querySelectorAll('#autoFreq button').forEach(b => b.onclick = () => { autoFreq = b.dataset.f;
+    document.querySelectorAll('#autoFreq button').forEach(x => x.classList.toggle('on', x === b)); paint(); });
+  if (p.auto) { $('autoAmt').value = fmt(p.auto.amount); $('autoRow').classList.add('on'); $('autoFields').style.display = '';
+    document.querySelectorAll('#autoFreq button').forEach(x => x.classList.toggle('on', x.dataset.f === autoFreq)); }
 
   // Target date: 3 / 6 / 12 months, or any day on the picker
   function setQuick(m) { $('by').value = ymd(plusMonths(m)); document.querySelectorAll('#quick button').forEach(b => b.classList.toggle('on', +b.dataset.m === m)); paint(); }
@@ -129,23 +155,32 @@
       : notIncreased ? `Enter more than ${fmt(t.amount)} ETB to increase this target.`
       : under ? `Already saved ${fmt(bal)} ETB. Pick a higher target.`
       : !!by && !validDate ? 'Choose a future date within the next 5 years.'
-      : n && !by ? 'Now pick a target date' : 'How much you want to reach';
-    if (t) {
-      const dateLabel = validDate ? SV.dateStr(by) : 'a date you choose';
-      $('lead').innerHTML = `Current target: <b>${fmt(t.amount)} ETB</b>. Increase it to <b>${fmt(n || suggestedTarget)} ETB</b> by <b>${dateLabel}</b>. Adjust either below.`;
-    }
+      : n && !by ? 'Now pick a target date' : t ? '' : 'How much you want to reach';
+    const autoBad = autoOn && autoAmount() < SV.AUTO_MIN;
+    $('autoHint').textContent = autoOn ? (autoBad ? `Minimum ${SV.AUTO_MIN} ETB` : '') : '';
     $('goalHint').classList.toggle('err', low || under || notIncreased || (!!by && !validDate));
-    $('plan').classList.toggle('show', ok);
+    $('plan').classList.toggle('show', ok && !t);
     if (ok) $('planTxt').innerHTML = `Save <b>${fmt(SV.monthlyNeeded(n, bal, new Date(by).toISOString()))} ETB a month</b> to reach it by ${SV.dateStr(by)}`;
-    $('actions').className = t ? 'two' : '';
-    $('actions').innerHTML = (t ? `<button class="btn-ghost" type="button" onclick="openSheet('removeSheet')">Remove</button>` : '')
-      + `<button class="btn-primary" type="button" onclick="saveTarget()"${ok ? '' : ' disabled'}>${t ? 'Increase Target' : 'Save'}</button>`;
+    $('actions').className = '';
+    $('actions').innerHTML = `<button class="btn-primary" type="button" onclick="${t ? 'upgradeTarget()' : 'saveTarget()'}"${ok && !autoBad ? '' : ' disabled'}>${t ? 'Upgrade Target' : 'Save'}</button>`;
   }
   // A target turns the saving into a Target Saving; removing it turns it back
   function saveTarget() {
     p.target = { amount: goal(), from: new Date().toISOString(), by: new Date($('by').value).toISOString() };
     p.kind = 'target'; SV.save(S);
     location.href = back + '&done=target';
+  }
+  // Upgrade Target → M-PESA PIN → back to the saving, which applies it ("Target Upgraded!")
+  function upgradeTarget() {
+    const by = new Date($('by').value).toISOString();
+    const first = new Date(Date.now() + 864e5).toISOString();   // first recurring deposit tomorrow
+    const auto = autoOn ? { amount: autoAmount(), freq: autoFreq, start: first, next: first } : null;
+    sessionStorage.setItem('svPendingTarget', JSON.stringify({ id: p.id, amount: goal(), by, auto, autoOff: !autoOn }));
+    sessionStorage.setItem('termLoanData', JSON.stringify({
+      kind: 'sav-target', ptype: 'target', title: 'Upgrade Goal ' + p.name, sub: `<b>Amount:</b> ${fmt(goal())} ETB`, btn: 'Continue',
+      back: location.pathname.split('/').pop() + location.search, next: `Savings - Pocket.html?id=${p.id}&done=upgrade`
+    }));
+    location.href = 'Term Loan - Enter PIN.html';
   }
   function removeTarget() { p.target = null; p.kind = 'individual'; SV.save(S); location.href = back + '&done=untarget'; }
   function goBack() { location.href = back; }
