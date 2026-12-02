@@ -240,10 +240,10 @@
        <div class="s-bar"><i style="width:${Math.max(2, SV.pctOf(p))}%"></i></div>
        <p class="s-note">${SV.daysLeft(p)} days left · by ${SV.dateStr(p.target.by)} · +${fmt(intr)} ETB interest</p>`
     : `<div class="s-stats"><div class="s-stat"><small>Interest earned</small><b class="up">+${fmt(intr)}</b></div><div class="s-stat"><span class="split" data-shape="line" data-name="line"></span><small>Rate</small><b>${SV.RATE}% Interest</b></div></div>`;
-  // Target card: the target (tap to change it), or an invitation to set one — both open Savings - Target
+  // Target card: a general "Upgrade Target" (no amount), or an invitation to set one — both open Savings - Target
   const suggestedTarget = p.target ? Math.max(p.target.amount + 10000, Math.ceil((bal + 1) / 10000) * 10000) : 0;
   $('goalCard').innerHTML = (p.target
-    ? `<i>${IC.target}</i><span><b>Target · ${fmt(p.target.amount)} ETB</b><small>By ${SV.dateStr(p.target.by)}. Tap to change it.</small></span>`
+    ? `<i>${IC.target}</i><span><b>Upgrade Your Target</b><small>Upgrade your goal amount or date</small></span>`
     : `<i>${IC.target}</i><span><b>It's easier with a target</b><small>Set up a goal and achieve your results faster</small></span>`)
     + '<svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
   $('goalCard').setAttribute('role', 'button');
@@ -274,7 +274,7 @@
 
   const IN = '<svg viewBox="0 0 24 24"><path d="M17 7 7 17M15 17H7V9"/></svg>', OUT = '<svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>';
   $('txs').innerHTML = p.txns.length ? p.txns.slice().reverse().map(t => { const out = t.type === 'WITHDRAW';
-    return `<div class="tx${out ? ' out' : ''}"><span class="ic">${out ? OUT : IN}</span><span class="inf"><b>${out ? 'Withdrawn to wallet' : t.auto ? 'Recurring deposit' : t.by === 'fd' ? 'From a fixed deposit' : 'Deposit from wallet'}</b><small>${SV.dateStr(t.on)}</small></span><span class="amt">${out ? '-' : '+'}${fmt(t.amount)}</span></div>`; }).join('')
+    return `<div class="tx${out ? ' out' : ''}"><span class="ic">${out ? OUT : IN}</span><span class="inf"><b>${out ? 'Withdrawn to wallet' : t.auto ? 'Recurring deposit' : t.by === 'fd' ? 'From a fixed deposit' : 'Deposit'}</b><small>${SV.dateStr(t.on)}</small></span><span class="amt">${out ? '-' : '+'}${fmt(t.amount)}</span></div>`; }).join('')
     : '<p class="no-tx">No transactions yet</p>';
 
   function move(kind) { location.href = `Savings - Amount.html?id=${p.id}&kind=${kind}`; }
@@ -303,6 +303,26 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); });
   if (new URLSearchParams(location.search).get('close') === '1') setTimeout(askClose, 250);   // from Close Saving on a list page
   const done = new URLSearchParams(location.search).get('done');
+  // Back from the PIN after Upgrade Target: apply the new goal (and recurring deposit), then say so
+  if (done === 'upgrade') {
+    try {
+      const up = JSON.parse(sessionStorage.getItem('svPendingTarget') || 'null');
+      if (up && up.id === p.id) {
+        const S2 = SV.load(), q = S2.pockets.find(x => x.id === p.id);
+        q.target = { amount: up.amount, from: (q.target && q.target.from) || new Date().toISOString(), by: up.by };
+        q.kind = 'target';
+        if (up.auto) q.auto = up.auto; else if (up.autoOff) q.auto = null;
+        SV.save(S2); sessionStorage.removeItem('svPendingTarget');
+        history.replaceState(null, '', location.pathname + '?id=' + p.id + '&done=upgraded');
+        location.reload();
+      }
+    } catch (e) {}
+  }
+  if (done === 'upgraded') {
+    $('okTitle').textContent = 'Target Upgraded!';
+    $('okSub').textContent = 'You have successfully upgraded your Target Saving.';
+    setTimeout(() => { $('okToast').classList.add('show'); setTimeout(() => $('okToast').classList.remove('show'), 3200); }, 250);
+  }
 
   // Ready state: never had money in it → one clear first step instead of empty lists and buttons
   const fresh = !p.txns.length;
@@ -324,7 +344,7 @@
     $('okTitle').textContent = 'First deposit! 🎉'; $('okSub').textContent = 'Your money has started growing.';
     setTimeout(() => { $('okToast').classList.add('show'); setTimeout(() => $('okToast').classList.remove('show'), 3200); }, 250);
   }
-  if (done && done !== 'create' && !(done === 'deposit' && p.txns.length === 1)) setTimeout(() => toast({ deposit: 'Money added to your saving', withdraw: 'Money sent to your M-PESA wallet', auto: 'Recurring deposit is on', autostop: 'Recurring deposit deleted', target: 'Target saved', untarget: 'Target removed' }[done] || 'Done'), 300);
+  if (done && !['create', 'upgrade', 'upgraded'].includes(done) && !(done === 'deposit' && p.txns.length === 1)) setTimeout(() => toast({ deposit: 'Money added to your saving', withdraw: 'Money sent to your M-PESA wallet', auto: 'Recurring deposit is on', autostop: 'Recurring deposit deleted', target: 'Target saved', untarget: 'Target removed' }[done] || 'Done'), 300);
 </script>
 <!-- Export to Figma button (shared exporter) -->
 <script src="figma-export.js"></script>
