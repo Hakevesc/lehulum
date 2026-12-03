@@ -82,6 +82,17 @@
   .field input::placeholder,.field textarea::placeholder { color:#A5A5AE; font-weight:400; }
   .field select { font-size:14px; font-weight:500; }
   .field textarea { min-height:88px; padding:12px 16px; resize:vertical; line-height:1.45; font-size:14px; font-weight:400; }
+  .occupation-select { position:relative; }
+  .select-trigger { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:56px; padding:0 16px; border:1px solid var(--Field-Border); border-radius:12px; background:var(--Field); color:var(--On-Surface); text-align:left; font-size:16px; font-weight:500; cursor:pointer; }
+  .select-trigger:focus-visible { outline:2px solid var(--Primary); outline-offset:2px; }
+  .select-trigger .placeholder { color:#A5A5AE; font-weight:400; }
+  .select-trigger svg { width:19px; height:19px; stroke:var(--On-Surface-Low); stroke-width:1.8; fill:none; }
+  .select-menu { position:absolute; z-index:30; right:0; bottom:calc(100% + 6px); left:0; max-height:250px; overflow-y:auto; padding:6px; border:1px solid var(--Border); border-radius:14px; background:#FFF; box-shadow:0 8px 22px rgba(28,28,33,.16); }
+  .select-option { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:42px; padding:8px 12px; border:0; border-radius:9px; background:#FFF; color:var(--On-Surface); text-align:left; font-size:14px; font-weight:500; cursor:pointer; }
+  .select-option:hover,.select-option.selected { background:var(--Primary-Light); color:var(--Primary); }
+  .select-option.selected { font-weight:700; }
+  .select-check { width:18px; height:18px; border:1.5px solid #C8C8D0; border-radius:50%; flex-shrink:0; }
+  .select-option.selected .select-check { display:grid; place-items:center; border-color:var(--Primary); background:var(--Primary); color:#FFF; font-size:11px; }
   .field-hint { margin-top:1px; color:var(--On-Surface-Low); font-size:10px; line-height:1.4; }
   .field-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .step-card { display:flex; align-items:flex-start; gap:11px; padding:12px; border:1px solid var(--Border); border-radius:14px; background:#FFF; }
@@ -202,7 +213,7 @@
 <script>
   const $ = id => document.getElementById(id);
   const state = {
-    screen:'home', route:'', tab:'cover', name:'', phone:'', occupation:'', memberCode:'', memberStatus:'not-applicable',
+    screen:'home', route:'', tab:'cover', name:'', phone:'', occupation:'', occupationOpen:false, memberCode:'', memberStatus:'not-applicable',
     identityType:'Fayda ID', identityNumber:'', birthDate:'', eligibleChecked:false,
     planSelected:false, acceptedDisclosure:false, acceptedDataUse:false, previewActive:false,
     claimType:'', claimDate:'', claimDetails:'', claimFile:'', claimRef:'', recurring:false
@@ -266,14 +277,27 @@
         (state.route==='partner' ? '<div class="field"><label for="memberCode">Association or employer code</label><input id="memberCode" value="' + esc(state.memberCode) + '" placeholder="Enter your code"></div>' : '') +
         '<div class="field"><label for="fullName">Full name</label><input id="fullName" autocomplete="name" value="' + esc(state.name) + '" placeholder="As shown on your ID"></div>' +
         '<div class="field"><label for="mobile">M-PESA mobile number</label><input id="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="07[0-9]{8}" autocomplete="tel" oninput="onMobileInput(this)" value="' + esc(state.phone) + '" placeholder="07•• ••• •••"></div>' +
-        '<div class="field"><label for="occupation">Occupation</label><select id="occupation"><option value="">Select your work type</option>' + occupations.map(x=>'<option ' + (state.occupation===x?'selected':'') + '>' + esc(x) + '</option>').join('') + '</select></div>' +
+        '<div class="field"><label for="occupationTrigger">Occupation</label><div class="occupation-select"><button id="occupationTrigger" type="button" class="select-trigger" aria-haspopup="listbox" aria-expanded="' + state.occupationOpen + '" onclick="toggleOccupationPicker()" onkeydown="handleOccupationKey(event)"><span class="' + (state.occupation?'':'placeholder') + '">' + esc(state.occupation||'Select your work type') + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>' +
+          (state.occupationOpen ? '<div class="select-menu" role="listbox" aria-label="Occupation">' + occupations.map((x,i)=>'<button type="button" class="select-option ' + (state.occupation===x?'selected':'') + '" role="option" aria-selected="' + (state.occupation===x) + '" onclick="chooseOccupation(' + i + ')">' + esc(x) + '<span class="select-check" aria-hidden="true">' + (state.occupation===x?'✓':'') + '</span></button>').join('') + '</div>' : '') +
+        '</div></div>' +
       '</div>';
   }
   function saveJoinDetails() {
     if ($('fullName')) state.name=$('fullName').value.trim();
     if ($('mobile')) state.phone=$('mobile').value.trim();
-    if ($('occupation')) state.occupation=$('occupation').value;
     if ($('memberCode')) state.memberCode=$('memberCode').value.trim();
+  }
+  function toggleOccupationPicker() {
+    state.occupationOpen=!state.occupationOpen;
+    render();
+  }
+  function chooseOccupation(index) {
+    state.occupation=occupations[index] || '';
+    state.occupationOpen=false;
+    render();
+  }
+  function handleOccupationKey(event) {
+    if (event.key==='Escape') { state.occupationOpen=false; render(); }
   }
   function onMobileInput(input) {
     input.value=input.value.replace(/\D/g,'').slice(0,10);
@@ -282,6 +306,7 @@
   function selectRoute(route) {
     saveJoinDetails();
     state.route=route;
+    state.occupationOpen=false;
     render();
   }
   function identityScreen() {
