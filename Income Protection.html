@@ -93,13 +93,14 @@
   .status-card svg { width:18px; height:18px; flex-shrink:0; stroke:currentColor; stroke-width:2; fill:none; }
   .status-card strong { display:block; font-size:11px; }
   .status-card small { display:block; margin-top:3px; font-size:10px; line-height:1.4; }
-  .plan-card { position:relative; padding:15px; border:1.5px solid var(--Primary); border-radius:17px; background:#FFF; box-shadow:0 4px 14px rgba(254,53,61,.08); }
-  .plan-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
-  .plan-name { font-size:15px; font-weight:700; }
-  .plan-desc { margin-top:3px; color:var(--On-Surface-Low); font-size:10px; line-height:1.4; }
-  .plan-badge { padding:4px 8px; border-radius:999px; background:var(--Primary-Light); color:var(--Primary); font-size:9px; font-weight:700; white-space:nowrap; }
-  .plan-rows { margin-top:12px; border-top:1px solid #F0F0F2; }
-  .plan-row { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #F0F0F2; font-size:10px; }
+  .plan-card { position:relative; display:block; padding:16px; border:1.5px solid var(--Border); border-radius:17px; background:#FFF; box-shadow:0 2px 8px rgba(0,0,0,.04); cursor:pointer; }
+  .plan-card.selected { border-color:var(--Primary); box-shadow:0 4px 14px rgba(254,53,61,.1); }
+  .plan-radio { position:absolute; top:16px; right:16px; width:20px; height:20px; accent-color:var(--Primary); cursor:pointer; }
+  .plan-top { display:flex; align-items:flex-start; gap:10px; padding-right:30px; }
+  .plan-name { font-size:16px; font-weight:700; }
+  .plan-desc { margin-top:4px; color:var(--On-Surface-Low); font-size:13px; line-height:1.45; }
+  .plan-rows { margin-top:14px; border-top:1px solid #F0F0F2; }
+  .plan-row { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid #F0F0F2; font-size:13px; }
   .plan-row span { color:var(--On-Surface-Low); }
   .plan-row strong { text-align:right; font-weight:600; }
   .terms-list { display:flex; flex-direction:column; gap:9px; }
@@ -264,7 +265,7 @@
       '<div class="card"><div class="card-title">' + icon('user') + 'Your details</div>' +
         (state.route==='partner' ? '<div class="field"><label for="memberCode">Association or employer code</label><input id="memberCode" value="' + esc(state.memberCode) + '" placeholder="Enter your code"></div>' : '') +
         '<div class="field"><label for="fullName">Full name</label><input id="fullName" autocomplete="name" value="' + esc(state.name) + '" placeholder="As shown on your ID"></div>' +
-        '<div class="field"><label for="mobile">M-PESA mobile number</label><input id="mobile" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(state.phone) + '" placeholder="09•• ••• •••"></div>' +
+        '<div class="field"><label for="mobile">M-PESA mobile number</label><input id="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="07[0-9]{8}" autocomplete="tel" oninput="onMobileInput(this)" value="' + esc(state.phone) + '" placeholder="07•• ••• •••"></div>' +
         '<div class="field"><label for="occupation">Occupation</label><select id="occupation"><option value="">Select your work type</option>' + occupations.map(x=>'<option ' + (state.occupation===x?'selected':'') + '>' + esc(x) + '</option>').join('') + '</select></div>' +
       '</div>';
   }
@@ -273,6 +274,10 @@
     if ($('mobile')) state.phone=$('mobile').value.trim();
     if ($('occupation')) state.occupation=$('occupation').value;
     if ($('memberCode')) state.memberCode=$('memberCode').value.trim();
+  }
+  function onMobileInput(input) {
+    input.value=input.value.replace(/\D/g,'').slice(0,10);
+    state.phone=input.value;
   }
   function selectRoute(route) {
     saveJoinDetails();
@@ -291,10 +296,10 @@
   }
   function offerScreen() {
     return '<div class="page-heading"><h1>Review your cover</h1></div>' +
-      '<div class="plan-card" onclick="state.planSelected=!state.planSelected;render()" style="outline:' + (state.planSelected?'2px solid rgba(254,53,61,.16)':'none') + '">' +
-        '<div class="plan-top"><div><div class="plan-name">Income Protection</div><div class="plan-desc">Support if illness or injury stops work.</div></div><span class="plan-badge">' + (state.planSelected?'Selected':'Select') + '</span></div>' +
+      '<label class="plan-card ' + (state.planSelected?'selected':'') + '"><input class="plan-radio" type="radio" name="coverPlan" aria-label="Select Income Protection" ' + (state.planSelected?'checked':'') + ' onchange="state.planSelected=this.checked;render()">' +
+        '<div class="plan-top"><div><div class="plan-name">Income Protection</div><div class="plan-desc">Support if illness or injury stops work.</div></div></div>' +
         '<div class="plan-rows"><div class="plan-row"><span>Premium</span><strong>Insurer confirms</strong></div><div class="plan-row"><span>Benefits</span><strong>Policy terms</strong></div><div class="plan-row"><span>Waiting period</span><strong>Policy terms</strong></div></div>' +
-      '</div>' +
+      '</label>' +
       '<div class="notice">' + icon('info') + '<span>Final terms appear before enrollment.</span></div>';
   }
   function consentScreen() {
@@ -389,6 +394,7 @@
     saveJoinDetails();
     if (state.route==='partner') state.memberStatus='pending';
     if (!state.name || !state.phone || !state.occupation || (state.route==='partner' && !state.memberCode)) { showToast('Complete the required fields to continue.'); return; }
+    if (!/^07\d{8}$/.test(state.phone)) { showToast('Use a 10-digit mobile number starting with 07.'); return; }
     setScreen('identity');
   }
   function continueIdentity() {
