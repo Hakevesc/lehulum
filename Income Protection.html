@@ -60,15 +60,18 @@
 
   .page-heading h1 { font-size:19px; font-weight:700; line-height:1.2; letter-spacing:-.2px; }
   .page-heading p { margin-top:5px; color:var(--On-Surface-Low); font-size:12px; line-height:1.45; }
-  .choice-card { display:flex; align-items:center; gap:12px; padding:14px; background:#FFF; border:1.5px solid var(--Border); border-radius:16px; cursor:pointer; transition:border-color .16s,background .16s,box-shadow .16s; }
+  .join-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .choice-card { width:100%; min-height:126px; display:flex; flex-direction:column; justify-content:space-between; gap:11px; padding:12px; background:#FFF; color:var(--On-Surface); text-align:left; border:1.5px solid var(--Border); border-radius:16px; cursor:pointer; transition:border-color .16s,background .16s,box-shadow .16s; }
   .choice-card.selected { border-color:var(--Primary); background:#FFF9F9; box-shadow:0 3px 12px rgba(254,53,61,.09); }
-  .choice-icon { width:42px; height:42px; display:grid; place-items:center; flex-shrink:0; border-radius:13px; background:var(--Primary-Light); color:var(--Primary); }
+  .choice-top { display:flex; align-items:center; }
+  .choice-bottom { display:flex; align-items:flex-end; gap:7px; }
+  .choice-icon { width:38px; height:38px; display:grid; place-items:center; flex-shrink:0; border-radius:12px; background:var(--Primary-Light); color:var(--Primary); }
   .choice-icon svg { width:22px; height:22px; stroke:currentColor; stroke-width:1.8; fill:none; }
   .choice-copy { flex:1; min-width:0; }
-  .choice-copy strong { display:block; font-size:13px; font-weight:700; }
+  .choice-copy strong { display:block; font-size:12px; font-weight:700; }
   .choice-copy small { display:block; margin-top:3px; color:var(--On-Surface-Low); font-size:10px; line-height:1.35; }
   .radio { width:19px; height:19px; border:1.7px solid #C8C8D0; border-radius:50%; flex-shrink:0; }
-  .choice-card.selected .radio { border:6px solid var(--Primary); }
+  .choice-card.selected .radio { border:5px solid #FFF; background:var(--Primary); box-shadow:0 0 0 1.5px var(--Primary); }
   .card { padding:16px; }
   .card-title { display:flex; align-items:center; gap:9px; margin-bottom:10px; font-size:14px; font-weight:700; }
   .card-title svg { width:18px; height:18px; stroke:var(--Primary); stroke-width:1.9; fill:none; }
@@ -232,7 +235,7 @@
   function setScreen(screen) { state.screen = screen; render(); $('screen').scrollTop = 0; }
   function setTab(tab) { state.tab = tab; state.screen = 'dashboard'; render(); $('screen').scrollTop = 0; }
   function goBack() {
-    const back = { choose:'home', profile:'choose', identity:'profile', offer:'identity', consent:'offer', submitted:'consent', payment:'dashboard', claim:'dashboard', claimSent:'claim', dashboard:'home' };
+    const back = { choose:'home', identity:'choose', offer:'identity', consent:'offer', submitted:'consent', payment:'dashboard', claim:'dashboard', claimSent:'claim', dashboard:'home' };
     if (state.screen === 'dashboard' && state.previewActive) { state.previewActive = false; }
     setScreen(back[state.screen] || 'home');
   }
@@ -254,18 +257,27 @@
   }
   function chooseScreen() {
     return '<div class="page-heading"><h1>Choose how to join</h1></div>' +
-      '<div class="choice-card ' + (state.route==='individual'?'selected':'') + '" onclick="selectRoute(\'individual\')"><span class="choice-icon">' + icon('user') + '</span><span class="choice-copy"><strong>As an individual</strong><small>Register on your own.</small></span><span class="radio"></span></div>' +
-      '<div class="choice-card ' + (state.route==='partner'?'selected':'') + '" onclick="selectRoute(\'partner\')"><span class="choice-icon">' + icon('users') + '</span><span class="choice-copy"><strong>Through a partner</strong><small>Use an association or employer code.</small></span><span class="radio"></span></div>';
-  }
-  function selectRoute(route) { state.route=route; render(); }
-  function profileScreen() {
-    return '<div class="page-heading"><h1>Your details</h1></div>' +
-      (state.route==='partner' ? '<div class="card"><div class="card-title">' + icon('users') + 'Partner code</div><div class="field"><label for="memberCode">Association or employer</label><input id="memberCode" value="' + esc(state.memberCode) + '" placeholder="Enter your code"></div></div>' : '') +
-      '<div class="card"><div class="card-title">' + icon('user') + 'Personal details</div>' +
+      '<div class="join-options" role="group" aria-label="Choose how to join">' +
+        '<button type="button" class="choice-card ' + (state.route==='individual'?'selected':'') + '" aria-pressed="' + (state.route==='individual') + '" onclick="selectRoute(\'individual\')"><span class="choice-top"><span class="choice-icon">' + icon('user') + '</span></span><span class="choice-bottom"><span class="choice-copy"><strong>Individual</strong><small>Join on your own</small></span><span class="radio" aria-hidden="true"></span></span></button>' +
+        '<button type="button" class="choice-card ' + (state.route==='partner'?'selected':'') + '" aria-pressed="' + (state.route==='partner') + '" onclick="selectRoute(\'partner\')"><span class="choice-top"><span class="choice-icon">' + icon('users') + '</span></span><span class="choice-bottom"><span class="choice-copy"><strong>Partner</strong><small>Join with a code</small></span><span class="radio" aria-hidden="true"></span></span></button>' +
+      '</div>' +
+      '<div class="card"><div class="card-title">' + icon('user') + 'Your details</div>' +
+        (state.route==='partner' ? '<div class="field"><label for="memberCode">Association or employer code</label><input id="memberCode" value="' + esc(state.memberCode) + '" placeholder="Enter your code"></div>' : '') +
         '<div class="field"><label for="fullName">Full name</label><input id="fullName" autocomplete="name" value="' + esc(state.name) + '" placeholder="As shown on your ID"></div>' +
         '<div class="field"><label for="mobile">M-PESA mobile number</label><input id="mobile" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(state.phone) + '" placeholder="09•• ••• •••"></div>' +
         '<div class="field"><label for="occupation">Occupation</label><select id="occupation"><option value="">Select your work type</option>' + occupations.map(x=>'<option ' + (state.occupation===x?'selected':'') + '>' + esc(x) + '</option>').join('') + '</select></div>' +
       '</div>';
+  }
+  function saveJoinDetails() {
+    if ($('fullName')) state.name=$('fullName').value.trim();
+    if ($('mobile')) state.phone=$('mobile').value.trim();
+    if ($('occupation')) state.occupation=$('occupation').value;
+    if ($('memberCode')) state.memberCode=$('memberCode').value.trim();
+  }
+  function selectRoute(route) {
+    saveJoinDetails();
+    state.route=route;
+    render();
   }
   function identityScreen() {
     return '<div class="page-heading"><h1>Identity check</h1></div>' +
@@ -347,11 +359,11 @@
       '<div class="card"><div class="card-title">' + icon('file') + 'Reference</div><div style="font-size:17px;font-weight:700;letter-spacing:.4px">' + esc(state.claimRef) + '</div><div class="timeline" style="margin-top:15px"><div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Submitted</strong></div></div><div class="timeline-item"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Insurer review</strong></div></div><div class="timeline-item"><div class="timeline-mark"><i></i></div><div class="timeline-copy"><strong>Decision</strong></div></div></div></div>';
   }
   function render() {
-    const titles = {home:'Income Protection',choose:'Join Income Protection',profile:'Your details',identity:'Identity and eligibility',offer:'Review your cover',consent:'Consent',submitted:'Request status',dashboard:'My protection',payment:'Premium payment',claim:'Start a claim',claimSent:'Claim tracking'};
+    const titles = {home:'Income Protection',choose:'Join Income Protection',identity:'Identity and eligibility',offer:'Review your cover',consent:'Consent',submitted:'Request status',dashboard:'My protection',payment:'Premium payment',claim:'Start a claim',claimSent:'Claim tracking'};
     $('headerTitle').textContent = titles[state.screen] || 'Income Protection';
     const isDashboard = state.screen==='dashboard';
     $('screen').innerHTML = ({
-      home:homeScreen, choose:chooseScreen, profile:profileScreen, identity:identityScreen,
+      home:homeScreen, choose:chooseScreen, identity:identityScreen,
       offer:offerScreen, consent:consentScreen, submitted:submittedScreen,
       dashboard:dashboardScreen, payment:paymentScreen, claim:claimScreen, claimSent:claimSentScreen
     }[state.screen] || homeScreen)();
@@ -361,8 +373,7 @@
     }
     const footers = {
       home:['Explore cover','setScreen(\'choose\')',true,'No payment is collected at this step.'],
-      choose:['Continue','continueRoute()',!!state.route,''],
-      profile:['Continue','continueProfile()',true,''],
+      choose:['Continue','continueProfile()',!!state.route,''],
       identity:[state.eligibleChecked?'View cover options':'Check eligibility','continueIdentity()',true,'Eligibility checks are simulated in this prototype.'],
       offer:['Review consent','continueOffer()',state.planSelected,''],
       consent:['Send enrollment request','submitEnrollment()',state.acceptedDisclosure&&state.acceptedDataUse,''],
@@ -374,13 +385,9 @@
     const f=footers[state.screen]||footers.home;
     footer(f[0],f[1],f[2],f[3]);
   }
-  function continueRoute() { if (!state.route) return; setScreen('profile'); }
   function continueProfile() {
-    state.name=$('fullName').value.trim(); state.phone=$('mobile').value.trim(); state.occupation=$('occupation').value;
-    if (state.route==='partner') {
-      state.memberCode=$('memberCode').value.trim();
-      state.memberStatus='pending';
-    }
+    saveJoinDetails();
+    if (state.route==='partner') state.memberStatus='pending';
     if (!state.name || !state.phone || !state.occupation || (state.route==='partner' && !state.memberCode)) { showToast('Complete the required fields to continue.'); return; }
     setScreen('identity');
   }
