@@ -58,10 +58,6 @@
   .notice svg { width:16px; height:16px; flex-shrink:0; stroke:var(--Primary); stroke-width:1.9; fill:none; }
   .small-link { border:0; background:none; color:var(--Primary); font-size:12px; font-weight:600; cursor:pointer; }
 
-  .progress { display:flex; align-items:center; gap:6px; padding:2px 1px 3px; }
-  .progress span { height:4px; flex:1; border-radius:5px; background:#E6E6EA; }
-  .progress span.done { background:var(--Primary); }
-  .step-caption { color:var(--On-Surface-Low); font-size:10px; }
   .page-heading h1 { font-size:19px; font-weight:700; line-height:1.2; letter-spacing:-.2px; }
   .page-heading p { margin-top:5px; color:var(--On-Surface-Low); font-size:12px; line-height:1.45; }
   .choice-card { display:flex; align-items:center; gap:12px; padding:14px; background:#FFF; border:1.5px solid var(--Border); border-radius:16px; cursor:pointer; transition:border-color .16s,background .16s,box-shadow .16s; }
@@ -244,9 +240,6 @@
     $('bottomArea').innerHTML = '<button class="primary-btn" ' + (enabled ? '' : 'disabled') + ' onclick="' + action + '">' + esc(label) + icon('arrow') + '</button>' +
       (note ? '<div class="button-note">' + note + '</div>' : '');
   }
-  function progress(active, total=4) {
-    return '<div class="progress">' + Array.from({length:total},(_,i)=>'<span class="' + (i<active ? 'done' : '') + '"></span>').join('') + '</div>';
-  }
   function homeScreen() {
     return '<section class="hero"><img class="hero-photo" src="assets/income-protection-cover.jpg" alt="Family protected by a shield"><div class="hero-scrim"></div><div class="hero-copy">' +
       '<span class="eyebrow">' + icon('shield') + ' Income protection</span><div><h1>Protect your income</h1><p>Cover for eligible illness or injury.</p></div>' +
@@ -260,13 +253,13 @@
       '<div class="notice">' + icon('info') + '<span>Insurer confirms price and terms before enrollment.</span></div>';
   }
   function chooseScreen() {
-    return progress(1) + '<div class="page-heading"><h1>Choose how to join</h1></div>' +
+    return '<div class="page-heading"><h1>Choose how to join</h1></div>' +
       '<div class="choice-card ' + (state.route==='individual'?'selected':'') + '" onclick="selectRoute(\'individual\')"><span class="choice-icon">' + icon('user') + '</span><span class="choice-copy"><strong>As an individual</strong><small>Register on your own.</small></span><span class="radio"></span></div>' +
       '<div class="choice-card ' + (state.route==='partner'?'selected':'') + '" onclick="selectRoute(\'partner\')"><span class="choice-icon">' + icon('users') + '</span><span class="choice-copy"><strong>Through a partner</strong><small>Use an association or employer code.</small></span><span class="radio"></span></div>';
   }
   function selectRoute(route) { state.route=route; render(); }
   function profileScreen() {
-    return progress(2) + '<div class="page-heading"><h1>Your details</h1></div>' +
+    return '<div class="page-heading"><h1>Your details</h1></div>' +
       (state.route==='partner' ? '<div class="card"><div class="card-title">' + icon('users') + 'Partner code</div><div class="field"><label for="memberCode">Association or employer</label><input id="memberCode" value="' + esc(state.memberCode) + '" placeholder="Enter your code"></div></div>' : '') +
       '<div class="card"><div class="card-title">' + icon('user') + 'Personal details</div>' +
         '<div class="field"><label for="fullName">Full name</label><input id="fullName" autocomplete="name" value="' + esc(state.name) + '" placeholder="As shown on your ID"></div>' +
@@ -275,7 +268,7 @@
       '</div>';
   }
   function identityScreen() {
-    return progress(3) + '<div class="page-heading"><h1>Identity check</h1></div>' +
+    return '<div class="page-heading"><h1>Identity check</h1></div>' +
       '<div class="card"><div class="card-title">' + icon('shield') + 'Identity details</div>' +
         '<div class="field"><label for="identityType">Document</label><select id="identityType" onchange="state.identityType=this.value;render()"><option ' + (state.identityType==='Fayda ID'?'selected':'') + '>Fayda ID</option><option ' + (state.identityType==='Other approved ID'?'selected':'') + '>Other approved ID</option></select></div>' +
         '<div class="field"><label for="identityNumber">' + esc(state.identityType) + ' number</label><input id="identityNumber" value="' + esc(state.identityNumber) + '" placeholder="Enter your ID number" autocomplete="off"></div>' +
@@ -285,7 +278,7 @@
       (state.eligibleChecked ? '<div class="status-card pending">' + icon('info') + '<div><strong>Details captured</strong><small>Pending insurer review.</small></div></div>' : '<div class="notice">' + icon('info') + '<span>Demo only · no live identity check.</span></div>');
   }
   function offerScreen() {
-    return progress(4) + '<div class="page-heading"><h1>Review your cover</h1></div>' +
+    return '<div class="page-heading"><h1>Review your cover</h1></div>' +
       '<div class="plan-card" onclick="state.planSelected=!state.planSelected;render()" style="outline:' + (state.planSelected?'2px solid rgba(254,53,61,.16)':'none') + '">' +
         '<div class="plan-top"><div><div class="plan-name">Income Protection</div><div class="plan-desc">Support if illness or injury stops work.</div></div><span class="plan-badge">' + (state.planSelected?'Selected':'Select') + '</span></div>' +
         '<div class="plan-rows"><div class="plan-row"><span>Premium</span><strong>Insurer confirms</strong></div><div class="plan-row"><span>Benefits</span><strong>Policy terms</strong></div><div class="plan-row"><span>Waiting period</span><strong>Policy terms</strong></div></div>' +
