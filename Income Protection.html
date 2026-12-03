@@ -6,7 +6,7 @@
 <title>Income Protection — M-PESA</title>
 <style>
   @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
-  :root { --Primary:#FE353D; --Primary-Dark:#C41520; --Primary-Light:#FFF1F2; --On-Surface:#1C1C21; --On-Surface-Low:#7C7C87; --Border:#E8E8EC; --Field:#F8F8F9; --Background:#F5F5F5; --Success:#168044; --Success-Light:#EEF9F0; }
+  :root { --Primary:#FE353D; --Primary-Dark:#C41520; --Primary-Light:#FFF1F2; --On-Surface:#1C1C21; --On-Surface-Low:#7C7C87; --Border:#E8E8EC; --Field:#F8F8F9; --Field-Border:#EFEFF1; --Background:#F5F5F5; --Success:#1FC83B; --Success-Light:#EEF9F0; }
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:Switzer,sans-serif; background:transparent; display:flex; justify-content:center; align-items:center; min-height:100vh; padding:20px; color:var(--On-Surface); }
   button,input,select,textarea { font:inherit; }
@@ -17,14 +17,14 @@
   .status-bar .time { font-size:14px; font-weight:600; color:var(--On-Surface); }
   .status-icons { display:flex; align-items:center; gap:6px; }
   .status-icons svg { width:18px; height:18px; }
-  .header-nav { display:flex; align-items:center; justify-content:space-between; padding:8px 16px 11px; background:var(--Background); flex-shrink:0; }
+  .header-nav { display:flex; align-items:center; justify-content:space-between; padding:8px 16px 12px; background:var(--Background); flex-shrink:0; }
   .back-btn { width:36px; height:36px; border:0; border-radius:50%; background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; }
   .back-btn svg { width:22px; height:22px; stroke:var(--On-Surface); stroke-width:1.8; fill:none; }
   .header-title { flex:1; text-align:center; color:var(--On-Surface); font-size:17px; font-weight:600; }
-  .scroll { flex:1; min-height:0; overflow-y:auto; padding:8px 16px 20px; display:flex; flex-direction:column; gap:14px; }
+  .scroll { flex:1; min-height:0; overflow-y:auto; padding:4px 16px 16px; display:flex; flex-direction:column; gap:14px; }
   .scroll::-webkit-scrollbar { width:0; }
-  .bottom-area { flex-shrink:0; padding:9px 16px 8px; background:var(--Background); border-top:1px solid rgba(232,232,236,.8); }
-  .primary-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:50px; border:0; border-radius:14px; background:var(--Primary); color:#FFF; font-size:15px; font-weight:600; cursor:pointer; box-shadow:0 4px 14px rgba(254,53,61,.20); transition:background .18s,transform .18s,box-shadow .18s; }
+  .bottom-area { flex-shrink:0; padding:10px 16px 7px; background:var(--Background); border-top:1px solid rgba(232,232,236,.8); }
+  .primary-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:52px; border:0; border-radius:14px; background:var(--Primary); color:#FFF; font-size:15px; font-weight:500; cursor:pointer; box-shadow:0 4px 16px rgba(254,53,61,.25); transition:background .18s,transform .18s,box-shadow .18s; }
   .primary-btn:hover { background:#E5303A; box-shadow:0 6px 18px rgba(254,53,61,.26); }
   .primary-btn:active { transform:scale(.985); }
   .primary-btn:disabled { background:#E0E0E0; color:var(--On-Surface-Low); box-shadow:none; cursor:not-allowed; transform:none; }
@@ -62,7 +62,7 @@
   .progress span { height:4px; flex:1; border-radius:5px; background:#E6E6EA; }
   .progress span.done { background:var(--Primary); }
   .step-caption { color:var(--On-Surface-Low); font-size:10px; }
-  .page-heading h1 { font-size:21px; font-weight:700; line-height:1.2; letter-spacing:-.2px; }
+  .page-heading h1 { font-size:19px; font-weight:700; line-height:1.2; letter-spacing:-.2px; }
   .page-heading p { margin-top:5px; color:var(--On-Surface-Low); font-size:12px; line-height:1.45; }
   .choice-card { display:flex; align-items:center; gap:12px; padding:14px; background:#FFF; border:1.5px solid var(--Border); border-radius:16px; cursor:pointer; transition:border-color .16s,background .16s,box-shadow .16s; }
   .choice-card.selected { border-color:var(--Primary); background:#FFF9F9; box-shadow:0 3px 12px rgba(254,53,61,.09); }
@@ -73,15 +73,16 @@
   .choice-copy small { display:block; margin-top:3px; color:var(--On-Surface-Low); font-size:10px; line-height:1.35; }
   .radio { width:19px; height:19px; border:1.7px solid #C8C8D0; border-radius:50%; flex-shrink:0; }
   .choice-card.selected .radio { border:6px solid var(--Primary); }
-  .card { padding:14px; }
-  .card-title { display:flex; align-items:center; gap:9px; margin-bottom:10px; font-size:13px; font-weight:700; }
+  .card { padding:16px; }
+  .card-title { display:flex; align-items:center; gap:9px; margin-bottom:10px; font-size:14px; font-weight:700; }
   .card-title svg { width:18px; height:18px; stroke:var(--Primary); stroke-width:1.9; fill:none; }
   .field { display:flex; flex-direction:column; gap:6px; margin-top:11px; }
-  .field label { font-size:11px; color:#45454D; font-weight:600; }
-  .field input,.field select,.field textarea { min-height:43px; width:100%; padding:0 11px; border:1px solid #DCDCE2; border-radius:11px; outline:none; background:#FFF; color:var(--On-Surface); font-size:12px; }
+  .field label { font-size:14px; color:var(--On-Surface); font-weight:500; }
+  .field input,.field select,.field textarea { min-height:56px; width:100%; padding:0 16px; border:1px solid var(--Field-Border); border-radius:12px; outline:none; background:var(--Field); color:var(--On-Surface); font-size:16px; font-weight:600; }
   .field input:focus,.field select:focus,.field textarea:focus { border-color:var(--Primary); box-shadow:0 0 0 3px rgba(254,53,61,.09); }
-  .field input::placeholder,.field textarea::placeholder { color:#A1A1AA; font-weight:400; }
-  .field textarea { min-height:78px; padding:10px 11px; resize:vertical; line-height:1.45; }
+  .field input::placeholder,.field textarea::placeholder { color:#A5A5AE; font-weight:400; }
+  .field select { font-size:14px; font-weight:500; }
+  .field textarea { min-height:88px; padding:12px 16px; resize:vertical; line-height:1.45; font-size:14px; font-weight:400; }
   .field-hint { margin-top:1px; color:var(--On-Surface-Low); font-size:10px; line-height:1.4; }
   .field-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .step-card { display:flex; align-items:flex-start; gap:11px; padding:12px; border:1px solid var(--Border); border-radius:14px; background:#FFF; }
@@ -244,65 +245,63 @@
       (note ? '<div class="button-note">' + note + '</div>' : '');
   }
   function progress(active, total=4) {
-    return '<div class="progress">' + Array.from({length:total},(_,i)=>'<span class="' + (i<active ? 'done' : '') + '"></span>').join('') + '</div><div class="step-caption">Step ' + active + ' of ' + total + '</div>';
+    return '<div class="progress">' + Array.from({length:total},(_,i)=>'<span class="' + (i<active ? 'done' : '') + '"></span>').join('') + '</div>';
   }
   function homeScreen() {
     return '<section class="hero"><img class="hero-photo" src="assets/income-protection-cover.jpg" alt="Family protected by a shield"><div class="hero-scrim"></div><div class="hero-copy">' +
-      '<span class="eyebrow">' + icon('shield') + ' Income protection</span><div><h1>Protect the income you depend on</h1><p>Explore support designed for the moments illness or injury keeps you from work.</p></div>' +
+      '<span class="eyebrow">' + icon('shield') + ' Income protection</span><div><h1>Protect your income</h1><p>Cover for eligible illness or injury.</p></div>' +
       '<div class="trust-strip">' + icon('check') + ' From M-PESA, with an approved insurer</div></div></section>' +
-      '<div class="section-head"><h2>Protection that fits your life</h2></div>' +
+      '<div class="section-head"><h2>Simple support</h2></div>' +
       '<div class="benefit-list">' +
-        '<div class="benefit-row"><span class="benefit-icon">' + icon('heart') + '</span><div><strong>Made for different kinds of work</strong><small>Drivers, traders, farmers, skilled and salaried workers.</small></div></div>' +
-        '<div class="benefit-row"><span class="benefit-icon">' + icon('wallet') + '</span><div><strong>Manage contributions with M-PESA</strong><small>View payment status and reminders in one place.</small></div></div>' +
-        '<div class="benefit-row"><span class="benefit-icon">' + icon('file') + '</span><div><strong>Track cover and claims</strong><small>Follow claim progress and see when more information is needed.</small></div></div>' +
+        '<div class="benefit-row"><span class="benefit-icon">' + icon('heart') + '</span><div><strong>For every kind of work</strong><small>Join alone or through a partner.</small></div></div>' +
+        '<div class="benefit-row"><span class="benefit-icon">' + icon('wallet') + '</span><div><strong>Pay with M-PESA</strong><small>Track contributions in one place.</small></div></div>' +
+        '<div class="benefit-row"><span class="benefit-icon">' + icon('file') + '</span><div><strong>Manage claims</strong><small>Submit and follow your claim.</small></div></div>' +
       '</div>' +
-      '<div class="notice">' + icon('info') + '<span>Eligibility, benefits, exclusions, waiting periods and premiums are confirmed by the insurer before you enroll.</span></div>';
+      '<div class="notice">' + icon('info') + '<span>Insurer confirms price and terms before enrollment.</span></div>';
   }
   function chooseScreen() {
-    return progress(1) + '<div class="page-heading"><h1>How would you like to join?</h1><p>Register on your own or continue with an approved partner group.</p></div>' +
-      '<div class="choice-card ' + (state.route==='individual'?'selected':'') + '" onclick="selectRoute(\'individual\')"><span class="choice-icon">' + icon('user') + '</span><span class="choice-copy"><strong>Join as an individual</strong><small>Register yourself and check eligibility.</small></span><span class="radio"></span></div>' +
-      '<div class="choice-card ' + (state.route==='partner'?'selected':'') + '" onclick="selectRoute(\'partner\')"><span class="choice-icon">' + icon('users') + '</span><span class="choice-copy"><strong>Join through a partner</strong><small>Use an invitation or member code from your association or employer.</small></span><span class="radio"></span></div>' +
-      '<div class="notice">' + icon('info') + '<span>You can still register individually if you are not part of a partner group.</span></div>';
+    return progress(1) + '<div class="page-heading"><h1>Choose how to join</h1></div>' +
+      '<div class="choice-card ' + (state.route==='individual'?'selected':'') + '" onclick="selectRoute(\'individual\')"><span class="choice-icon">' + icon('user') + '</span><span class="choice-copy"><strong>As an individual</strong><small>Register on your own.</small></span><span class="radio"></span></div>' +
+      '<div class="choice-card ' + (state.route==='partner'?'selected':'') + '" onclick="selectRoute(\'partner\')"><span class="choice-icon">' + icon('users') + '</span><span class="choice-copy"><strong>Through a partner</strong><small>Use an association or employer code.</small></span><span class="radio"></span></div>';
   }
   function selectRoute(route) { state.route=route; render(); }
   function profileScreen() {
-    return progress(2) + '<div class="page-heading"><h1>Your details</h1><p>Tell us how to identify your application and tailor it to your work.</p></div>' +
-      (state.route==='partner' ? '<div class="card"><div class="card-title">' + icon('users') + 'Partner invitation</div><div class="field"><label for="memberCode">Association or member code</label><input id="memberCode" value="' + esc(state.memberCode) + '" placeholder="Enter the code you received"><small class="field-hint">Membership stays pending until your association or employer confirms it.</small></div></div>' : '') +
+    return progress(2) + '<div class="page-heading"><h1>Your details</h1></div>' +
+      (state.route==='partner' ? '<div class="card"><div class="card-title">' + icon('users') + 'Partner code</div><div class="field"><label for="memberCode">Association or employer</label><input id="memberCode" value="' + esc(state.memberCode) + '" placeholder="Enter your code"></div></div>' : '') +
       '<div class="card"><div class="card-title">' + icon('user') + 'Personal details</div>' +
         '<div class="field"><label for="fullName">Full name</label><input id="fullName" autocomplete="name" value="' + esc(state.name) + '" placeholder="As shown on your ID"></div>' +
         '<div class="field"><label for="mobile">M-PESA mobile number</label><input id="mobile" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(state.phone) + '" placeholder="09•• ••• •••"></div>' +
-        '<div class="field"><label for="occupation">Main occupation</label><select id="occupation"><option value="">Select your work type</option>' + occupations.map(x=>'<option ' + (state.occupation===x?'selected':'') + '>' + esc(x) + '</option>').join('') + '</select><small class="field-hint">This helps the insurer assess the right eligibility rules.</small></div>' +
+        '<div class="field"><label for="occupation">Occupation</label><select id="occupation"><option value="">Select your work type</option>' + occupations.map(x=>'<option ' + (state.occupation===x?'selected':'') + '>' + esc(x) + '</option>').join('') + '</select></div>' +
       '</div>';
   }
   function identityScreen() {
-    return progress(3) + '<div class="page-heading"><h1>Verify your identity</h1><p>We will use an approved identity check and insurer eligibility rules.</p></div>' +
+    return progress(3) + '<div class="page-heading"><h1>Identity check</h1></div>' +
       '<div class="card"><div class="card-title">' + icon('shield') + 'Identity details</div>' +
-        '<div class="field"><label for="identityType">Identity document</label><select id="identityType" onchange="state.identityType=this.value"><option ' + (state.identityType==='Fayda ID'?'selected':'') + '>Fayda ID</option><option ' + (state.identityType==='Other approved ID'?'selected':'') + '>Other approved ID</option></select></div>' +
+        '<div class="field"><label for="identityType">Document</label><select id="identityType" onchange="state.identityType=this.value;render()"><option ' + (state.identityType==='Fayda ID'?'selected':'') + '>Fayda ID</option><option ' + (state.identityType==='Other approved ID'?'selected':'') + '>Other approved ID</option></select></div>' +
         '<div class="field"><label for="identityNumber">' + esc(state.identityType) + ' number</label><input id="identityNumber" value="' + esc(state.identityNumber) + '" placeholder="Enter your ID number" autocomplete="off"></div>' +
         '<div class="field"><label for="birthDate">Date of birth</label><input id="birthDate" type="date" value="' + esc(state.birthDate) + '"></div>' +
       '</div>' +
-      (state.route==='partner' && state.memberStatus==='pending' ? '<div class="status-card pending">' + icon('info') + '<div><strong>Partner membership pending</strong><small>Your code is captured for review. This prototype cannot verify it with a live association or employer.</small></div></div>' : '') +
-      (state.eligibleChecked ? '<div class="status-card pending">' + icon('info') + '<div><strong>Ready for insurer review</strong><small>Your details are collected. Final identity and eligibility confirmation comes from the approved provider.</small></div></div>' : '<div class="notice">' + icon('info') + '<span>Your details are not submitted to a live identity or insurer service in this prototype.</span></div>');
+      (state.route==='partner' && state.memberStatus==='pending' ? '<div class="status-card pending">' + icon('info') + '<div><strong>Partner check pending</strong><small>Confirmation required.</small></div></div>' : '') +
+      (state.eligibleChecked ? '<div class="status-card pending">' + icon('info') + '<div><strong>Details captured</strong><small>Pending insurer review.</small></div></div>' : '<div class="notice">' + icon('info') + '<span>Demo only · no live identity check.</span></div>');
   }
   function offerScreen() {
-    return progress(4) + '<div class="page-heading"><h1>Review your cover</h1><p>Choose the income protection offer returned by the insurer.</p></div>' +
+    return progress(4) + '<div class="page-heading"><h1>Review your cover</h1></div>' +
       '<div class="plan-card" onclick="state.planSelected=!state.planSelected;render()" style="outline:' + (state.planSelected?'2px solid rgba(254,53,61,.16)':'none') + '">' +
-        '<div class="plan-top"><div><div class="plan-name">Income Protection</div><div class="plan-desc">Cover for eligible periods when illness or injury prevents you from working.</div></div><span class="plan-badge">' + (state.planSelected?'Selected':'Available') + '</span></div>' +
-        '<div class="plan-rows"><div class="plan-row"><span>Premium / contribution</span><strong>Confirmed by insurer</strong></div><div class="plan-row"><span>Benefit limits</span><strong>Confirmed by insurer</strong></div><div class="plan-row"><span>Exclusions &amp; waiting period</span><strong>See policy terms</strong></div><div class="plan-row"><span>Claims process</span><strong>Shown before consent</strong></div></div>' +
+        '<div class="plan-top"><div><div class="plan-name">Income Protection</div><div class="plan-desc">Support if illness or injury stops work.</div></div><span class="plan-badge">' + (state.planSelected?'Selected':'Select') + '</span></div>' +
+        '<div class="plan-rows"><div class="plan-row"><span>Premium</span><strong>Insurer confirms</strong></div><div class="plan-row"><span>Benefits</span><strong>Policy terms</strong></div><div class="plan-row"><span>Waiting period</span><strong>Policy terms</strong></div></div>' +
       '</div>' +
-      '<div class="card"><div class="card-title">' + icon('check') + 'What you can review before enrolling</div><div class="list-row">' + icon('file') + '<div><strong>Who provides your cover</strong><small>Insurer identity and contact details</small></div></div><div class="list-row">' + icon('wallet') + '<div><strong>What you pay and when</strong><small>Contribution amount, frequency and renewal rules</small></div></div><div class="list-row">' + icon('heart') + '<div><strong>What the policy covers</strong><small>Benefit limits, exclusions, waiting period and claim evidence</small></div></div></div>' +
-      '<div class="notice">' + icon('info') + '<span>The PRD does not define policy prices or benefit amounts. This prototype leaves those fields for an insurer quote.</span></div>';
+      '<div class="notice">' + icon('info') + '<span>Final terms appear before enrollment.</span></div>';
   }
   function consentScreen() {
-    return '<div class="page-heading"><h1>Consent and disclosures</h1><p>Review the provider information and permissions before requesting enrollment.</p></div>' +
-      '<div class="card"><div class="card-title">' + icon('file') + 'Policy information</div><div class="plan-row"><span>Insurer</span><strong>Provided with final offer</strong></div><div class="plan-row"><span>Premium and payment schedule</span><strong>Provided with final offer</strong></div><div class="plan-row"><span>Benefits, exclusions and waiting period</span><strong>Policy documents</strong></div><div class="plan-row"><span>Claim steps and required evidence</span><strong>Policy documents</strong></div></div>' +
-      '<div class="card terms-list"><label class="term-row"><input type="checkbox" ' + (state.acceptedDisclosure?'checked':'') + ' onchange="state.acceptedDisclosure=this.checked;render()"><span>I have reviewed the offer and understand that cover begins only after insurer confirmation and required payment.</span></label><label class="term-row"><input type="checkbox" ' + (state.acceptedDataUse?'checked':'') + ' onchange="state.acceptedDataUse=this.checked;render()"><span>I agree to share the necessary registration and eligibility details with the insurer and approved partner for this request.</span></label></div>' +
-      '<div class="notice">' + icon('info') + '<span>Final terms must be shown by the insurer before an enrollment can be completed.</span></div>';
+    return '<div class="page-heading"><h1>Confirm and continue</h1></div>' +
+      '<div class="card"><div class="card-title">' + icon('file') + 'Policy details</div><div class="plan-row"><span>Insurer and premium</span><strong>Before payment</strong></div><div class="plan-row"><span>Benefits and exclusions</span><strong>In policy terms</strong></div></div>' +
+      '<div class="card terms-list"><label class="term-row"><input type="checkbox" ' + (state.acceptedDisclosure?'checked':'') + ' onchange="state.acceptedDisclosure=this.checked;render()"><span>I have reviewed the policy details.</span></label><label class="term-row"><input type="checkbox" ' + (state.acceptedDataUse?'checked':'') + ' onchange="state.acceptedDataUse=this.checked;render()"><span>I agree to share my details for eligibility review.</span></label></div>' +
+      '<div class="notice">' + icon('info') + '<span>Cover starts after insurer approval and payment.</span></div>';
   }
   function submittedScreen() {
-    return '<div class="status-card pending">' + icon('info') + '<div><strong>Enrollment request prepared</strong><small>Your request is awaiting approved identity, eligibility, policy terms and insurer response. No cover or payment is active in this prototype.</small></div></div>' +
-      '<div class="page-heading"><h1>We’ll keep you updated</h1><p>Once the insurer confirms your offer, you can review the premium, pay from M-PESA and track your cover here.</p></div>' +
-      '<div class="card"><div class="card-title">' + icon('bell') + 'Next steps</div><div class="list-row">' + icon('check') + '<div><strong>Application received</strong><small>Details captured for review.</small></div></div><div class="list-row">' + icon('users') + '<div><strong>Eligibility review</strong><small>Waiting for the approved provider response.</small></div></div><div class="list-row">' + icon('file') + '<div><strong>Review policy and premium</strong><small>You will see the terms before choosing to enroll.</small></div></div></div>';
+    return '<div class="status-card pending">' + icon('info') + '<div><strong>Request received</strong><small>Waiting for insurer review. Cover is not active.</small></div></div>' +
+      '<div class="page-heading"><h1>We’ll update you</h1></div>' +
+      '<div class="card"><div class="card-title">' + icon('bell') + 'Next steps</div><div class="list-row">' + icon('users') + '<div><strong>Eligibility check</strong><small>Pending</small></div></div><div class="list-row">' + icon('file') + '<div><strong>Review your offer</strong><small>Before payment</small></div></div></div>';
   }
   function dashboardScreen() {
     if (state.tab==='claims') return claimsTab();
@@ -311,51 +310,48 @@
     return coverTab();
   }
   function dashboardHeader() {
-    return '<div class="dash-head"><div><h1>My protection</h1><p>' + (state.previewActive?'Illustrative member dashboard':'Your Income Protection application') + '</p></div><span class="dash-badge ' + (state.previewActive?'active':'') + '">' + (state.previewActive?'Active preview':'Under review') + '</span></div>' +
+    return '<div class="dash-head"><div><h1>My protection</h1></div><span class="dash-badge ' + (state.previewActive?'active':'') + '">' + (state.previewActive?'Demo cover':'Under review') + '</span></div>' +
       '<div class="dash-tabs"><button class="' + (state.tab==='cover'?'selected':'') + '" onclick="setTab(\'cover\')">Cover</button><button class="' + (state.tab==='claims'?'selected':'') + '" onclick="setTab(\'claims\')">Claims</button><button class="' + (state.tab==='rewards'?'selected':'') + '" onclick="setTab(\'rewards\')">Rewards</button><button class="' + (state.tab==='help'?'selected':'') + '" onclick="setTab(\'help\')">Help</button></div>';
   }
   function coverTab() {
     return dashboardHeader() + (state.previewActive ?
-      '<div class="mini-hero"><small>Income Protection</small><strong>Cover preview</strong><span>Demo view · not a live policy</span></div><div class="dashboard-grid"><div class="metric"><small>Policy reference</small><strong>IP-DEMO-2048</strong><em>Illustrative only</em></div><div class="metric"><small>Next contribution</small><strong>Set by insurer</strong><em>Payment schedule</em></div></div>' :
-      '<div class="pending-hero"><span class="state-pill">' + icon('info') + ' Application under review</span><h2>Your cover is not active yet</h2><p>We’ll show policy details, payment status and next due date after the insurer confirms your offer.</p></div>') +
-      '<div class="card"><div class="card-title">' + icon('wallet') + 'Payments and reminders</div><div class="list-row">' + icon('calendar') + '<div><strong>Premium and due date</strong><small>' + (state.previewActive?'Provided by insurer before your first payment':'Available after insurer confirmation') + '</small></div></div><div class="list-row">' + icon('bell') + '<div><strong>Payment reminders</strong><small>Upcoming and successful payments will appear here.</small></div></div><div class="list-row">' + icon('file') + '<div><strong>Payment history</strong><small>View contributions and policy references.</small></div></div></div>' +
-      '<button class="dash-action" onclick="openPaymentPreview()"><span class="choice-icon">' + icon('wallet') + '</span><span><strong>View payment setup</strong><small>Review M-PESA payment and recurring contribution options.</small></span><span class="chevron">›</span></button>' +
-      (!state.previewActive?'<button class="small-link" onclick="state.previewActive=true;state.tab=\'cover\';render()">Preview an active member view</button>':'');
+      '<div class="mini-hero"><small>Demo view</small><strong>Income Protection</strong><span>Not a live policy</span></div><div class="dashboard-grid"><div class="metric"><small>Policy reference</small><strong>IP-DEMO-2048</strong></div><div class="metric"><small>Next contribution</small><strong>Set by insurer</strong></div></div>' :
+      '<div class="pending-hero"><span class="state-pill">' + icon('info') + ' Under review</span><h2>Cover is not active</h2><p>Starts after insurer approval and payment.</p></div>') +
+      '<div class="card"><div class="card-title">' + icon('wallet') + 'Payments</div><div class="list-row">' + icon('calendar') + '<div><strong>Premium and due date</strong><small>' + (state.previewActive?'Set by insurer':'Pending approval') + '</small></div></div><div class="list-row">' + icon('bell') + '<div><strong>Reminders and history</strong><small>Shown here</small></div></div></div>' +
+      '<button class="dash-action" onclick="openPaymentPreview()"><span class="choice-icon">' + icon('wallet') + '</span><span><strong>Payment setup</strong><small>M-PESA contribution options</small></span><span class="chevron">›</span></button>' +
+      (!state.previewActive?'<button class="small-link" onclick="state.previewActive=true;state.tab=\'cover\';render()">Preview demo cover</button>':'');
   }
   function openPaymentPreview() { setScreen('payment'); }
   function claimsTab() {
     return dashboardHeader() + (state.previewActive ?
-      (state.claimRef ? '<div class="card"><div class="card-title">' + icon('file') + 'Latest claim</div><div class="list-row">' + icon('check') + '<div><strong>' + esc(state.claimRef) + '</strong><small>Received · Insurer review pending</small></div><button class="small-link" onclick="setScreen(\'claimSent\')">Track</button></div></div>' : '<div class="card"><div class="card-title">' + icon('heart') + 'Need to make a claim?</div><p style="color:var(--On-Surface-Low);font-size:10px;line-height:1.45">Start a claim for an eligible event. The insurer will confirm required evidence and share status updates here.</p><button class="primary-btn" style="margin-top:12px" onclick="setScreen(\'claim\')">Start a claim' + icon('arrow') + '</button></div>') :
-      '<div class="card"><div class="card-title">' + icon('heart') + 'Claims</div><p style="color:var(--On-Surface-Low);font-size:10px;line-height:1.5">Claim initiation becomes available when an insurer confirms active cover. Claim references, document requests and decisions will appear here.</p><button class="primary-btn" style="margin-top:12px" disabled>Start a claim</button></div>') +
-      '<div class="card"><div class="card-title">' + icon('file') + 'Claim tracking</div><div class="timeline"><div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Submitted</strong><small>Your claim reference and received time.</small></div></div><div class="timeline-item"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Insurer review</strong><small>See requests for additional information.</small></div></div><div class="timeline-item"><div class="timeline-mark"><i></i></div><div class="timeline-copy"><strong>Decision and payout</strong><small>Approved benefits are paid to the verified destination.</small></div></div></div></div>';
+      (state.claimRef ? '<div class="card"><div class="card-title">' + icon('file') + 'Latest claim</div><div class="list-row"><div><strong>' + esc(state.claimRef) + '</strong><small>Review pending</small></div><button class="small-link" onclick="setScreen(\'claimSent\')">Track</button></div></div>' : '<div class="card"><div class="card-title">' + icon('heart') + 'Claims</div><p style="color:var(--On-Surface-Low);font-size:10px;line-height:1.45">Start and track a claim here.</p><button class="primary-btn" style="margin-top:12px" onclick="setScreen(\'claim\')">Start a claim' + icon('arrow') + '</button></div>') :
+      '<div class="card"><div class="card-title">' + icon('heart') + 'Claims</div><p style="color:var(--On-Surface-Low);font-size:10px;line-height:1.5">Available after cover starts.</p><button class="primary-btn" style="margin-top:12px" disabled>Start a claim</button></div>');
   }
   function rewardsTab() {
-    return dashboardHeader() + '<div class="page-heading"><h1>Rewards and offers</h1><p>Benefits depend on eligibility, active cover and completed milestones.</p></div>' +
-      '<div class="reward-card"><span class="reward-icon">✦</span><div><strong>Welcome benefit</strong><small>A data or voice reward may be available after successful activation.</small></div></div>' +
-      '<div class="reward-card"><span class="reward-icon">↗</span><div><strong>Consistency milestone</strong><small>Eligible active contributions may unlock a reward after the defined period.</small></div></div>' +
-      '<div class="reward-card"><span class="reward-icon">⌖</span><div><strong>Offers for your work</strong><small>Partner offers can be tailored to your occupation, such as vehicle service or business supplies.</small></div></div>' +
-      '<div class="reward-card"><span class="reward-icon">＋</span><div><strong>Referral recognition</strong><small>A reward may be issued when a referred member completes valid enrollment.</small></div></div>' +
-      '<div class="notice">' + icon('info') + '<span>Reward amounts, availability and expiry are subject to program rules and partner confirmation.</span></div>';
+    return dashboardHeader() + '<div class="page-heading"><h1>Rewards</h1></div>' +
+      '<div class="reward-card"><span class="reward-icon">✦</span><div><strong>Welcome reward</strong><small>After activation</small></div></div>' +
+      '<div class="reward-card"><span class="reward-icon">↗</span><div><strong>Regular payments</strong><small>Rewards may apply</small></div></div>' +
+      '<div class="reward-card"><span class="reward-icon">⌖</span><div><strong>Work offers</strong><small>From approved partners</small></div></div>' +
+      '<div class="reward-card"><span class="reward-icon">＋</span><div><strong>Referrals</strong><small>Program rules apply</small></div></div>';
   }
   function helpTab() {
-    return dashboardHeader() + '<div class="page-heading"><h1>Help and support</h1><p>Understand your cover and get help with your application or claim.</p></div>' +
-      '<div class="card"><details class="faq-item"><summary>When does my cover start?</summary><p>Cover starts only after the insurer confirms your enrollment and required payment. Check your policy status here.</p></details><details class="faq-item"><summary>Where can I see the premium?</summary><p>The insurer’s confirmed premium and payment schedule are shown before you consent to enroll.</p></details><details class="faq-item"><summary>How do I track a claim?</summary><p>Open Claims to see the reference, review status, requests for information and decision shared by the insurer.</p></details><details class="faq-item"><summary>Can I join without an association?</summary><p>Yes. Individual registration is available subject to the same approved KYC and eligibility checks.</p></details></div>' +
-      '<button class="dash-action" onclick="showToast(\'Customer care details will be configured for the pilot.\')"><span class="choice-icon">' + icon('users') + '</span><span><strong>Contact customer care</strong><small>Get help or raise a complaint.</small></span><span class="chevron">›</span></button>';
+    return dashboardHeader() + '<div class="page-heading"><h1>Help</h1></div>' +
+      '<div class="card"><details class="faq-item"><summary>When does cover start?</summary><p>After insurer approval and payment.</p></details><details class="faq-item"><summary>Where is my premium?</summary><p>See it before you enroll.</p></details><details class="faq-item"><summary>How do I track a claim?</summary><p>Open Claims for status updates.</p></details><details class="faq-item"><summary>Can I join alone?</summary><p>Yes, subject to eligibility.</p></details></div>' +
+      '<button class="dash-action" onclick="showToast(\'Customer care details coming soon.\')"><span class="choice-icon">' + icon('users') + '</span><span><strong>Customer care</strong><small>Get help with your cover</small></span><span class="chevron">›</span></button>';
   }
   function paymentScreen() {
-    return '<div class="page-heading"><h1>Premium payment</h1><p>Pay your confirmed contribution from your M-PESA wallet.</p></div>' +
-      '<div class="card"><div class="card-title">' + icon('wallet') + 'M-PESA payment</div><div class="list-row"><div><strong>Amount due</strong><small>Waiting for insurer quote</small></div><b>Not set</b></div><div class="list-row"><div><strong>Payment frequency</strong><small>Confirmed in your offer</small></div><b>Not set</b></div><div class="list-row"><div><strong>Wallet</strong><small>Your verified M-PESA number</small></div><b>On file</b></div></div>' +
-      '<div class="card"><div class="card-title">' + icon('calendar') + 'Contribution preference</div><label class="term-row"><input type="checkbox" ' + (state.recurring?'checked':'') + ' onchange="state.recurring=this.checked;render()"><span>Ask for automatic recurring payment when the insurer supports it. You can review and change the schedule before authorizing.</span></label></div>' +
-      '<div class="notice">' + icon('info') + '<span>No payment can be collected until the insurer provides the approved premium, schedule and policy reference.</span></div>';
+    return '<div class="page-heading"><h1>M-PESA payment</h1></div>' +
+      '<div class="card"><div class="card-title">' + icon('wallet') + 'Contribution</div><div class="list-row"><div><strong>Amount</strong></div><b>Waiting for quote</b></div><div class="list-row"><div><strong>Frequency</strong></div><b>Not set</b></div><div class="list-row"><div><strong>Wallet</strong></div><b>On file</b></div></div>' +
+      '<div class="card"><label class="term-row"><input type="checkbox" ' + (state.recurring?'checked':'') + ' onchange="state.recurring=this.checked;render()"><span>Enable recurring payment</span></label></div>' +
+      '<div class="notice">' + icon('info') + '<span>Payment starts after insurer approval.</span></div>';
   }
   function claimScreen() {
-    return '<div class="page-heading"><h1>Start a claim</h1><p>Share the event details so the insurer can review your request.</p></div>' +
-      '<div class="notice">' + icon('info') + '<span>Required documents and eligibility depend on your policy. The insurer will confirm them before you submit.</span></div>' +
-      '<div class="card"><div class="field"><label for="claimType">What happened?</label><select id="claimType"><option value="">Select an event</option><option>Illness</option><option>Accident</option><option>Other covered event</option></select></div><div class="field"><label for="claimDate">When did it happen?</label><input id="claimDate" type="date"></div><div class="field"><label for="claimDetails">Tell us a little more</label><textarea id="claimDetails" placeholder="Describe how this affected your ability to work"></textarea></div><div class="field"><label for="claimFile">Supporting document (optional)</label><input class="claim-file" id="claimFile" type="file" accept="image/*,.pdf" onchange="state.claimFile=this.files&&this.files[0]?this.files[0].name:''"><small class="field-hint">Files stay on this device in this UI prototype.</small></div></div>';
+    return '<div class="page-heading"><h1>Start a claim</h1></div>' +
+      '<div class="card"><div class="field"><label for="claimType">What happened?</label><select id="claimType"><option value="">Select an event</option><option>Illness</option><option>Accident</option><option>Other covered event</option></select></div><div class="field"><label for="claimDate">When did it happen?</label><input id="claimDate" type="date"></div><div class="field"><label for="claimDetails">Tell us a little more</label><textarea id="claimDetails" placeholder="Describe how this affected your ability to work"></textarea></div><div class="field"><label for="claimFile">Supporting document (optional)</label><input class="claim-file" id="claimFile" type="file" accept="image/*,.pdf" onchange="state.claimFile=this.files&&this.files[0]&&this.files[0].name"><small class="field-hint">Files stay on this device in this UI prototype.</small></div></div>';
   }
   function claimSentScreen() {
-    return '<div class="status-card pending">' + icon('info') + '<div><strong>Claim received</strong><small>It has not been sent to an insurer in this local prototype. Insurer review is pending in the design.</small></div></div>' +
-      '<div class="card"><div class="card-title">' + icon('file') + 'Claim reference</div><div style="font-size:17px;font-weight:700;letter-spacing:.4px">' + esc(state.claimRef) + '</div><div class="timeline" style="margin-top:15px"><div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Submitted</strong><small>Reference created in the prototype.</small></div></div><div class="timeline-item"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Insurer review</strong><small>Status will update when the insurer responds.</small></div></div><div class="timeline-item"><div class="timeline-mark"><i></i></div><div class="timeline-copy"><strong>Decision</strong><small>Any approved benefit will be paid to the verified destination.</small></div></div></div></div>';
+    return '<div class="status-card pending">' + icon('info') + '<div><strong>Claim received</strong><small>Demo only · not sent to insurer</small></div></div>' +
+      '<div class="card"><div class="card-title">' + icon('file') + 'Reference</div><div style="font-size:17px;font-weight:700;letter-spacing:.4px">' + esc(state.claimRef) + '</div><div class="timeline" style="margin-top:15px"><div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Submitted</strong></div></div><div class="timeline-item"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Insurer review</strong></div></div><div class="timeline-item"><div class="timeline-mark"><i></i></div><div class="timeline-copy"><strong>Decision</strong></div></div></div></div>';
   }
   function render() {
     const titles = {home:'Income Protection',choose:'Join Income Protection',profile:'Your details',identity:'Identity and eligibility',offer:'Review your cover',consent:'Consent',submitted:'Request status',dashboard:'My protection',payment:'Premium payment',claim:'Start a claim',claimSent:'Claim tracking'};
