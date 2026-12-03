@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Income Protection — M-PESA</title>
+<style>
+  @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
+  :root { --Primary:#FE353D; --Primary-Dark:#C41520; --Primary-Light:#FFF1F2; --On-Surface:#1C1C21; --On-Surface-Low:#7C7C87; --Border:#E8E8EC; --Field:#F8F8F9; --Background:#F5F5F5; --Success:#168044; --Success-Light:#EEF9F0; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:Switzer,sans-serif; background:transparent; display:flex; justify-content:center; align-items:center; min-height:100vh; padding:20px; color:var(--On-Surface); }
+  button,input,select,textarea { font:inherit; }
+  button { -webkit-tap-highlight-color:transparent; }
+  .phone-frame { width:360px; height:780px; background:var(--Background); border-radius:30px; overflow:hidden; position:relative; box-shadow:0 20px 60px rgba(0,0,0,.15); display:flex; flex-direction:column; }
+  .app-content { height:100%; min-height:0; display:flex; flex-direction:column; }
+  .status-bar { display:flex; justify-content:space-between; align-items:center; padding:14px 24px 8px; background:var(--Background); flex-shrink:0; }
+  .status-bar .time { font-size:14px; font-weight:600; color:var(--On-Surface); }
+  .status-icons { display:flex; align-items:center; gap:6px; }
+  .status-icons svg { width:18px; height:18px; }
+  .header-nav { display:flex; align-items:center; justify-content:space-between; padding:8px 16px 11px; background:var(--Background); flex-shrink:0; }
+  .back-btn { width:36px; height:36px; border:0; border-radius:50%; background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .back-btn svg { width:22px; height:22px; stroke:var(--On-Surface); stroke-width:1.8; fill:none; }
+  .header-title { flex:1; text-align:center; color:var(--On-Surface); font-size:17px; font-weight:600; }
+  .scroll { flex:1; min-height:0; overflow-y:auto; padding:8px 16px 20px; display:flex; flex-direction:column; gap:14px; }
+  .scroll::-webkit-scrollbar { width:0; }
+  .bottom-area { flex-shrink:0; padding:9px 16px 8px; background:var(--Background); border-top:1px solid rgba(232,232,236,.8); }
+  .primary-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:50px; border:0; border-radius:14px; background:var(--Primary); color:#FFF; font-size:15px; font-weight:600; cursor:pointer; box-shadow:0 4px 14px rgba(254,53,61,.20); transition:background .18s,transform .18s,box-shadow .18s; }
+  .primary-btn:hover { background:#E5303A; box-shadow:0 6px 18px rgba(254,53,61,.26); }
+  .primary-btn:active { transform:scale(.985); }
+  .primary-btn:disabled { background:#E0E0E0; color:var(--On-Surface-Low); box-shadow:none; cursor:not-allowed; transform:none; }
+  .primary-btn svg { width:18px; height:18px; stroke:currentColor; stroke-width:2; fill:none; }
+  .secondary-btn { display:block; width:100%; min-height:42px; margin-top:8px; border:0; background:transparent; color:var(--Primary); font-size:13px; font-weight:600; cursor:pointer; }
+  .button-note { margin-top:8px; color:var(--On-Surface-Low); font-size:10px; line-height:1.4; text-align:center; }
+  .home-indicator { flex-shrink:0; width:98px; height:4px; border-radius:9px; margin:1px auto 7px; background:#BFC0C8; }
+
+  .hero { position:relative; min-height:195px; border-radius:20px; overflow:hidden; background:#8F0D16; color:#FFF; box-shadow:0 7px 20px rgba(196,21,32,.17); }
+  .hero-photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 54%; }
+  .hero-scrim { position:absolute; inset:0; background:linear-gradient(90deg,rgba(93,8,17,.88) 0%,rgba(124,12,22,.68) 47%,rgba(124,12,22,.08) 100%),linear-gradient(0deg,rgba(60,0,0,.18),transparent 55%); }
+  .hero-copy { position:relative; z-index:1; width:76%; min-height:195px; padding:19px 16px 17px; display:flex; flex-direction:column; justify-content:space-between; }
+  .eyebrow { display:inline-flex; align-items:center; gap:6px; width:max-content; padding:5px 9px; border:1px solid rgba(255,255,255,.35); border-radius:999px; background:rgba(255,255,255,.13); color:#FFF; font-size:10px; font-weight:600; }
+  .eyebrow svg { width:13px; height:13px; stroke:currentColor; stroke-width:2; fill:none; }
+  .hero h1 { max-width:235px; font-size:23px; font-weight:700; line-height:1.1; letter-spacing:-.3px; }
+  .hero p { max-width:230px; margin-top:6px; color:rgba(255,255,255,.9); font-size:12px; line-height:1.4; }
+  .trust-strip { display:flex; align-items:center; gap:7px; color:rgba(255,255,255,.9); font-size:10px; font-weight:500; }
+  .trust-strip svg { width:15px; height:15px; stroke:currentColor; stroke-width:2; fill:none; }
+  .section-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:2px 1px -5px; }
+  .section-head h2 { font-size:16px; font-weight:700; }
+  .section-head button { border:0; background:transparent; color:var(--Primary); font-size:11px; font-weight:600; cursor:pointer; }
+  .benefit-list,.card { background:#FFF; border:1px solid var(--Border); border-radius:16px; box-shadow:0 2px 8px rgba(0,0,0,.035); }
+  .benefit-list { padding:4px 14px; }
+  .benefit-row { display:flex; align-items:center; gap:11px; min-height:53px; padding:8px 0; }
+  .benefit-row + .benefit-row { border-top:1px solid #F0F0F2; }
+  .benefit-icon { display:flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; border-radius:11px; background:var(--Primary-Light); color:var(--Primary); }
+  .benefit-icon svg { width:19px; height:19px; stroke:currentColor; stroke-width:1.8; fill:none; }
+  .benefit-row strong { display:block; font-size:12px; font-weight:600; line-height:1.35; }
+  .benefit-row small { display:block; margin-top:2px; color:var(--On-Surface-Low); font-size:10px; line-height:1.35; }
+  .notice { display:flex; align-items:flex-start; gap:9px; padding:11px 12px; border:1px solid #F2D8D9; border-radius:13px; background:#FFF9F9; color:#5C4546; font-size:10px; line-height:1.45; }
+  .notice svg { width:16px; height:16px; flex-shrink:0; stroke:var(--Primary); stroke-width:1.9; fill:none; }
+  .small-link { border:0; background:none; color:var(--Primary); font-size:12px; font-weight:600; cursor:pointer; }
+
+  .progress { display:flex; align-items:center; gap:6px; padding:2px 1px 3px; }
+  .progress span { height:4px; flex:1; border-radius:5px; background:#E6E6EA; }
+  .progress span.done { background:var(--Primary); }
+  .step-caption { color:var(--On-Surface-Low); font-size:10px; }
+  .page-heading h1 { font-size:21px; font-weight:700; line-height:1.2; letter-spacing:-.2px; }
+  .page-heading p { margin-top:5px; color:var(--On-Surface-Low); font-size:12px; line-height:1.45; }
+  .choice-card { display:flex; align-items:center; gap:12px; padding:14px; background:#FFF; border:1.5px solid var(--Border); border-radius:16px; cursor:pointer; transition:border-color .16s,background .16s,box-shadow .16s; }
+  .choice-card.selected { border-color:var(--Primary); background:#FFF9F9; box-shadow:0 3px 12px rgba(254,53,61,.09); }
+  .choice-icon { width:42px; height:42px; display:grid; place-items:center; flex-shrink:0; border-radius:13px; background:var(--Primary-Light); color:var(--Primary); }
+  .choice-icon svg { width:22px; height:22px; stroke:currentColor; stroke-width:1.8; fill:none; }
+  .choice-copy { flex:1; min-width:0; }
+  .choice-copy strong { display:block; font-size:13px; font-weight:700; }
+  .choice-copy small { display:block; margin-top:3px; color:var(--On-Surface-Low); font-size:10px; line-height:1.35; }
+  .radio { width:19px; height:19px; border:1.7px solid #C8C8D0; border-radius:50%; flex-shrink:0; }
+  .choice-card.selected .radio { border:6px solid var(--Primary); }
+  .card { padding:14px; }
+  .card-title { display:flex; align-items:center; gap:9px; margin-bottom:10px; font-size:13px; font-weight:700; }
+  .card-title svg { width:18px; height:18px; stroke:var(--Primary); stroke-width:1.9; fill:none; }
+  .field { display:flex; flex-direction:column; gap:6px; margin-top:11px; }
+  .field label { font-size:11px; color:#45454D; font-weight:600; }
+  .field input,.field select,.field textarea { min-height:43px; width:100%; padding:0 11px; border:1px solid #DCDCE2; border-radius:11px; outline:none; background:#FFF; color:var(--On-Surface); font-size:12px; }
+  .field input:focus,.field select:focus,.field textarea:focus { border-color:var(--Primary); box-shadow:0 0 0 3px rgba(254,53,61,.09); }
+  .field input::placeholder,.field textarea::placeholder { color:#A1A1AA; font-weight:400; }
+  .field textarea { min-height:78px; padding:10px 11px; resize:vertical; line-height:1.45; }
+  .field-hint { margin-top:1px; color:var(--On-Surface-Low); font-size:10px; line-height:1.4; }
+  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .step-card { display:flex; align-items:flex-start; gap:11px; padding:12px; border:1px solid var(--Border); border-radius:14px; background:#FFF; }
+  .step-number { width:23px; height:23px; display:grid; place-items:center; flex-shrink:0; border-radius:8px; background:var(--Primary-Light); color:var(--Primary); font-size:11px; font-weight:700; }
+  .step-card strong { display:block; font-size:11px; font-weight:700; }
+  .step-card small { display:block; margin-top:3px; color:var(--On-Surface-Low); font-size:10px; line-height:1.4; }
+  .status-card { display:flex; align-items:flex-start; gap:10px; padding:12px; border:1px solid #CFE9D7; border-radius:14px; background:var(--Success-Light); color:#245D36; }
+  .status-card.pending { border-color:#F1E0B9; background:#FFFAEF; color:#75520D; }
+  .status-card svg { width:18px; height:18px; flex-shrink:0; stroke:currentColor; stroke-width:2; fill:none; }
+  .status-card strong { display:block; font-size:11px; }
+  .status-card small { display:block; margin-top:3px; font-size:10px; line-height:1.4; }
+  .plan-card { position:relative; padding:15px; border:1.5px solid var(--Primary); border-radius:17px; background:#FFF; box-shadow:0 4px 14px rgba(254,53,61,.08); }
+  .plan-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .plan-name { font-size:15px; font-weight:700; }
+  .plan-desc { margin-top:3px; color:var(--On-Surface-Low); font-size:10px; line-height:1.4; }
+  .plan-badge { padding:4px 8px; border-radius:999px; background:var(--Primary-Light); color:var(--Primary); font-size:9px; font-weight:700; white-space:nowrap; }
+  .plan-rows { margin-top:12px; border-top:1px solid #F0F0F2; }
+  .plan-row { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #F0F0F2; font-size:10px; }
+  .plan-row span { color:var(--On-Surface-Low); }
+  .plan-row strong { text-align:right; font-weight:600; }
+  .terms-list { display:flex; flex-direction:column; gap:9px; }
+  .term-row { display:flex; align-items:flex-start; gap:9px; font-size:10px; line-height:1.45; }
+  .term-row input { width:16px; height:16px; margin-top:1px; accent-color:var(--Primary); flex-shrink:0; }
+  .term-row strong { font-weight:600; }
+  .pending-hero { padding:17px; color:#FFF; border-radius:17px; background:linear-gradient(140deg,#A41016,#FE353D); }
+  .pending-hero .state-pill { display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:99px; background:rgba(255,255,255,.16); font-size:9px; font-weight:600; }
+  .pending-hero h2 { margin-top:12px; font-size:18px; line-height:1.2; }
+  .pending-hero p { margin-top:5px; color:rgba(255,255,255,.88); font-size:11px; line-height:1.45; }
+  .list-row { display:flex; align-items:center; gap:10px; padding:11px 0; }
+  .list-row + .list-row { border-top:1px solid #F0F0F2; }
+  .list-row svg { width:17px; height:17px; flex-shrink:0; stroke:var(--Primary); stroke-width:1.8; fill:none; }
+  .list-row div { flex:1; min-width:0; }
+  .list-row strong { display:block; font-size:11px; font-weight:600; }
+  .list-row small { display:block; margin-top:3px; color:var(--On-Surface-Low); font-size:10px; line-height:1.35; }
+  .list-row b { color:var(--On-Surface-Low); font-size:10px; font-weight:600; text-align:right; }
+  .dash-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .dash-head h1 { font-size:19px; font-weight:700; }
+  .dash-head p { margin-top:3px; color:var(--On-Surface-Low); font-size:10px; }
+  .dash-badge { padding:5px 8px; border-radius:999px; color:#75520D; background:#FFF4D9; font-size:9px; font-weight:700; white-space:nowrap; }
+  .dash-badge.active { color:var(--Success); background:var(--Success-Light); }
+  .dash-tabs { display:grid; grid-template-columns:repeat(4,1fr); padding:4px; border-radius:13px; background:#ECECEF; gap:3px; }
+  .dash-tabs button { min-height:33px; padding:0 3px; border:0; border-radius:10px; background:transparent; color:var(--On-Surface-Low); font-size:9px; font-weight:600; cursor:pointer; }
+  .dash-tabs button.selected { background:#FFF; color:var(--On-Surface); box-shadow:0 1px 5px rgba(0,0,0,.07); }
+  .mini-hero { padding:15px; border-radius:16px; background:linear-gradient(135deg,#A41016,#FE353D); color:#FFF; }
+  .mini-hero small { display:block; font-size:9px; color:rgba(255,255,255,.83); }
+  .mini-hero strong { display:block; margin-top:5px; font-size:18px; }
+  .mini-hero span { display:inline-flex; margin-top:9px; padding:4px 8px; border-radius:99px; background:rgba(255,255,255,.16); font-size:9px; }
+  .dashboard-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .metric { padding:12px; background:#FFF; border:1px solid var(--Border); border-radius:14px; }
+  .metric small { display:block; color:var(--On-Surface-Low); font-size:9px; }
+  .metric strong { display:block; margin-top:5px; font-size:12px; }
+  .metric em { display:block; margin-top:3px; color:var(--On-Surface-Low); font-size:9px; font-style:normal; }
+  .dash-action { display:flex; align-items:center; gap:11px; width:100%; padding:12px; border:1px solid var(--Border); border-radius:14px; background:#FFF; text-align:left; cursor:pointer; }
+  .dash-action + .dash-action { margin-top:8px; }
+  .dash-action .choice-icon { width:36px; height:36px; border-radius:11px; }
+  .dash-action strong { display:block; font-size:11px; }
+  .dash-action small { display:block; margin-top:3px; color:var(--On-Surface-Low); font-size:9px; line-height:1.35; }
+  .dash-action .chevron { margin-left:auto; color:var(--Primary); font-size:18px; }
+  .claim-file { display:block; width:100%; padding:10px; border:1px dashed #D1D1D8; border-radius:11px; color:var(--On-Surface-Low); font-size:10px; background:#FAFAFB; }
+  .claim-file::file-selector-button { margin-right:8px; padding:6px 8px; border:0; border-radius:8px; background:var(--Primary-Light); color:var(--Primary); font-size:10px; font-weight:600; }
+  .timeline { display:flex; flex-direction:column; gap:0; }
+  .timeline-item { display:flex; gap:10px; min-height:49px; }
+  .timeline-mark { display:flex; flex-direction:column; align-items:center; width:14px; }
+  .timeline-mark i { width:10px; height:10px; border-radius:50%; background:#D8D8DE; border:2px solid #FFF; box-shadow:0 0 0 1px #D8D8DE; }
+  .timeline-item.done .timeline-mark i { background:var(--Primary); box-shadow:0 0 0 1px var(--Primary); }
+  .timeline-mark b { width:2px; flex:1; min-height:25px; background:#E8E8EC; }
+  .timeline-copy strong { display:block; font-size:10px; }
+  .timeline-copy small { display:block; margin-top:2px; color:var(--On-Surface-Low); font-size:9px; }
+  .reward-card { display:flex; gap:11px; padding:12px; background:#FFF; border:1px solid var(--Border); border-radius:14px; }
+  .reward-icon { display:grid; place-items:center; width:35px; height:35px; flex-shrink:0; border-radius:11px; background:#FFF4DB; color:#A56D00; font-size:17px; }
+  .reward-card strong { display:block; font-size:11px; }
+  .reward-card small { display:block; margin-top:3px; color:var(--On-Surface-Low); font-size:9.5px; line-height:1.4; }
+  .faq-item { padding:12px 0; border-bottom:1px solid #EFEFF2; }
+  .faq-item:first-child { padding-top:0; }
+  .faq-item:last-child { border-bottom:0; padding-bottom:0; }
+  .faq-item summary { cursor:pointer; list-style:none; font-size:11px; font-weight:600; }
+  .faq-item summary::-webkit-details-marker { display:none; }
+  .faq-item p { margin-top:7px; color:var(--On-Surface-Low); font-size:10px; line-height:1.5; }
+  .toast { position:absolute; z-index:10; left:50%; bottom:91px; max-width:calc(100% - 36px); padding:10px 14px; border-radius:11px; background:#29292E; color:#FFF; font-size:11px; line-height:1.4; text-align:center; transform:translate(-50%,12px); opacity:0; pointer-events:none; transition:opacity .2s,transform .2s; }
+  .toast.show { opacity:1; transform:translate(-50%,0); }
+  .bottom-nav { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; padding:6px 8px 2px; }
+  .bottom-nav button { display:flex; flex-direction:column; align-items:center; gap:3px; min-height:42px; border:0; background:transparent; color:var(--On-Surface-Low); font-size:8px; font-weight:600; cursor:pointer; }
+  .bottom-nav button svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.8; fill:none; }
+  .bottom-nav button.selected { color:var(--Primary); }
+  @media (max-width:480px) {
+    .status-bar { height:44px !important; min-height:44px !important; padding:14px 24px 8px !important; }
+    .status-bar > .time { display:block !important; }
+    .status-bar > .status-icons { display:flex !important; }
+    .scroll { padding-bottom:14px; }
+  }
+</style>
+<link rel="stylesheet" href="styles/device.css">
+</head>
+<body>
+<div class="phone-frame">
+  <div class="app-content">
+    <div class="status-bar">
+      <span class="time">10:00</span>
+      <div class="status-icons">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l-2-2C16.93 2.93 7.08 2.93 1 9z" fill="#1C1C21"/><path d="M5 13l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z" fill="#1C1C21"/><path d="M9 17l2 2c1.1-1.1 2.9-1.1 4 0l2-2c-2.21-2.21-5.79-2.21-8 0z" fill="#1C1C21"/></svg>
+        <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="4" height="12" rx="1" fill="#1C1C21"/><rect x="8" y="4" width="4" height="14" rx="1" fill="#1C1C21"/><rect x="14" y="2" width="4" height="16" rx="1" fill="#1C1C21"/><rect x="20" y="0" width="4" height="18" rx="1" fill="#1C1C21" opacity=".3"/></svg>
+        <svg viewBox="0 0 28 14" fill="none"><rect x="0" y="1" width="22" height="12" rx="2.5" stroke="#1C1C21" stroke-width="1.5"/><rect x="2" y="3" width="16" height="8" rx="1" fill="#1C1C21"/><rect x="24" y="4" width="2" height="6" rx="1" fill="#1C1C21"/></svg>
+      </div>
+    </div>
+    <div class="header-nav">
+      <button class="back-btn" id="backButton" onclick="goBack()" aria-label="Back"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <span class="header-title" id="headerTitle">Income Protection</span>
+      <div style="width:36px"></div>
+    </div>
+    <main class="scroll" id="screen" aria-live="polite"></main>
+    <div id="bottomArea" class="bottom-area"></div>
+    <div class="home-indicator"></div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const state = {
+    screen:'home', route:'', tab:'cover', name:'', phone:'', occupation:'', memberCode:'', memberStatus:'not-applicable',
+    identityType:'Fayda ID', identityNumber:'', birthDate:'', eligibleChecked:false,
+    planSelected:false, acceptedDisclosure:false, acceptedDataUse:false, previewActive:false,
+    claimType:'', claimDate:'', claimDetails:'', claimFile:'', claimRef:'', recurring:false
+  };
+  const occupations = [
+    'Transport and delivery', 'Trade and small business', 'Agriculture', 'Skilled work',
+    'Manual work and labor', 'Community and personal services', 'Salaried employment', 'Other'
+  ];
+  const icon = (name) => ({
+    shield:'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>',
+    heart:'<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>',
+    wallet:'<svg viewBox="0 0 24 24"><path d="M4 6.5h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h13"/><path d="M17 13h4M17 11h4"/><circle cx="17" cy="15" r=".7"/></svg>',
+    file:'<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>',
+    users:'<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>',
+    check:'<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>',
+    info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v5M12 8h.01"/></svg>',
+    calendar:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+    bell:'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>',
+    ticket:'<svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>',
+    arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+  }[name] || '');
+  const esc = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let toastTimer;
+  function showToast(message) {
+    $('toast').textContent = message;
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+  }
+  function setScreen(screen) { state.screen = screen; render(); $('screen').scrollTop = 0; }
+  function setTab(tab) { state.tab = tab; state.screen = 'dashboard'; render(); $('screen').scrollTop = 0; }
+  function goBack() {
+    const back = { choose:'home', profile:'choose', identity:'profile', offer:'identity', consent:'offer', submitted:'consent', payment:'dashboard', claim:'dashboard', claimSent:'claim', dashboard:'home' };
+    if (state.screen === 'dashboard' && state.previewActive) { state.previewActive = false; }
+    setScreen(back[state.screen] || 'home');
+  }
+  function footer(label, action, enabled=true, note='') {
+    $('bottomArea').innerHTML = '<button class="primary-btn" ' + (enabled ? '' : 'disabled') + ' onclick="' + action + '">' + esc(label) + icon('arrow') + '</button>' +
+      (note ? '<div class="button-note">' + note + '</div>' : '');
+  }
+  function progress(active, total=4) {
+    return '<div class="progress">' + Array.from({length:total},(_,i)=>'<span class="' + (i<active ? 'done' : '') + '"></span>').join('') + '</div><div class="step-caption">Step ' + active + ' of ' + total + '</div>';
+  }
+  function homeScreen() {
+    return '<section class="hero"><img class="hero-photo" src="assets/income-protection-cover.jpg" alt="Family protected by a shield"><div class="hero-scrim"></div><div class="hero-copy">' +
+      '<span class="eyebrow">' + icon('shield') + ' Income protection</span><div><h1>Protect the income you depend on</h1><p>Explore support designed for the moments illness or injury keeps you from work.</p></div>' +
+      '<div class="trust-strip">' + icon('check') + ' From M-PESA, with an approved insurer</div></div></section>' +
+      '<div class="section-head"><h2>Protection that fits your life</h2></div>' +
+      '<div class="benefit-list">' +
+        '<div class="benefit-row"><span class="benefit-icon">' + icon('heart') + '</span><div><strong>Made for different kinds of work</strong><small>Drivers, traders, farmers, skilled and salaried workers.</small></div></div>' +
+        '<div class="benefit-row"><span class="benefit-icon">' + icon('wallet') + '</span><div><strong>Manage contributions with M-PESA</strong><small>View payment status and reminders in one place.</small></div></div>' +
+        '<div class="benefit-row"><span class="benefit-icon">' + icon('file') + '</span><div><strong>Track cover and claims</strong><small>Follow claim progress and see when more information is needed.</small></div></div>' +
+      '</div>' +
+      '<div class="notice">' + icon('info') + '<span>Eligibility, benefits, exclusions, waiting periods and premiums are confirmed by the insurer before you enroll.</span></div>';
+  }
+  function chooseScreen() {
+    return progress(1) + '<div class="page-heading"><h1>How would you like to join?</h1><p>Register on your own or continue with an approved partner group.</p></div>' +
+      '<div class="choice-card ' + (state.route==='individual'?'selected':'') + '" onclick="selectRoute(\'individual\')"><span class="choice-icon">' + icon('user') + '</span><span class="choice-copy"><strong>Join as an individual</strong><small>Register yourself and check eligibility.</small></span><span class="radio"></span></div>' +
+      '<div class="choice-card ' + (state.route==='partner'?'selected':'') + '" onclick="selectRoute(\'partner\')"><span class="choice-icon">' + icon('users') + '</span><span class="choice-copy"><strong>Join through a partner</strong><small>Use an invitation or member code from your association or employer.</small></span><span class="radio"></span></div>' +
+      '<div class="notice">' + icon('info') + '<span>You can still register individually if you are not part of a partner group.</span></div>';
+  }
+  function selectRoute(route) { state.route=route; render(); }
+  function profileScreen() {
+    return progress(2) + '<div class="page-heading"><h1>Your details</h1><p>Tell us how to identify your application and tailor it to your work.</p></div>' +
+      (state.route==='partner' ? '<div class="card"><div class="card-title">' + icon('users') + 'Partner invitation</div><div class="field"><label for="memberCode">Association or member code</label><input id="memberCode" value="' + esc(state.memberCode) + '" placeholder="Enter the code you received"><small class="field-hint">Membership stays pending until your association or employer confirms it.</small></div></div>' : '') +
+      '<div class="card"><div class="card-title">' + icon('user') + 'Personal details</div>' +
+        '<div class="field"><label for="fullName">Full name</label><input id="fullName" autocomplete="name" value="' + esc(state.name) + '" placeholder="As shown on your ID"></div>' +
+        '<div class="field"><label for="mobile">M-PESA mobile number</label><input id="mobile" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(state.phone) + '" placeholder="09•• ••• •••"></div>' +
+        '<div class="field"><label for="occupation">Main occupation</label><select id="occupation"><option value="">Select your work type</option>' + occupations.map(x=>'<option ' + (state.occupation===x?'selected':'') + '>' + esc(x) + '</option>').join('') + '</select><small class="field-hint">This helps the insurer assess the right eligibility rules.</small></div>' +
+      '</div>';
+  }
+  function identityScreen() {
+    return progress(3) + '<div class="page-heading"><h1>Verify your identity</h1><p>We will use an approved identity check and insurer eligibility rules.</p></div>' +
+      '<div class="card"><div class="card-title">' + icon('shield') + 'Identity details</div>' +
+        '<div class="field"><label for="identityType">Identity document</label><select id="identityType" onchange="state.identityType=this.value"><option ' + (state.identityType==='Fayda ID'?'selected':'') + '>Fayda ID</option><option ' + (state.identityType==='Other approved ID'?'selected':'') + '>Other approved ID</option></select></div>' +
+        '<div class="field"><label for="identityNumber">' + esc(state.identityType) + ' number</label><input id="identityNumber" value="' + esc(state.identityNumber) + '" placeholder="Enter your ID number" autocomplete="off"></div>' +
+        '<div class="field"><label for="birthDate">Date of birth</label><input id="birthDate" type="date" value="' + esc(state.birthDate) + '"></div>' +
+      '</div>' +
+      (state.route==='partner' && state.memberStatus==='pending' ? '<div class="status-card pending">' + icon('info') + '<div><strong>Partner membership pending</strong><small>Your code is captured for review. This prototype cannot verify it with a live association or employer.</small></div></div>' : '') +
+      (state.eligibleChecked ? '<div class="status-card pending">' + icon('info') + '<div><strong>Ready for insurer review</strong><small>Your details are collected. Final identity and eligibility confirmation comes from the approved provider.</small></div></div>' : '<div class="notice">' + icon('info') + '<span>Your details are not submitted to a live identity or insurer service in this prototype.</span></div>');
+  }
+  function offerScreen() {
+    return progress(4) + '<div class="page-heading"><h1>Review your cover</h1><p>Choose the income protection offer returned by the insurer.</p></div>' +
+      '<div class="plan-card" onclick="state.planSelected=!state.planSelected;render()" style="outline:' + (state.planSelected?'2px solid rgba(254,53,61,.16)':'none') + '">' +
+        '<div class="plan-top"><div><div class="plan-name">Income Protection</div><div class="plan-desc">Cover for eligible periods when illness or injury prevents you from working.</div></div><span class="plan-badge">' + (state.planSelected?'Selected':'Available') + '</span></div>' +
+        '<div class="plan-rows"><div class="plan-row"><span>Premium / contribution</span><strong>Confirmed by insurer</strong></div><div class="plan-row"><span>Benefit limits</span><strong>Confirmed by insurer</strong></div><div class="plan-row"><span>Exclusions &amp; waiting period</span><strong>See policy terms</strong></div><div class="plan-row"><span>Claims process</span><strong>Shown before consent</strong></div></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-title">' + icon('check') + 'What you can review before enrolling</div><div class="list-row">' + icon('file') + '<div><strong>Who provides your cover</strong><small>Insurer identity and contact details</small></div></div><div class="list-row">' + icon('wallet') + '<div><strong>What you pay and when</strong><small>Contribution amount, frequency and renewal rules</small></div></div><div class="list-row">' + icon('heart') + '<div><strong>What the policy covers</strong><small>Benefit limits, exclusions, waiting period and claim evidence</small></div></div></div>' +
+      '<div class="notice">' + icon('info') + '<span>The PRD does not define policy prices or benefit amounts. This prototype leaves those fields for an insurer quote.</span></div>';
+  }
+  function consentScreen() {
+    return '<div class="page-heading"><h1>Consent and disclosures</h1><p>Review the provider information and permissions before requesting enrollment.</p></div>' +
+      '<div class="card"><div class="card-title">' + icon('file') + 'Policy information</div><div class="plan-row"><span>Insurer</span><strong>Provided with final offer</strong></div><div class="plan-row"><span>Premium and payment schedule</span><strong>Provided with final offer</strong></div><div class="plan-row"><span>Benefits, exclusions and waiting period</span><strong>Policy documents</strong></div><div class="plan-row"><span>Claim steps and required evidence</span><strong>Policy documents</strong></div></div>' +
+      '<div class="card terms-list"><label class="term-row"><input type="checkbox" ' + (state.acceptedDisclosure?'checked':'') + ' onchange="state.acceptedDisclosure=this.checked;render()"><span>I have reviewed the offer and understand that cover begins only after insurer confirmation and required payment.</span></label><label class="term-row"><input type="checkbox" ' + (state.acceptedDataUse?'checked':'') + ' onchange="state.acceptedDataUse=this.checked;render()"><span>I agree to share the necessary registration and eligibility details with the insurer and approved partner for this request.</span></label></div>' +
+      '<div class="notice">' + icon('info') + '<span>Final terms must be shown by the insurer before an enrollment can be completed.</span></div>';
+  }
+  function submittedScreen() {
+    return '<div class="status-card pending">' + icon('info') + '<div><strong>Enrollment request prepared</strong><small>Your request is awaiting approved identity, eligibility, policy terms and insurer response. No cover or payment is active in this prototype.</small></div></div>' +
+      '<div class="page-heading"><h1>We’ll keep you updated</h1><p>Once the insurer confirms your offer, you can review the premium, pay from M-PESA and track your cover here.</p></div>' +
+      '<div class="card"><div class="card-title">' + icon('bell') + 'Next steps</div><div class="list-row">' + icon('check') + '<div><strong>Application received</strong><small>Details captured for review.</small></div></div><div class="list-row">' + icon('users') + '<div><strong>Eligibility review</strong><small>Waiting for the approved provider response.</small></div></div><div class="list-row">' + icon('file') + '<div><strong>Review policy and premium</strong><small>You will see the terms before choosing to enroll.</small></div></div></div>';
+  }
+  function dashboardScreen() {
+    if (state.tab==='claims') return claimsTab();
+    if (state.tab==='rewards') return rewardsTab();
+    if (state.tab==='help') return helpTab();
+    return coverTab();
+  }
+  function dashboardHeader() {
+    return '<div class="dash-head"><div><h1>My protection</h1><p>' + (state.previewActive?'Illustrative member dashboard':'Your Income Protection application') + '</p></div><span class="dash-badge ' + (state.previewActive?'active':'') + '">' + (state.previewActive?'Active preview':'Under review') + '</span></div>' +
+      '<div class="dash-tabs"><button class="' + (state.tab==='cover'?'selected':'') + '" onclick="setTab(\'cover\')">Cover</button><button class="' + (state.tab==='claims'?'selected':'') + '" onclick="setTab(\'claims\')">Claims</button><button class="' + (state.tab==='rewards'?'selected':'') + '" onclick="setTab(\'rewards\')">Rewards</button><button class="' + (state.tab==='help'?'selected':'') + '" onclick="setTab(\'help\')">Help</button></div>';
+  }
+  function coverTab() {
+    return dashboardHeader() + (state.previewActive ?
+      '<div class="mini-hero"><small>Income Protection</small><strong>Cover preview</strong><span>Demo view · not a live policy</span></div><div class="dashboard-grid"><div class="metric"><small>Policy reference</small><strong>IP-DEMO-2048</strong><em>Illustrative only</em></div><div class="metric"><small>Next contribution</small><strong>Set by insurer</strong><em>Payment schedule</em></div></div>' :
+      '<div class="pending-hero"><span class="state-pill">' + icon('info') + ' Application under review</span><h2>Your cover is not active yet</h2><p>We’ll show policy details, payment status and next due date after the insurer confirms your offer.</p></div>') +
+      '<div class="card"><div class="card-title">' + icon('wallet') + 'Payments and reminders</div><div class="list-row">' + icon('calendar') + '<div><strong>Premium and due date</strong><small>' + (state.previewActive?'Provided by insurer before your first payment':'Available after insurer confirmation') + '</small></div></div><div class="list-row">' + icon('bell') + '<div><strong>Payment reminders</strong><small>Upcoming and successful payments will appear here.</small></div></div><div class="list-row">' + icon('file') + '<div><strong>Payment history</strong><small>View contributions and policy references.</small></div></div></div>' +
+      '<button class="dash-action" onclick="openPaymentPreview()"><span class="choice-icon">' + icon('wallet') + '</span><span><strong>View payment setup</strong><small>Review M-PESA payment and recurring contribution options.</small></span><span class="chevron">›</span></button>' +
+      (!state.previewActive?'<button class="small-link" onclick="state.previewActive=true;state.tab=\'cover\';render()">Preview an active member view</button>':'');
+  }
+  function openPaymentPreview() { setScreen('payment'); }
+  function claimsTab() {
+    return dashboardHeader() + (state.previewActive ?
+      (state.claimRef ? '<div class="card"><div class="card-title">' + icon('file') + 'Latest claim</div><div class="list-row">' + icon('check') + '<div><strong>' + esc(state.claimRef) + '</strong><small>Received · Insurer review pending</small></div><button class="small-link" onclick="setScreen(\'claimSent\')">Track</button></div></div>' : '<div class="card"><div class="card-title">' + icon('heart') + 'Need to make a claim?</div><p style="color:var(--On-Surface-Low);font-size:10px;line-height:1.45">Start a claim for an eligible event. The insurer will confirm required evidence and share status updates here.</p><button class="primary-btn" style="margin-top:12px" onclick="setScreen(\'claim\')">Start a claim' + icon('arrow') + '</button></div>') :
+      '<div class="card"><div class="card-title">' + icon('heart') + 'Claims</div><p style="color:var(--On-Surface-Low);font-size:10px;line-height:1.5">Claim initiation becomes available when an insurer confirms active cover. Claim references, document requests and decisions will appear here.</p><button class="primary-btn" style="margin-top:12px" disabled>Start a claim</button></div>') +
+      '<div class="card"><div class="card-title">' + icon('file') + 'Claim tracking</div><div class="timeline"><div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Submitted</strong><small>Your claim reference and received time.</small></div></div><div class="timeline-item"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Insurer review</strong><small>See requests for additional information.</small></div></div><div class="timeline-item"><div class="timeline-mark"><i></i></div><div class="timeline-copy"><strong>Decision and payout</strong><small>Approved benefits are paid to the verified destination.</small></div></div></div></div>';
+  }
+  function rewardsTab() {
+    return dashboardHeader() + '<div class="page-heading"><h1>Rewards and offers</h1><p>Benefits depend on eligibility, active cover and completed milestones.</p></div>' +
+      '<div class="reward-card"><span class="reward-icon">✦</span><div><strong>Welcome benefit</strong><small>A data or voice reward may be available after successful activation.</small></div></div>' +
+      '<div class="reward-card"><span class="reward-icon">↗</span><div><strong>Consistency milestone</strong><small>Eligible active contributions may unlock a reward after the defined period.</small></div></div>' +
+      '<div class="reward-card"><span class="reward-icon">⌖</span><div><strong>Offers for your work</strong><small>Partner offers can be tailored to your occupation, such as vehicle service or business supplies.</small></div></div>' +
+      '<div class="reward-card"><span class="reward-icon">＋</span><div><strong>Referral recognition</strong><small>A reward may be issued when a referred member completes valid enrollment.</small></div></div>' +
+      '<div class="notice">' + icon('info') + '<span>Reward amounts, availability and expiry are subject to program rules and partner confirmation.</span></div>';
+  }
+  function helpTab() {
+    return dashboardHeader() + '<div class="page-heading"><h1>Help and support</h1><p>Understand your cover and get help with your application or claim.</p></div>' +
+      '<div class="card"><details class="faq-item"><summary>When does my cover start?</summary><p>Cover starts only after the insurer confirms your enrollment and required payment. Check your policy status here.</p></details><details class="faq-item"><summary>Where can I see the premium?</summary><p>The insurer’s confirmed premium and payment schedule are shown before you consent to enroll.</p></details><details class="faq-item"><summary>How do I track a claim?</summary><p>Open Claims to see the reference, review status, requests for information and decision shared by the insurer.</p></details><details class="faq-item"><summary>Can I join without an association?</summary><p>Yes. Individual registration is available subject to the same approved KYC and eligibility checks.</p></details></div>' +
+      '<button class="dash-action" onclick="showToast(\'Customer care details will be configured for the pilot.\')"><span class="choice-icon">' + icon('users') + '</span><span><strong>Contact customer care</strong><small>Get help or raise a complaint.</small></span><span class="chevron">›</span></button>';
+  }
+  function paymentScreen() {
+    return '<div class="page-heading"><h1>Premium payment</h1><p>Pay your confirmed contribution from your M-PESA wallet.</p></div>' +
+      '<div class="card"><div class="card-title">' + icon('wallet') + 'M-PESA payment</div><div class="list-row"><div><strong>Amount due</strong><small>Waiting for insurer quote</small></div><b>Not set</b></div><div class="list-row"><div><strong>Payment frequency</strong><small>Confirmed in your offer</small></div><b>Not set</b></div><div class="list-row"><div><strong>Wallet</strong><small>Your verified M-PESA number</small></div><b>On file</b></div></div>' +
+      '<div class="card"><div class="card-title">' + icon('calendar') + 'Contribution preference</div><label class="term-row"><input type="checkbox" ' + (state.recurring?'checked':'') + ' onchange="state.recurring=this.checked;render()"><span>Ask for automatic recurring payment when the insurer supports it. You can review and change the schedule before authorizing.</span></label></div>' +
+      '<div class="notice">' + icon('info') + '<span>No payment can be collected until the insurer provides the approved premium, schedule and policy reference.</span></div>';
+  }
+  function claimScreen() {
+    return '<div class="page-heading"><h1>Start a claim</h1><p>Share the event details so the insurer can review your request.</p></div>' +
+      '<div class="notice">' + icon('info') + '<span>Required documents and eligibility depend on your policy. The insurer will confirm them before you submit.</span></div>' +
+      '<div class="card"><div class="field"><label for="claimType">What happened?</label><select id="claimType"><option value="">Select an event</option><option>Illness</option><option>Accident</option><option>Other covered event</option></select></div><div class="field"><label for="claimDate">When did it happen?</label><input id="claimDate" type="date"></div><div class="field"><label for="claimDetails">Tell us a little more</label><textarea id="claimDetails" placeholder="Describe how this affected your ability to work"></textarea></div><div class="field"><label for="claimFile">Supporting document (optional)</label><input class="claim-file" id="claimFile" type="file" accept="image/*,.pdf" onchange="state.claimFile=this.files&&this.files[0]?this.files[0].name:''"><small class="field-hint">Files stay on this device in this UI prototype.</small></div></div>';
+  }
+  function claimSentScreen() {
+    return '<div class="status-card pending">' + icon('info') + '<div><strong>Claim received</strong><small>It has not been sent to an insurer in this local prototype. Insurer review is pending in the design.</small></div></div>' +
+      '<div class="card"><div class="card-title">' + icon('file') + 'Claim reference</div><div style="font-size:17px;font-weight:700;letter-spacing:.4px">' + esc(state.claimRef) + '</div><div class="timeline" style="margin-top:15px"><div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Submitted</strong><small>Reference created in the prototype.</small></div></div><div class="timeline-item"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Insurer review</strong><small>Status will update when the insurer responds.</small></div></div><div class="timeline-item"><div class="timeline-mark"><i></i></div><div class="timeline-copy"><strong>Decision</strong><small>Any approved benefit will be paid to the verified destination.</small></div></div></div></div>';
+  }
+  function render() {
+    const titles = {home:'Income Protection',choose:'Join Income Protection',profile:'Your details',identity:'Identity and eligibility',offer:'Review your cover',consent:'Consent',submitted:'Request status',dashboard:'My protection',payment:'Premium payment',claim:'Start a claim',claimSent:'Claim tracking'};
+    $('headerTitle').textContent = titles[state.screen] || 'Income Protection';
+    const isDashboard = state.screen==='dashboard';
+    $('screen').innerHTML = ({
+      home:homeScreen, choose:chooseScreen, profile:profileScreen, identity:identityScreen,
+      offer:offerScreen, consent:consentScreen, submitted:submittedScreen,
+      dashboard:dashboardScreen, payment:paymentScreen, claim:claimScreen, claimSent:claimSentScreen
+    }[state.screen] || homeScreen)();
+    if (isDashboard) {
+      $('bottomArea').innerHTML = '<div class="bottom-nav"><button class="' + (state.tab==='cover'?'selected':'') + '" onclick="setTab(\'cover\')">' + icon('shield') + 'Cover</button><button class="' + (state.tab==='claims'?'selected':'') + '" onclick="setTab(\'claims\')">' + icon('file') + 'Claims</button><button class="' + (state.tab==='rewards'?'selected':'') + '" onclick="setTab(\'rewards\')">' + icon('ticket') + 'Rewards</button><button class="' + (state.tab==='help'?'selected':'') + '" onclick="setTab(\'help\')">' + icon('info') + 'Help</button></div>';
+      return;
+    }
+    const footers = {
+      home:['Explore cover','setScreen(\'choose\')',true,'No payment is collected at this step.'],
+      choose:['Continue','continueRoute()',!!state.route,''],
+      profile:['Continue','continueProfile()',true,''],
+      identity:[state.eligibleChecked?'View cover options':'Check eligibility','continueIdentity()',true,'Eligibility checks are simulated in this prototype.'],
+      offer:['Review consent','continueOffer()',state.planSelected,''],
+      consent:['Send enrollment request','submitEnrollment()',state.acceptedDisclosure&&state.acceptedDataUse,''],
+      submitted:['View my protection','openDashboard()',true,''],
+      payment:['Payment awaiting quote','showToast(\'Payment will be available after the insurer confirms your quote.\')',false,'Premium and schedule are not defined in the PRD.'],
+      claim:['Submit claim','submitClaim()',true,''],
+      claimSent:['Back to my protection','openDashboard()',true,'']
+    };
+    const f=footers[state.screen]||footers.home;
+    footer(f[0],f[1],f[2],f[3]);
+  }
+  function continueRoute() { if (!state.route) return; setScreen('profile'); }
+  function continueProfile() {
+    state.name=$('fullName').value.trim(); state.phone=$('mobile').value.trim(); state.occupation=$('occupation').value;
+    if (state.route==='partner') {
+      state.memberCode=$('memberCode').value.trim();
+      state.memberStatus='pending';
+    }
+    if (!state.name || !state.phone || !state.occupation || (state.route==='partner' && !state.memberCode)) { showToast('Complete the required fields to continue.'); return; }
+    setScreen('identity');
+  }
+  function continueIdentity() {
+    if (state.eligibleChecked) { setScreen('offer'); return; }
+    state.identityNumber=$('identityNumber').value.trim(); state.birthDate=$('birthDate').value;
+    state.identityType=$('identityType').value;
+    if (state.identityNumber.length<5 || !state.birthDate) { showToast('Enter your identity number and date of birth.'); return; }
+    state.eligibleChecked=true; render();
+  }
+  function continueOffer() { if (!state.planSelected) return; setScreen('consent'); }
+  function submitEnrollment() { if (!state.acceptedDisclosure || !state.acceptedDataUse) return; setScreen('submitted'); }
+  function openDashboard() { state.screen='dashboard';state.tab='cover';render();$('screen').scrollTop=0; }
+  function submitClaim() {
+    state.claimType=$('claimType').value;state.claimDate=$('claimDate').value;state.claimDetails=$('claimDetails').value.trim();
+    if (!state.claimType || !state.claimDate || !state.claimDetails) { showToast('Add the event, date and a short description.'); return; }
+    state.claimRef='IP-CLM-' + String(Math.floor(100000+Math.random()*899999));
+    setScreen('claimSent');
+  }
+  document.addEventListener('input', e => {
+    if (e.target.id==='identityNumber') state.identityNumber=e.target.value;
+    if (e.target.id==='birthDate') state.birthDate=e.target.value;
+  });
+  render();
+</script>
+<script src="figma-export.js"></script>
+<script src="test-scenarios-data.js"></script>
+<script src="test-scenarios.js"></script>
+</body>
+</html>
