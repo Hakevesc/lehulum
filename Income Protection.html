@@ -373,13 +373,14 @@
   const $ = id => document.getElementById(id);
   const flowParam = new URLSearchParams(location.search).get('flow');
   const isPartnerFlow = flowParam === 'partner';
+  const isApprovedFlow = flowParam === 'approved';
 
   const state = {
-    flow: isPartnerFlow ? 'partner' : 'individual',
-    screen: 'home',
+    flow: isApprovedFlow ? 'approved' : (isPartnerFlow ? 'partner' : 'individual'),
+    screen: isApprovedFlow ? 'dashboard' : 'home',
     route: isPartnerFlow ? 'partner' : 'individual',
     tab: 'cover',
-    name: '',
+    name: isApprovedFlow ? 'Selam' : '',
     phone: '',
     occupation: '',
     occupationOpen: false,
@@ -390,13 +391,14 @@
     eligibleChecked: false,
     planSelected: true,
     acceptedConsent: false,
-    previewActive: false,
+    previewActive: isApprovedFlow,
+    approved: isApprovedFlow,
     claimType: '',
     claimDate: '',
     claimDetails: '',
     claimFile: '',
     claimRef: '',
-    recurring: false
+    recurring: isApprovedFlow
   };
 
   const occupations = [
@@ -527,12 +529,11 @@
     return (isPartner ? '' : stepBar(3, 3, 'Step 3 of 3')) +
       '<div class="page-heading"><h1>' + (isPartner ? 'Review &amp; consent' : 'Choose your cover') + '</h1><p>Confirm your cover details to continue.</p></div>' +
       '<div class="policy-hero-card">' +
-        '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>Approved Insurer · M-PESA</small></div></div><span class="ph-pill">' + (isPartner ? 'Partner Plan' : 'Standard') + '</span></div>' +
-        '<div class="ph-mid"><div><small>Premium &amp; Cover</small><strong>Insurer confirms</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'policyDetails\')">Policy terms ›</button></div>' +
-        '<div class="ph-meta"><span>Illness &amp; Injury cover</span><span>M-PESA wallet billing</span></div>' +
+        '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>Illness &amp; injury cover</small></div></div><span class="ph-pill">' + (isPartner ? 'Partner' : 'Standard') + '</span></div>' +
+        '<div class="ph-mid"><div><small>M-PESA Insurer</small><strong>Cover summary</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'policyDetails\')">Policy terms ›</button></div>' +
       '</div>' +
       '<label class="plan-card ' + (state.planSelected ? 'selected' : '') + '"><input class="plan-radio" type="radio" name="coverPlan" aria-label="Select Income Protection" ' + (state.planSelected ? 'checked' : '') + ' onchange="state.planSelected=this.checked;render()">' +
-        '<div class="plan-top"><span class="plan-icon">' + icon('file') + '</span><div><div class="plan-name">Coverage summary</div><div class="plan-desc">Support if illness or injury stops work.</div></div></div>' +
+        '<div class="plan-top"><span class="plan-icon">' + icon('file') + '</span><div><div class="plan-name">Terms &amp; billing</div><div class="plan-desc">Confirmed before enrollment.</div></div></div>' +
         '<div class="plan-details">' +
           '<div class="plan-row"><span>Premium</span><strong>Insurer confirms</strong></div>' +
           '<div class="plan-row"><span>Benefits</span><strong>Policy terms</strong></div>' +
@@ -542,13 +543,20 @@
   }
 
   function policyDetailsScreen() {
-    return '<div class="page-heading"><h1>Policy details</h1><p>Review the cover information before sending your request.</p></div>' +
+    return '<div class="page-heading"><h1>Policy details</h1><p>' + (state.approved ? 'Your active Income Protection policy.' : 'Review the cover information before sending your request.') + '</p></div>' +
       '<div class="card"><div class="card-title">' + icon('shield') + 'Income Protection</div>' +
-        '<div class="plan-row"><span>Premium</span><strong>Insurer confirms</strong></div>' +
-        '<div class="plan-row"><span>Benefits and exclusions</span><strong>Policy terms</strong></div>' +
-        '<div class="plan-row"><span>Waiting period</span><strong>Policy terms</strong></div>' +
+        (state.approved
+          ? '<div class="plan-row"><span>Policy number</span><strong>IP-2026-8410</strong></div>' +
+            '<div class="plan-row"><span>Status</span><strong style="color:var(--Success)">Approved · Active</strong></div>' +
+            '<div class="plan-row"><span>Premium</span><strong>150.00 ETB / month</strong></div>' +
+            '<div class="plan-row"><span>Waiting period</span><strong>14 days</strong></div>'
+          : '<div class="plan-row"><span>Premium</span><strong>Insurer confirms</strong></div>' +
+            '<div class="plan-row"><span>Benefits and exclusions</span><strong>Policy terms</strong></div>' +
+            '<div class="plan-row"><span>Waiting period</span><strong>Policy terms</strong></div>') +
       '</div>' +
-      '<div class="notice">' + icon('info') + '<span>The insurer will provide the final price and policy terms before enrollment. Cover starts after approval and payment.</span></div>';
+      (state.approved
+        ? '<div class="status-card">' + icon('check') + '<div><strong>Cover active</strong><small>Contributions are paid automatically from your M-PESA wallet.</small></div></div>'
+        : '<div class="notice">' + icon('info') + '<span>The insurer will provide the final price and policy terms before enrollment. Cover starts after approval and payment.</span></div>');
   }
 
   function demoIntroScreen() {
@@ -582,18 +590,21 @@
   function dashGreeting() {
     const displayName = state.name ? state.name.split(' ')[0] : (state.flow === 'partner' ? 'Partner Member' : 'Selam');
     const initials = displayName.slice(0, 2).toUpperCase();
+    const badgeText = state.approved ? 'Approved' : (state.previewActive ? 'Demo cover' : 'Under review');
     return '<div class="dash-greet">' +
       '<div class="dash-user"><div class="dash-avatar">' + esc(initials) + '</div><div><small>Hello,</small><strong>' + esc(displayName) + '</strong></div></div>' +
-      '<span class="dash-badge ' + (state.previewActive ? 'active' : '') + '">' + (state.previewActive ? 'Demo cover' : 'Under review') + '</span>' +
+      '<span class="dash-badge ' + (state.previewActive ? 'active' : '') + '">' + badgeText + '</span>' +
     '</div>';
   }
 
   function coverTab() {
+    const isLive = state.approved || state.previewActive;
+    const policySub = state.approved ? 'Policy IP-2026-8410' : (state.previewActive ? 'Policy IP-DEMO-2048' : 'Application under review');
+    const pillText = state.approved ? 'Active' : (state.previewActive ? 'Active Demo' : 'Pending');
     return dashGreeting() +
       '<div class="policy-hero-card">' +
-        '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>' + (state.previewActive ? 'Policy IP-DEMO-2048' : 'Application under review') + '</small></div></div><span class="ph-pill">' + (state.previewActive ? 'Active Demo' : 'Pending') + '</span></div>' +
-        '<div class="ph-mid"><div><small>Coverage status</small><strong>' + (state.previewActive ? 'Protected' : 'Awaiting approval') + '</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'policyDetails\')">View Policy ›</button></div>' +
-        '<div class="ph-meta"><span>Next contribution: ' + (state.previewActive ? 'Set by insurer' : 'Pending') + '</span><span>M-PESA Wallet</span></div>' +
+        '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>' + policySub + '</small></div></div><span class="ph-pill">' + pillText + '</span></div>' +
+        '<div class="ph-mid"><div><small>Coverage status</small><strong>' + (isLive ? 'Protected' : 'Awaiting approval') + '</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'policyDetails\')">View Policy ›</button></div>' +
       '</div>' +
       '<div class="quick-grid">' +
         '<button type="button" class="q-tile" onclick="setTab(\'claims\')"><i>' + icon('file') + '</i><span>Claims</span></button>' +
@@ -603,8 +614,8 @@
       '</div>' +
       '<div class="sec-row"><b>Payments &amp; Activity</b><button type="button" onclick="setScreen(\'payment\')">Setup</button></div>' +
       '<div class="card">' +
-        '<div class="list-row">' + icon('calendar') + '<div><strong>Premium and due date</strong><small>' + (state.previewActive ? 'Set by insurer' : 'Pending approval') + '</small></div></div>' +
-        '<div class="list-row">' + icon('bell') + '<div><strong>Reminders and history</strong><small>Shown here once active</small></div></div>' +
+        '<div class="list-row">' + icon('calendar') + '<div><strong>Premium and due date</strong><small>' + (state.approved ? '150.00 ETB · Monthly' : (state.previewActive ? 'Set by insurer' : 'Pending approval')) + '</small></div></div>' +
+        '<div class="list-row">' + icon('bell') + '<div><strong>Reminders and history</strong><small>' + (state.approved ? 'Auto-pay active via M-PESA' : 'Shown here once active') + '</small></div></div>' +
       '</div>' +
       '<button type="button" class="dash-action" onclick="setTab(\'help\')"><span class="choice-icon">' + icon('users') + '</span><span><strong>Need help with your cover?</strong><small>FAQs and customer care support</small></span><span class="chevron">›</span></button>';
   }
@@ -631,7 +642,7 @@
   function rewardsTab() {
     return dashGreeting() +
       '<div class="page-heading"><h1>Rewards</h1><p>Benefits unlocked as you stay protected.</p></div>' +
-      '<div class="reward-card"><span class="reward-icon">✦</span><div><strong>Welcome reward</strong><small>Available after policy activation</small></div></div>' +
+      '<div class="reward-card"><span class="reward-icon">✦</span><div><strong>Welcome reward</strong><small>' + (state.approved ? 'Unlocked · Active member perk' : 'Available after policy activation') + '</small></div></div>' +
       '<div class="reward-card"><span class="reward-icon">↗</span><div><strong>On-time payments</strong><small>Earn loyalty perks for regular M-PESA contributions</small></div></div>' +
       '<div class="reward-card"><span class="reward-icon">⌖</span><div><strong>Partner offers</strong><small>Exclusive discounts from approved partners</small></div></div>';
   }
@@ -650,12 +661,12 @@
   function paymentScreen() {
     return '<div class="page-heading"><h1>M-PESA payment</h1></div>' +
       '<div class="card"><div class="card-title">' + icon('wallet') + 'Contribution</div>' +
-        '<div class="list-row"><div><strong>Amount</strong></div><b>Waiting for quote</b></div>' +
-        '<div class="list-row"><div><strong>Frequency</strong></div><b>Not set</b></div>' +
+        '<div class="list-row"><div><strong>Amount</strong></div><b>' + (state.approved ? '150.00 ETB' : 'Waiting for quote') + '</b></div>' +
+        '<div class="list-row"><div><strong>Frequency</strong></div><b>' + (state.approved ? 'Monthly' : 'Not set') + '</b></div>' +
         '<div class="list-row"><div><strong>Wallet</strong></div><b>M-PESA on file</b></div>' +
       '</div>' +
       '<div class="consent-panel"><label class="term-row"><input type="checkbox" ' + (state.recurring ? 'checked' : '') + ' onchange="state.recurring=this.checked;render()"><span>Enable automatic recurring M-PESA payment</span></label></div>' +
-      '<div class="notice">' + icon('info') + '<span>Payment starts only after insurer approval.</span></div>';
+      '<div class="notice">' + icon('info') + '<span>' + (state.approved ? 'Recurring payment is active from your M-PESA wallet.' : 'Payment starts only after insurer approval.') + '</span></div>';
   }
 
   function claimScreen() {
@@ -751,7 +762,9 @@
       policyDetails: ['Back to cover', state.previewActive ? 'openDashboard()' : 'setScreen(\'offer\')', true, ''],
       demoIntro: ['Open demo dashboard', 'startDemoCover()', true, ''],
       submitted: ['View my protection', 'openDashboard()', true, ''],
-      payment: ['Payment awaiting quote', 'showToast(\'Payment will be available after the insurer confirms your quote.\')', false, 'Premium and schedule are confirmed by the insurer.'],
+      payment: state.approved
+        ? ['Save payment preferences', 'showToast(\'Payment preferences saved.\');openDashboard()', true, 'Auto-pay runs monthly from your M-PESA wallet.']
+        : ['Payment awaiting quote', 'showToast(\'Payment will be available after the insurer confirms your quote.\')', false, 'Premium and schedule are confirmed by the insurer.'],
       claim: ['Submit claim', 'submitClaim()', true, ''],
       claimSent: ['Back to my protection', 'openDashboard()', true, '']
     };
