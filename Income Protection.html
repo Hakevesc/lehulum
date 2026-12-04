@@ -135,6 +135,7 @@
   .card-title svg { width:19px; height:19px; stroke:var(--Primary); stroke-width:1.9; fill:none; }
 
   .field { display:flex; flex-direction:column; gap:6px; margin-top:12px; }
+  .card > .field:first-child { margin-top:0; }
   .field label { font-size:13px; color:var(--On-Surface); font-weight:600; }
   .field input,.field select,.field textarea {
     min-height:54px; width:100%; padding:0 16px;
@@ -498,7 +499,7 @@
   function chooseScreen() {
     return stepBar(1, 3, 'Step 1 of 3') +
       '<div class="page-heading"><h1>Your details</h1><p>Tell us about yourself to check your cover eligibility.</p></div>' +
-      '<div class="card"><div class="card-title">' + icon('user') + 'Individual details</div>' +
+      '<div class="card">' +
         '<div class="field"><label for="fullName">Full name</label><input id="fullName" autocomplete="name" value="' + esc(state.name) + '" placeholder="As shown on your ID"></div>' +
         '<div class="field"><label for="mobile">M-PESA mobile number</label><input id="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="07[0-9]{8}" autocomplete="tel" oninput="onMobileInput(this)" value="' + esc(state.phone) + '" placeholder="07•• ••• •••"></div>' +
         '<div class="field"><label for="occupationTrigger">Occupation</label><div class="occupation-select"><button id="occupationTrigger" type="button" class="select-trigger" aria-haspopup="listbox" aria-expanded="' + state.occupationOpen + '" onclick="toggleOccupationPicker()" onkeydown="handleOccupationKey(event)"><span class="' + (state.occupation ? '' : 'placeholder') + '">' + esc(state.occupation || 'Select your work type') + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>' +
@@ -511,7 +512,7 @@
   function identityScreen() {
     return stepBar(2, 3, 'Step 2 of 3') +
       '<div class="page-heading"><h1>Identity check</h1><p>Verify your ID to receive your tailored cover offer.</p></div>' +
-      '<div class="card"><div class="card-title">' + icon('shield') + 'Identity details</div>' +
+      '<div class="card">' +
         '<div class="field"><label for="identityType">Document</label><select id="identityType" onchange="state.identityType=this.value;render()"><option ' + (state.identityType === 'Fayda ID' ? 'selected' : '') + '>Fayda ID</option><option ' + (state.identityType === 'Other approved ID' ? 'selected' : '') + '>Other approved ID</option></select></div>' +
         '<div class="field"><label for="identityNumber">' + esc(state.identityType) + ' number</label><input id="identityNumber" value="' + esc(state.identityNumber) + '" placeholder="Enter your ID number" autocomplete="off"></div>' +
         '<div class="field"><label for="birthDate">Date of birth</label><input id="birthDate" type="date" value="' + esc(state.birthDate) + '"></div>' +
