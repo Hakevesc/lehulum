@@ -8,7 +8,7 @@
   @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
   :root {
     --Primary:#FE353D; --Primary-Dark:#C41520; --Primary-Light:#FFF1F2;
-    --On-Surface:#1C1C21; --On-Surface-Low:#7C7C87; --Border:#E8E8EC;
+    --On-Surface:#1C1C21; --On-Surface-Low:#7C7C87; --Border:#EFEFF2;
     --Field:#F8F8F9; --Field-Border:#EFEFF1; --Background:#F5F5F5;
     --Success:#16A34A; --Success-Light:#E8F9EE;
     --Warn:#B45309; --Warn-Light:#FEF3C7;
@@ -21,20 +21,49 @@
   .phone-frame { width:360px; height:780px; background:var(--Background); border-radius:30px; overflow:hidden; position:relative; box-shadow:0 20px 60px rgba(0,0,0,.15); display:flex; flex-direction:column; }
   .app-content { height:100%; min-height:0; display:flex; flex-direction:column; position:relative; }
 
-  /* Status Bar & Header */
-  .status-bar { display:flex; justify-content:space-between; align-items:center; padding:14px 24px 8px; background:var(--Background); flex-shrink:0; }
-  .status-bar .time { font-size:14px; font-weight:600; color:var(--On-Surface); }
+  /* Red Patterned Top Header (matches Bill / Tax Payment style) */
+  .top-header {
+    position:relative; overflow:hidden; flex-shrink:0;
+    background:linear-gradient(135deg, #FE353D 0%, #E0262D 100%);
+    color:#FFF;
+  }
+  .top-header::after {
+    content:''; position:absolute; right:0; bottom:0; width:52%; height:90px; opacity:.12;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.2)),repeating-linear-gradient(90deg,transparent 0 13px,rgba(255,255,255,.2) 13px 21px,transparent 21px 30px);
+    clip-path:polygon(0 45%,12% 45%,12% 24%,22% 24%,22% 38%,36% 38%,36% 8%,50% 8%,50% 30%,65% 30%,65% 0,81% 0,81% 42%,100% 42%,100% 100%,0 100%);
+    pointer-events:none;
+  }
+  .status-bar { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; padding:14px 24px 8px; color:#FFF; }
+  .status-bar .time { font-size:14px; font-weight:600; color:#FFF; }
   .status-icons { display:flex; align-items:center; gap:6px; }
   .status-icons svg { width:18px; height:18px; }
 
-  .header-nav { display:flex; align-items:center; justify-content:space-between; padding:8px 16px 10px; background:var(--Background); flex-shrink:0; }
+  .header-nav { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; padding:4px 16px 26px; color:#FFF; }
   .icon-btn { width:36px; height:36px; border:0; border-radius:50%; background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; }
-  .icon-btn:hover { background:rgba(0,0,0,.05); }
-  .icon-btn svg { width:21px; height:21px; stroke:var(--On-Surface); stroke-width:1.9; fill:none; stroke-linecap:round; stroke-linejoin:round; }
-  .header-title { flex:1; text-align:center; color:var(--On-Surface); font-size:17px; font-weight:600; }
+  .icon-btn:hover { background:rgba(255,255,255,.14); }
+  .icon-btn svg { width:21px; height:21px; stroke:#FFF; stroke-width:1.9; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .header-title { flex:1; text-align:center; color:#FFF; font-size:17px; font-weight:700; }
+
+  /* Floating White Summary Card overlapping Red Header */
+  .summary-banner {
+    position:relative; z-index:2; display:flex; align-items:center; gap:13px;
+    margin:-22px 16px 0; padding:14px 16px; min-height:76px;
+    background:#FFF; border:1px solid var(--Border); border-radius:20px;
+    box-shadow:0 9px 22px rgba(31,40,63,.08); flex-shrink:0;
+  }
+  .sb-ic {
+    width:46px; height:46px; border-radius:14px; background:var(--Primary-Light); color:var(--Primary);
+    display:grid; place-items:center; flex-shrink:0;
+  }
+  .sb-ic svg { width:22px; height:22px; stroke:currentColor; stroke-width:1.9; fill:none; }
+  .sb-copy { flex:1; min-width:0; }
+  .sb-copy small { display:block; font-size:11.5px; color:var(--On-Surface-Low); font-weight:500; }
+  .sb-copy strong { display:block; margin-top:2px; font-size:20px; font-weight:700; letter-spacing:-.3px; color:var(--On-Surface); }
+  .sb-pill { padding:5px 10px; border-radius:999px; background:var(--Primary-Light); color:var(--Primary-Dark); font-size:11px; font-weight:700; white-space:nowrap; }
+  .sb-pill.ok { background:var(--Success-Light); color:var(--Success); }
 
   /* Scroll & Bottom */
-  .scroll { flex:1; min-height:0; overflow-y:auto; padding:4px 16px 18px; display:flex; flex-direction:column; gap:13px; }
+  .scroll { flex:1; min-height:0; overflow-y:auto; padding:14px 16px 18px; display:flex; flex-direction:column; gap:12px; }
   .scroll > * { flex-shrink:0; }
   .scroll::-webkit-scrollbar { width:0; }
 
@@ -45,117 +74,86 @@
   .primary-btn svg { width:18px; height:18px; stroke:currentColor; stroke-width:2.1; fill:none; }
   .home-indicator { flex-shrink:0; width:98px; height:4px; border-radius:9px; margin:2px auto 7px; background:#BFC0C8; }
 
-  /* Hero Card (Lehulum Red) */
-  .hero-card {
-    position:relative; overflow:hidden; border-radius:22px; padding:18px; color:#FFF;
-    background:linear-gradient(135deg, #FF4A50 0%, #E0262D 58%, #A41016 100%);
-    box-shadow:0 8px 24px rgba(196,21,32,.22);
-  }
-  .hero-card::before {
-    content:''; position:absolute; right:-36px; top:-36px; width:140px; height:140px;
-    border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.2) 0%, transparent 70%); pointer-events:none;
-  }
-  .hero-top { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; }
-  .hero-top small { font-size:12px; color:rgba(255,255,255,.86); font-weight:500; }
-  .hero-pill { padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.22); font-size:11px; font-weight:700; }
-  .hero-amt { position:relative; z-index:1; margin-top:6px; font-size:28px; font-weight:700; letter-spacing:-.5px; }
-  .hero-amt span { font-size:14px; font-weight:500; opacity:.88; margin-left:4px; }
-  .hero-stats { position:relative; z-index:1; margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,.22); display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-  .hero-stat small { display:block; font-size:10.5px; color:rgba(255,255,255,.8); }
-  .hero-stat b { display:block; margin-top:2px; font-size:13px; font-weight:700; }
-
-  /* Quick Nav Tiles (4 columns) */
+  /* Quick 4-Tile Switcher */
   .quick-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
   .q-tile {
-    display:flex; flex-direction:column; align-items:center; gap:6px; padding:11px 4px;
+    display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 4px;
     border-radius:16px; background:#FFF; border:1px solid var(--Border); cursor:pointer;
-    box-shadow:0 2px 8px rgba(0,0,0,.03); transition:border-color .15s, transform .12s;
+    box-shadow:0 2px 8px rgba(0,0,0,.03); transition:border-color .15s;
   }
-  .q-tile:hover { border-color:#F7C6CA; transform:translateY(-1px); }
   .q-tile.on { border-color:var(--Primary); background:var(--Primary-Light); }
-  .q-tile i { width:34px; height:34px; border-radius:11px; background:var(--Primary-Light); color:var(--Primary); display:grid; place-items:center; }
+  .q-tile i { width:32px; height:32px; border-radius:10px; background:var(--Primary-Light); color:var(--Primary); display:grid; place-items:center; }
   .q-tile.on i { background:var(--Primary); color:#FFF; }
-  .q-tile i svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.9; fill:none; }
+  .q-tile i svg { width:17px; height:17px; stroke:currentColor; stroke-width:1.9; fill:none; }
   .q-tile span { font-size:11px; font-weight:600; color:var(--On-Surface); text-align:center; }
 
-  /* Cards & Sections */
+  /* Clean White Cards (Bill Payment style) */
   .sec-row { display:flex; align-items:center; justify-content:space-between; margin:2px 2px -4px; }
-  .sec-row b { font-size:15px; font-weight:700; }
+  .sec-row b { font-size:14.5px; font-weight:700; }
   .sec-row small { font-size:12px; color:var(--On-Surface-Low); }
   .sec-row button { border:0; background:none; color:var(--Primary); font-size:12px; font-weight:600; cursor:pointer; }
 
-  .card { background:#FFF; border:1px solid var(--Border); border-radius:18px; padding:15px; box-shadow:0 2px 10px rgba(0,0,0,.035); }
-  .card-title { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; font-size:15px; font-weight:700; }
+  .card { background:#FFF; border:1px solid var(--Border); border-radius:18px; padding:14px 16px; box-shadow:0 3px 12px rgba(28,28,33,.04); }
+  .card-title { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; font-size:14.5px; font-weight:700; }
 
-  /* Filter Chips */
   .chips { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:2px 0; }
   .chips::-webkit-scrollbar { display:none; }
-  .chip-btn {
-    flex-shrink:0; height:32px; padding:0 13px; border-radius:999px;
-    border:1px solid #E4E4EA; background:#FFF; color:#4A4A55;
-    font-size:12px; font-weight:600; cursor:pointer;
-  }
+  .chip-btn { flex-shrink:0; height:32px; padding:0 13px; border-radius:999px; border:1px solid #E4E4EA; background:#FFF; color:#4A4A55; font-size:12px; font-weight:600; cursor:pointer; }
   .chip-btn.on { border-color:var(--Primary); background:var(--Primary-Light); color:var(--Primary); }
 
-  /* Category Bars (Expense Tracker) */
+  /* Category Bars */
   .cat-row { display:flex; flex-direction:column; gap:5px; padding:8px 0; }
   .cat-row + .cat-row { border-top:1px solid #F3F3F6; }
   .cat-head { display:flex; justify-content:space-between; font-size:13px; }
   .cat-head span { font-weight:600; }
   .cat-head b { font-weight:700; }
-  .bar-track { height:7px; border-radius:99px; background:#F1F1F4; overflow:hidden; }
+  .bar-track { height:6px; border-radius:99px; background:#F1F1F4; overflow:hidden; }
   .bar-fill { height:100%; border-radius:99px; background:var(--Primary); }
 
-  /* List Rows */
+  /* Simple List Rows */
   .tx-row { display:flex; align-items:center; gap:11px; padding:11px 0; }
   .tx-row + .tx-row { border-top:1px solid #F2F2F5; }
-  .tx-ic { width:38px; height:38px; border-radius:12px; background:var(--Primary-Light); color:var(--Primary); display:grid; place-items:center; flex-shrink:0; }
+  .tx-ic { width:36px; height:36px; border-radius:11px; background:var(--Primary-Light); color:var(--Primary); display:grid; place-items:center; flex-shrink:0; }
   .tx-ic.ok { background:var(--Success-Light); color:var(--Success); }
   .tx-ic.warn { background:var(--Warn-Light); color:var(--Warn); }
-  .tx-ic svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.9; fill:none; }
+  .tx-ic svg { width:17px; height:17px; stroke:currentColor; stroke-width:1.9; fill:none; }
   .tx-info { flex:1; min-width:0; }
   .tx-info b { display:block; font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .tx-info small { display:block; margin-top:2px; font-size:11.5px; color:var(--On-Surface-Low); }
   .tx-right { text-align:right; flex-shrink:0; }
   .tx-right strong { display:block; font-size:13.5px; font-weight:700; }
-  .badge { display:inline-block; margin-top:3px; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:700; }
+  .badge { display:inline-block; margin-top:2px; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:700; }
   .badge.paid { background:var(--Success-Light); color:var(--Success); }
   .badge.due { background:var(--Warn-Light); color:var(--Warn); }
   .badge.overdue { background:#FFE4E5; color:var(--Primary-Dark); }
+  .mini-pay { margin-top:3px; padding:4px 10px; border:0; border-radius:999px; background:var(--Primary); color:#FFF; font-size:11px; font-weight:700; cursor:pointer; }
 
-  /* Pay button inside bill row */
-  .mini-pay { margin-top:4px; padding:4px 10px; border:0; border-radius:999px; background:var(--Primary); color:#FFF; font-size:11px; font-weight:700; cursor:pointer; }
-
-  /* Switch (Recurring) */
   .switch { width:44px; height:25px; border-radius:999px; background:#D4D4DC; position:relative; cursor:pointer; transition:background .2s; flex-shrink:0; border:0; }
   .switch::after { content:''; position:absolute; top:3px; left:3px; width:19px; height:19px; border-radius:50%; background:#FFF; box-shadow:0 1px 4px rgba(0,0,0,.2); transition:transform .2s; }
   .switch.on { background:var(--Primary); }
   .switch.on::after { transform:translateX(19px); }
 
-  /* Timeline & Goal Cards */
-  .progress-bar-wrap { display:flex; align-items:center; gap:10px; margin-top:10px; }
-  .progress-bar { flex:1; height:7px; border-radius:99px; background:#EFEFF2; overflow:hidden; }
-  .progress-bar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg, var(--Primary), #FF6B70); }
+  .progress-bar-wrap { display:flex; align-items:center; gap:10px; margin-top:8px; }
+  .progress-bar { flex:1; height:6px; border-radius:99px; background:#EFEFF2; overflow:hidden; }
+  .progress-bar i { display:block; height:100%; border-radius:99px; background:var(--Primary); }
   .progress-pct { font-size:12px; font-weight:700; }
 
   .timeline { display:flex; flex-direction:column; margin-top:10px; }
-  .timeline-item { display:flex; gap:11px; min-height:44px; }
+  .timeline-item { display:flex; gap:11px; min-height:42px; }
   .timeline-mark { display:flex; flex-direction:column; align-items:center; width:14px; }
   .timeline-mark i { width:10px; height:10px; border-radius:50%; background:#E2E2E7; border:2px solid #FFF; box-shadow:0 0 0 1.5px #D0D0D8; }
   .timeline-item.done .timeline-mark i { background:var(--Primary); box-shadow:0 0 0 1.5px var(--Primary); }
-  .timeline-mark b { width:2px; flex:1; min-height:20px; background:#E8E8EC; margin:2px 0; }
+  .timeline-mark b { width:2px; flex:1; min-height:18px; background:#E8E8EC; margin:2px 0; }
   .timeline-item.done .timeline-mark b { background:#F7B4B7; }
   .timeline-copy strong { display:block; font-size:13px; font-weight:600; }
   .timeline-copy small { display:block; margin-top:1px; color:var(--On-Surface-Low); font-size:11.5px; }
 
-  .goal-card { background:#FFF; border:1px solid var(--Border); border-radius:18px; padding:14px; }
-  .goal-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .goal-top b { font-size:14.5px; font-weight:700; }
-  .goal-top span { font-size:12px; font-weight:600; color:var(--Primary); }
-  .goal-sub { margin-top:4px; font-size:12px; color:var(--On-Surface-Low); display:flex; justify-content:space-between; }
+  .goal-top { display:flex; align-items:center; justify-content:space-between; }
+  .goal-top b { font-size:14px; font-weight:700; }
+  .goal-top span { font-size:12px; font-weight:700; color:var(--Primary); }
+  .goal-sub { margin-top:5px; font-size:12px; color:var(--On-Surface-Low); display:flex; justify-content:space-between; }
 
-  /* Alerts */
-  .alert-row { display:flex; align-items:flex-start; gap:11px; padding:12px; background:#FFF; border:1px solid var(--Border); border-radius:16px; }
+  .alert-row { display:flex; align-items:flex-start; gap:11px; padding:12px 14px; background:#FFF; border:1px solid var(--Border); border-radius:16px; }
   .alert-row.unread { border-color:#F7C6CA; background:#FFFBFB; }
   .alert-dot { width:8px; height:8px; border-radius:50%; background:var(--Primary); margin-top:6px; flex-shrink:0; }
 
@@ -180,20 +178,24 @@
 <body>
 <div class="phone-frame">
   <div class="app-content">
-    <div class="status-bar">
-      <span class="time">10:00</span>
-      <div class="status-icons">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9z" fill="#1C1C21"/><path d="M5 13l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z" fill="#1C1C21"/><path d="M9 17l2 2c1.1-1.1 2.9-1.1 4 0l2-2c-2.21-2.21-5.79-2.21-8 0z" fill="#1C1C21"/></svg>
-        <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="4" height="12" rx="1" fill="#1C1C21"/><rect x="8" y="4" width="4" height="14" rx="1" fill="#1C1C21"/><rect x="14" y="2" width="4" height="16" rx="1" fill="#1C1C21"/><rect x="20" y="0" width="4" height="18" rx="1" fill="#1C1C21" opacity=".3"/></svg>
-        <svg viewBox="0 0 28 14" fill="none"><rect x="0" y="1" width="22" height="12" rx="2.5" stroke="#1C1C21" stroke-width="1.5"/><rect x="2" y="3" width="16" height="8" rx="1" fill="#1C1C21"/><rect x="24" y="4" width="2" height="6" rx="1" fill="#1C1C21"/></svg>
+    <div class="top-header">
+      <div class="status-bar">
+        <span class="time">10:00</span>
+        <div class="status-icons">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9z" fill="#FFF"/><path d="M5 13l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z" fill="#FFF"/><path d="M9 17l2 2c1.1-1.1 2.9-1.1 4 0l2-2c-2.21-2.21-5.79-2.21-8 0z" fill="#FFF"/></svg>
+          <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="4" height="12" rx="1" fill="#FFF"/><rect x="8" y="4" width="4" height="14" rx="1" fill="#FFF"/><rect x="14" y="2" width="4" height="16" rx="1" fill="#FFF"/><rect x="20" y="0" width="4" height="18" rx="1" fill="#FFF" opacity=".3"/></svg>
+          <svg viewBox="0 0 28 14" fill="none"><rect x="0" y="1" width="22" height="12" rx="2.5" stroke="#FFF" stroke-width="1.5"/><rect x="2" y="3" width="16" height="8" rx="1" fill="#FFF"/><rect x="24" y="4" width="2" height="6" rx="1" fill="#FFF"/></svg>
+        </div>
+      </div>
+      <div class="header-nav">
+        <button class="icon-btn" onclick="goBack()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <span class="header-title" id="headerTitle">Expense Tracker</span>
+        <button class="icon-btn" onclick="setView('reminders')" aria-label="Reminders"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
       </div>
     </div>
 
-    <div class="header-nav">
-      <button class="icon-btn" onclick="goBack()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-      <span class="header-title" id="headerTitle">Expense Tracker</span>
-      <button class="icon-btn" onclick="setView('reminders')" aria-label="Reminders"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
-    </div>
+    <!-- Floating White Summary Card (Bill / Tax Payment pattern) -->
+    <div class="summary-banner" id="summaryBanner"></div>
 
     <main class="scroll" id="screen"></main>
     <div class="bottom-area" id="bottomArea"></div>
@@ -227,12 +229,12 @@
       { id: 's3', title: 'Emergency Fund Auto-Save', freq: 'Monthly · 1st', amount: 500.00, on: true }
     ],
     goals: [
-      { id: 'g1', title: 'Emergency Savings', current: 4500, target: 10000, tag: 'Linked to Savings' },
-      { id: 'g2', title: 'Vehicle Maintenance', current: 1800, target: 3000, tag: 'Linked to Savings' }
+      { id: 'g1', title: 'Emergency Savings', current: 4500, target: 10000, tag: 'Savings' },
+      { id: 'g2', title: 'Vehicle Maintenance', current: 1800, target: 3000, tag: 'Savings' }
     ],
     reminders: [
-      { id: 'r1', title: 'Tax bill overdue', body: 'Amhara Bureau of Revenue · 1,159.09 ETB due 03 Dec.', time: 'Today', unread: true, action: 'Pay now', href: 'Bill Payment_Amhara Revenue Bureau.html' },
-      { id: 'r2', title: 'Upcoming premium', body: 'Income Protection 150.00 ETB auto-pays on 15 Dec.', time: 'In 11 days', unread: true, action: 'View cover', href: 'Income Protection.html?flow=approved' },
+      { id: 'r1', title: 'Tax bill overdue', body: 'Amhara Bureau of Revenue · 1,159.09 ETB due 03 Dec.', time: 'Today', unread: true, action: 'Pay', href: 'Bill Payment_Amhara Revenue Bureau.html' },
+      { id: 'r2', title: 'Upcoming premium', body: 'Income Protection 150.00 ETB auto-pays on 15 Dec.', time: 'In 11 days', unread: true, action: 'View', href: 'Income Protection.html?flow=approved' },
       { id: 'r3', title: 'Claim update', body: 'Claim IP-CLM-408219 is under insurer review.', time: 'Yesterday', unread: false, action: 'Track', href: 'Trackers.html?view=goals' },
       { id: 'r4', title: 'Payment confirmed', body: 'EEU Electric Bill (420.00 ETB) paid from M-PESA.', time: '28 Nov', unread: false }
     ]
@@ -267,40 +269,30 @@
       '<button type="button" class="q-tile ' + (state.view === 'expense' ? 'on' : '') + '" onclick="setView(\'expense\')"><i>' + IC.wallet + '</i><span>Expenses</span></button>' +
       '<button type="button" class="q-tile ' + (state.view === 'bills' ? 'on' : '') + '" onclick="setView(\'bills\')"><i>' + IC.bill + '</i><span>Bills</span></button>' +
       '<button type="button" class="q-tile ' + (state.view === 'recurring' ? 'on' : '') + '" onclick="setView(\'recurring\')"><i>' + IC.repeat + '</i><span>Auto-Pay</span></button>' +
-      '<button type="button" class="q-tile ' + (state.view === 'goals' ? 'on' : '') + '" onclick="setView(\'goals\')"><i>' + IC.target + '</i><span>Claims &amp; Goals</span></button>' +
+      '<button type="button" class="q-tile ' + (state.view === 'goals' ? 'on' : '') + '" onclick="setView(\'goals\')"><i>' + IC.target + '</i><span>Goals</span></button>' +
     '</div>';
   }
 
-  /* ── 1. Expense Tracker ── */
-  function expenseScreen() {
+  function renderSummaryBanner() {
     const paidTotal = state.expenses.filter(e => e.status === 'paid').reduce((s, e) => s + e.amount, 0);
-    const dueTotal = state.expenses.filter(e => e.status !== 'paid').reduce((s, e) => s + e.amount, 0);
-    const totalAll = paidTotal + dueTotal;
-    const list = state.expenseFilter === 'all' ? state.expenses : state.expenses.filter(e => e.status === state.expenseFilter);
+    const dueList = state.expenses.filter(e => e.status !== 'paid');
+    const dueTotal = dueList.reduce((s, e) => s + e.amount, 0);
+    const activeAuto = state.schedules.filter(s => s.on);
+    const autoTotal = activeAuto.reduce((s, x) => s + x.amount, 0);
+    const unread = state.reminders.filter(r => r.unread).length;
 
-    const cats = ['Bills & Tax', 'Utilities', 'Savings', 'Protection'].map(c => {
-      const sum = state.expenses.filter(e => e.cat === c).reduce((s, e) => s + e.amount, 0);
-      return { name: c, sum, pct: totalAll ? Math.round((sum / totalAll) * 100) : 0 };
-    }).filter(x => x.sum > 0);
+    const map = {
+      expense: { ic: IC.wallet, lbl: 'Monthly Commitments', val: fmt(paidTotal + dueTotal) + ' ETB', pill: fmt(paidTotal) + ' paid', ok: true },
+      bills: { ic: IC.bill, lbl: 'Outstanding Bills', val: fmt(dueTotal) + ' ETB', pill: dueList.length + ' due', ok: false },
+      recurring: { ic: IC.repeat, lbl: 'Scheduled Auto-Pay', val: fmt(autoTotal) + ' ETB', pill: activeAuto.length + ' active', ok: true },
+      goals: { ic: IC.target, lbl: 'Claim IP-CLM-408219', val: '60% In Progress', pill: '2 goals', ok: false },
+      reminders: { ic: IC.bell, lbl: 'Notifications', val: state.reminders.length + ' Alerts', pill: unread ? unread + ' unread' : 'All read', ok: unread === 0 }
+    }[state.view];
 
-    return '<div class="hero-card">' +
-        '<div class="hero-top"><small>December Commitments</small><span class="hero-pill">M-PESA Tracker</span></div>' +
-        '<div class="hero-amt">' + fmt(totalAll) + '<span>ETB</span></div>' +
-        '<div class="hero-stats">' +
-          '<div class="hero-stat"><small>Paid</small><b>' + fmt(paidTotal) + '</b></div>' +
-          '<div class="hero-stat"><small>Upcoming / Due</small><b>' + fmt(dueTotal) + '</b></div>' +
-          '<div class="hero-stat"><small>Auto-Pay</small><b>' + state.schedules.filter(s => s.on).length + ' active</b></div>' +
-        '</div>' +
-      '</div>' +
-      quickNav() +
-      '<div class="card"><div class="card-title"><span>Spending by category</span><small style="font-size:11.5px;color:var(--On-Surface-Low);font-weight:500">This month</small></div>' +
-        cats.map(c => '<div class="cat-row"><div class="cat-head"><span>' + c.name + '</span><b>' + fmt(c.sum) + ' ETB</b></div><div class="bar-track"><div class="bar-fill" style="width:' + c.pct + '%"></div></div></div>').join('') +
-      '</div>' +
-      '<div class="sec-row"><b>Commitments &amp; History</b><small>' + list.length + ' items</small></div>' +
-      '<div class="chips">' +
-        ['all', 'overdue', 'due', 'paid'].map(f => '<button type="button" class="chip-btn ' + (state.expenseFilter === f ? 'on' : '') + '" onclick="state.expenseFilter=\'' + f + '\';render()">' + ({ all: 'All', overdue: 'Overdue', due: 'Upcoming', paid: 'Paid' }[f]) + '</button>').join('') +
-      '</div>' +
-      '<div class="card">' + list.map(renderTxRow).join('') + '</div>';
+    $('summaryBanner').innerHTML =
+      '<span class="sb-ic">' + map.ic + '</span>' +
+      '<span class="sb-copy"><small>' + map.lbl + '</small><strong>' + map.val + '</strong></span>' +
+      '<span class="sb-pill ' + (map.ok ? 'ok' : '') + '">' + map.pill + '</span>';
   }
 
   function renderTxRow(item) {
@@ -318,46 +310,43 @@
     '</div>';
   }
 
-  /* ── 2. Bill & Due Tracker ── */
+  function expenseScreen() {
+    const totalAll = state.expenses.reduce((s, e) => s + e.amount, 0);
+    const list = state.expenseFilter === 'all' ? state.expenses : state.expenses.filter(e => e.status === state.expenseFilter);
+    const cats = ['Bills & Tax', 'Utilities', 'Savings', 'Protection'].map(c => {
+      const sum = state.expenses.filter(e => e.cat === c).reduce((s, e) => s + e.amount, 0);
+      return { name: c, sum, pct: totalAll ? Math.round((sum / totalAll) * 100) : 0 };
+    }).filter(x => x.sum > 0);
+
+    return quickNav() +
+      '<div class="card"><div class="card-title"><span>By category</span><small style="font-size:11.5px;color:var(--On-Surface-Low);font-weight:500">This month</small></div>' +
+        cats.map(c => '<div class="cat-row"><div class="cat-head"><span>' + c.name + '</span><b>' + fmt(c.sum) + ' ETB</b></div><div class="bar-track"><div class="bar-fill" style="width:' + c.pct + '%"></div></div></div>').join('') +
+      '</div>' +
+      '<div class="sec-row"><b>Commitments</b><small>' + list.length + ' items</small></div>' +
+      '<div class="chips">' +
+        ['all', 'overdue', 'due', 'paid'].map(f => '<button type="button" class="chip-btn ' + (state.expenseFilter === f ? 'on' : '') + '" onclick="state.expenseFilter=\'' + f + '\';render()">' + ({ all: 'All', overdue: 'Overdue', due: 'Upcoming', paid: 'Paid' }[f]) + '</button>').join('') +
+      '</div>' +
+      '<div class="card">' + list.map(renderTxRow).join('') + '</div>';
+  }
+
   function billsScreen() {
     const overdue = state.expenses.filter(e => e.status === 'overdue');
     const upcoming = state.expenses.filter(e => e.status === 'due');
     const paid = state.expenses.filter(e => e.status === 'paid');
     const shown = state.billFilter === 'overdue' ? overdue : state.billFilter === 'due' ? upcoming : state.billFilter === 'paid' ? paid : state.expenses;
 
-    return '<div class="hero-card">' +
-        '<div class="hero-top"><small>Outstanding Bills &amp; Premiums</small><span class="hero-pill">' + (overdue.length + upcoming.length) + ' due</span></div>' +
-        '<div class="hero-amt">' + fmt([...overdue, ...upcoming].reduce((s, e) => s + e.amount, 0)) + '<span>ETB</span></div>' +
-        '<div class="hero-stats">' +
-          '<div class="hero-stat"><small>Overdue</small><b>' + overdue.length + '</b></div>' +
-          '<div class="hero-stat"><small>Upcoming</small><b>' + upcoming.length + '</b></div>' +
-          '<div class="hero-stat"><small>Settled</small><b>' + paid.length + '</b></div>' +
-        '</div>' +
-      '</div>' +
-      quickNav() +
+    return quickNav() +
       '<div class="chips">' +
-        [['all', 'All Bills'], ['overdue', 'Overdue (' + overdue.length + ')'], ['due', 'Upcoming (' + upcoming.length + ')'], ['paid', 'Paid (' + paid.length + ')']].map(([k, l]) =>
+        [['all', 'All'], ['overdue', 'Overdue (' + overdue.length + ')'], ['due', 'Upcoming (' + upcoming.length + ')'], ['paid', 'Paid (' + paid.length + ')']].map(([k, l]) =>
           '<button type="button" class="chip-btn ' + (state.billFilter === k ? 'on' : '') + '" onclick="state.billFilter=\'' + k + '\';render()">' + l + '</button>'
         ).join('') +
       '</div>' +
       '<div class="card">' + (shown.length ? shown.map(renderTxRow).join('') : '<p style="font-size:13px;color:var(--On-Surface-Low);text-align:center;padding:12px 0">No bills in this view.</p>') + '</div>';
   }
 
-  /* ── 3. Recurring Payments ── */
   function recurringScreen() {
-    const active = state.schedules.filter(s => s.on);
-    const total = active.reduce((sum, s) => sum + s.amount, 0);
-    return '<div class="hero-card">' +
-        '<div class="hero-top"><small>Scheduled Auto-Payments</small><span class="hero-pill">' + active.length + ' Active</span></div>' +
-        '<div class="hero-amt">' + fmt(total) + '<span>ETB / mo</span></div>' +
-        '<div class="hero-stats">' +
-          '<div class="hero-stat"><small>Source</small><b>M-PESA Wallet</b></div>' +
-          '<div class="hero-stat"><small>Next run</small><b>15 Dec</b></div>' +
-          '<div class="hero-stat"><small>Status</small><b>On track</b></div>' +
-        '</div>' +
-      '</div>' +
-      quickNav() +
-      '<div class="sec-row"><b>Your Schedules</b><small>Tap switch to pause</small></div>' +
+    return quickNav() +
+      '<div class="sec-row"><b>Your Schedules</b><small>M-PESA Wallet</small></div>' +
       '<div class="card">' + state.schedules.map((s, idx) =>
         '<div class="tx-row">' +
           '<span class="tx-ic">' + IC.repeat + '</span>' +
@@ -373,23 +362,21 @@
     render();
   }
 
-  /* ── 4. Claim & Goal Tracker ── */
   function goalsScreen() {
     return quickNav() +
-      '<div class="sec-row"><b>Active Claim Tracker</b><button type="button" onclick="location.href=\'Income Protection.html?flow=approved\'">Open Policy</button></div>' +
+      '<div class="sec-row"><b>Claim Progress</b><button type="button" onclick="location.href=\'Income Protection.html?flow=approved\'">Open Policy</button></div>' +
       '<div class="card">' +
-        '<div class="card-title"><span>Claim IP-CLM-408219</span><span class="badge due">In Progress · 60%</span></div>' +
-        '<div class="progress-bar-wrap"><div class="progress-bar"><i style="width:60%"></i></div><span class="progress-pct">60%</span></div>' +
+        '<div class="progress-bar-wrap" style="margin-top:0"><div class="progress-bar"><i style="width:60%"></i></div><span class="progress-pct">60%</span></div>' +
         '<div class="timeline">' +
-          '<div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Submitted</strong><small>01 Dec 2026 · M-PESA</small></div></div>' +
-          '<div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Under Insurer Review</strong><small>Documents verified</small></div></div>' +
-          '<div class="timeline-item"><div class="timeline-mark"><i></i></div><div class="timeline-copy"><strong>Approval &amp; Payout</strong><small>Disbursed to M-PESA wallet</small></div></div>' +
+          '<div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Submitted</strong><small>01 Dec 2026</small></div></div>' +
+          '<div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Insurer Review</strong><small>Documents verified</small></div></div>' +
+          '<div class="timeline-item"><div class="timeline-mark"><i></i></div><div class="timeline-copy"><strong>Wallet Payout</strong><small>Pending approval</small></div></div>' +
         '</div>' +
       '</div>' +
       '<div class="sec-row"><b>My Goals</b><button type="button" onclick="location.href=\'Savings.html\'">Open Savings</button></div>' +
       state.goals.map(g => {
         const pct = Math.min(100, Math.round((g.current / g.target) * 100));
-        return '<div class="goal-card">' +
+        return '<div class="card">' +
           '<div class="goal-top"><b>' + g.title + '</b><span>' + pct + '%</span></div>' +
           '<div class="progress-bar-wrap"><div class="progress-bar"><i style="width:' + pct + '%"></i></div></div>' +
           '<div class="goal-sub"><span>' + fmt(g.current) + ' / ' + fmt(g.target) + ' ETB</span><span>' + g.tag + '</span></div>' +
@@ -397,15 +384,14 @@
       }).join('');
   }
 
-  /* ── 5. Notifications & Reminders ── */
   function remindersScreen() {
     const unread = state.reminders.filter(r => r.unread).length;
     return quickNav() +
-      '<div class="sec-row"><b>Notifications &amp; Reminders</b>' + (unread ? '<button type="button" onclick="markAllRead()">Mark all read</button>' : '<small>All caught up</small>') + '</div>' +
+      '<div class="sec-row"><b>Recent Alerts</b>' + (unread ? '<button type="button" onclick="markAllRead()">Mark all read</button>' : '<small>All caught up</small>') + '</div>' +
       state.reminders.map(r =>
         '<div class="alert-row ' + (r.unread ? 'unread' : '') + '">' +
-          (r.unread ? '<span class="alert-dot"></span>' : '<span class="tx-ic ok" style="width:30px;height:30px;border-radius:9px">' + IC.check + '</span>') +
-          '<div class="tx-info" style="white-space:normal"><b>' + r.title + '</b><small style="white-space:normal;line-height:1.4">' + r.body + '</small><small style="margin-top:4px">' + r.time + '</small></div>' +
+          (r.unread ? '<span class="alert-dot"></span>' : '<span class="tx-ic ok" style="width:28px;height:28px;border-radius:9px">' + IC.check + '</span>') +
+          '<div class="tx-info" style="white-space:normal"><b>' + r.title + '</b><small style="white-space:normal;line-height:1.4">' + r.body + '</small><small style="margin-top:3px">' + r.time + '</small></div>' +
           (r.href ? '<button type="button" class="mini-pay" onclick="location.href=\'' + r.href + '\'">' + r.action + '</button>' : '') +
         '</div>'
       ).join('');
@@ -417,7 +403,6 @@
     render();
   }
 
-  /* ── Bottom Sheets ── */
   function openAddSheet(type) {
     if (type === 'recurring') {
       $('modalSheet').innerHTML = '<div class="sheet-grip"></div><div class="sheet-title">New Recurring Payment</div>' +
@@ -470,7 +455,7 @@
   function saveGoal() {
     const t = $('gTitle').value.trim(), target = parseFloat($('gTarget').value);
     if (!t || !(target > 0)) return toast('Enter a goal name and target.');
-    state.goals.push({ id: 'g' + Date.now(), title: t, current: 0, target, tag: 'Linked to Savings' });
+    state.goals.push({ id: 'g' + Date.now(), title: t, current: 0, target, tag: 'Savings' });
     closeSheet();
     toast('Goal created');
     render();
@@ -485,6 +470,7 @@
       reminders: 'Reminders & Alerts'
     };
     $('headerTitle').textContent = titles[state.view] || 'Expense Tracker';
+    renderSummaryBanner();
 
     $('screen').innerHTML = ({
       expense: expenseScreen,
