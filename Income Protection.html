@@ -305,19 +305,10 @@
   .faq-item summary::-webkit-details-marker { display:none; }
   .faq-item p { margin-top:6px; color:var(--On-Surface-Low); font-size:12px; line-height:1.5; }
 
-  /* Dashboard Floating Bottom Nav (Ref 1 & 4) */
-  .dash-nav {
-    display:grid; grid-template-columns:repeat(4, 1fr); gap:4px;
-    padding:8px 10px 6px; background:#FFF; border-top:1px solid var(--Border);
-    box-shadow:0 -4px 18px rgba(0,0,0,.04);
-  }
-  .dash-nav-btn {
-    display:flex; flex-direction:column; align-items:center; gap:3px;
-    padding:6px 4px; border:0; border-radius:12px; background:transparent;
-    color:var(--On-Surface-Low); font-size:11px; font-weight:600; cursor:pointer;
-  }
-  .dash-nav-btn svg { width:20px; height:20px; stroke:currentColor; stroke-width:1.9; fill:none; }
-  .dash-nav-btn.on { color:var(--Primary); background:var(--Primary-Light); }
+  /* Top Segmented Tabs (Lehulum style — no bottom nav) */
+  .dash-tabs { display:grid; grid-template-columns:repeat(4,1fr); padding:4px; border-radius:13px; background:#ECECEF; gap:3px; }
+  .dash-tabs button { min-height:38px; padding:0 4px; border:0; border-radius:10px; background:transparent; color:var(--On-Surface-Low); font-size:13px; font-weight:600; cursor:pointer; transition:background .15s,color .15s; }
+  .dash-tabs button.selected { background:#FFF; color:var(--On-Surface); box-shadow:0 1px 5px rgba(0,0,0,.07); }
 
   /* Drawer */
   .drawer-backdrop { position:absolute; z-index:40; inset:0; display:flex; background:rgba(28,28,33,.38); }
@@ -581,10 +572,16 @@
 
   /* ── 6. Dashboard (Ref 1, 3, 4 in Lehulum Red) ── */
   function dashboardScreen() {
-    if (state.tab === 'claims') return claimsTab();
-    if (state.tab === 'rewards') return rewardsTab();
-    if (state.tab === 'help') return helpTab();
-    return coverTab();
+    const tabs = '<div class="dash-tabs">' +
+      '<button type="button" class="' + (state.tab === 'cover' ? 'selected' : '') + '" onclick="setTab(\'cover\')">Cover</button>' +
+      '<button type="button" class="' + (state.tab === 'claims' ? 'selected' : '') + '" onclick="setTab(\'claims\')">Claims</button>' +
+      '<button type="button" class="' + (state.tab === 'rewards' ? 'selected' : '') + '" onclick="setTab(\'rewards\')">Rewards</button>' +
+      '<button type="button" class="' + (state.tab === 'help' ? 'selected' : '') + '" onclick="setTab(\'help\')">Help</button>' +
+    '</div>';
+    if (state.tab === 'claims') return tabs + claimsTab();
+    if (state.tab === 'rewards') return tabs + rewardsTab();
+    if (state.tab === 'help') return tabs + helpTab();
+    return tabs + coverTab();
   }
 
   function coverTab() {
@@ -728,16 +725,12 @@
     renderDemoDrawer();
 
     if (isDashboard) {
-      $('bottomArea').style.padding = '0';
-      $('bottomArea').innerHTML =
-        '<div class="dash-nav">' +
-          '<button type="button" class="dash-nav-btn ' + (state.tab === 'cover' ? 'on' : '') + '" onclick="setTab(\'cover\')">' + icon('shield') + '<span>Cover</span></button>' +
-          '<button type="button" class="dash-nav-btn ' + (state.tab === 'claims' ? 'on' : '') + '" onclick="setTab(\'claims\')">' + icon('file') + '<span>Claims</span></button>' +
-          '<button type="button" class="dash-nav-btn ' + (state.tab === 'rewards' ? 'on' : '') + '" onclick="setTab(\'rewards\')">' + icon('star') + '<span>Rewards</span></button>' +
-          '<button type="button" class="dash-nav-btn ' + (state.tab === 'help' ? 'on' : '') + '" onclick="setTab(\'help\')">' + icon('help') + '<span>Help</span></button>' +
-        '</div>';
+      $('bottomArea').style.padding = '';
+      $('bottomArea').style.display = 'none';
+      $('bottomArea').innerHTML = '';
       return;
     }
+    $('bottomArea').style.display = '';
 
     $('bottomArea').style.padding = '';
     const footers = {
