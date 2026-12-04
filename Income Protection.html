@@ -591,7 +591,7 @@
         '<button type="button" class="q-tile" onclick="setScreen(\'policyDetails\')"><i>' + icon('shield') + '</i><span>Policy</span></button>' +
         '<button type="button" class="q-tile" onclick="setScreen(\'rewards\')"><i>' + icon('star') + '</i><span>Rewards</span></button>' +
       '</div>' +
-      '<div class="sec-row"><b>Payments &amp; Activity</b><button type="button" onclick="setScreen(\'payment\')">Setup</button></div>' +
+      '<div class="sec-row"><b>Payments &amp; Activity</b></div>' +
       '<div class="card">' +
         '<div class="list-row">' + icon('calendar') + '<div><strong>Premium and due date</strong><small>' + (state.approved ? '150.00 ETB · Monthly' : (state.previewActive ? 'Set by insurer' : 'Pending approval')) + '</small></div></div>' +
         '<div class="list-row">' + icon('bell') + '<div><strong>Reminders and history</strong><small>' + (state.approved ? 'Auto-pay active via M-PESA' : 'Shown here once active') + '</small></div></div>' +
@@ -721,7 +721,7 @@
       claim: claimScreen, claimSent: claimSentScreen
     }[state.screen] || homeScreen)();
 
-    if (isDashboard || state.screen === 'claims' || state.screen === 'rewards' || state.screen === 'help') {
+    if (state.screen === 'claims' || state.screen === 'rewards' || state.screen === 'help') {
       $('bottomArea').style.padding = '';
       $('bottomArea').style.display = 'none';
       $('bottomArea').innerHTML = '';
@@ -738,6 +738,7 @@
       policyDetails: ['Back to cover', state.previewActive ? 'openDashboard()' : 'setScreen(\'offer\')', true, ''],
       demoIntro: ['Open demo dashboard', 'startDemoCover()', true, ''],
       submitted: ['View my protection', 'openDashboard()', true, ''],
+      dashboard: ['Setup payment', 'setScreen(\'payment\')', true, ''],
       payment: state.approved
         ? ['Save payment preferences', 'showToast(\'Payment preferences saved.\');openDashboard()', true, 'Auto-pay runs monthly from your M-PESA wallet.']
         : ['Payment awaiting quote', 'showToast(\'Payment will be available after the insurer confirms your quote.\')', false, 'Premium and schedule are confirmed by the insurer.'],
