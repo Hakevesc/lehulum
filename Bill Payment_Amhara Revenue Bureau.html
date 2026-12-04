@@ -220,7 +220,10 @@
     window.location.href = 'Bill Payment_Review.html';
   }
 
-  function goBack() { window.location.href = 'Bill Payment_Select Biller.html'; }
+  function goBack() {
+    const fromGov = new URLSearchParams(location.search).get('from') === 'gov';
+    window.location.href = fromGov ? 'Bill Payment_Government.html' : 'Bill Payment_Select Biller.html';
+  }
 </script>
 <script src="figma-export.js"></script>
 <script src="test-scenarios-data.js"></script>
