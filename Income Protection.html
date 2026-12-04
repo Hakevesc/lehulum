@@ -43,6 +43,7 @@
 
   /* Scroll & Bottom */
   .scroll { flex:1; min-height:0; overflow-y:auto; padding:4px 16px 18px; display:flex; flex-direction:column; gap:14px; }
+  .scroll > * { flex-shrink:0; }
   .scroll::-webkit-scrollbar { width:0; }
   .phone-frame.is-cover .scroll { padding:0; gap:0; overflow-y:auto; }
   .bottom-area { flex-shrink:0; padding:10px 16px 8px; background:var(--Background); border-top:1px solid rgba(232,232,236,.8); z-index:8; }
@@ -523,23 +524,21 @@
   /* ── 4. Consent & Cover (Partner lands here directly from Cover) ── */
   function offerScreen() {
     const isPartner = state.flow === 'partner';
-    return (isPartner ? stepBar(1, 1, 'Consent & confirm') : stepBar(3, 3, 'Step 3 of 3')) +
-      '<div class="page-heading"><h1>' + (isPartner ? 'Review &amp; consent' : 'Choose your cover') + '</h1><p>' + (isPartner ? 'We already have your partner information on file. Review your cover and give consent below.' : 'Review the protection available before continuing.') + '</p></div>' +
-      (isPartner ? '<div class="status-card">' + icon('check') + '<div><strong>Partner profile on file</strong><small>No extra details required — ready for your consent.</small></div></div>' : '') +
+    return (isPartner ? '' : stepBar(3, 3, 'Step 3 of 3')) +
+      '<div class="page-heading"><h1>' + (isPartner ? 'Review &amp; consent' : 'Choose your cover') + '</h1><p>Confirm your cover details to continue.</p></div>' +
       '<div class="policy-hero-card">' +
         '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>Approved Insurer · M-PESA</small></div></div><span class="ph-pill">' + (isPartner ? 'Partner Plan' : 'Standard') + '</span></div>' +
         '<div class="ph-mid"><div><small>Premium &amp; Cover</small><strong>Insurer confirms</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'policyDetails\')">Policy terms ›</button></div>' +
         '<div class="ph-meta"><span>Illness &amp; Injury cover</span><span>M-PESA wallet billing</span></div>' +
       '</div>' +
       '<label class="plan-card ' + (state.planSelected ? 'selected' : '') + '"><input class="plan-radio" type="radio" name="coverPlan" aria-label="Select Income Protection" ' + (state.planSelected ? 'checked' : '') + ' onchange="state.planSelected=this.checked;render()">' +
-        '<div class="plan-top"><span class="plan-icon">' + icon('file') + '</span><div><div class="plan-name">Coverage breakdown</div><div class="plan-desc">Support if illness or injury stops work.</div></div></div>' +
-        '<div class="plan-details"><div class="plan-details-label">POLICY SUMMARY</div>' +
+        '<div class="plan-top"><span class="plan-icon">' + icon('file') + '</span><div><div class="plan-name">Coverage summary</div><div class="plan-desc">Support if illness or injury stops work.</div></div></div>' +
+        '<div class="plan-details">' +
           '<div class="plan-row"><span>Premium</span><strong>Insurer confirms</strong></div>' +
           '<div class="plan-row"><span>Benefits</span><strong>Policy terms</strong></div>' +
           '<div class="plan-row"><span>Waiting period</span><strong>Policy terms</strong></div>' +
         '</div>' +
-      '</label>' +
-      '<div class="notice">' + icon('info') + '<span>Final terms appear before enrollment.</span></div>';
+      '</label>';
   }
 
   function policyDetailsScreen() {
