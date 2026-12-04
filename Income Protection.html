@@ -587,22 +587,11 @@
     return coverTab();
   }
 
-  function dashGreeting() {
-    const displayName = state.name ? state.name.split(' ')[0] : (state.flow === 'partner' ? 'Partner Member' : 'Selam');
-    const initials = displayName.slice(0, 2).toUpperCase();
-    const badgeText = state.approved ? 'Approved' : (state.previewActive ? 'Demo cover' : 'Under review');
-    return '<div class="dash-greet">' +
-      '<div class="dash-user"><div class="dash-avatar">' + esc(initials) + '</div><div><small>Hello,</small><strong>' + esc(displayName) + '</strong></div></div>' +
-      '<span class="dash-badge ' + (state.previewActive ? 'active' : '') + '">' + badgeText + '</span>' +
-    '</div>';
-  }
-
   function coverTab() {
     const isLive = state.approved || state.previewActive;
     const policySub = state.approved ? 'Policy IP-2026-8410' : (state.previewActive ? 'Policy IP-DEMO-2048' : 'Application under review');
     const pillText = state.approved ? 'Active' : (state.previewActive ? 'Active Demo' : 'Pending');
-    return dashGreeting() +
-      '<div class="policy-hero-card">' +
+    return '<div class="policy-hero-card">' +
         '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>' + policySub + '</small></div></div><span class="ph-pill">' + pillText + '</span></div>' +
         '<div class="ph-mid"><div><small>Coverage status</small><strong>' + (isLive ? 'Protected' : 'Awaiting approval') + '</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'policyDetails\')">View Policy ›</button></div>' +
       '</div>' +
@@ -621,8 +610,7 @@
   }
 
   function claimsTab() {
-    return dashGreeting() +
-      (state.previewActive
+    return (state.previewActive
         ? (state.claimRef
             ? '<div class="progress-card">' +
                 '<div class="progress-head"><span class="progress-ic">' + icon('file') + '</span><div><strong style="font-size:15px">Claim ' + esc(state.claimRef) + '</strong><small style="display:block;font-size:12px;color:var(--On-Surface-Low)">In Progress · Demo tracking</small></div></div>' +
@@ -640,16 +628,14 @@
   }
 
   function rewardsTab() {
-    return dashGreeting() +
-      '<div class="page-heading"><h1>Rewards</h1><p>Benefits unlocked as you stay protected.</p></div>' +
+    return '<div class="page-heading"><h1>Rewards</h1><p>Benefits unlocked as you stay protected.</p></div>' +
       '<div class="reward-card"><span class="reward-icon">✦</span><div><strong>Welcome reward</strong><small>' + (state.approved ? 'Unlocked · Active member perk' : 'Available after policy activation') + '</small></div></div>' +
       '<div class="reward-card"><span class="reward-icon">↗</span><div><strong>On-time payments</strong><small>Earn loyalty perks for regular M-PESA contributions</small></div></div>' +
       '<div class="reward-card"><span class="reward-icon">⌖</span><div><strong>Partner offers</strong><small>Exclusive discounts from approved partners</small></div></div>';
   }
 
   function helpTab() {
-    return dashGreeting() +
-      '<div class="page-heading"><h1>Help &amp; FAQs</h1></div>' +
+    return '<div class="page-heading"><h1>Help &amp; FAQs</h1></div>' +
       '<div class="card">' +
         '<details class="faq-item"><summary>When does cover start?</summary><p>After insurer approval and your first M-PESA payment.</p></details>' +
         '<details class="faq-item"><summary>Where do I see my premium?</summary><p>Your final premium is confirmed before enrollment.</p></details>' +
