@@ -424,8 +424,7 @@
   function setScreen(s) { state.screen = s; state.demoMenuOpen = false; render(); $('screen').scrollTop = 0; }
   function setTab(t) { state.tab = t; state.screen = 'dashboard'; state.demoMenuOpen = false; render(); $('screen').scrollTop = 0; }
   function handleHeaderButton() {
-    if (state.screen === 'dashboard') { state.demoMenuOpen = true; render(); return; }
-    if (state.screen === 'home') { location.href = 'More Services.html'; return; }
+    if (state.screen === 'home' || (state.screen === 'dashboard' && state.approved)) { location.href = 'More Services.html'; return; }
     goBack();
   }
   function closeDemoMenu() { state.demoMenuOpen = false; render(); }
@@ -447,9 +446,12 @@
       policyDetails: 'offer',
       submitted: 'offer',
       demoIntro: state.previewActive ? 'dashboard' : 'home',
+      claims: 'dashboard',
+      rewards: 'dashboard',
+      help: 'dashboard',
       payment: 'dashboard',
-      claim: 'dashboard',
-      claimSent: 'claim',
+      claim: 'claims',
+      claimSent: 'claims',
       dashboard: 'home'
     };
     if (state.screen === 'dashboard' && state.previewActive) state.previewActive = false;
@@ -572,16 +574,7 @@
 
   /* ── 6. Dashboard (Ref 1, 3, 4 in Lehulum Red) ── */
   function dashboardScreen() {
-    const tabs = '<div class="dash-tabs">' +
-      '<button type="button" class="' + (state.tab === 'cover' ? 'selected' : '') + '" onclick="setTab(\'cover\')">Cover</button>' +
-      '<button type="button" class="' + (state.tab === 'claims' ? 'selected' : '') + '" onclick="setTab(\'claims\')">Claims</button>' +
-      '<button type="button" class="' + (state.tab === 'rewards' ? 'selected' : '') + '" onclick="setTab(\'rewards\')">Rewards</button>' +
-      '<button type="button" class="' + (state.tab === 'help' ? 'selected' : '') + '" onclick="setTab(\'help\')">Help</button>' +
-    '</div>';
-    if (state.tab === 'claims') return tabs + claimsTab();
-    if (state.tab === 'rewards') return tabs + rewardsTab();
-    if (state.tab === 'help') return tabs + helpTab();
-    return tabs + coverTab();
+    return coverTab();
   }
 
   function coverTab() {
@@ -593,17 +586,17 @@
         '<div class="ph-mid"><div><small>Coverage status</small><strong>' + (isLive ? 'Protected' : 'Awaiting approval') + '</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'policyDetails\')">View Policy ›</button></div>' +
       '</div>' +
       '<div class="quick-grid">' +
-        '<button type="button" class="q-tile" onclick="setTab(\'claims\')"><i>' + icon('file') + '</i><span>Claims</span></button>' +
+        '<button type="button" class="q-tile" onclick="setScreen(\'claims\')"><i>' + icon('file') + '</i><span>Claims</span></button>' +
         '<button type="button" class="q-tile" onclick="setScreen(\'payment\')"><i>' + icon('wallet') + '</i><span>Payment</span></button>' +
         '<button type="button" class="q-tile" onclick="setScreen(\'policyDetails\')"><i>' + icon('shield') + '</i><span>Policy</span></button>' +
-        '<button type="button" class="q-tile" onclick="setTab(\'help\')"><i>' + icon('help') + '</i><span>Help</span></button>' +
+        '<button type="button" class="q-tile" onclick="setScreen(\'rewards\')"><i>' + icon('star') + '</i><span>Rewards</span></button>' +
       '</div>' +
       '<div class="sec-row"><b>Payments &amp; Activity</b><button type="button" onclick="setScreen(\'payment\')">Setup</button></div>' +
       '<div class="card">' +
         '<div class="list-row">' + icon('calendar') + '<div><strong>Premium and due date</strong><small>' + (state.approved ? '150.00 ETB · Monthly' : (state.previewActive ? 'Set by insurer' : 'Pending approval')) + '</small></div></div>' +
         '<div class="list-row">' + icon('bell') + '<div><strong>Reminders and history</strong><small>' + (state.approved ? 'Auto-pay active via M-PESA' : 'Shown here once active') + '</small></div></div>' +
       '</div>' +
-      '<button type="button" class="dash-action" onclick="setTab(\'help\')"><span class="choice-icon">' + icon('users') + '</span><span><strong>Need help with your cover?</strong><small>FAQs and customer care support</small></span><span class="chevron">›</span></button>';
+      '<button type="button" class="dash-action" onclick="setScreen(\'help\')"><span class="choice-icon">' + icon('help') + '</span><span><strong>Need help with your cover?</strong><small>FAQs and customer care support</small></span><span class="chevron">›</span></button>';
   }
 
   function claimsTab() {
@@ -679,16 +672,6 @@
     '</div>';
   }
 
-  function renderDemoDrawer() {
-    $('drawerLayer').innerHTML = state.demoMenuOpen ?
-      '<div class="drawer-backdrop" onclick="closeDemoMenu()"><nav class="side-drawer" aria-label="My protection menu" onclick="event.stopPropagation()">' +
-        '<div class="drawer-head"><span>My protection</span><button type="button" aria-label="Close menu" onclick="closeDemoMenu()">×</button></div>' +
-        '<button type="button" class="drawer-item active" onclick="openDemoPreview()">' + icon('shield') + '<span><strong>Preview demo cover</strong><small>Walk through a sample cover</small></span></button>' +
-        '<div class="drawer-divider"></div>' +
-        '<button type="button" class="drawer-item" onclick="returnHome()">' + icon('arrow') + '<span><strong>Back to home</strong><small>Return to Income Protection</small></span></button>' +
-      '</nav></div>' : '';
-  }
-
   function render() {
     const isCover = state.screen === 'home';
     const isDashboard = state.screen === 'dashboard';
@@ -703,28 +686,42 @@
       demoIntro: 'Preview demo cover',
       submitted: 'Request status',
       dashboard: 'My protection',
+      claims: 'Claims',
+      rewards: 'Rewards',
+      help: 'Help & FAQs',
       payment: 'Premium payment',
       claim: 'Start a claim',
       claimSent: 'Claim tracking'
     };
     $('headerTitle').textContent = titles[state.screen] || 'Income Protection';
 
-    $('backButton').innerHTML = isDashboard
-      ? '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
-      : '<svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
-    $('backButton').setAttribute('aria-label', isDashboard ? 'Open navigation' : 'Back');
-    $('rightBtn').style.visibility = isCover ? 'visible' : 'hidden';
+    $('backButton').innerHTML = '<svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+    $('backButton').setAttribute('aria-label', 'Back');
+
+    const rb = $('rightBtn');
+    if (isCover) {
+      rb.style.visibility = 'visible';
+      rb.innerHTML = icon('info');
+      rb.setAttribute('aria-label', 'Preview demo');
+      rb.onclick = () => openDemoPreview();
+    } else if (isDashboard) {
+      rb.style.visibility = 'visible';
+      rb.innerHTML = icon('help');
+      rb.setAttribute('aria-label', 'Help and FAQs');
+      rb.onclick = () => setScreen('help');
+    } else {
+      rb.style.visibility = 'hidden';
+    }
 
     $('screen').innerHTML = ({
       home: homeScreen, choose: chooseScreen, identity: identityScreen,
       offer: offerScreen, policyDetails: policyDetailsScreen, demoIntro: demoIntroScreen,
-      submitted: submittedScreen, dashboard: dashboardScreen, payment: paymentScreen,
+      submitted: submittedScreen, dashboard: dashboardScreen, claims: claimsTab,
+      rewards: rewardsTab, help: helpTab, payment: paymentScreen,
       claim: claimScreen, claimSent: claimSentScreen
     }[state.screen] || homeScreen)();
 
-    renderDemoDrawer();
-
-    if (isDashboard) {
+    if (isDashboard || state.screen === 'claims' || state.screen === 'rewards' || state.screen === 'help') {
       $('bottomArea').style.padding = '';
       $('bottomArea').style.display = 'none';
       $('bottomArea').innerHTML = '';
