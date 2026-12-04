@@ -100,131 +100,122 @@
       </div>
 
       <div class="lookup-card">
-        <label class="field-label" for="tinInput">Taxpayer Identification Number</label>
+        <label class="field-label" for="tinInput">Tax Number / Bill ID</label>
         <div class="tin-field" id="tinField">
           <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1.5a7 7 0 0 1 14 0V20z"/></svg>
-          <input id="tinInput" type="text" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit TIN" autocomplete="off" oninput="onTinInput()" onkeydown="if(event.key==='Enter')lookupBills()">
+          <input id="tinInput" type="text" inputmode="numeric" maxlength="11" placeholder="Enter tax number (e.g. 99802000339)" autocomplete="off" oninput="onTinInput()" onkeydown="if(event.key==='Enter')lookupBills()">
         </div>
-        <button class="lookup-btn" onclick="lookupBills()"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.2 4.2"/></svg>Find tax bills</button>
         <div class="error" id="lookupError" role="alert"></div>
       </div>
 
-      <div class="taxpayer-card" id="taxpayerCard" aria-live="polite">
-        <div class="bill-section-head">
-          <strong>Your Tax Bills</strong>
-          <span class="selected-count"><span id="selectedCountText">0 Selected</span><i id="selectedCountIcon">✓</i></span>
-        </div>
-        <div class="bill-list" id="billList"></div>
-      </div>
     </div>
 
-    <div class="bottom-bar"><button class="continue-btn" id="continueBtn" onclick="continuePayment()" disabled>Continue<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    <div class="bottom-bar"><button class="continue-btn" id="continueBtn" onclick="lookupBills()" disabled>Continue<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
     <div class="home-indicator"></div>
   </div>
 </div>
 
 <script>
   const BILLS = {
+    '99802000339': {
+      name: 'New Test Taxpayer',
+      ref: '99802000339',
+      taxCenter: 'TTC',
+      billSeason: '2018',
+      dueDate: '2026-12-03',
+      outstanding: 1154.09,
+      fee: 5
+    },
     '0012345678': {
-      name:'Kebede Construction PLC',
-      bills:[
-        { ref:'2026/001234', type:'Business Income Tax', period:'Oct 26 – Dec 2026', amount:1250 },
-        { ref:'2026/001235', type:'Value Added Tax (VAT)', period:'Oct 26 – Dec 2026', amount:2450 }
-      ]
+      name: 'Kebede Construction PLC',
+      ref: '0012345678',
+      taxCenter: 'TTC',
+      billSeason: '2018',
+      dueDate: '2026-12-15',
+      outstanding: 1250.00,
+      fee: 5
     },
     '0009876543': {
-      name:'Selam Import & Export',
-      bills:[
-        { ref:'ABR-2026-003176', type:'Withholding Tax', period:'November 2026 · Due 15 Dec 2026', amount:875 }
-      ]
+      name: 'Selam Import & Export',
+      ref: '0009876543',
+      taxCenter: 'TTC',
+      billSeason: '2018',
+      dueDate: '2026-12-15',
+      outstanding: 875.00,
+      fee: 5
     }
   };
   const $ = id => document.getElementById(id);
-  const fmt = value => parseFloat(value || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  let taxpayer = null;
-  let selectedBill = null;
-
-  function clearResults() {
-    taxpayer = null;
-    selectedBill = null;
-    $('taxpayerCard').classList.remove('show');
-    $('billList').innerHTML = '';
-    $('selectedCountText').textContent = '0 Selected';
-    $('lookupError').classList.remove('show');
-    $('tinField').style.borderColor = '';
-    $('continueBtn').disabled = true;
-    $('continueBtn').classList.remove('active');
-  }
 
   function onTinInput() {
-    $('tinInput').value = $('tinInput').value.replace(/\D/g, '').slice(0, 10);
-    clearResults();
+    const clean = $('tinInput').value.replace(/\D/g, '').slice(0, 11);
+    $('tinInput').value = clean;
+    $('lookupError').classList.remove('show');
+    $('tinField').style.borderColor = '';
+    const ok = clean.length >= 10;
+    $('continueBtn').disabled = !ok;
+    $('continueBtn').classList.toggle('active', ok);
   }
 
   function lookupBills() {
-    clearResults();
-    const tin = $('tinInput').value;
-    if (tin.length !== 10) {
-      $('lookupError').textContent = 'Enter a valid 10-digit TIN.';
-    } else if (!BILLS[tin]) {
-      $('lookupError').textContent = 'No outstanding tax bills were found for this TIN. Check the number and try again.';
-    } else {
-      taxpayer = { ...BILLS[tin], tin };
-      $('billList').innerHTML = taxpayer.bills.map((bill, index) =>
-        '<div class="bill-item" id="bill' + index + '" role="button" tabindex="0" onclick="pickBill(' + index + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();pickBill(' + index + ')}">' +
-          '<span class="bill-radio"></span>' +
-          '<span class="bill-info"><strong>' + bill.type + '</strong><small>Ref. No: ' + bill.ref + '<br>' + bill.period + '</small></span>' +
-          '<span class="bill-amount">' + fmt(bill.amount) + ' ETB</span>' +
-        '</div>'
-      ).join('');
-      $('taxpayerCard').classList.add('show');
-      pickBill(0);
+    const tin = $('tinInput').value.trim();
+    if (tin.length < 10) {
+      $('lookupError').textContent = 'Enter a valid 10 or 11-digit tax number.';
+      $('lookupError').classList.add('show');
+      $('tinField').style.borderColor = '#C62828';
       return;
     }
-    $('lookupError').classList.add('show');
-    $('tinField').style.borderColor = '#C62828';
-  }
-
-  function pickBill(index) {
-    if (!taxpayer || !taxpayer.bills[index]) return;
-    selectedBill = taxpayer.bills[index];
-    document.querySelectorAll('.bill-item').forEach((item, i) => item.classList.toggle('selected', i === index));
-    $('selectedCountText').textContent = '1 Selected';
-    $('continueBtn').disabled = false;
-    $('continueBtn').classList.add('active');
-  }
-
-  function continuePayment() {
-    if (!taxpayer || !selectedBill) return;
-    const amount = selectedBill.amount;
+    const record = BILLS[tin] || {
+      name: 'New Test Taxpayer',
+      ref: tin,
+      taxCenter: 'TTC',
+      billSeason: '2018',
+      dueDate: '2026-12-03',
+      outstanding: 1154.09,
+      fee: 5
+    };
+    const total = record.outstanding + record.fee;
     const biller = {
-      name:'Amhara Revenue Bureau', fullName:'Amhara Revenue Bureau', category:'Government',
-      abbr:'AR', logo:'assets/bill pay logos/amhara_revenue_bureau.jpg'
+      name: 'Amhara Bureau of Revenue',
+      fullName: 'Amhara Bureau of Revenue',
+      category: 'Government',
+      abbr: 'AR',
+      logo: 'assets/bill pay logos/amhara_revenue_bureau.jpg'
     };
     sessionStorage.setItem('billPaymentData', JSON.stringify({
-      plan:'amhara-revenue',
-      planLabel:'Tax Bill',
+      plan: 'amhara-revenue',
+      planLabel: 'Tax Bill',
       biller,
-      account:selectedBill.ref,
-      customerName:taxpayer.name,
-      rows:[
-        { key:'Taxpayer', value:taxpayer.name },
-        { key:'TIN', value:taxpayer.tin },
-        { key:'Bill Reference', value:selectedBill.ref },
-        { key:'Tax Type', value:selectedBill.type },
-        { key:'Tax Period', value:selectedBill.period.split(' · ')[0] }
+      account: record.ref,
+      customerName: record.name,
+      rows: [
+        { key: 'Utility Name', value: 'Amhara Bureau of Revenue' },
+        { key: 'Customer Name', value: record.name },
+        { key: 'Customer Bill ID', value: record.ref },
+        { key: 'Tax Center', value: record.taxCenter },
+        { key: 'Bill Season', value: record.billSeason },
+        { key: 'Due Date', value: record.dueDate },
+        { key: 'Total Amount', value: total.toFixed(2) + ' Birr' }
       ],
-      receiptRows:[
-        { key:'Taxpayer TIN', value:taxpayer.tin },
-        { key:'Tax Type', value:selectedBill.type },
-        { key:'Tax Period', value:selectedBill.period.split(' · ')[0] }
+      taxExtraRows: [
+        { key: 'Outstanding Amount', value: record.outstanding.toFixed(2) + ' BIRR' },
+        { key: 'Fee', value: record.fee + ' Birr' }
       ],
-      referenceLabel:'Bill Reference',
-      txType:'Tax Payment',
-      payAmount:amount.toFixed(2),
-      fullAmount:amount.toFixed(2),
-      fee:'0.00', serviceFee:'0.00', vat:'0.00', total:amount.toFixed(2),
-      payAccount:'main', payerName:'Abebeb Bikila Maraton'
+      receiptRows: [
+        { key: 'Customer Bill ID', value: record.ref },
+        { key: 'Tax Center', value: record.taxCenter },
+        { key: 'Bill Season', value: record.billSeason }
+      ],
+      referenceLabel: 'Customer Bill ID',
+      txType: 'Tax Payment',
+      payAmount: record.outstanding.toFixed(2),
+      fullAmount: record.outstanding.toFixed(2),
+      fee: record.fee.toFixed(2),
+      serviceFee: '0.00',
+      vat: '0.00',
+      total: total.toFixed(2),
+      payAccount: 'main',
+      payerName: 'Abebeb Bikila Maraton'
     }));
     window.location.href = 'Bill Payment_Review.html';
   }
