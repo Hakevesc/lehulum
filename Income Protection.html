@@ -324,14 +324,6 @@
         cover / form / dashboard language is untouched.
      ============================================================ */
 
-  /* Demo result switcher — same quiet affordance as the prototype's other
-     test controls so it never reads as production UI. */
-  .demo-row { display:flex; flex-direction:column; gap:6px; padding:10px 12px; border:1px dashed #DCDCE2; border-radius:14px; background:#FBFBFC; }
-  .demo-row > small { font-size:10px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:#A5A5AE; }
-  .demo-switch { display:flex; gap:4px; padding:3px; border-radius:11px; background:#ECECEF; }
-  .demo-switch button { flex:1; min-height:32px; padding:0 4px; border:0; border-radius:8px; background:transparent; color:var(--On-Surface-Low); font-size:11px; font-weight:600; cursor:pointer; }
-  .demo-switch button.selected { background:#FFF; color:var(--On-Surface); box-shadow:0 1px 4px rgba(0,0,0,.08); }
-
   /* Selectable insurance packages */
   .pkg-list { display:flex; flex-direction:column; gap:10px; }
   .pkg-card { position:relative; display:block; padding:14px; border:1.5px solid var(--Border); border-radius:18px; background:#FFF; box-shadow:0 2px 10px rgba(0,0,0,.04); cursor:pointer; }
@@ -594,6 +586,28 @@
     policyBack: 'offer',
     cases: []
   };
+
+  /* State variants are selected from the App Hub, not inside the app:
+     ?screen=<key>&state=<variant> (e.g. verify + pending, manageCover + grace). */
+  const STATE_VARIANTS = {
+    verify: { field: 'verifyStatus', allowed: ['verified', 'pending', 'failed'] },
+    enrollStatus: { field: 'enrollStatus', allowed: ['pending', 'confirmed', 'declined', 'failed'] },
+    claimDetail: { field: 'claimDemo', allowed: ['rfi', 'approved', 'paid', 'declined'] },
+    manageCover: { field: 'coverStatus', allowed: ['active', 'grace', 'lapsed', 'cancelled'] },
+    cancelCover: { field: 'coverStatus', allowed: ['active', 'grace', 'lapsed', 'cancelled'] },
+    renewal: { field: 'coverStatus', allowed: ['active', 'grace', 'lapsed', 'cancelled'] },
+    rewardDetail: { field: 'bundleState', allowed: ['delivered', 'failed'] },
+    payAuth: { field: 'payDemo', allowed: ['insufficient', 'ok'] }
+  };
+  (function applyStateVariant() {
+    const variant = (params.get('state') || '').toLowerCase();
+    if (!variant) return;
+    const def = STATE_VARIANTS[state.screen];
+    if (!def) return;
+    if (def.field === 'payDemo') { state.payDemo = variant === 'insufficient'; return; }
+    if (def.allowed.indexOf(variant) > -1) state[def.field] = variant;
+    if (state.screen === 'claimDetail') state.claimDetailId = 'current';
+  })();
 
   const occupations = [
     'Transport and delivery', 'Trade and small business', 'Agriculture', 'Skilled work',
@@ -950,7 +964,6 @@
         '<div class="plan-row"><span>Transaction fee</span><strong>0.00 ETB</strong></div>' +
         '<div class="plan-row"><span>Wallet</span><strong>0712 345 678 · M-PESA</strong></div>' +
       '</div>' +
-      '<label class="term-row" style="font-size:12px;color:var(--On-Surface-Low)"><input type="checkbox" ' + (state.payDemo ? 'checked' : '') + ' onchange="state.payDemo=this.checked;render()"><span>Demo: force insufficient balance on this payment</span></label>' +
       '<div class="card"><div class="card-title" style="justify-content:center">' + icon('lock') + 'Enter M-PESA PIN</div>' +
         '<div class="pin-dots">' + dots + '</div>' +
         '<div class="keypad">' +
@@ -1020,7 +1033,6 @@
   function manageCoverScreen() {
     const pkg = getPkg();
     const meta = coverStatusMeta();
-    const demo = demoSwitch('coverStatus', [['active', 'Active'], ['grace', 'Grace'], ['lapsed', 'Lapsed'], ['cancelled', 'Cancelled']]);
     let banner = '';
     if (state.coverStatus === 'grace') {
       banner = '<div class="state-banner warn">' + icon('clock') + '<div><strong>Grace period until ' + GRACE_END + '</strong><span>Cover continues, but a claim may be reduced while the premium is unpaid. Pay ' + money(pkg.premium) + ' ETB to keep cover active.</span>' +
@@ -1056,8 +1068,7 @@
       '<button type="button" class="dash-action" onclick="setScreen(\'renewal\')"><span class="choice-icon">' + icon('refresh') + '</span><span><strong>Renew cover</strong><small>Next renewal ' + RENEWAL_DATE + '</small></span><span class="chevron">›</span></button>' +
       (state.coverStatus === 'cancelled' || state.coverStatus === 'lapsed'
         ? '<button type="button" class="dash-action" onclick="setScreen(\'renewal\')"><span class="choice-icon">' + icon('shield') + '</span><span><strong>Reinstate cover</strong><small>Restore protection without new underwriting</small></span><span class="chevron">›</span></button>'
-        : '<button type="button" class="dash-action" onclick="setScreen(\'cancelCover\')"><span class="choice-icon">' + icon('close') + '</span><span><strong>Cancel cover</strong><small>Ends cover · no refund of paid contributions</small></span><span class="chevron">›</span></button>') +
-      demo;
+        : '<button type="button" class="dash-action" onclick="setScreen(\'cancelCover\')"><span class="choice-icon">' + icon('close') + '</span><span><strong>Cancel cover</strong><small>Ends cover · no refund of paid contributions</small></span><span class="chevron">›</span></button>');
   }
 
   /* ── 15. Cancellation request (FR-10) ── */
@@ -1195,7 +1206,6 @@
         '<div class="progress-head"><span class="progress-ic">' + icon('file') + '</span><div><strong style="font-size:15px">Claim ' + esc(c.ref) + '</strong><small style="display:block;font-size:12px;color:var(--On-Surface-Low)">' + esc(c.type) + ' · reported ' + esc(c.date) + '</small></div><span class="pill-soft ' + tone + '" style="margin-left:auto">' + esc(statusText) + '</span></div>' +
         '<div class="progress-bar-wrap"><div class="progress-bar"><i style="width:' + progress + '%"></i></div><span class="progress-pct">' + progress + '%</span></div>' +
       '</div>' +
-      (isHist ? '' : demoSwitch('claimDemo', [['rfi', 'RFI'], ['approved', 'Approved'], ['paid', 'Paid'], ['declined', 'Declined']])) +
       '<div class="card"><div class="card-title">' + icon('clock') + 'Claim timeline</div>' +
         '<div class="timeline">' + steps.map(function (s, i) {
           return '<div class="timeline-item ' + (s.done ? 'done' : '') + '"><div class="timeline-mark"><i></i>' + (i < steps.length - 1 ? '<b></b>' : '') + '</div><div class="timeline-copy"><strong>' + esc(s.t) + '</strong><small>' + esc(s.s) + '</small></div></div>';
@@ -1260,8 +1270,7 @@
             '<div class="plan-row"><span>Delivery reference</span><strong>BD-99120</strong></div>' +
             '<div class="plan-row"><span>Delivery status</span><strong style="color:' + (state.bundleState === 'delivered' ? 'var(--Success)' : '#9B1C22') + '">' + (state.bundleState === 'delivered' ? 'Delivered' : 'Failed · retry available') + '</strong></div>' +
             (state.bundleState === 'failed' ? '<div class="sb-action"><button type="button" class="ghost-btn" onclick="retryBundle()">Retry delivery</button><button type="button" class="ghost-btn" onclick="openSupport(\'rewardDetail\')">Not received?</button></div>' : '') +
-          '</div>' +
-          demoSwitch('bundleState', [['delivered', 'Delivered'], ['failed', 'Failed']])
+          '</div>'
         : '') +
       '<div class="card"><div class="card-title">' + icon('file') + 'Terms</div>' +
         '<p style="font-size:12.5px;line-height:1.5;color:var(--On-Surface-Low)">Rewards are subject to the insurer\'s eligibility rules. A reward can be reversed if the qualifying contribution is refunded or the policy is cancelled within the qualifying period. Bundles are sent to the M-PESA registered number.</p>' +
@@ -1488,14 +1497,6 @@
     return date + ' · ' + time + ' EAT';
   }
   function nextDueDate() { return state.txnRef ? NEXT_DUE_PAID : NEXT_DUE; }
-  function demoSwitch(field, options) {
-    return '<div class="demo-row"><small>Demo result</small><div class="demo-switch">' +
-      options.map(function (o) {
-        return '<button type="button" class="' + (state[field] === o[0] ? 'selected' : '') + '" onclick="setDemoState(\'' + field + '\',\'' + o[0] + '\')">' + esc(o[1]) + '</button>';
-      }).join('') +
-      '</div></div>';
-  }
-  function setDemoState(field, value) { state[field] = value; render(); }
 
   /* ── 7. Invitation / association reference (FR-02) ── */
   function inviteScreen() {
@@ -1506,13 +1507,8 @@
         '<div class="field"><label for="assocRef">Association reference <span style="color:var(--On-Surface-Low);font-weight:500">(optional)</span></label><input id="assocRef" value="' + esc(state.assocRef) + '" placeholder="e.g. ARD-KIRKOS-014" autocomplete="off" oninput="state.assocRef=this.value"></div>' +
         '<small class="field-hint">Printed on your membership card. We use it to match you to the right group.</small>' +
       '</div>' +
-      '<div class="notice">' + icon('info') + '<span>No code? You can register as an individual — the same KYC and eligibility rules apply, and you can join a group later.</span></div>' +
-      '<div class="demo-row"><small>Demo</small><div class="demo-switch">' +
-        '<button type="button" onclick="useDemoInvite()">Use demo code</button>' +
-        '<button type="button" onclick="state.inviteCode=\'\';state.assocRef=\'\';render()">Clear</button>' +
-      '</div></div>';
+      '<div class="notice">' + icon('info') + '<span>No code? You can register as an individual — the same KYC and eligibility rules apply, and you can join a group later.</span></div>';
   }
-  function useDemoInvite() { state.inviteCode = 'IP-INV-7741'; state.assocRef = 'ARD-KIRKOS-014'; render(); showToast('Demo invitation loaded.'); }
   function verifyMembership() {
     state.inviteCode = (($('inviteCode') || {}).value || state.inviteCode || '').trim();
     if (!state.inviteCode) { showToast('Enter the invitation code from your SMS.'); return; }
@@ -1526,7 +1522,6 @@
 
   /* ── 8. Membership verification result (FR-02) ── */
   function verifyScreen() {
-    const demo = demoSwitch('verifyStatus', [['verified', 'Verified'], ['pending', 'Pending'], ['failed', 'Failed']]);
     if (state.verifyStatus === 'failed') {
       return '<div class="state-banner danger">' + icon('alert') + '<div><strong>Membership not verified</strong><span>Code expired or not recognised. Ask your association for a fresh invitation code, or register as an individual.</span></div></div>' +
         '<div class="card"><div class="card-title">' + icon('users') + 'What we checked</div>' +
@@ -1535,8 +1530,7 @@
           '<div class="plan-row"><span>Result</span><strong style="color:#9B1C22">Not recognised</strong></div>' +
           '<div class="plan-row"><span>Reference</span><strong>IP-VER-3091</strong></div>' +
         '</div>' +
-        '<div class="notice">' + icon('info') + '<span>Verification tries do not affect your cover. Nothing has been submitted to the insurer.</span></div>' +
-        demo;
+        '<div class="notice">' + icon('info') + '<span>Verification tries do not affect your cover. Nothing has been submitted to the insurer.</span></div>';
     }
     if (state.verifyStatus === 'pending') {
       return '<div class="state-banner warn">' + icon('clock') + '<div><strong>Partner confirmation in progress</strong><span>' + esc(ASSOCIATION) + ' has been asked to confirm your membership. Expected within 24 hours.</span></div></div>' +
@@ -1547,8 +1541,7 @@
           '<div class="plan-row"><span>Service level</span><strong>24 hours</strong></div>' +
         '</div>' +
         '<div class="notice">' + icon('bell') + '<span>We will send an SMS when membership is confirmed. No payment is collected while we wait.</span></div>' +
-        '<div class="sb-action"><button type="button" class="ghost-btn" onclick="showToast(\'SMS reminder scheduled.\')">Notify me</button><button type="button" class="ghost-btn" onclick="setDemoState(\'verifyStatus\',\'verified\')">Retry now</button></div>' +
-        demo;
+        '<div class="sb-action"><button type="button" class="ghost-btn" onclick="showToast(\'SMS reminder scheduled.\')">Notify me</button><button type="button" class="ghost-btn" onclick="retryVerification()">Retry now</button></div>';
     }
     const pkg = getPkg();
     return '<div class="status-card">' + icon('check') + '<div><strong>Membership verified</strong><small>You are a member of ' + esc(ASSOCIATION) + '.</small></div></div>' +
@@ -1558,8 +1551,12 @@
         '<div class="plan-row"><span>Group</span><strong>Ride-hailing · Kirkos</strong></div>' +
         '<div class="plan-row"><span>Cover preview</span><strong>' + pkg.name + ' · ' + money(pkg.premium) + ' ETB/mo</strong></div>' +
       '</div>' +
-      '<div class="notice">' + icon('lock') + '<span>Your association only sees that you enrolled — never your claims or medical documents.</span></div>' +
-      demo;
+      '<div class="notice">' + icon('lock') + '<span>Your association only sees that you enrolled — never your claims or medical documents.</span></div>';
+  }
+  function retryVerification() {
+    state.verifyStatus = 'verified';
+    render();
+    showToast('Membership confirmed by your association.');
   }
 
   /* ── 9. Package selection (FR-06) ── */
@@ -1632,7 +1629,6 @@
 
   /* ── 11. Enrollment outcome (FR-07) ── */
   function enrollStatusScreen() {
-    const demo = demoSwitch('enrollStatus', [['pending', 'Pending'], ['confirmed', 'Confirmed'], ['declined', 'Declined'], ['failed', 'Failed']]);
     const pkg = getPkg();
     if (state.enrollStatus === 'confirmed') {
       return '<div class="status-card">' + icon('check') + '<div><strong>Enrollment confirmed</strong><small>' + esc(INSURER) + ' has activated your policy.</small></div></div>' +
@@ -1643,8 +1639,7 @@
           '<div class="plan-row"><span>First premium</span><strong>' + money(pkg.premium) + ' ETB</strong></div>' +
           '<div class="plan-row"><span>Consent recorded</span><strong>' + esc(state.consentAt || stampNow()) + '</strong></div>' +
         '</div>' +
-        '<div class="notice">' + icon('wallet') + '<span>Set up payment now, or later from <b>My protection → Manage cover</b>. Cover starts after your first premium.</span></div>' +
-        demo;
+        '<div class="notice">' + icon('wallet') + '<span>Set up payment now, or later from <b>My protection → Manage cover</b>. Cover starts after your first premium.</span></div>';
     }
     if (state.enrollStatus === 'declined') {
       return '<div class="state-banner danger">' + icon('alert') + '<div><strong>Enrollment declined</strong><span>Reason: the insurer could not confirm eligibility for this occupation and group within the pilot rules.</span></div></div>' +
@@ -1654,8 +1649,7 @@
           '<div class="plan-row"><span>Decided by</span><strong>' + esc(INSURER) + '</strong></div>' +
           '<div class="plan-row"><span>Appeal window</span><strong>30 days</strong></div>' +
         '</div>' +
-        '<div class="sb-action"><button type="button" class="ghost-btn" onclick="openSupport(\'enrollStatus\')">Contact support</button><button type="button" class="ghost-btn" onclick="setScreen(\'disclosures\')">Try again</button></div>' +
-        demo;
+        '<div class="sb-action"><button type="button" class="ghost-btn" onclick="openSupport(\'enrollStatus\')">Contact support</button><button type="button" class="ghost-btn" onclick="setScreen(\'disclosures\')">Try again</button></div>';
     }
     if (state.enrollStatus === 'failed') {
       return '<div class="state-banner danger">' + icon('alert') + '<div><strong>We could not submit your request</strong><span>A technical error interrupted the handover to the insurer. Nothing has been charged.</span></div></div>' +
@@ -1663,8 +1657,7 @@
           '<div class="plan-row"><span>Retry</span><strong>Safe — duplicate requests are blocked</strong></div>' +
           '<div class="plan-row"><span>Consent on file</span><strong>Valid · ' + esc(state.consentAt || stampNow()) + '</strong></div>' +
           '<div class="plan-row"><span>Support ref</span><strong>IP-ERR-5120</strong></div>' +
-        '</div>' +
-        demo;
+        '</div>';
     }
     return '<div class="status-card pending">' + icon('info') + '<div><strong>Enrollment submitted</strong><small>' + esc(INSURER) + ' is reviewing your request. Cover is not active yet.</small></div></div>' +
       '<div class="card"><div class="card-title">' + icon('clock') + 'Enrollment timeline</div>' +
@@ -1675,8 +1668,7 @@
         '</div>' +
         '<div class="button-note" style="text-align:left;margin-top:8px">We will send an SMS and an App notification as soon as the insurer responds.</div>' +
       '</div>' +
-      '<div class="notice">' + icon('bell') + '<span>Nothing is charged until your policy is confirmed. Reference IP-ENR-7741.</span></div>' +
-      demo;
+      '<div class="notice">' + icon('bell') + '<span>Nothing is charged until your policy is confirmed. Reference IP-ENR-7741.</span></div>';
   }
 
   function offerConsentControls() {
@@ -1694,7 +1686,7 @@
     if (state.enrollStatus === 'confirmed') return ['Set up payment', "setScreen('payAuth')", true, 'You can also set up payment later from My protection.'];
     if (state.enrollStatus === 'declined') return ['Contact support', "openSupport('enrollStatus')", true, '', 'Start a new request', "setScreen('disclosures')"];
     if (state.enrollStatus === 'failed') return ['Retry submission', "setScreen('disclosures')", true, 'Duplicate submissions are blocked by the prototype.'];
-    return ['Refresh status', "showToast('No change yet — the insurer usually responds within 24 hours.')", true, 'Demo · the insurer response is simulated.'];
+    return ['Refresh status', "showToast('No change yet — the insurer usually responds within 24 hours.')", true, 'We will also notify you by SMS.'];
   }
   function coverFooter() {
     if (state.coverStatus === 'cancelled') return ['Reinstate cover', "setScreen('renewal')", true, 'Reinstatement is subject to insurer approval.'];
@@ -1787,7 +1779,7 @@
     const pkg = getPkg();
     const footers = {
       home: [state.flow === 'partner' ? 'Continue to membership check' : 'Explore cover', state.flow === 'partner' ? "setScreen('invite')" : "setScreen('choose')", true, 'No payment is collected at this step.', state.flow === 'partner' ? '' : 'I have an invitation code', "setScreen('invite')"],
-      invite: ['Verify membership', 'verifyMembership()', true, 'Demo code IP-INV-7741 is pre-filled.', 'Register as an individual', 'individualEscape()'],
+      invite: ['Verify membership', 'verifyMembership()', true, '', 'Register as an individual', 'individualEscape()'],
       verify: verifyFooter(),
       packages: ['Continue with ' + pkg.name, "setScreen('disclosures')", true, ''],
       disclosures: ['Agree & submit', 'submitConsent()', state.consentRead && state.consentData, 'Consent is stored with a timestamp and disclosure version.'],

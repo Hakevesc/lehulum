@@ -492,6 +492,21 @@
     { group: 'Income Protection', label: 'Inbox', file: 'Income Protection.html?flow=approved&screen=inbox', icon: 'bell' },
     { group: 'Income Protection', label: 'USSD channel', file: 'Income Protection USSD.html', icon: 'smartphone' },
 
+    // ── Income Protection · outcome states (selected from here, not in the app) ──
+    { group: 'IP · States', label: 'Membership · pending',    file: 'Income Protection.html?flow=partner&screen=verify&state=pending', icon: 'history' },
+    { group: 'IP · States', label: 'Membership · failed',     file: 'Income Protection.html?flow=partner&screen=verify&state=failed', icon: 'info' },
+    { group: 'IP · States', label: 'Enrollment · confirmed',  file: 'Income Protection.html?flow=individual&screen=enrollStatus&state=confirmed', icon: 'checkCircle' },
+    { group: 'IP · States', label: 'Enrollment · declined',   file: 'Income Protection.html?flow=individual&screen=enrollStatus&state=declined', icon: 'info' },
+    { group: 'IP · States', label: 'Enrollment · failed',     file: 'Income Protection.html?flow=individual&screen=enrollStatus&state=failed', icon: 'info' },
+    { group: 'IP · States', label: 'Payment · insufficient',  file: 'Income Protection.html?flow=approved&screen=payAuth&state=insufficient', icon: 'money' },
+    { group: 'IP · States', label: 'Cover · grace period',    file: 'Income Protection.html?flow=approved&screen=manageCover&state=grace', icon: 'calendar' },
+    { group: 'IP · States', label: 'Cover · lapsed',          file: 'Income Protection.html?flow=approved&screen=manageCover&state=lapsed', icon: 'info' },
+    { group: 'IP · States', label: 'Cover · cancelled',       file: 'Income Protection.html?flow=approved&screen=manageCover&state=cancelled', icon: 'info' },
+    { group: 'IP · States', label: 'Claim · approved',        file: 'Income Protection.html?flow=approved&screen=claimDetail&state=approved', icon: 'checkCircle' },
+    { group: 'IP · States', label: 'Claim · paid',            file: 'Income Protection.html?flow=approved&screen=claimDetail&state=paid', icon: 'check' },
+    { group: 'IP · States', label: 'Claim · declined',        file: 'Income Protection.html?flow=approved&screen=claimDetail&state=declined', icon: 'info' },
+    { group: 'IP · States', label: 'Reward · bundle failed',  file: 'Income Protection.html?flow=approved&screen=rewardDetail&state=failed', icon: 'gift' },
+
     // ── Trackers (Expense, Bills, Recurring, Claims & Goals, Reminders) ──
     { group: 'Trackers', label: 'Expense Tracker',      file: 'Trackers.html?view=expense',   icon: 'money' },
     { group: 'Trackers', label: 'Bill & Due Tracker',   file: 'Trackers.html?view=bills',     icon: 'receipt' },
