@@ -29,7 +29,7 @@
 
   /* Header */
   .header-nav { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; padding:4px 16px 12px; background:var(--Background); color:var(--On-Surface); flex-shrink:0; }
-  .icon-btn { width:36px; height:36px; border:0; border-radius:50%; background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background .15s; }
+  .icon-btn { position:relative; width:36px; height:36px; border:0; border-radius:50%; background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background .15s; }
   .icon-btn:hover { background:rgba(0,0,0,.05); }
   .icon-btn svg { width:21px; height:21px; stroke:var(--On-Surface); stroke-width:1.9; fill:none; stroke-linecap:round; stroke-linejoin:round; }
   .header-title { flex:1; text-align:center; color:var(--On-Surface); font-size:17px; font-weight:600; }
@@ -45,6 +45,12 @@
   .primary-btn:disabled { background:#E0E0E0; color:var(--On-Surface-Low); box-shadow:none; cursor:not-allowed; transform:none; }
   .primary-btn svg { width:18px; height:18px; stroke:currentColor; stroke-width:2; fill:none; }
   .secondary-btn { display:block; width:100%; min-height:40px; margin-top:6px; border:0; background:transparent; color:var(--Primary); font-size:13px; font-weight:600; cursor:pointer; }
+  /* Two actions on one row: secondary left, primary right */
+  .footer-dual { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:center; }
+  .footer-dual .primary-btn { height:52px; }
+  .ghost-solid { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; height:52px; border:1px solid var(--Border); border-radius:14px; background:#FFF; color:var(--On-Surface); font-size:14px; font-weight:600; cursor:pointer; transition:background .15s, border-color .15s; }
+  .ghost-solid:hover { background:#FCFCFD; border-color:#DADAE0; }
+  .ghost-solid:active { transform:scale(.985); }
   .button-note { margin-top:7px; color:var(--On-Surface-Low); font-size:11.5px; line-height:1.4; text-align:center; }
   .home-indicator { flex-shrink:0; width:98px; height:4px; border-radius:9px; margin:2px auto 7px; background:#BFC0C8; }
 
@@ -196,6 +202,18 @@
     box-shadow:0 3px 10px rgba(0,0,0,.12);
   }
   .ph-meta { position:relative; z-index:1; margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,.22); display:flex; justify-content:space-between; font-size:11.5px; color:rgba(255,255,255,.9); }
+  .ph-cycle { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:10.5px; letter-spacing:.2px; color:rgba(255,255,255,.78); }
+  .ph-cycle b { color:#FFF; font-weight:700; }
+  .ph-track { position:relative; z-index:1; height:4px; margin-top:6px; border-radius:99px; background:rgba(255,255,255,.24); overflow:hidden; }
+  .ph-track i { display:block; height:100%; border-radius:99px; background:#FFF; }
+  .mini-prog { display:block; height:5px; margin-top:7px; border-radius:99px; background:#EFEFF2; overflow:hidden; }
+  .mini-prog i { display:block; height:100%; border-radius:99px; background:var(--Primary); }
+  .ph-track i, .mini-prog i { transform-origin:left center; animation:barIn .5s ease-out both; }
+  @keyframes barIn { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) { .ph-track i, .mini-prog i { animation:none; } }
+  .mini-prog.on-green i { background:var(--Success); }
+  .q-badge { position:absolute; top:8px; right:8px; width:8px; height:8px; border-radius:50%; background:var(--Primary); border:1.5px solid #FFF; box-shadow:0 1px 3px rgba(0,0,0,.15); }
+  .hdr-badge { position:absolute; top:1px; right:0; min-width:16px; height:16px; padding:0 4px; border-radius:99px; background:var(--Primary); color:#FFF; font-size:9.5px; font-weight:700; display:grid; place-items:center; border:2px solid var(--Background); }
 
   .plan-card { position:relative; display:block; padding:14px; border:1.5px solid var(--Border); border-radius:18px; background:#FFF; box-shadow:0 2px 10px rgba(0,0,0,.04); cursor:pointer; }
   .plan-card.selected { border-color:var(--Primary); box-shadow:0 4px 16px rgba(254,53,61,.1); }
@@ -234,6 +252,7 @@
   /* 4 Quick Action Tiles (Ref 1 & 4) */
   .quick-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
   .q-tile {
+    position:relative;
     display:flex; flex-direction:column; align-items:center; gap:6px; padding:11px 4px;
     border-radius:16px; background:#FFF; border:1px solid var(--Border); cursor:pointer;
     box-shadow:0 2px 8px rgba(0,0,0,.03); transition:transform .15s, border-color .15s;
@@ -248,7 +267,9 @@
   .sec-row b { font-size:15px; font-weight:700; }
   .sec-row button { border:0; background:none; color:var(--Primary); font-size:12px; font-weight:600; cursor:pointer; }
 
-  .dash-action { display:flex; align-items:center; gap:12px; width:100%; padding:13px 14px; border:1px solid var(--Border); border-radius:16px; background:#FFF; text-align:left; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.03); }
+  .dash-action { display:flex; align-items:center; gap:12px; width:100%; padding:13px 14px; border:1px solid var(--Border); border-radius:16px; background:#FFF; text-align:left; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.03); transition:transform .12s ease, border-color .15s ease, box-shadow .15s ease; }
+  .dash-action:hover { border-color:#F7C6CA; box-shadow:0 4px 14px rgba(196,21,32,.07); }
+  .dash-action:active { transform:scale(.995); }
   .dash-action .choice-icon { width:38px; height:38px; border-radius:12px; background:var(--Primary-Light); color:var(--Primary); display:grid; place-items:center; flex-shrink:0; }
   .dash-action .choice-icon svg { width:19px; height:19px; stroke:currentColor; stroke-width:1.9; fill:none; }
   .dash-action strong { display:block; font-size:14px; font-weight:600; }
@@ -607,6 +628,7 @@
     if (def.field === 'payDemo') { state.payDemo = variant === 'insufficient'; return; }
     if (def.allowed.indexOf(variant) > -1) state[def.field] = variant;
     if (state.screen === 'claimDetail') state.claimDetailId = 'current';
+    if (state.screen === 'verify' && variant === 'failed') state.inviteCode = 'IP-INV-0000';
   })();
 
   const occupations = [
@@ -822,34 +844,45 @@
     return coverTab();
   }
 
+  function daysToNextPayment() {
+    const due = new Date(nextDueDate());
+    const now = new Date();
+    const days = Math.ceil((due - now) / 86400000);
+    return (isNaN(days) || days < 0) ? 0 : days;
+  }
+
   function coverTab() {
     const isLive = state.approved || state.previewActive;
     const meta = coverStatusMeta();
     const pkg = getPkg();
     const policySub = state.approved ? 'Policy ' + state.policyNo : (state.previewActive ? 'Policy IP-DEMO-2048' : 'Application under review');
     const pillText = state.approved ? (state.coverStatus === 'active' ? 'Active' : meta.label) : (state.previewActive ? 'Active Demo' : 'Pending');
-    const unread = unreadCount();
+    const days = daysToNextPayment();
+    const cyclePct = Math.max(6, Math.min(100, Math.round(((30 - Math.min(30, days)) / 30) * 100)));
+    const claimAction = isLive && state.claimDemo === 'rfi';
     return '<div class="policy-hero-card">' +
         '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>' + esc(policySub) + '</small></div></div><span class="ph-pill">' + esc(pillText) + '</span></div>' +
-        '<div class="ph-mid"><div><small>' + (isLive ? 'Next premium due' : 'Coverage status') + '</small><strong>' + (isLive ? esc(nextDueDate()) : 'Awaiting approval') + '</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'policyDetails\')">View Policy ›</button></div>' +
+        '<div class="ph-mid"><div><small>' + (isLive ? 'Next premium due' : 'Coverage status') + '</small><strong>' + (isLive ? esc(nextDueLabel()) : 'Awaiting approval') + '</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'policyDetails\')">View Policy ›</button></div>' +
         '<div class="ph-meta"><span>' + (isLive ? money(pkg.premium) + ' ETB · Monthly' : 'Set by insurer') + '</span><span>Auto-pay ' + (isLive ? 'active' : 'not set') + '</span></div>' +
+        (isLive && state.coverStatus === 'active'
+          ? '<div class="ph-cycle"><span>Payment cycle</span><b>' + days + ' days to next payment</b></div><div class="ph-track"><i style="width:' + cyclePct + '%"></i></div>'
+          : '') +
       '</div>' +
       '<div class="quick-grid">' +
-        '<button type="button" class="q-tile" onclick="setScreen(\'claims\')"><i>' + icon('file') + '</i><span>Claims</span></button>' +
+        '<button type="button" class="q-tile" onclick="setScreen(\'claims\')"><i>' + icon('file') + '</i><span>Claims</span>' + (claimAction ? '<span class="q-badge" aria-label="Action needed"></span>' : '') + '</button>' +
         '<button type="button" class="q-tile" onclick="setScreen(\'payment\')"><i>' + icon('wallet') + '</i><span>Payment</span></button>' +
         '<button type="button" class="q-tile" onclick="setScreen(\'policyDetails\')"><i>' + icon('shield') + '</i><span>Policy</span></button>' +
         '<button type="button" class="q-tile" onclick="setScreen(\'rewards\')"><i>' + icon('star') + '</i><span>Rewards</span></button>' +
       '</div>' +
       '<div class="sec-row"><b>My protection</b></div>' +
-      '<button type="button" class="dash-action" onclick="setScreen(\'manageCover\')"><span class="choice-icon">' + icon('shield') + '</span><span><strong>Manage cover</strong><small>Status, ' + money(pkg.cover) + ' ETB cover · next due ' + esc(nextDueDate()) + '</small></span><span class="chevron">›</span></button>' +
-      '<button type="button" class="dash-action" onclick="setScreen(\'inbox\')"><span class="choice-icon">' + icon('bell') + '</span><span><strong>Inbox' + (unread ? ' <span class="count-badge">' + unread + '</span>' : '') + '</strong><small>' + (unread ? unread + ' unread update' + (unread > 1 ? 's' : '') : 'No unread updates') + ' · App, SMS and USSD</small></span><span class="chevron">›</span></button>' +
-      '<button type="button" class="dash-action" onclick="setScreen(\'rewards\')"><span class="choice-icon">' + icon('gift') + '</span><span><strong>Rewards</strong><small>6 reward categories · 1 fulfilled, 1 referral active</small></span><span class="chevron">›</span></button>' +
-      '<div class="sec-row"><b>Payments &amp; activity</b></div>' +
-      '<div class="card">' +
-        '<div class="list-row">' + icon('calendar') + '<div><strong>Premium and due date</strong><small>' + (isLive ? money(pkg.premium) + ' ETB · monthly · next due ' + esc(nextDueDate()) : (state.previewActive ? 'Set by insurer' : 'Pending approval')) + '</small></div></div>' +
-        '<div class="list-row">' + icon('file') + '<div><strong>Payment history</strong><small>' + (isLive ? PAYMENTS.length + ' contributions · latest ' + PAYMENTS[0].date : 'Shown here once active') + '</small></div></div>' +
-        '<div class="list-row">' + icon('bell') + '<div><strong>Auto-pay</strong><small>' + (isLive ? 'Active via M-PESA wallet' : 'Set after approval') + '</small></div></div>' +
-      '</div>' +
+      '<button type="button" class="dash-action" onclick="setScreen(\'manageCover\')">' +
+        '<span class="choice-icon">' + icon('shield') + '</span>' +
+        '<span style="flex:1;min-width:0"><strong>Manage cover</strong><small>Cover ' + Number(pkg.cover).toLocaleString() + ' ETB · due ' + esc(nextDueLabel().replace(' 2026', '')) + '</small><span class="mini-prog"><i style="width:' + cyclePct + '%"></i></span></span>' +
+        '<span class="chevron">›</span></button>' +
+      '<button type="button" class="dash-action" onclick="setScreen(\'rewards\')">' +
+        '<span class="choice-icon">' + icon('gift') + '</span>' +
+        '<span style="flex:1;min-width:0"><strong>Rewards</strong><small>4 of 6 contributions · 500 MB next</small><span class="mini-prog on-green"><i style="width:67%"></i></span></span>' +
+        '<span class="chevron">›</span></button>' +
       '<button type="button" class="dash-action" onclick="openSupport(\'dashboard\')"><span class="choice-icon">' + icon('help') + '</span><span><strong>Need help with your cover?</strong><small>FAQs, cases and customer care</small></span><span class="chevron">›</span></button>';
   }
 
@@ -1035,23 +1068,20 @@
     const meta = coverStatusMeta();
     let banner = '';
     if (state.coverStatus === 'grace') {
-      banner = '<div class="state-banner warn">' + icon('clock') + '<div><strong>Grace period until ' + GRACE_END + '</strong><span>Cover continues, but a claim may be reduced while the premium is unpaid. Pay ' + money(pkg.premium) + ' ETB to keep cover active.</span>' +
-        '<div class="sb-action"><button type="button" class="ghost-btn" onclick="setScreen(\'payAuth\')">Pay ' + money(pkg.premium) + ' ETB</button></div></div></div>';
+      banner = '<div class="state-banner warn">' + icon('clock') + '<div><strong>Grace period until ' + GRACE_END + '</strong><span>Cover continues, but a claim may be reduced while the premium is unpaid. Pay ' + money(pkg.premium) + ' ETB to keep cover active.</span></div></div>';
     } else if (state.coverStatus === 'lapsed') {
-      banner = '<div class="state-banner danger">' + icon('alert') + '<div><strong>Cover ended on ' + COVER_END + '</strong><span>No premium was collected during the grace period. Reinstate within 30 days to restore cover without new underwriting.</span>' +
-        '<div class="sb-action"><button type="button" class="ghost-btn" onclick="setScreen(\'renewal\')">Reinstate cover</button><button type="button" class="ghost-btn" onclick="openSupport(\'manageCover\')">Get help</button></div></div></div>';
+      banner = '<div class="state-banner danger">' + icon('alert') + '<div><strong>Cover ended on ' + COVER_END + '</strong><span>No premium was collected during the grace period. Reinstate within 30 days to restore cover without new underwriting.</span></div></div>';
     } else if (state.coverStatus === 'cancelled') {
-      banner = '<div class="state-banner danger">' + icon('close') + '<div><strong>Cover cancelled</strong><span>Cancelled 28 Nov 2026. No further premiums are collected and paid contributions are not refunded. Reinstatement is open until 28 Dec 2026.</span>' +
-        '<div class="sb-action"><button type="button" class="ghost-btn" onclick="setScreen(\'renewal\')">Reinstate cover</button><button type="button" class="ghost-btn" onclick="openSupport(\'manageCover\')">Contact support</button></div></div></div>';
+      banner = '<div class="state-banner danger">' + icon('close') + '<div><strong>Cover cancelled</strong><span>Cancelled 28 Nov 2026. No further premiums are collected and paid contributions are not refunded. Reinstatement is open until 28 Dec 2026.</span></div></div>';
     }
     return '<div class="policy-hero-card">' +
         '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>Policy ' + esc(state.policyNo) + '</small></div></div><span class="ph-pill">' + esc(meta.label) + '</span></div>' +
         '<div class="ph-mid"><div><small>Sum assured</small><strong>' + money(pkg.cover) + ' ETB</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'payAuth\')">Pay premium ›</button></div>' +
-        '<div class="ph-meta"><span>' + money(pkg.premium) + ' ETB / month</span><span>Next due ' + nextDueDate() + '</span></div>' +
+        '<div class="ph-meta"><span>' + money(pkg.premium) + ' ETB / month</span><span>Next due ' + nextDueLabel() + '</span></div>' +
       '</div>' +
       banner +
       '<div class="card"><div class="card-title">' + icon('calendar') + 'Premium and next due</div>' +
-        '<div class="plan-row"><span>Next due date</span><strong>' + nextDueDate() + ' · ' + (state.txnRef ? 'in 42 days' : 'in 11 days') + '</strong></div>' +
+        '<div class="plan-row"><span>Next due date</span><strong>' + nextDueLabel() + ' · ' + nextDueNote() + '</strong></div>' +
         '<div class="plan-row"><span>Premium</span><strong>' + money(pkg.premium) + ' ETB / month</strong></div>' +
         '<div class="plan-row"><span>Auto-pay</span><strong>' + (state.coverStatus === 'cancelled' ? 'Stopped' : (state.coverStatus === 'lapsed' ? 'Failed · not collected' : 'On · M-PESA wallet')) + '</strong></div>' +
         '<div class="plan-row"><span>Cover start</span><strong>' + POLICY_START + '</strong></div>' +
@@ -1497,6 +1527,17 @@
     return date + ' · ' + time + ' EAT';
   }
   function nextDueDate() { return state.txnRef ? NEXT_DUE_PAID : NEXT_DUE; }
+  function nextDueLabel() {
+    if (state.coverStatus === 'grace') return '28 Nov 2026';
+    if (state.coverStatus === 'lapsed' || state.coverStatus === 'cancelled') return '—';
+    return nextDueDate();
+  }
+  function nextDueNote() {
+    if (state.coverStatus === 'grace') return '6 days overdue · grace ends 14 Dec';
+    if (state.coverStatus === 'lapsed') return 'cover ended 15 Nov 2026';
+    if (state.coverStatus === 'cancelled') return 'no premium due';
+    return 'in ' + daysToNextPayment() + ' days';
+  }
 
   /* ── 7. Invitation / association reference (FR-02) ── */
   function inviteScreen() {
@@ -1540,8 +1581,7 @@
           '<div class="plan-row"><span>Group</span><strong>Ride-hailing · Kirkos</strong></div>' +
           '<div class="plan-row"><span>Service level</span><strong>24 hours</strong></div>' +
         '</div>' +
-        '<div class="notice">' + icon('bell') + '<span>We will send an SMS when membership is confirmed. No payment is collected while we wait.</span></div>' +
-        '<div class="sb-action"><button type="button" class="ghost-btn" onclick="showToast(\'SMS reminder scheduled.\')">Notify me</button><button type="button" class="ghost-btn" onclick="retryVerification()">Retry now</button></div>';
+        '<div class="notice">' + icon('bell') + '<span>We will send an SMS when membership is confirmed. No payment is collected while we wait.</span></div>';
     }
     const pkg = getPkg();
     return '<div class="status-card">' + icon('check') + '<div><strong>Membership verified</strong><small>You are a member of ' + esc(ASSOCIATION) + '.</small></div></div>' +
@@ -1648,8 +1688,7 @@
           '<div class="plan-row"><span>Reason code</span><strong>ELIG-03 · occupation not enabled</strong></div>' +
           '<div class="plan-row"><span>Decided by</span><strong>' + esc(INSURER) + '</strong></div>' +
           '<div class="plan-row"><span>Appeal window</span><strong>30 days</strong></div>' +
-        '</div>' +
-        '<div class="sb-action"><button type="button" class="ghost-btn" onclick="openSupport(\'enrollStatus\')">Contact support</button><button type="button" class="ghost-btn" onclick="setScreen(\'disclosures\')">Try again</button></div>';
+        '</div>';
     }
     if (state.enrollStatus === 'failed') {
       return '<div class="state-banner danger">' + icon('alert') + '<div><strong>We could not submit your request</strong><span>A technical error interrupted the handover to the insurer. Nothing has been charged.</span></div></div>' +
@@ -1678,20 +1717,21 @@
   }
 
   function verifyFooter() {
-    if (state.verifyStatus === 'pending') return ['Notify me', "showToast('SMS reminder scheduled.')", true, 'You can retry verification at any time.'];
-    if (state.verifyStatus === 'failed') return ['Retry verification', "setScreen('invite')", true, '', 'Register as an individual', 'individualEscape()'];
+    if (state.verifyStatus === 'pending') return ['Retry now', 'retryVerification()', true, 'We will also send an SMS when your partner confirms.', 'Notify me', "showToast('SMS reminder scheduled.')", 'dual'];
+    if (state.verifyStatus === 'failed') return ['Retry verification', "setScreen('invite')", true, '', 'Register individually', 'individualEscape()', 'dual'];
     return ['Continue to packages', "setScreen('packages')", true, 'Cover starts after insurer approval and first payment.'];
   }
   function enrollFooter() {
     if (state.enrollStatus === 'confirmed') return ['Set up payment', "setScreen('payAuth')", true, 'You can also set up payment later from My protection.'];
-    if (state.enrollStatus === 'declined') return ['Contact support', "openSupport('enrollStatus')", true, '', 'Start a new request', "setScreen('disclosures')"];
+    if (state.enrollStatus === 'declined') return ['Contact support', "openSupport('enrollStatus')", true, '', 'Start a new request', "setScreen('disclosures')", 'dual'];
     if (state.enrollStatus === 'failed') return ['Retry submission', "setScreen('disclosures')", true, 'Duplicate submissions are blocked by the prototype.'];
     return ['Refresh status', "showToast('No change yet — the insurer usually responds within 24 hours.')", true, 'We will also notify you by SMS.'];
   }
   function coverFooter() {
     if (state.coverStatus === 'cancelled') return ['Reinstate cover', "setScreen('renewal')", true, 'Reinstatement is subject to insurer approval.'];
     if (state.coverStatus === 'lapsed') return ['Pay premium', "setScreen('payAuth')", true, 'Cover resumes after a successful payment.'];
-    return ['Pay premium', "setScreen('payAuth')", true, 'Next due ' + nextDueDate() + ' · auto-pay active.'];
+    if (state.coverStatus === 'grace') return ['Pay ' + money(getPkg().premium) + ' ETB', "setScreen('payAuth')", true, 'Grace ends 14 Dec — pay to keep cover active.'];
+    return ['Pay premium', "setScreen('payAuth')", true, 'Next due ' + nextDueLabel() + ' · auto-pay active.'];
   }
 
   function render() {
@@ -1743,8 +1783,9 @@
       rb.onclick = () => openDemoPreview();
     } else if (isDashboard) {
       rb.style.visibility = 'visible';
-      rb.innerHTML = icon('bell');
-      rb.setAttribute('aria-label', 'Inbox · ' + unreadCount() + ' unread');
+      const unread = unreadCount();
+      rb.innerHTML = icon('bell') + (unread ? '<span class="hdr-badge">' + unread + '</span>' : '');
+      rb.setAttribute('aria-label', 'Inbox · ' + unread + ' unread');
       rb.onclick = () => setScreen('inbox');
     } else {
       rb.style.visibility = 'hidden';
@@ -1779,7 +1820,7 @@
     const pkg = getPkg();
     const footers = {
       home: [state.flow === 'partner' ? 'Continue to membership check' : 'Explore cover', state.flow === 'partner' ? "setScreen('invite')" : "setScreen('choose')", true, 'No payment is collected at this step.', state.flow === 'partner' ? '' : 'I have an invitation code', "setScreen('invite')"],
-      invite: ['Verify membership', 'verifyMembership()', true, '', 'Register as an individual', 'individualEscape()'],
+      invite: ['Verify membership', 'verifyMembership()', true, '', 'Register individually', 'individualEscape()', 'dual'],
       verify: verifyFooter(),
       packages: ['Continue with ' + pkg.name, "setScreen('disclosures')", true, ''],
       disclosures: ['Agree & submit', 'submitConsent()', state.consentRead && state.consentData, 'Consent is stored with a timestamp and disclosure version.'],
@@ -1807,6 +1848,15 @@
     };
     const f = footers[state.screen] || footers.home;
     const before = state.screen === 'offer' ? offerConsentControls() : '';
+    if (f[6] === 'dual' && f[4]) {
+      $('bottomArea').innerHTML = before +
+        '<div class="footer-dual">' +
+          '<button type="button" class="ghost-solid" onclick="' + f[5] + '">' + esc(f[4]) + '</button>' +
+          '<button class="primary-btn" ' + (f[2] ? '' : 'disabled') + ' onclick="' + f[1] + '">' + esc(f[0]) + '</button>' +
+        '</div>' +
+        (f[3] ? '<div class="button-note">' + f[3] + '</div>' : '');
+      return;
+    }
     $('bottomArea').innerHTML = before +
       '<button class="primary-btn" ' + (f[2] ? '' : 'disabled') + ' onclick="' + f[1] + '">' + esc(f[0]) + icon('arrow') + '</button>' +
       (f[4] ? '<button type="button" class="secondary-btn" onclick="' + f[5] + '">' + esc(f[4]) + '</button>' : '') +
