@@ -166,22 +166,51 @@
   }
 
   /* ---------- Catalogue tab --------------------------------------------- */
+  function benefitLineCard(label, entries, included, total) {
+    return '<section class="card pkg-card pkg-plan benefit-card">' +
+      '<div class="card-head"><div><h3>' + ui.esc(label) + ' <span class="badge plain no-dot">' + included + ' of ' + total + '</span></h3>' +
+        '<small>Cover limit by package</small></div></div>' +
+      '<div class="card-body">' +
+        '<div class="pkg-includes benefit-includes">' +
+          '<small>Limits by package</small>' +
+          '<ul>' + entries.map(function (e) {
+            return '<li>' +
+              (e.value
+                ? '<span class="pkg-check">' + P.icon('check') + '</span>'
+                : '<span class="pkg-check off">&ndash;</span>') +
+              '<span><b>' + ui.esc(e.pkg.name) + ' <span class="muted small">' + ui.esc(e.pkg.version) + '</span></b>' +
+              '<em' + (e.value ? '' : ' class="muted"') + '>' + (e.value ? ui.esc(e.value) : 'Not included') + '</em></span>' +
+            '</li>';
+          }).join('') + '</ul>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card-foot pkg-plan-foot">' +
+        '<div class="pkg-eff"><small>Availability</small><b>' + included + ' of ' + total + ' packages</b></div>' +
+        ui.btn('Compare plans', { variant: 'ghost', size: 'sm', data: { act: 'products.viewPackages' } }) +
+      '</div>' +
+    '</section>';
+  }
+
   function catalogueTab() {
     const f = P.filters('products.catalogue', {});
     const q = String(f.q || '').trim().toLowerCase();
-    const lines = [];
-    all().forEach(p => (p.benefits || []).forEach(b => lines.push({ pkg: p, label: b.label, value: b.value })));
-    const filtered = lines.filter(r => (f.pkg === 'all' || !f.pkg || r.pkg.id === f.pkg) &&
-      (!q || (r.pkg.name + ' ' + r.label + ' ' + r.value).toLowerCase().indexOf(q) >= 0));
-    const rows = filtered.map((r, i) => ({
-      key: 'cat-' + i,
-      cells: [
-        { html: ui.cellMain(ui.esc(r.pkg.name), ui.esc(r.pkg.version)) },
-        { html: '<b>' + ui.esc(r.label) + '</b>' },
-        { html: ui.esc(r.value) },
-        { html: ui.statusBadge(r.pkg.status) }
-      ]
-    }));
+    const selected = all().find(p => p.id === f.pkg);
+    const packages = all();
+    const labels = [];
+    all().forEach(p => (p.benefits || []).forEach(b => { if (labels.indexOf(b.label) < 0) labels.push(b.label); }));
+    const cards = labels.map(function (label) {
+      /* Package filter narrows which benefit lines are listed, not the comparison rows. */
+      if (selected && !(selected.benefits || []).some(b => b.label === label)) return '';
+      const entries = packages.map(function (p) {
+        const line = (p.benefits || []).find(b => b.label === label);
+        return { pkg: p, value: line ? line.value : null };
+      });
+      const included = entries.filter(e => e.value).length;
+      const haystack = (label + ' ' + entries.map(e => e.value || '').join(' ')).toLowerCase();
+      if (q && haystack.indexOf(q) < 0) return '';
+      return benefitLineCard(label, entries, included, packages.length);
+    }).filter(Boolean);
+
     const filtersBar = ui.filters({
       key: 'products.catalogue',
       search: { value: f.q || '', placeholder: 'Search benefit lines…' },
@@ -189,20 +218,13 @@
         key: 'pkg', value: f.pkg || 'all',
         options: [{ value: 'all', label: 'All packages' }].concat(all().map(p => ({ value: p.id, label: p.name + ' · ' + p.version })))
       }],
-      right: '<span class="spacer"></span><span class="note">' + filtered.length + ' of ' + lines.length + ' benefit lines</span>'
+      right: '<span class="spacer"></span><span class="note">' + cards.length + ' of ' + labels.length + ' benefit lines</span>'
     });
+
     return '<div>' + filtersBar + '</div>' +
-      '<div style="margin-top:14px">' + ui.card({
-        title: 'Benefit catalogue',
-        sub: 'Every benefit line and limit across the catalogue',
-        body: ui.table({
-          columns: [{ label: 'Package' }, { label: 'Benefit line' }, { label: 'Limit / value' }, { label: 'Status' }],
-          rows: rows,
-          emptyTitle: 'No benefit lines match',
-          emptyText: 'Clear the search or choose another package.'
-        }),
-        tight: true
-      }) + '</div>';
+      (cards.length
+        ? '<div class="benefit-grid">' + cards.join('') + '</div>'
+        : '<div style="margin-top:14px">' + ui.card({ body: ui.empty('No benefit lines match', 'Clear the search or choose another package.') }) + '</div>');
   }
 
   /* ---------- Reward rules tab ------------------------------------------ */
@@ -583,7 +605,9 @@
 
   /* ---------- View entries ----------------------------------------------- */
   function renderList() {
-    const tab = P.tab(TAB, 'packages');
+    const allowed = ['packages', 'catalogue', 'rules'];
+    const fromUrl = (P.state.route.query || {}).tab;
+    const tab = allowed.indexOf(fromUrl) > -1 ? fromUrl : P.tab(TAB, 'packages');
     const tabs = ui.tabs([
       { key: 'packages', label: 'Packages', count: all().length },
       { key: 'catalogue', label: 'Benefit catalogue', count: benefitLineCount() },
@@ -611,6 +635,10 @@
   P.views.products = { title: 'Products & benefits', render };
 
   /* ---------- Actions ----------------------------------------------------- */
+  P.action('products.viewPackages', function () {
+    P.setTab(TAB, 'packages');
+  });
+
   P.action('products.edit', function (d) {
     const p = pkgById(d.id);
     if (p) openEditor(p);

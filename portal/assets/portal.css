@@ -1329,6 +1329,15 @@ em.claim { background: #F59E0B; }
 .pkg-plan-foot { justify-content: space-between; }
 .pkg-plan .card-foot .pkg-eff { margin: 0; }
 
+/* Benefit catalogue: same plan-card language, one card per benefit line */
+.benefit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+.benefit-card .card-head h3 { white-space: normal; }
+.benefit-card .card-body { padding-top: 14px; }
+.benefit-includes { margin-top: 0; padding-top: 0; border-top: 0; }
+.benefit-card .pkg-includes li b .muted { font-weight: 500; }
+.benefit-card .card-foot { padding: 12px 18px; }
+.pkg-check.off { background: var(--Field); color: #B4B4BE; font-size: 11px; font-weight: 700; }
+
 /* Mother card: one white card holds the tab strip and everything under it */
 .card.tab-panel { padding: 0; overflow: hidden; margin-top: 20px; border-radius: 20px; }
 .card.tab-panel > .tabs, .card.tab-panel > .rd-tabs { margin: 0; padding: 12px 20px 0; background: #F2F2F5; border: 0; border-radius: 0; box-shadow: none; }
