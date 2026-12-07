@@ -1,0 +1,532 @@
+{
+  "requirements": [
+    {
+      "id": "FR-01",
+      "title": "Partner / association management",
+      "present": true,
+      "depth": "partial",
+      "where": "Income Protection.html · home partner variant (470-493), offer partner branch (524), back map (447)",
+      "gap": "Hardcoded ?flow=partner. No partner/association ID, partner type, agreement dates or permitted acquisition channel shown or captured; only a 'Partner Verified' pill (478).",
+      "proposedScreens": []
+    },
+    {
+      "id": "FR-02",
+      "title": "Membership verification",
+      "present": false,
+      "depth": "missing",
+      "where": "—",
+      "gap": "No invitation link/code/association-reference entry, no membership lookup, no success/pending/failure state. Partner flow assumes verification already happened (478, 485-486).",
+      "proposedScreens": ["invite", "verify"]
+    },
+    {
+      "id": "FR-03",
+      "title": "Individual registration",
+      "present": true,
+      "depth": "partial",
+      "where": "Income Protection.html · chooseScreen (497-507), continueProfile (769-774)",
+      "gap": "Name/phone/occupation only. No M-PESA account identification or OTP (OTP Verification.html and Confirm Profile.html exist but are unreferenced), no existing-customer lookup, phone hard-restricted to 07xxxxxxxx (772).",
+      "proposedScreens": []
+    },
+    {
+      "id": "FR-04",
+      "title": "KYC and eligibility",
+      "present": true,
+      "depth": "partial",
+      "where": "Income Protection.html · identityScreen (510-519), continueIdentity (775-783)",
+      "gap": "Pass-only path: eligibleChecked flips true after a length check. No fail, referral, retry, reason codes or insurer eligibility call; banner states 'Demo only - no live identity check' (518).",
+      "proposedScreens": ["kycResult"]
+    },
+    {
+      "id": "FR-05",
+      "title": "Disclosure and consent",
+      "present": true,
+      "depth": "partial",
+      "where": "Income Protection.html · offerConsentControls (671-675), footer gate (737)",
+      "gap": "Single checkbox. No disclosure version, no timestamped consent record, no consent receipt ID; disclosure links to policyDetails which is placeholder content for non-approved users.",
+      "proposedScreens": ["disclosures"]
+    },
+    {
+      "id": "FR-06",
+      "title": "Product information",
+      "present": true,
+      "depth": "partial",
+      "where": "Income Protection.html · policyDetailsScreen (540-555), offer hero (526-537)",
+      "gap": "Non-approved state renders 'Insurer confirms' / 'Policy terms' (533-535, 548-550). No benefit limits, exclusions, claim process or named insurer ('M-PESA Insurer', 528).",
+      "proposedScreens": ["disclosures"]
+    },
+    {
+      "id": "FR-07",
+      "title": "Enrollment",
+      "present": true,
+      "depth": "partial",
+      "where": "Income Protection.html · submittedScreen (565-575), submitEnrollment (784-787)",
+      "gap": "Pending only ('Waiting for insurer review'). No confirmed/declined/failed, no decline reason, no activation handoff; 2 of 3 timeline nodes hardcoded (570-572).",
+      "proposedScreens": ["enrollStatus"]
+    },
+    {
+      "id": "FR-8",
+      "title": "Payment collection",
+      "present": true,
+      "depth": "partial",
+      "where": "Income Protection.html · paymentScreen (639-648), dashboard CTA (741)",
+      "gap": "Amount/frequency/wallet plus a recurring checkbox. No M-PESA PIN authorisation (pattern exists in Bill Payment_Enter PIN.html:168-177), no receipt/transaction ID, no policy-reference reconciliation, no failed/insufficient/timeout state.",
+      "proposedScreens": ["payAuth", "payReceipt", "payFailed"]
+    },
+    {
+      "id": "FR-9",
+      "title": "Coverage dashboard",
+      "present": true,
+      "depth": "partial",
+      "where": "Income Protection.html · coverTab (582-602), policyDetailsScreen (543-547)",
+      "gap": "Status pill, policy ref and premium only. 'Premium and due date' row has no date (598); payment history is prose (599); status is hardcoded, not authoritative insurer status.",
+      "proposedScreens": ["coverageHistory"]
+    },
+    {
+      "id": "FR-10",
+      "title": "Renewal / lapse",
+      "present": false,
+      "depth": "missing",
+      "where": "—",
+      "gap": "No grace, lapse, reinstatement or cancellation state, notice or action. Only Active/Pending/Active Demo pills (585). Account Status.html:156-157 is a state-screen precedent that is not reused.",
+      "proposedScreens": ["lifecycle", "renewal"]
+    },
+    {
+      "id": "FR-11",
+      "title": "Claims initiation",
+      "present": true,
+      "depth": "partial",
+      "where": "Income Protection.html · claimScreen (650-658)",
+      "gap": "Type/date/description with an optional file. No required-evidence checklist, no evidence rules per claim type, no cover/eligibility pre-check, upload is local-only (656).",
+      "proposedScreens": ["claimEvidence"]
+    },
+    {
+      "id": "FR-12",
+      "title": "Claims tracking",
+      "present": true,
+      "depth": "partial",
+      "where": "Income Protection.html · claimSentScreen (660-669), claimsTab (604-620)",
+      "gap": "Reference plus a 3-node static timeline ('In Progress - Demo tracking', fixed 60% at 609). No insurer RFI, decision or reason, status feed, or document re-upload.",
+      "proposedScreens": ["claimRFI", "claimDecision"]
+    },
+    {
+      "id": "FR-13",
+      "title": "Payout facilitation",
+      "present": false,
+      "depth": "missing",
+      "where": "—",
+      "gap": "No payout screen, amount, destination, timeline or reconciliation. Closest artefact is a static 'Wallet Payout - Pending approval' row in Trackers.html:373.",
+      "proposedScreens": ["payout"]
+    },
+    {
+      "id": "FR-14",
+      "title": "Rewards engine",
+      "present": true,
+      "depth": "partial",
+      "where": "Income Protection.html · rewardsTab (622-627)",
+      "gap": "3 static cards. No trigger/eligibility rules, inventory, expiry, fulfilment status or reversal handling.",
+      "proposedScreens": ["rewardDetail"]
+    },
+    {
+      "id": "FR-15",
+      "title": "Telecom bundle fulfillment",
+      "present": false,
+      "depth": "missing",
+      "where": "—",
+      "gap": "No bundle award, delivery status, expiry or retry surface anywhere in the journey or Trackers.",
+      "proposedScreens": ["bundleStatus"]
+    },
+    {
+      "id": "FR-16",
+      "title": "Goal tracking",
+      "present": true,
+      "depth": "partial",
+      "where": "Trackers.html · goalsScreen (365-385), saveGoal (455-462)",
+      "gap": "Goal list, progress and create sheet. No contributions, no milestones, no separate approved savings product disclosure or consent (only a link to Savings.html at 376).",
+      "proposedScreens": ["goalDetail"]
+    },
+    {
+      "id": "FR-17",
+      "title": "Notifications",
+      "present": true,
+      "depth": "partial",
+      "where": "Trackers.html · remindersScreen (387-398)",
+      "gap": "4 hardcoded alerts (one premium, one claim). No event-driven enrollment/payment/coverage/reward alerts, no channel preference, incorrect deep link (claim alert routes to goals view, 238).",
+      "proposedScreens": ["inbox"]
+    },
+    {
+      "id": "FR-18",
+      "title": "Customer support",
+      "present": true,
+      "depth": "partial",
+      "where": "Income Protection.html · helpTab (629-637)",
+      "gap": "3 FAQ accordions; 'Customer care' is a toast 'coming soon' (636). No case creation, case reference, complaint route, ownership or escalation.",
+      "proposedScreens": ["supportHome", "supportCase"]
+    },
+    {
+      "id": "FR-19",
+      "title": "Reporting",
+      "present": false,
+      "depth": "missing",
+      "where": "—",
+      "gap": "No customer statement or report in the mobile journey; Manage Statement.html exists but is not linked from Income Protection. Portal-only per PRD.",
+      "proposedScreens": []
+    },
+    {
+      "id": "NFR-performance",
+      "title": "Performance (responsive under expected traffic/network)",
+      "present": true,
+      "depth": "partial",
+      "where": "Income Protection.html · render (716-722)",
+      "gap": "All screens render synchronously from in-memory state. No loading, slow-network, timeout or offline states to validate.",
+      "proposedScreens": []
+    },
+    {
+      "id": "NFR-scalability",
+      "title": "Scalability (partners, group campaigns, segments)",
+      "present": true,
+      "depth": "partial",
+      "where": "Income Protection.html · occupations list (397-400)",
+      "gap": "8 flat occupation options (7 PRD sectors + Other). No partner, campaign or segment dimension in state.",
+      "proposedScreens": []
+    },
+    {
+      "id": "NFR-audit",
+      "title": "Reporting and Audit (log enrollment, consent, payment, claim handoff, admin)",
+      "present": false,
+      "depth": "missing",
+      "where": "—",
+      "gap": "Consent, enrollment and claim submissions are not logged with timestamp or actor; acceptedConsent is a boolean (385). No audit reference is surfaced to the customer.",
+      "proposedScreens": ["disclosures"]
+    },
+    {
+      "id": "NFR-reconciliation",
+      "title": "Reconciliation (daily/cycle, exception queues)",
+      "present": false,
+      "depth": "missing",
+      "where": "—",
+      "gap": "No transaction reference, no policy-to-payment linkage and no exception queue or customer-facing reconcile view.",
+      "proposedScreens": ["payReceipt", "coverageHistory"]
+    },
+    {
+      "id": "NFR-accessibility",
+      "title": "Accessibility (feature phones, low bandwidth, local languages, assisted servicing)",
+      "present": false,
+      "depth": "missing",
+      "where": "—",
+      "gap": "No USSD artefact in the repo (USSD appears only as prose in Add Money - Bank Guide.html:239); no assisted-servicing mode, low-bandwidth path or language switch.",
+      "proposedScreens": ["ussdMenu"]
+    },
+    {
+      "id": "NFR-resilience",
+      "title": "Resilience (delayed responses, duplicates, timeouts, retry)",
+      "present": false,
+      "depth": "missing",
+      "where": "—",
+      "gap": "No delayed-insurer, duplicate-submit, timeout or retry handling; submitEnrollment (784) and submitClaim (789) fire once with no idempotency.",
+      "proposedScreens": ["payFailed"]
+    },
+    {
+      "id": "NFR-localization",
+      "title": "Localization (approved languages, date/time, terminology)",
+      "present": false,
+      "depth": "missing",
+      "where": "—",
+      "gap": "English only, no language switch or local date/terminology layer. Term Loan - Translation EN-AM.csv is the repo's only i18n asset and is not applied here.",
+      "proposedScreens": []
+    }
+  ],
+  "features": [
+    {
+      "name": "Expense & Bill Tracker",
+      "present": true,
+      "depth": "full",
+      "where": "Trackers.html?view=expense (313-330), ?view=bills (332-345)",
+      "gap": "Covers upcoming/overdue/paid, category breakdown, add-expense sheet and Pay deep link, and includes the Income Protection premium as a commitment (221). Limitation: client-side demo state only; no overdue-premium consequence."
+    },
+    {
+      "name": "Recurring Payments",
+      "present": true,
+      "depth": "partial",
+      "where": "Trackers.html?view=recurring (347-363), openAddSheet (406-413), toggleSchedule (359-363)",
+      "gap": "Missing PIN/mandate authorisation, debit execution history, failed-debit and retry states, and any sync with the separate recurring flag in Income Protection.html:646."
+    },
+    {
+      "name": "Claim & Goal Tracker",
+      "present": true,
+      "depth": "partial",
+      "where": "Trackers.html?view=goals (365-385)",
+      "gap": "Claim progress is static (fixed 60%, fixed dates) and not fed by the real claim reference generated at Income Protection.html:794; no claim detail, RFI or decision. Goals can be created but not funded; no savings-product disclosure."
+    },
+    {
+      "name": "Notifications & Reminders",
+      "present": true,
+      "depth": "partial",
+      "where": "Trackers.html?view=reminders (387-404)",
+      "gap": "Hardcoded 4-item list with mark-all-read only. No event generation for enrollment/payment/coverage/reward, no preferences, no persistence, wrong deep link for the claim alert (238)."
+    },
+    {
+      "name": "Customer Support",
+      "present": false,
+      "depth": "missing",
+      "where": "Income Protection.html · helpTab (629-637) only",
+      "gap": "Not a built feature: 3 FAQs plus a 'coming soon' toast (636). No case creation, case reference, ownership, complaint or escalation route, so FR-18 cannot pass."
+    },
+    {
+      "name": "My Goals (financial goals)",
+      "present": true,
+      "depth": "partial",
+      "where": "Trackers.html?view=goals (377-384), saveGoal (455-462)",
+      "gap": "Can set a target and view progress. No deposits or contributions, no milestone tracking, and none of the ownership/withdrawal/fee/regulatory wording the PRD requires for held savings."
+    }
+  ],
+  "proposedScreens": [
+    {
+      "key": "invite",
+      "area": "onboarding",
+      "purpose": "Capture the association invitation link, code or reference so referred members enter the right group.",
+      "requirements": ["FR-02", "FR-03"],
+      "elements": ["Invitation code field", "Paste link / scan QR", "Association lookup result", "'Register individually instead' escape", "Help text on where the code comes from"],
+      "entry": "Income Protection.html home secondary CTA ('I have an invitation')"
+    },
+    {
+      "key": "verify",
+      "area": "onboarding",
+      "purpose": "Resolve and display membership verification outcome: success, pending or failure.",
+      "requirements": ["FR-02", "FR-01"],
+      "elements": ["Association name and member ID", "Name/occupation match summary", "Success status card", "Pending state with SLA and reference", "Failure state with reason and retry"],
+      "entry": "invite"
+    },
+    {
+      "key": "kycResult",
+      "area": "onboarding",
+      "purpose": "Show KYC and insurer eligibility result with pass, fail, referral and retry branches.",
+      "requirements": ["FR-04"],
+      "elements": ["Pass confirmation", "Fail reason and correction steps", "Referral case reference and turnaround", "Retry with attempt counter", "Document capture (Fayda / other approved ID)"],
+      "entry": "identity after 'Check eligibility'"
+    },
+    {
+      "key": "disclosures",
+      "area": "onboarding",
+      "purpose": "Present approved product disclosures and record a timestamped, versioned consent before enrollment.",
+      "requirements": ["FR-05", "FR-06", "NFR-audit"],
+      "elements": ["Cover summary and benefit limits", "Exclusions and waiting period", "Premium/contribution", "Claim process", "Named insurer identity", "Disclosure version", "Consent checkbox with consentedAt receipt"],
+      "entry": "offer 'Policy terms' / before 'Send enrollment request'"
+    },
+    {
+      "key": "enrollStatus",
+      "area": "onboarding",
+      "purpose": "Display enrollment outcome and route the customer to payment or appeal.",
+      "requirements": ["FR-07", "FR-10"],
+      "elements": ["Pending timeline with SLA", "Confirmed: policy number, start date, first premium", "Declined: reason and appeal route", "Failed: retry", "Next action button"],
+      "entry": "offer after consent submit"
+    },
+    {
+      "key": "payAuth",
+      "area": "payment",
+      "purpose": "Authorise the contribution from the M-PESA wallet with PIN.",
+      "requirements": ["FR-8"],
+      "elements": ["Amount, fee and total", "Policy reference", "Wallet/MSISDN", "PIN pad with attempts (pin-feedback.js)", "Recurring mandate toggle"],
+      "entry": "enrollStatus confirmed; dashboard 'Setup payment'"
+    },
+    {
+      "key": "payReceipt",
+      "area": "payment",
+      "purpose": "Confirm collection and expose the references needed for reconciliation.",
+      "requirements": ["FR-8", "FR-9", "NFR-reconciliation"],
+      "elements": ["M-PESA transaction ID with copy", "Policy reference", "Amount and date/time", "Next due date", "Share/download receipt", "Auto-pay state"],
+      "entry": "payAuth success"
+    },
+    {
+      "key": "payFailed",
+      "area": "payment",
+      "purpose": "Handle collection failure or insurer delay safely without duplicate debits.",
+      "requirements": ["FR-8", "NFR-resilience"],
+      "elements": ["Reason (insufficient balance / timeout / duplicate / insurer delay)", "Retry", "Change wallet", "Escalate to support"],
+      "entry": "payAuth failure"
+    },
+    {
+      "key": "coverageHistory",
+      "area": "coverage",
+      "purpose": "Give the customer payment history and the next due date from authoritative insurer status.",
+      "requirements": ["FR-9"],
+      "elements": ["Chronological contributions with reference and status", "Next due date countdown", "'Status as at' sync timestamp", "Report a discrepancy", "Open receipt"],
+      "entry": "dashboard 'Payments & Activity'"
+    },
+    {
+      "key": "lifecycle",
+      "area": "coverage",
+      "purpose": "Apply and explain renewal, grace, lapse, reinstatement and cancellation.",
+      "requirements": ["FR-10", "FR-17"],
+      "elements": ["Cover end date", "Grace countdown", "Reinstate CTA with eligibility rules", "Cancellation request and confirmation", "Consequences copy"],
+      "entry": "dashboard status pill; inbox alert"
+    },
+    {
+      "key": "renewal",
+      "area": "coverage",
+      "purpose": "Prompt and confirm policy renewal.",
+      "requirements": ["FR-10", "FR-14"],
+      "elements": ["Renewal date and premium", "Keep or change cover", "Confirm renewal", "Renewal reward note"],
+      "entry": "lifecycle; inbox alert"
+    },
+    {
+      "key": "claimEvidence",
+      "area": "claims",
+      "purpose": "List and collect the evidence the insurer requires for the selected claim type.",
+      "requirements": ["FR-11"],
+      "elements": ["Evidence checklist per event type", "Camera and PDF upload", "Completeness meter", "Save draft / submit"],
+      "entry": "claim step 2 after event type is chosen"
+    },
+    {
+      "key": "claimRFI",
+      "area": "claims",
+      "purpose": "Surface insurer requests for information and capture the response.",
+      "requirements": ["FR-12", "FR-17"],
+      "elements": ["RFI question list", "Response due date", "Upload additional documents", "Submit response", "Case reference"],
+      "entry": "claimDetail; inbox alert"
+    },
+    {
+      "key": "claimDecision",
+      "area": "claims",
+      "purpose": "Communicate the insurer decision with reasons and the next step.",
+      "requirements": ["FR-12", "FR-13"],
+      "elements": ["Approved/declined", "Benefit amount", "Reason", "Appeal route and deadline", "Continue to payout"],
+      "entry": "claimDetail timeline; push/inbox"
+    },
+    {
+      "key": "payout",
+      "area": "claims",
+      "purpose": "Track disbursement to the verified wallet with a reconciliation reference.",
+      "requirements": ["FR-13", "NFR-reconciliation"],
+      "elements": ["Amount and destination wallet", "Payout reference", "Status timeline", "'Not received?' action", "Reconciliation note"],
+      "entry": "claimDecision approved"
+    },
+    {
+      "key": "rewardDetail",
+      "area": "rewards",
+      "purpose": "Explain one reward end to end: trigger, value, status, expiry and reversal.",
+      "requirements": ["FR-14"],
+      "elements": ["Reward value and terms", "Trigger or progress", "Status (earned/fulfilling/delivered/expired/reversed)", "Expiry date", "Redeem action"],
+      "entry": "rewardsTab card"
+    },
+    {
+      "key": "bundleStatus",
+      "area": "rewards",
+      "purpose": "Return telecom bundle fulfilment status and allow a safe retry.",
+      "requirements": ["FR-15", "FR-14"],
+      "elements": ["Bundle size and validity", "Target MSISDN", "Delivery status", "Retry", "Report non-receipt"],
+      "entry": "rewardDetail; inbox alert"
+    },
+    {
+      "key": "supportHome",
+      "area": "support",
+      "purpose": "Give the customer help, complaint and escalation routes with visible cases.",
+      "requirements": ["FR-18"],
+      "elements": ["Topic tiles (claim/payment/cover/complaint)", "Call, chat, callback", "Open cases list", "FAQs"],
+      "entry": "helpTab; dashboard help card"
+    },
+    {
+      "key": "supportCase",
+      "area": "support",
+      "purpose": "Create and track a support case with reference, owner and SLA.",
+      "requirements": ["FR-18", "FR-17"],
+      "elements": ["Category and description", "Attachments", "Case reference", "Owner and status", "SLA/turnaround", "Escalate"],
+      "entry": "supportHome; payFailed; claimDecision"
+    },
+    {
+      "key": "inbox",
+      "area": "notifications",
+      "purpose": "Insurance-scoped notification centre for enrollment, payment, coverage, claim and reward events.",
+      "requirements": ["FR-17"],
+      "elements": ["Filters (All/Payments/Claims/Rewards/Cover)", "Unread state", "Channel tag (App/SMS/USSD)", "Deep links to the exact screen", "Mark all read"],
+      "entry": "dashboard header bell"
+    },
+    {
+      "key": "goalDetail",
+      "area": "goals",
+      "purpose": "Track one goal and fund it only through an approved, disclosed savings product.",
+      "requirements": ["FR-16"],
+      "elements": ["Target and progress", "Contribute action", "Savings product ownership, withdrawal and fee terms", "Milestone history", "Consent to the savings product"],
+      "entry": "Trackers.html?view=goals goal card"
+    },
+    {
+      "key": "ussdMenu",
+      "area": "ussd",
+      "purpose": "Provide feature-phone parity for enroll, status, pay, claim and help.",
+      "requirements": ["FR-03", "FR-07", "FR-09", "FR-11", "FR-18", "NFR-accessibility"],
+      "elements": ["Session code entry (association reference)", "Numeric menu tree", "Cover/premium status text", "Pay and claim initiation", "Callback request"],
+      "entry": "*XXX# short code (prototype launcher from index.html)"
+    }
+  ],
+  "portalModules": [
+    {
+      "key": "partners",
+      "purpose": "Create and maintain partner/association records with type, unique ID, status, contacts, agreement dates and permitted acquisition channels.",
+      "requirements": ["FR-01"]
+    },
+    {
+      "key": "memberVerification",
+      "purpose": "Queue of membership lookups to approve or reject, returning the success/pending/failure reasons the app must display.",
+      "requirements": ["FR-02"]
+    },
+    {
+      "key": "groupsCampaigns",
+      "purpose": "Targeted customer groups by association, occupation, route and location, plus invitation code generation and bulk member invitations.",
+      "requirements": ["FR-02", "FR-01"]
+    },
+    {
+      "key": "productDisclosure",
+      "purpose": "Configure cover, benefit limits, exclusions, waiting periods, premium and versioned disclosure/consent wording so consent can cite a version.",
+      "requirements": ["FR-05", "FR-06"]
+    },
+    {
+      "key": "enrollmentUnderwriting",
+      "purpose": "Insurer queue to confirm, pend, decline or fail enrollment requests with reasons and SLAs.",
+      "requirements": ["FR-07", "FR-10"]
+    },
+    {
+      "key": "paymentsReconciliation",
+      "purpose": "Contribution capture, policy-reference matching, daily reconciliation exception queue, retry and refund actions.",
+      "requirements": ["FR-8", "NFR-reconciliation"]
+    },
+    {
+      "key": "policyLifecycle",
+      "purpose": "Renewal, grace, lapse, reinstatement and cancellation rules plus the notices they raise.",
+      "requirements": ["FR-10"]
+    },
+    {
+      "key": "claimsDesk",
+      "purpose": "Evidence requirements, RFI templates and issuance, decision with reasons, and claim handoff tracking.",
+      "requirements": ["FR-11", "FR-12"]
+    },
+    {
+      "key": "payouts",
+      "purpose": "Approved benefit amounts, verified wallet destinations, disbursement status and payout reconciliation.",
+      "requirements": ["FR-13", "NFR-reconciliation"]
+    },
+    {
+      "key": "rewardsFulfilment",
+      "purpose": "Reward trigger rules, inventory, expiry, reversal, and telecom bundle awarding with delivery status and retry.",
+      "requirements": ["FR-14", "FR-15"]
+    },
+    {
+      "key": "supportDesk",
+      "purpose": "Case creation, ownership, SLA, complaint categories and escalation paths with case references.",
+      "requirements": ["FR-18"]
+    },
+    {
+      "key": "auditTrail",
+      "purpose": "Immutable log of consent (timestamp + disclosure version), enrollment, payment, claim handoff, reward and administrative actions.",
+      "requirements": ["FR-05", "NFR-audit"]
+    },
+    {
+      "key": "reporting",
+      "purpose": "Aggregated acquisition, enrollment, payment, claim, reward and partner performance reporting with association-level campaign monitoring.",
+      "requirements": ["FR-19"]
+    },
+    {
+      "key": "channelConfig",
+      "purpose": "USSD menu/short-code content and notification templates so App, SMS and USSD events stay in parity.",
+      "requirements": ["FR-17", "NFR-accessibility"]
+    }
+  ]
+}

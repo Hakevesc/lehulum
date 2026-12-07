@@ -173,7 +173,8 @@
   // covers the entries that stand for a whole category rather than one company.
   const GLYPHS = {
     school: '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5 12 4l9.5 4.5L12 13 2.5 8.5z"/><path d="M6.5 10.6V16c0 1.4 2.5 2.6 5.5 2.6s5.5-1.2 5.5-2.6v-5.4"/><path d="M21.5 8.5v5"/></svg>',
-    umbrella: '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c4.8 0 8.8 3.7 8.8 8.3H3.2c0-4.6 4-8.3 8.8-8.3z"/><path d="M12 11.5v7a2.2 2.2 0 0 1-4.4 0"/></svg>'
+    umbrella: '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c4.8 0 8.8 3.7 8.8 8.3H3.2c0-4.6 4-8.3 8.8-8.3z"/><path d="M12 11.5v7a2.2 2.2 0 0 1-4.4 0"/></svg>',
+    government: '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 9-5 9 5M4 9h16M6 9v9m4-9v9m4-9v9m4-9v9M4 19h16M3 22h18"/></svg>'
   };
 
   const BILLERS = [
@@ -182,14 +183,14 @@
     { id: 'dstv',     name: 'DSTV',                       tile: 'DSTV Payment',             full: 'DSTV Ethiopia',              category: 'TV',        abbr: 'DS', logo: 'assets/bill pay logos/dstv_logo.png' },
     { id: 'airlines', name: 'ET Airlines',                tile: 'ET Airlines',              full: 'ET Airlines',                category: 'Travel',    abbr: 'EA', logo: 'assets/bill pay logos/ethiopia_airlines_logo.png' },
     { id: 'school',   name: 'School',                     tile: 'School Payment',           full: 'School Fees',                category: 'Education', abbr: 'SC', glyph: 'school',   bg: '#F5901E' },
-    { id: 'amhara-revenue', name: 'Amhara Revenue Bureau', tile: 'Amhara Revenue Bureau',     full: 'Amhara Revenue Bureau',       category: 'Government', abbr: 'AR', logo: 'assets/bill pay logos/amhara_revenue_bureau.jpg' },
+    { id: 'government', name: 'Government Payment',       tile: 'Government Payment',        full: 'Government Payment',          category: 'Government', glyph: 'government', bg: '#315A9A' },
     { id: 'insurance',name: 'Insurance',                  tile: 'Insurance Payment',        full: 'Insurance Premium',          category: 'Insurance', abbr: 'IN', glyph: 'umbrella', bg: '#4A57D6' },
     { id: 'telecom',  name: 'Ethio Telecom',              full: 'Ethio Telecom Postpaid',     category: 'Telecom',   abbr: 'ET', logo: 'assets/ethio-tele-logo.jpg' },
     { id: 'customs',  name: 'Ethiopian Customs',          full: 'Ethiopian Customs Commission', category: 'Government', abbr: 'EC', logo: 'assets/bill pay logos/ethiopia_custom_logo.jpg' }
   ];
 
   // The featured tiles show the primary billers; search widens the list to everything on file.
-  const PRIMARY = ['eeu', 'water', 'dstv', 'airlines', 'school', 'amhara-revenue', 'insurance'];
+  const PRIMARY = ['eeu', 'water', 'dstv', 'airlines', 'school', 'government', 'insurance'];
 
   const FAVORITES = [
     { label: 'Mom EEU',  biller: 'eeu',      account: '1172711212' },
@@ -267,7 +268,7 @@
     if (b.id === 'water') { window.location.href = 'Bill Payment_Water Town.html'; return; }
     if (b.id === 'airlines') { window.location.href = 'Bill Payment_Airlines.html'; return; }
     if (b.id === 'dstv') { window.location.href = 'Bill Payment_DSTV Card.html'; return; }
-    if (b.id === 'amhara-revenue') { window.location.href = 'Bill Payment_Amhara Revenue Bureau.html'; return; }
+    if (b.id === 'government') { window.location.href = 'Bill Payment_Government.html'; return; }
     // Insurance is collected by several companies; the list picks one first.
     if (b.id === 'insurance') { window.location.href = 'Bill Payment_Insurance Company.html'; return; }
     // School fees always run through Awash Bank.

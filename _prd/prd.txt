@@ -1,0 +1,123 @@
+M-PESA Income Protection
+[TABLE]
+PRODUCT VISION Enable underserved and informal workers in Ethiopia to access relevant income protection through trusted Partners and simple M-PESA journeys, while leveraging M-PESA's digital ecosystem.
+[/TABLE]
+[TABLE]
+Document status et information | Business concept / PRD Initial Draft ails
+owner | Hiwot Dereje
+Primary acquisition model | Association and collective onboarding
+Secondary acquisition model | Individual self-registration and assisted registration
+Channels | M-PESA Super App, USSD, and approved partner channels
+Proposed delivery | Phased pilot, subject to insurer, regulatory, technical and commercial validation
+Version | 1.0 | 25th November 2026
+[/TABLE]
+Insurance penetration remains limited among large segments of Ethiopia's population, particularly underserved communities, informal workers, self-employed individuals and people with irregular or seasonal income. Despite their exposure to financial risks, many lack access to affordable, accessible and relevant insurance solutions that protect their livelihoods and financial stability.
+This initiative aims to bridge this protection gap by leveraging M-PESA's extensive digital financial ecosystem, customer reach and payment capabilities to expand access to inclusive insurance solutions, starting with Income Protection Insurance.
+Current Customer Challenges
+Limited Access to Insurance: Limited awareness, understanding and trust in insurance products, coverage terms and claims processes.
+Cash-Based Financial Behavior: Heavy reliance on cash and limited familiarity with digital premium payments.
+Irregular Income Patterns: Unpredictable daily or seasonal earnings make it difficult to maintain fixed premium contributions.
+Digital Accessibility: Limited smartphone access, digital literacy and familiarity with digital registration processes.
+Income Vulnerability: Loss of income due to unexpected illness, accidents or inability to work, while daily living expenses continue.
+Vision
+The product aims to expand access to affordable, relevant and accessible insurance protection for underserved communities by leveraging M-PESA's digital ecosystem.
+Business objectives
+Bridge the insurance protection gap by reaching underserved communities expanding access to affordable and relevant insurance solutions regardless of occupation, income level or employment status.
+Promote inclusive and customer-centric protection by offering relevant insurance solutions and complementary financial, and partner benefits tailored to different customer needs, income patterns and lifestyles.
+Drive customer engagement and M-PESA activity through a structured customer scorecard with measurable transaction targets and milestones, rewarding consistent M-PESA usage with additional benefits, rewards and other offers.
+Strengthen customer retention and long-term participation through reliable service delivery, personalized engagement, accessible support and value-added benefits that encourage sustained use of M-PESA services.
+Expand M-PESA's value proposition positioning the platform as an integrated financial services partner that connects customers to insurance protection, relevant financial solutions and broader ecosystem benefits.
+1 – Transportation Sector
+ride-hailing drivers, delivery riders, Bajaj and taxi drivers, public transport operators, cross-country bus operators, transport owners and other Transport service providers.
+2 – Trade and Small Businesses
+Small-scale traders, market vendors, street vendors, shop and kiosk owners, barber, beauty professionals, micro & small business operators, merchant and other self-employed entrepreneurs.
+3 – Agriculture Sector
+Smallholder farmers, agricultural laborers, livestock keepers, farm operators and other individuals engaged in agricultural activities.
+4 – Skilled Workers
+Mechanics, electricians, plumbers, carpenters, technicians, and Trainers.
+5 – Manual Workers and Labor
+Construction workers, daily laborers, factory workers, loaders, cleaners, and other individuals engaged in physically demanding or casual employment.
+6 – Community and Personal Services
+Security guards, domestic workers, cleaners, waste collectors, recyclers and other community-based service providers.
+7 – Salaried and Other Employment Groups
+Private-sector employees, contract workers, temporary employees, and other individuals with regular or irregular employment arrangements.
+Platform 1: Insurance & Partner Management Portal
+A web-based portal for the insurance company and authorized partners to manage the insurance proposition and customer acquisition.
+Insurance product and benefit configuration
+Partner, association and company onboarding
+Bulk member registration and invitations
+Partner/User profile management
+Premium & Payment Monitoring
+Customer, partner and performance reporting
+Dashboard, Reports & Analytics
+Platform 2: M-PESA Customer Channels (App & USSD)
+Customer channels for accessing and managing income protection services, enabling customers to discover, understand, enroll in, pay for, and manage income protection insurance services. The platform will support both individually acquired customers and customers referred through associations, cooperatives, companies, and other authorized partners.
+Discover insurance products and benefits
+Customer Registration & Account Identification
+Complete KYC, eligibility and consent
+Insurance Package Selection & Enrollment
+Premium Payment & Contribution Management
+Check coverage and payment status
+Claims Initiation & Tracking
+Access rewards and eligible offers
+Detailed Onboarding Flow
+Identify and onboard the association :- M-PESA identifies an association based on occupation, location, route or member base and registers it as an acquisition partner.
+Capture association and membership information :- The association provides its profile and, where agreed and authorized, a list of interested or eligible members.
+Create a targeted customer group :- Members are associated with their respective association, occupation, route and location in the portal.
+Customer Receives Notification: - Interested members access the service through the M-PESA App or USSD using an invitation link, code or association reference.
+Customer confirms personal details, completes required KYC and eligibility checks, reviews available insurance packages and provides consent.
+Customer enrolls and Consent :- Customer selects a package and authorizes premium payment through M-PESA.
+Policy activation and tracking :- Insurer confirms policy activation. M-PESA and the association can monitor agreed acquisition and enrollment performance.
+Sample Customer Journey (APP & USSD)
+Additional Features
+Expense & Bill Tracker :- Enables customers to monitor their financial commitments, including upcoming and overdue bills and premium payments, Provides a clear view of payment history and outstanding obligations.
+Recurring Payments :- Allows customers to schedule automatic payments for insurance premiums and other supported financial commitments directly from their M-PESA wallet.
+Claim & Goal Tracker :- Enables customers to track insurance claim progress from submission to approval and payout. It can also support personal financial goals by allowing customers to set targets, monitor progress and track milestones.
+Notifications & Reminders :- timely alerts and reminders for upcoming premium payments, due bills, successful Transactions, claim status updates and important policy information.
+Customer Support :- Provides customers with assistance through FAQs, or customer care channels.
+Reward categories
+[TABLE]
+Reward type | Samples
+Welcome benefit | Small data or voice bundle after successful activation.
+Consistency milestone | Data/voice gift after a defined period of active coverage and eligible contributions.
+Renewal recognition | Partner voucher or additional bundle after an eligible renewal milestone.
+Referral reward | Reward after a referred customer completes valid enrollment and activation.
+Occupation-based offer | Vehicle service offer for drivers; business supplies for traders. (Coupons or Promocodes)
+Financial-goal reward | Other financial services benefits.(E.g. Use M-PESA daily -> update your credit limit )
+[/TABLE]
+Additional Financial goals (My Goals)
+An optional My Goals feature may allow customers to select a goal such as emergency savings or vehicle maintenance. this can be a simple goal tracker or link to an existing savings product. If customers deposit money, it must be processed through a separately defined savings product with clear ownership, withdrawal rules, fees and regulatory treatment.
+Functional Requirements
+[TABLE]
+ID | Capability | Requirement
+FR-01 | Partner / association management | System shall support creation and maintenance of approved partner records, partner type, unique ID, status, contacts, agreement dates and permitted acquisition channels.
+FR-02 | Membership verification | System shall verify group membership through an approved method and return a clear success, pending or failure state.
+FR-03 | Individual registration | Customer shall be able to register without association membership, subject to the same approved KYC and eligibility rules.
+FR-04 | KYC and eligibility | System shall invoke approved identity and insurer eligibility checks and handle pass, fail, referral and retry states.
+FR-05 | Disclosure and consent | System shall present approved product disclosures and capture consent, timestamped consent before enrollment.
+FR-06 | Product information | Customer shall view cover summary, benefit limits, premium/contribution, exclusions, waiting periods, claim process and insurer identity.
+FR-07 | Enrollment | System shall submit an enrollment request and display confirmed, pending, declined or failed status based on insurer response.
+FR-8 | Payment collection | System shall collect the approved contribution through M-PESA and reconcile the payment with the insurer/policy reference.
+FR-9 | Coverage dashboard | Customer shall view current coverage status, policy reference, payment history and next due date using authoritative insurer status.
+FR-10 | Renewal / lapse | System shall apply insurer-defined renewal, grace period, lapse, reinstatement and cancellation rules and notify the customer.
+FR-11 | Claims initiation | Customer shall initiate a claim, view required evidence and submit documents through approved channels.
+FR-12 | Claims tracking | System shall display claim reference, status, requests for information and decision communicated by insurer.
+FR-13 | Payout facilitation | Approved claim benefit shall be disbursed to the verified customer wallet or other approved destination, with reconciliation.
+FR-14 | Rewards engine | System shall support configurable, eligibility-based reward triggers, reward inventory, expiry, fulfillment and reversal handling.
+FR-15 | Telecom bundle fulfillment | Eligible data/voice reward shall be sent through approved bundle-awarding capability and status returned to customer.
+FR-16 | Goal tracking | System may allow customer to set a personal goal and view progress; any monetary savings must be held in a separate approved savings product.
+FR-17 | Notifications | System shall send event-based SMS/App notifications for enrollment, payments, coverage changes, claims and rewards.
+FR-18 | Customer support | Customer shall access help, complaint and escalation routes with case reference and ownership.
+FR-19 | Reporting | Authorized users shall view aggregated acquisition, enrollment, payment, claim, reward and partner performance reports.
+[/TABLE]
+Non-functional requirements
+[TABLE]
+Area | Requirement
+Performance | App and USSD journeys should be responsive under expected traffic and network conditions.
+Scalability | Support multiple partners, group campaigns, growing member volumes and future occupational segments.
+Reporting and Audit | Log enrollment, consent, payment, status, claim handoff, reward and administrative actions.
+Reconciliation | Provide daily or agreed-cycle reconciliation for contributions, payouts and rewards with exception queues.
+Accessibility | Support feature phones, low bandwidth, local languages and assisted servicing.
+Resilience | Handle delayed insurer responses, duplicate requests, timeouts, failed bundle fulfillment and retry safely.
+Localization | Support approved languages, clear date/time and locally understandable terminology.
+[/TABLE]
