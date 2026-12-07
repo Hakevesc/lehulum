@@ -77,25 +77,30 @@
 
   /* ---------- Package cards --------------------------------------------- */
   function packageCard(p) {
-    return '<section class="card pkg-card">' +
+    const benefits = (p.benefits || []).slice(0, 3);
+    const extra = Math.max(0, (p.benefits || []).length - benefits.length);
+    const freq = String(p.frequency || 'monthly').toLowerCase();
+    const period = freq === 'monthly' ? 'month' : (freq === 'quarterly' ? 'quarter' : freq);
+    return '<section class="card pkg-card pkg-plan">' +
       '<div class="card-head"><div><h3>' + ui.esc(p.name) + ' <span class="badge plain no-dot">' + ui.esc(p.version) + '</span></h3>' +
         '<small>' + ui.esc(p.tagline) + '</small></div>' +
         '<div class="spacer">' + ui.statusBadge(p.status) + '</div></div>' +
       '<div class="card-body">' +
-        '<div class="row" style="align-items:baseline;gap:6px"><b style="font-size:23px;letter-spacing:-.5px">' + fmt.etb(p.premium, { decimals: 0 }) + '</b>' +
-          '<span class="muted small">' + ui.esc(String(p.frequency || '').toLowerCase()) + '</span></div>' +
-        /* Compact 2x2 facts instead of a long label/value list */
-        '<div class="pkg-facts">' + [
-          ['Sum assured', fmt.etb(p.sumAssured, { decimals: 0 })],
-          ['Enrolled', fmt.num(p.enrolled)],
-          ['Waiting', p.waitingPeriod + ' days'],
-          ['Grace', p.gracePeriod + ' days']
-        ].map(f => '<div><small>' + f[0] + '</small><b>' + f[1] + '</b></div>').join('') + '</div>' +
+        '<div class="pkg-price-row"><b>' + fmt.money(p.premium, { decimals: 0 }) + '</b><span class="cur">ETB</span><small>/ ' + ui.esc(period) + '</small></div>' +
+        '<div class="pkg-meta-line">' + fmt.etb(p.sumAssured, { decimals: 0 }) + ' cover · ' + p.waitingPeriod + '-day wait · ' +
+          (p.enrolled ? fmt.num(p.enrolled) + ' enrolled' : 'No members yet') + '</div>' +
+        ui.btn('Open package', { block: true, icon: 'eye', data: { go: 'products', id: p.id } }) +
+        '<div class="pkg-includes">' +
+          '<small>What&rsquo;s included</small>' +
+          '<ul>' + benefits.map(function (b) {
+            return '<li><span class="pkg-check">' + P.icon('check') + '</span><span><b>' + ui.esc(b.label) + '</b><em>' + ui.esc(b.value) + '</em></span></li>';
+          }).join('') + '</ul>' +
+          (extra ? '<span class="pkg-more">+' + extra + ' more benefit line' + (extra > 1 ? 's' : '') + '</span>' : '') +
+        '</div>' +
       '</div>' +
-      '<div class="card-foot">' +
+      '<div class="card-foot pkg-plan-foot">' +
         '<div class="pkg-eff"><small>Effective</small><b>' + (p.effectiveFrom === '—' ? 'Not set' : fmt.date(p.effectiveFrom)) + '</b></div>' +
         '<button type="button" class="btn ghost sm icon-only" title="Edit" aria-label="Edit ' + ui.esc(p.name) + '" data-act="products.edit" data-id="' + ui.esc(p.id) + '">' + P.icon('edit') + '</button>' +
-        ui.btn('Open', { size: 'sm', icon: 'eye', data: { go: 'products', id: p.id } }) +
       '</div>' +
     '</section>';
   }

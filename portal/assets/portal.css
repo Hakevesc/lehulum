@@ -1,4 +1,4 @@
-﻿/* Portal font: Plus Jakarta Sans — a modern corporate sans */
+/* Portal font: Plus Jakarta Sans — a modern corporate sans */
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 /* ==========================================================================
@@ -1308,6 +1308,26 @@ em.claim { background: #F59E0B; }
 .pkg-card .card-foot .pkg-eff { margin: 0 auto 0 0; display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
 .pkg-eff small { font-size: 11px; color: var(--On-Surface-Low); }
 .pkg-eff b { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+
+/* Plan card: price, one clear action, then what is included (pricing-page pattern) */
+.pkg-plan .card-body { display: flex; flex-direction: column; }
+.pkg-price-row { display: flex; align-items: baseline; gap: 6px; }
+.pkg-price-row b { font-size: 30px; font-weight: 750; letter-spacing: -1px; line-height: 1; font-variant-numeric: tabular-nums; }
+.pkg-price-row .cur { font-size: 13px; font-weight: 700; letter-spacing: .2px; }
+.pkg-price-row small { font-size: 12px; font-weight: 600; color: var(--On-Surface-Low); }
+.pkg-meta-line { margin-top: 7px; font-size: 11.5px; color: var(--On-Surface-Low); line-height: 1.45; }
+.pkg-plan .btn.block { margin-top: 14px; }
+.pkg-includes { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--Border); }
+.pkg-includes > small { display: block; margin-bottom: 9px; font-size: 10px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: #A2A2AC; }
+.pkg-includes ul { list-style: none; display: flex; flex-direction: column; gap: 9px; margin: 0; padding: 0; }
+.pkg-includes li { display: flex; gap: 8px; align-items: flex-start; }
+.pkg-check { width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; background: var(--Primary-Light); color: var(--Primary); }
+.pkg-check svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 2.6; fill: none; }
+.pkg-includes li b { display: block; font-size: 12px; font-weight: 600; line-height: 1.35; }
+.pkg-includes li em { display: block; margin-top: 1px; font-style: normal; font-size: 11.5px; line-height: 1.4; color: var(--On-Surface-Low); }
+.pkg-more { display: inline-block; margin-top: 9px; font-size: 11px; font-weight: 650; color: var(--Primary-Dark); }
+.pkg-plan-foot { justify-content: space-between; }
+.pkg-plan .card-foot .pkg-eff { margin: 0; }
 
 /* Mother card: one white card holds the tab strip and everything under it */
 .card.tab-panel { padding: 0; overflow: hidden; margin-top: 20px; border-radius: 20px; }
