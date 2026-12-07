@@ -1,4 +1,4 @@
-/* Products & benefits — catalogue, benefit comparison, disclosure wording (FR-06, FR-05) */
+/* Products & benefits — packages, benefit lines, disclosure wording (FR-06, FR-05) */
 (function () {
   'use strict';
   const P = window.Portal, ui = P.ui, fmt = P.fmt, D = P.data;
@@ -17,7 +17,6 @@
   function drafts() { return all().filter(p => p.status === 'Draft').length; }
   function approvedCount() { return all().filter(p => p.status !== 'Draft').length; }
   function enrolledTotal() { return all().reduce((s, p) => s + (p.enrolled || 0), 0); }
-  function benefitLineCount() { return all().reduce((s, p) => s + (p.benefits || []).length, 0); }
   function avgCover() {
     const l = live();
     return l.length ? Math.round(l.reduce((s, p) => s + p.sumAssured, 0) / l.length) : 0;
@@ -103,35 +102,6 @@
     '</section>';
   }
 
-  /* ---------- Comparison matrix ----------------------------------------- */
-  function comparisonTable() {
-    const labels = [];
-    all().forEach(p => (p.benefits || []).forEach(b => {
-      if (labels.indexOf(b.label) < 0) labels.push(b.label);
-    }));
-    const columns = [{ label: 'Benefit line' }].concat(all().map(p => ({
-      label: ui.esc(p.name) + ' <span class="muted small">' + ui.esc(p.version) + '</span>'
-    })));
-    const rows = labels.map((label, i) => ({
-      key: 'line-' + i,
-      cells: [{ html: '<b>' + ui.esc(label) + '</b>' }].concat(all().map(p => {
-        const line = (p.benefits || []).find(b => b.label === label);
-        return { html: line ? ui.esc(line.value) : '<span class="muted small">Not included</span>' };
-      }))
-    }));
-    return ui.table({ columns: columns, rows: rows, emptyTitle: 'No benefit lines configured' });
-  }
-
-  function comparisonCard() {
-    return ui.card({
-      title: 'Benefit lines across packages',
-      sub: 'Limits as shown in the app · compare before editing wording',
-      body: comparisonTable(),
-      tight: true,
-      foot: '<span class="note">Benefit limits travel with the package version members consented to; edits in the package editor only affect new enrollments.</span>'
-    });
-  }
-
   /* ---------- Guardrails & disclosure summary ---------------------------- */
   function versionCard() {
     return ui.card({
@@ -163,68 +133,6 @@
       '<div style="margin-top:12px">' + ui.btn('Preview consent text', { variant: 'soft', size: 'sm', icon: 'eye', data: { act: 'products.preview', id: f ? f.id : '' } }) + '</div>' +
       '<div class="note" style="margin-top:8px">Preview shows the ' + (f ? ui.esc(f.name) + ' ' + ui.esc(f.version) : 'live') + ' wording served in the app.</div>'
     });
-  }
-
-  /* ---------- Catalogue tab --------------------------------------------- */
-  function benefitLineCard(label, entries, included, total) {
-    return '<section class="card pkg-card pkg-plan benefit-card">' +
-      '<div class="card-head"><div><h3>' + ui.esc(label) + ' <span class="badge plain no-dot">' + included + ' of ' + total + '</span></h3>' +
-        '<small>Cover limit by package</small></div></div>' +
-      '<div class="card-body">' +
-        '<div class="pkg-includes benefit-includes">' +
-          '<small>Limits by package</small>' +
-          '<ul>' + entries.map(function (e) {
-            return '<li>' +
-              (e.value
-                ? '<span class="pkg-check">' + P.icon('check') + '</span>'
-                : '<span class="pkg-check off">&ndash;</span>') +
-              '<span><b>' + ui.esc(e.pkg.name) + ' <span class="muted small">' + ui.esc(e.pkg.version) + '</span></b>' +
-              '<em' + (e.value ? '' : ' class="muted"') + '>' + (e.value ? ui.esc(e.value) : 'Not included') + '</em></span>' +
-            '</li>';
-          }).join('') + '</ul>' +
-        '</div>' +
-      '</div>' +
-      '<div class="card-foot pkg-plan-foot">' +
-        '<div class="pkg-eff"><small>Availability</small><b>' + included + ' of ' + total + ' packages</b></div>' +
-        ui.btn('Compare plans', { variant: 'ghost', size: 'sm', data: { act: 'products.viewPackages' } }) +
-      '</div>' +
-    '</section>';
-  }
-
-  function catalogueTab() {
-    const f = P.filters('products.catalogue', {});
-    const q = String(f.q || '').trim().toLowerCase();
-    const selected = all().find(p => p.id === f.pkg);
-    const packages = all();
-    const labels = [];
-    all().forEach(p => (p.benefits || []).forEach(b => { if (labels.indexOf(b.label) < 0) labels.push(b.label); }));
-    const cards = labels.map(function (label) {
-      /* Package filter narrows which benefit lines are listed, not the comparison rows. */
-      if (selected && !(selected.benefits || []).some(b => b.label === label)) return '';
-      const entries = packages.map(function (p) {
-        const line = (p.benefits || []).find(b => b.label === label);
-        return { pkg: p, value: line ? line.value : null };
-      });
-      const included = entries.filter(e => e.value).length;
-      const haystack = (label + ' ' + entries.map(e => e.value || '').join(' ')).toLowerCase();
-      if (q && haystack.indexOf(q) < 0) return '';
-      return benefitLineCard(label, entries, included, packages.length);
-    }).filter(Boolean);
-
-    const filtersBar = ui.filters({
-      key: 'products.catalogue',
-      search: { value: f.q || '', placeholder: 'Search benefit lines…' },
-      selects: [{
-        key: 'pkg', value: f.pkg || 'all',
-        options: [{ value: 'all', label: 'All packages' }].concat(all().map(p => ({ value: p.id, label: p.name + ' · ' + p.version })))
-      }],
-      right: '<span class="spacer"></span><span class="note">' + cards.length + ' of ' + labels.length + ' benefit lines</span>'
-    });
-
-    return '<div>' + filtersBar + '</div>' +
-      (cards.length
-        ? '<div class="benefit-grid">' + cards.join('') + '</div>'
-        : '<div style="margin-top:14px">' + ui.card({ body: ui.empty('No benefit lines match', 'Clear the search or choose another package.') }) + '</div>');
   }
 
   /* ---------- Reward rules tab ------------------------------------------ */
@@ -605,25 +513,23 @@
 
   /* ---------- View entries ----------------------------------------------- */
   function renderList() {
-    const allowed = ['packages', 'catalogue', 'rules'];
+    const allowed = ['packages', 'rules'];
     const fromUrl = (P.state.route.query || {}).tab;
     const tab = allowed.indexOf(fromUrl) > -1 ? fromUrl : P.tab(TAB, 'packages');
     const tabs = ui.tabs([
       { key: 'packages', label: 'Packages', count: all().length },
-      { key: 'catalogue', label: 'Benefit catalogue', count: benefitLineCount() },
       { key: 'rules', label: 'Reward rules' }
     ], tab, TAB);
     return pageHead() + kpiStrip() +
       '<section class="card tab-panel">' + tabs +
         '<div class="tp-body">' +
-          (tab === 'catalogue' ? catalogueTab() : tab === 'rules' ? rulesTab() : packagesTab()) +
+          (tab === 'rules' ? rulesTab() : packagesTab()) +
         '</div>' +
       '</section>';
   }
 
   function packagesTab() {
     return '<div class="pkg-grid">' + all().map(packageCard).join('') + '</div>' +
-      '<div style="margin-top:18px">' + comparisonCard() + '</div>' +
       '<div class="grid side" style="margin-top:18px">' + versionCard() + disclosureSummary() + '</div>';
   }
 
@@ -635,10 +541,6 @@
   P.views.products = { title: 'Products & benefits', render };
 
   /* ---------- Actions ----------------------------------------------------- */
-  P.action('products.viewPackages', function () {
-    P.setTab(TAB, 'packages');
-  });
-
   P.action('products.edit', function (d) {
     const p = pkgById(d.id);
     if (p) openEditor(p);

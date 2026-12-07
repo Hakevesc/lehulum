@@ -169,12 +169,12 @@ Actions: "Invite member" modal (name, phone, partner, group) → `store.add(memb
 invite code; "Verify membership" (approve/reject) → patch member `kyc`/status.
 
 ### products.js — Products & benefits (FR-06)
-Tabs: Packages / Benefit catalogue / Reward rules (link to rewards view instead of duplicating).
-Packages: cards or table (name, version, status, premium, sum assured, waiting period, enrolled,
-effective date) + detail drawer with benefits table, exclusions, claim documents, eligibility.
+Tabs: Packages / Reward rules (link to rewards view instead of duplicating).
+Packages: pricing-style cards (name, version, status, price, cover line, all benefit lines included,
+effective date) + detail page with benefits, exclusions, claim documents, eligibility.
 "Edit package" / "New package" modal with fields incl. premium, sum assured, waiting period, grace
 period, frequency, status → `store.patch`/`add` + audit. Publish/pause actions.
-Benefit catalogue: table of benefit lines across packages with limits.
+Benefit lines live inside the package cards; there is no separate catalogue or comparison table.
 Guardrail callouts: versioning, insurer approval, disclosure text used by mobile consent screen.
 
 ### enrollments.js — Enrollment & underwriting (FR-04, FR-07)
