@@ -164,7 +164,9 @@ svg { display: block; }
 .view { padding: 26px 28px 60px; max-width: 1560px; width: 100%; }
 .page-head { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 20px; flex-wrap: wrap; }
 .page-head h1 { font-size: 25px; font-weight: 700; letter-spacing: -.45px; line-height: 1.2; }
-.page-head p { margin-top: 5px; color: var(--On-Surface-Low); font-size: 13px; font-weight: 600; max-width: 720px; }
+.page-head p { margin-top: 5px; color: var(--On-Surface-Low); font-size: 13px; max-width: 720px; }
+/* No description line under page titles */
+.page-head h1 + p { display: none; }
 .page-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 .section { margin-top: 26px; }
