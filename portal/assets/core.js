@@ -103,6 +103,7 @@ window.Portal = (function () {
     mobile: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
     trending: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    star: '<path d="m12 3 2.8 5.7 6.3.9-4.55 4.45 1.07 6.3L12 17.2l-5.62 2.95 1.07-6.3L2.9 9.6l6.3-.9L12 3Z"/>',
     logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
     swap: '<path d="M17 2l4 4-4 4"/><path d="M3 6h18"/><path d="M7 22l-4-4 4-4"/><path d="M21 18H3"/>',
     building: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01"/>',
@@ -382,9 +383,23 @@ window.Portal = (function () {
     },
 
     areaChart(o) {
-      const w = 640, h = o.height || 200, padL = 34, padR = 10, padB = 26, padT = 14;
-      const vals = o.values;
-      const max = Math.max(1, ...vals), min = Math.min(0, ...vals);
+      const w = 640, h = o.height || 200;
+      const vals = o.values || [];
+      if (!vals.length) return '<div class="empty-chart">No monthly data available</div>';
+      const showYAxis = !!o.showYAxis;
+      const padL = showYAxis ? 56 : 34, padR = 10, padB = 28, padT = o.highlightLast ? 48 : 14;
+      const min = Math.min(0, ...vals);
+      const rawMax = Math.max(1, ...vals);
+      let max = rawMax;
+      if (showYAxis) {
+        const intervals = 4;
+        const rawStep = rawMax / intervals;
+        const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
+        const fraction = rawStep / magnitude;
+        const niceFractions = [1, 2, 2.5, 4, 5, 10];
+        const niceStep = niceFractions.find(function (step) { return step >= fraction; }) || 10;
+        max = niceStep * magnitude * intervals;
+      }
       const innerW = w - padL - padR, innerH = h - padB - padT;
       const pts = vals.map((v, i) => {
         const x = padL + (innerW * i) / Math.max(1, vals.length - 1);
@@ -394,12 +409,29 @@ window.Portal = (function () {
       const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
       const area = line + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (padT + innerH) + ' L' + pts[0][0].toFixed(1) + ' ' + (padT + innerH) + ' Z';
       const gid = 'a' + Math.random().toString(36).slice(2, 7);
-      return '<div class="chart"><svg viewBox="0 0 ' + w + ' ' + h + '" role="img">' +
+      const color = o.color || '#FE353D';
+      const latest = pts[pts.length - 1];
+      const latestLabel = fmt.etb(vals[vals.length - 1], { decimals: 0 });
+      const tipW = Math.max(108, latestLabel.length * 7 + 20), tipH = 28;
+      const tipX = Math.max(4, Math.min(w - tipW - 4, latest[0] - tipW + 18));
+      const tipY = Math.max(3, latest[1] - 44);
+      const tipArrowX = Math.max(tipX + 12, Math.min(tipX + tipW - 12, latest[0]));
+      const yAxis = showYAxis ? [0, 1, 2, 3, 4].map(k => {
+        const y = padT + (innerH / 4) * k;
+        const val = max - (max / 4) * k;
+        return '<text class="axis y-axis" x="' + (padL - 10) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end">' + ui.esc(fmt.compact(val)) + '</text>';
+      }).join('') : '';
+      const tooltip = o.highlightLast ?
+        '<path class="area-tooltip-pointer" d="M' + (tipArrowX - 7).toFixed(1) + ' ' + (tipY + tipH - 1) + ' L' + (tipArrowX + 7).toFixed(1) + ' ' + (tipY + tipH - 1) + ' L' + latest[0].toFixed(1) + ' ' + (latest[1] - 6).toFixed(1) + ' Z"/>' +
+        '<rect class="area-tooltip" x="' + tipX.toFixed(1) + '" y="' + tipY.toFixed(1) + '" width="' + tipW + '" height="' + tipH + '" rx="9"/>' +
+        '<text class="area-tooltip-text" x="' + (tipX + tipW / 2).toFixed(1) + '" y="' + (tipY + 19).toFixed(1) + '" text-anchor="middle">' + ui.esc(latestLabel) + '</text>' : '';
+      return '<div class="chart area-chart"><svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + ui.esc(o.ariaLabel || 'Monthly trend') + '">' +
         '<defs><linearGradient id="' + gid + '" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="' + (o.color || '#FE353D') + '" stop-opacity=".22"/><stop offset="1" stop-color="' + (o.color || '#FE353D') + '" stop-opacity="0"/></linearGradient></defs>' +
-        [0, 1, 2, 3].map(k => { const y = padT + (innerH / 3) * k; return '<line class="grid-line" x1="' + padL + '" x2="' + (w - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>'; }).join('') +
+        [0, 1, 2, 3, 4].map(k => { const y = padT + (innerH / 4) * k; return '<line class="grid-line" x1="' + padL + '" x2="' + (w - padR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>'; }).join('') + yAxis +
         '<path d="' + area + '" fill="url(#' + gid + ')"/>' +
-        '<path class="line" d="' + line + '" style="stroke:' + (o.color || '#FE353D') + '"/>' +
-        pts.map((p, i) => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="#FFF" stroke="' + (o.color || '#FE353D') + '" stroke-width="2"><title>' + ui.esc((o.labels ? o.labels[i] : '') + ': ' + fmt.num(vals[i])) + '</title></circle>').join('') +
+        '<path class="line" d="' + line + '" style="stroke:' + color + '"/>' +
+        pts.map((p, i) => '<circle class="area-point' + (o.highlightLast && i === pts.length - 1 ? ' is-latest' : '') + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (o.highlightLast && i === pts.length - 1 ? '5' : '3.5') + '" fill="#FFF" stroke="' + color + '" stroke-width="2.2"><title>' + ui.esc((o.labels ? o.labels[i] : '') + ': ' + fmt.etb(vals[i], { decimals: 0 })) + '</title></circle>').join('') +
+        tooltip +
         (o.labels || []).map((l, i) => '<text class="axis" x="' + (padL + (innerW * i) / Math.max(1, vals.length - 1)).toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle">' + ui.esc(l) + '</text>').join('') +
         '</svg></div>';
     },

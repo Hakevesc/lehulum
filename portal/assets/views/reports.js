@@ -38,6 +38,12 @@
       return '<div><small>' + ui.esc(it[0]) + '</small><b>' + it[1] + '</b></div>';
     }).join('') + '</div>';
   }
+  function premiumStatGrid(items) {
+    return '<div class="premium-stat-grid">' + items.map(function (it) {
+      return '<div class="premium-stat-item"><span class="premium-stat-icon">' + ui.icon(it[0]) + '</span>' +
+        '<small>' + ui.esc(it[1]) + '</small><b>' + ui.esc(it[2]) + '</b></div>';
+    }).join('') + '</div>';
+  }
   function exportBtn(entity) {
     return ui.btn('Export', { variant: 'ghost', size: 'sm', icon: 'download', data: { act: 'export.csv', entity: entity } });
   }
@@ -112,19 +118,25 @@
 
   function premiumCard(rs) {
     const total = sum(rs.premium);
+    const cumulative = rs.premium.reduce(function (values, value) {
+      values.push((values.length ? values[values.length - 1] : 0) + value);
+      return values;
+    }, []);
     let peak = 0;
     rs.premium.forEach(function (v, i) { if (v > rs.premium[peak]) peak = i; });
     return ui.card({
       title: 'Premium collected',
-      sub: 'Monthly contributions, ETB · ' + monthSpan(rs.months),
       actions: exportBtn('payments'),
       body:
-        ui.areaChart({ labels: rs.months, values: rs.premium, height: 214 }) +
-        statStrip([
-          ['Collected · range', fmt.etb(total, { decimals: 0 })],
-          ['Avg / month', fmt.etb(Math.round(total / Math.max(1, rs.months.length)), { decimals: 0 })],
-          ['Peak month', rs.months[peak] + ' · ' + fmt.compact(rs.premium[peak]) + ' ETB'],
-          ['Latest month', fmt.compact(rs.premium[rs.premium.length - 1]) + ' ETB']
+        ui.areaChart({
+          labels: rs.months, values: cumulative, height: 244, showYAxis: true, highlightLast: true,
+          ariaLabel: 'Cumulative premium collected from ' + monthSpan(rs.months)
+        }) +
+        premiumStatGrid([
+          ['chart', 'Collected · range', fmt.etb(total, { decimals: 0 })],
+          ['calendar', 'Avg. / month', fmt.etb(Math.round(total / Math.max(1, rs.months.length)), { decimals: 0 })],
+          ['trending', 'Peak month', rs.months[peak] + ' · ' + fmt.compact(rs.premium[peak]) + ' ETB'],
+          ['star', 'Latest month', fmt.compact(rs.premium[rs.premium.length - 1]) + ' ETB']
         ])
     });
   }
