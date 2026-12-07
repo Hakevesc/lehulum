@@ -115,6 +115,9 @@
   }
   .cover-hl i svg { width:15px; height:15px; stroke:currentColor; stroke-width:2; fill:none; }
   .cover-hl span { font-size:11px; font-weight:600; color:var(--On-Surface); line-height:1.25; }
+  .lang-toggle { position:absolute; top:14px; right:16px; display:flex; padding:3px; gap:2px; border-radius:999px; background:var(--Field); border:1px solid var(--Field-Border); }
+  .lang-toggle button { min-width:38px; height:26px; padding:0 9px; border:0; border-radius:999px; background:transparent; color:var(--On-Surface-Low); font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer; }
+  .lang-toggle button.selected { background:#FFF; color:var(--On-Surface); box-shadow:0 1px 5px rgba(0,0,0,.08); }
 
   /* ============================================================
      2. Step Progress & Fieldless Inputs
@@ -555,6 +558,8 @@
   const DEEP_APPROVED = ['dashboard', 'manageCover', 'cancelCover', 'renewal', 'inbox', 'claims',
     'claim', 'claimEvidence', 'claimSent', 'claimDetail', 'rewards', 'rewardDetail', 'payment',
     'payAuth', 'payReceipt', 'policyDetails', 'idCard'];
+  function readSession(key, fallback) { try { return sessionStorage.getItem(key) || fallback; } catch (e) { return fallback; } }
+  function writeSession(key, value) { try { sessionStorage.setItem(key, value); } catch (e) {} }
   const defaultScreen = isApprovedFlow ? 'dashboard' : (isPartnerFlow ? 'invite' : 'home');
   const initialScreen = SCREEN_KEYS.indexOf(screenParam) > -1 ? screenParam : defaultScreen;
   const deepApproved = isApprovedFlow || DEEP_APPROVED.indexOf(initialScreen) > -1;
@@ -618,7 +623,10 @@
     inboxFilter: 'all',
     inboxRead: {},
     policyBack: 'offer',
-    cases: []
+    cases: [],
+    /* ── PRD gap closure: goals (FR-16), bill tracker, eligibility referral (FR-04), localisation ── */
+    lang: readSession('ipLang', 'en') === 'am' ? 'am' : 'en',
+    identityResult: ''
   };
 
   /* State variants are selected from the App Hub, not inside the app:
@@ -631,7 +639,8 @@
     cancelCover: { field: 'coverStatus', allowed: ['active', 'grace', 'lapsed', 'cancelled'] },
     renewal: { field: 'coverStatus', allowed: ['active', 'grace', 'lapsed', 'cancelled'] },
     rewardDetail: { field: 'bundleState', allowed: ['delivered', 'failed'] },
-    payAuth: { field: 'payDemo', allowed: ['insufficient', 'ok'] }
+    payAuth: { field: 'payDemo', allowed: ['insufficient', 'ok'] },
+    identity: { field: 'identityResult', allowed: ['passed', 'referred'] }
   };
   (function applyStateVariant() {
     const variant = (params.get('state') || '').toLowerCase();
@@ -642,12 +651,61 @@
     if (def.allowed.indexOf(variant) > -1) state[def.field] = variant;
     if (state.screen === 'claimDetail') state.claimDetailId = 'current';
     if (state.screen === 'verify' && variant === 'failed') state.inviteCode = 'IP-INV-0000';
+    if (state.screen === 'identity' && variant === 'passed') { state.identityResult = ''; state.eligibleChecked = true; }
   })();
 
+  /* PRD customer segments (7 sectors) */
   const occupations = [
-    'Transport and delivery', 'Trade and small business', 'Agriculture', 'Skilled work',
-    'Manual work and labor', 'Community and personal services', 'Salaried employment', 'Other'
+    'Transportation', 'Trade and Small Businesses', 'Agriculture', 'Skilled Workers',
+    'Manual Workers and Labor', 'Community and Personal Services', 'Salaried and Other Employment'
   ];
+
+  /* ── Localisation (NFR): first-seen main-flow strings only; everything else stays English ── */
+  const T = {
+    en: {
+      'title.home': 'Income Protection', 'title.invite': 'Association invitation', 'title.verify': 'Membership verification',
+      'title.packages': 'Choose a package', 'title.disclosures': 'Product disclosure', 'title.enrollStatus': 'Enrollment status',
+      'home.kicker': 'M-PESA Income Protection', 'home.kickerPartner': 'Partner Protection',
+      'home.h1': 'Protect your income every day',
+      'home.sub': 'Financial support when illness or injury keeps you from work — managed directly in M-PESA.',
+      'home.subPartner': 'Your partner profile is ready on file. Review your policy terms and confirm consent in seconds.',
+      'home.hl1': 'All work types', 'home.hl2': 'M-PESA billing', 'home.hl3': 'Fast claims',
+      'home.cta': 'Explore cover', 'home.ctaPartner': 'Continue to membership check', 'home.invite': 'I have an invitation code',
+      'home.note': 'No payment is collected at this step.',
+      'invite.verify': 'Verify membership', 'common.individual': 'Register individually',
+      'verify.continue': 'Continue to packages', 'verify.retryNow': 'Retry now', 'verify.notify': 'Notify me', 'verify.retry': 'Retry verification',
+      'packages.continue': 'Continue with {pkg}', 'disclosures.submit': 'Agree & submit',
+      'enroll.pay': 'Set up payment', 'enroll.support': 'Contact support', 'enroll.new': 'Start a new request',
+      'enroll.retry': 'Retry submission', 'enroll.refresh': 'Refresh status'
+    },
+    am: {
+      'title.home': 'የገቢ ጥበቃ መድን', 'title.invite': 'የማኅበር ግብዣ', 'title.verify': 'የአባልነት ማረጋገጫ',
+      'title.packages': 'ጥቅል ይምረጡ', 'title.disclosures': 'የምርት መግለጫ', 'title.enrollStatus': 'የምዝገባ ሁኔታ',
+      'home.kicker': 'M-PESA የገቢ ጥበቃ መድን', 'home.kickerPartner': 'የአጋር ጥበቃ',
+      'home.h1': 'ገቢዎን በየቀኑ ይጠብቁ',
+      'home.sub': 'ህመም ወይም ጉዳት ከሥራ ሲያስቀርዎ የገንዘብ ድጋፍ — በቀጥታ በM-PESA የሚተዳደር።',
+      'home.subPartner': 'የአጋር መረጃዎ ተመዝግቧል። የፖሊሲ ውሎችን ይመልከቱ እና ፈቃድዎን በሰከንዶች ያረጋግጡ።',
+      'home.hl1': 'ሁሉም የሥራ ዓይነቶች', 'home.hl2': 'በM-PESA ክፍያ', 'home.hl3': 'ፈጣን የካሳ ጥያቄ',
+      'home.cta': 'ሽፋኑን ይመልከቱ', 'home.ctaPartner': 'ወደ አባልነት ማረጋገጫ ይቀጥሉ', 'home.invite': 'የግብዣ ኮድ አለኝ',
+      'home.note': 'በዚህ ደረጃ ምንም ክፍያ አይሰበሰብም።',
+      'invite.verify': 'አባልነትዎን ያረጋግጡ', 'common.individual': 'በግል ይመዝገቡ',
+      'verify.continue': 'ወደ ጥቅሎች ይቀጥሉ', 'verify.retryNow': 'አሁን እንደገና ይሞክሩ', 'verify.notify': 'አሳውቁኝ', 'verify.retry': 'ማረጋገጫውን እንደገና ይሞክሩ',
+      'packages.continue': 'በ{pkg} ጥቅል ይቀጥሉ', 'disclosures.submit': 'ይስማሙ እና ያስገቡ',
+      'enroll.pay': 'ክፍያ ያዘጋጁ', 'enroll.support': 'ድጋፍ ያግኙ', 'enroll.new': 'አዲስ ጥያቄ ይጀምሩ',
+      'enroll.retry': 'እንደገና ያስገቡ', 'enroll.refresh': 'ሁኔታውን ያድሱ'
+    }
+  };
+  function t(key, vars) {
+    let s = (T[state.lang] || T.en)[key] || T.en[key] || key;
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.replace('{' + k + '}', vars[k]); });
+    return s;
+  }
+  function setLang(l) {
+    state.lang = l === 'am' ? 'am' : 'en';
+    writeSession('ipLang', state.lang);
+    document.documentElement.lang = state.lang;
+    render();
+  }
 
   const icon = name => ({
     shield:'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>',
@@ -757,16 +815,18 @@
         '<span class="cover-float-pill pill-bl">' + icon('check') + (isPartner ? ' Partner Verified' : ' Approved Insurer') + '</span>' +
       '</div>' +
       '<div class="cover-sheet">' +
+        '<div class="lang-toggle" role="group" aria-label="Language">' +
+          '<button type="button" class="' + (state.lang === 'en' ? 'selected' : '') + '" aria-pressed="' + (state.lang === 'en') + '" onclick="setLang(\'en\')">EN</button>' +
+          '<button type="button" lang="am" class="' + (state.lang === 'am' ? 'selected' : '') + '" aria-pressed="' + (state.lang === 'am') + '" onclick="setLang(\'am\')">አማ</button>' +
+        '</div>' +
         '<div class="cover-emblem">' + icon('shield') + '</div>' +
-        '<span class="cover-kicker">' + (isPartner ? 'Partner Protection' : 'M-PESA Income Protection') + '</span>' +
-        '<h1>Protect your income every day</h1>' +
-        '<p>' + (isPartner
-          ? 'Your partner profile is ready on file. Review your policy terms and confirm consent in seconds.'
-          : 'Financial support when illness or injury keeps you from work — managed directly in M-PESA.') + '</p>' +
+        '<span class="cover-kicker">' + esc(isPartner ? t('home.kickerPartner') : t('home.kicker')) + '</span>' +
+        '<h1>' + esc(t('home.h1')) + '</h1>' +
+        '<p>' + esc(isPartner ? t('home.subPartner') : t('home.sub')) + '</p>' +
         '<div class="cover-highlights">' +
-          '<div class="cover-hl"><i>' + icon('heart') + '</i><span>All work types</span></div>' +
-          '<div class="cover-hl"><i>' + icon('wallet') + '</i><span>M-PESA billing</span></div>' +
-          '<div class="cover-hl"><i>' + icon('file') + '</i><span>Fast claims</span></div>' +
+          '<div class="cover-hl"><i>' + icon('heart') + '</i><span>' + esc(t('home.hl1')) + '</span></div>' +
+          '<div class="cover-hl"><i>' + icon('wallet') + '</i><span>' + esc(t('home.hl2')) + '</span></div>' +
+          '<div class="cover-hl"><i>' + icon('file') + '</i><span>' + esc(t('home.hl3')) + '</span></div>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -787,6 +847,17 @@
 
   /* ── 3. Identity Check (Individual Flow only) ── */
   function identityScreen() {
+    if (state.identityResult === 'referred') {
+      return stepBar(2, 3, 'Step 2 of 3') +
+        '<div class="state-banner warn">' + icon('clock') + '<div><strong>Sent to insurer for review</strong><span>We could not confirm eligibility automatically. We\'ll SMS you within 2 working days.</span></div></div>' +
+        '<div class="card"><div class="card-title">' + icon('file') + 'Review details</div>' +
+          '<div class="plan-row"><span>Reference</span><strong>IP-ELG-2207</strong></div>' +
+          '<div class="plan-row"><span>Reviewed by</span><strong>' + esc(INSURER) + '</strong></div>' +
+          '<div class="plan-row"><span>Document</span><strong>' + esc(state.identityType) + '</strong></div>' +
+          '<div class="plan-row"><span>Decision within</span><strong>2 working days</strong></div>' +
+        '</div>' +
+        '<div class="notice">' + icon('info') + '<span>Nothing has been charged. If approved, you can continue from the SMS link without re-entering your details.</span></div>';
+    }
     return stepBar(2, 3, 'Step 2 of 3') +
       '<div class="page-heading"><h1>Identity check</h1><p>Verify your ID to receive your tailored cover offer.</p></div>' +
       '<div class="card">' +
@@ -984,6 +1055,15 @@
       '<button type="button" class="dash-action" onclick="setScreen(\'rewards\')">' +
         '<span class="choice-icon">' + icon('gift') + '</span>' +
         '<span style="flex:1;min-width:0"><strong>Rewards</strong><small>4 of 6 contributions · 500 MB next</small><span class="mini-prog on-green"><i style="width:67%"></i></span></span>' +
+        '<span class="chevron">›</span></button>' +
+      '<div class="sec-row"><b>Plan ahead</b></div>' +
+      '<button type="button" class="dash-action" onclick="openTracker()">' +
+        '<span class="choice-icon">' + icon('calendar') + '</span>' +
+        '<span style="flex:1;min-width:0"><strong>Bills &amp; premiums</strong><small>Upcoming and overdue premiums and bills</small></span>' +
+        '<span class="chevron">›</span></button>' +
+      '<button type="button" class="dash-action" onclick="openGoals(\'dashboard\')">' +
+        '<span class="choice-icon">' + icon('star') + '</span>' +
+        '<span style="flex:1;min-width:0"><strong>My Goals</strong><small>Set a goal and track your progress</small></span>' +
         '<span class="chevron">›</span></button>' +
       '<button type="button" class="dash-action" onclick="openSupport(\'dashboard\')"><span class="choice-icon">' + icon('help') + '</span><span><strong>Need help with your cover?</strong><small>FAQs, cases and customer care</small></span><span class="chevron">›</span></button>';
   }
@@ -1405,6 +1485,9 @@
             (state.bundleState === 'failed' ? '<div class="sb-action"><button type="button" class="ghost-btn" onclick="retryBundle()">Retry delivery</button><button type="button" class="ghost-btn" onclick="openSupport(\'rewardDetail\')">Not received?</button></div>' : '') +
           '</div>'
         : '') +
+      (r.id === 'goal'
+        ? '<button type="button" class="dash-action" onclick="openGoals(\'rewardDetail\')"><span class="choice-icon">' + icon('star') + '</span><span><strong>Set a personal goal</strong><small>Track progress towards what you are saving for</small></span><span class="chevron">›</span></button>'
+        : '') +
       '<div class="card"><div class="card-title">' + icon('file') + 'Terms</div>' +
         '<p style="font-size:12.5px;line-height:1.5;color:var(--On-Surface-Low)">Rewards are subject to the insurer\'s eligibility rules. A reward can be reversed if the qualifying contribution is refunded or the policy is cancelled within the qualifying period. Bundles are sent to the M-PESA registered number.</p>' +
       '</div>' +
@@ -1662,6 +1745,10 @@
     return 'in ' + daysToNextPayment() + ' days';
   }
 
+  /* Goals (FR-16) and the Expense & Bill Tracker live in the shared Trackers page */
+  function openGoals() { location.href = 'Trackers.html?view=goals'; }
+  function openTracker() { location.href = 'Trackers.html?view=bills'; }
+
   /* ── 7. Invitation / association reference (FR-02) ── */
   function inviteScreen() {
     return '<div class="page-heading"><h1>Association invitation</h1><p>Enter the invitation code or association reference your association shared by SMS.</p></div>' +
@@ -1840,15 +1927,15 @@
   }
 
   function verifyFooter() {
-    if (state.verifyStatus === 'pending') return ['Retry now', 'retryVerification()', true, 'We will also send an SMS when your partner confirms.', 'Notify me', "showToast('SMS reminder scheduled.')", 'dual'];
-    if (state.verifyStatus === 'failed') return ['Retry verification', "setScreen('invite')", true, '', 'Register individually', 'individualEscape()', 'dual'];
-    return ['Continue to packages', "setScreen('packages')", true, 'Cover starts after insurer approval and first payment.'];
+    if (state.verifyStatus === 'pending') return [t('verify.retryNow'), 'retryVerification()', true, 'We will also send an SMS when your partner confirms.', t('verify.notify'), "showToast('SMS reminder scheduled.')", 'dual'];
+    if (state.verifyStatus === 'failed') return [t('verify.retry'), "setScreen('invite')", true, '', t('common.individual'), 'individualEscape()', 'dual'];
+    return [t('verify.continue'), "setScreen('packages')", true, 'Cover starts after insurer approval and first payment.'];
   }
   function enrollFooter() {
-    if (state.enrollStatus === 'confirmed') return ['Set up payment', "setScreen('payAuth')", true, 'You can also set up payment later from My protection.'];
-    if (state.enrollStatus === 'declined') return ['Contact support', "openSupport('enrollStatus')", true, '', 'Start a new request', "setScreen('disclosures')", 'dual'];
-    if (state.enrollStatus === 'failed') return ['Retry submission', "setScreen('disclosures')", true, 'Duplicate submissions are blocked by the prototype.'];
-    return ['Refresh status', "showToast('No change yet — the insurer usually responds within 24 hours.')", true, 'We will also notify you by SMS.'];
+    if (state.enrollStatus === 'confirmed') return [t('enroll.pay'), "setScreen('payAuth')", true, 'You can also set up payment later from My protection.'];
+    if (state.enrollStatus === 'declined') return [t('enroll.support'), "openSupport('enrollStatus')", true, '', t('enroll.new'), "setScreen('disclosures')", 'dual'];
+    if (state.enrollStatus === 'failed') return [t('enroll.retry'), "setScreen('disclosures')", true, 'Duplicate submissions are blocked by the prototype.'];
+    return [t('enroll.refresh'), "showToast('No change yet — the insurer usually responds within 24 hours.')", true, 'We will also notify you by SMS.'];
   }
   function coverFooter() {
     if (state.coverStatus === 'cancelled') return ['Reinstate cover', "setScreen('renewal')", true, 'Reinstatement is subject to insurer approval.'];
@@ -1868,13 +1955,13 @@
     const isCover = state.screen === 'home';
     const isDashboard = state.screen === 'dashboard';
     const titles = {
-      home: 'Income Protection',
+      home: t('title.home'),
       choose: 'Your details',
       identity: 'Identity & eligibility',
       offer: state.flow === 'partner' ? 'Consent & cover' : 'Choose your cover',
-      packages: 'Choose a package',
-      disclosures: 'Product disclosure',
-      enrollStatus: 'Enrollment status',
+      packages: t('title.packages'),
+      disclosures: t('title.disclosures'),
+      enrollStatus: t('title.enrollStatus'),
       policyDetails: 'Policy details',
       idCard: 'Digital ID card',
       demoIntro: 'Preview demo cover',
@@ -1898,9 +1985,12 @@
       payment: 'Premium payment',
       payAuth: 'Authorise payment',
       payReceipt: 'Payment receipt',
-      invite: 'Association invitation',
-      verify: 'Membership verification'
+      invite: t('title.invite'),
+      verify: t('title.verify'),
+      goals: 'My Goals',
+      tracker: 'Bills & premiums'
     };
+    document.documentElement.lang = state.lang;
     $('headerTitle').textContent = titles[state.screen] || 'Income Protection';
 
     $('backButton').innerHTML = '<svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
@@ -1951,11 +2041,11 @@
     $('bottomArea').style.padding = '';
     const pkg = getPkg();
     const footers = {
-      home: [state.flow === 'partner' ? 'Continue to membership check' : 'Explore cover', state.flow === 'partner' ? "setScreen('invite')" : "setScreen('choose')", true, 'No payment is collected at this step.', state.flow === 'partner' ? '' : 'I have an invitation code', "setScreen('invite')", 'dual'],
-      invite: ['Verify membership', 'verifyMembership()', true, '', 'Register individually', 'individualEscape()', 'dual'],
+      home: [state.flow === 'partner' ? t('home.ctaPartner') : t('home.cta'), state.flow === 'partner' ? "setScreen('invite')" : "setScreen('choose')", true, esc(t('home.note')), state.flow === 'partner' ? '' : t('home.invite'), "setScreen('invite')", 'dual'],
+      invite: [t('invite.verify'), 'verifyMembership()', true, '', t('common.individual'), 'individualEscape()', 'dual'],
       verify: verifyFooter(),
-      packages: ['Continue with ' + pkg.name, "setScreen('disclosures')", true, ''],
-      disclosures: ['Agree & submit', 'submitConsent()', state.consentRead && state.consentData, 'Consent is stored with a timestamp and disclosure version.'],
+      packages: [t('packages.continue', { pkg: pkg.name }), "setScreen('disclosures')", true, ''],
+      disclosures: [t('disclosures.submit'), 'submitConsent()', state.consentRead && state.consentData, 'Consent is stored with a timestamp and disclosure version.'],
       enrollStatus: enrollFooter(),
       payAuth: ['Pay ' + money(pkg.premium) + ' ETB', 'submitPayment()', state.payPin.length === 4, 'Fee 0.00 ETB · policy ' + esc(state.policyNo)],
       payReceipt: ['Back to my protection', 'openDashboard()', true, '', 'View contribution history', "setScreen('manageCover')"],
@@ -1966,7 +2056,9 @@
       policyDetails: ['View ID card', "setScreen('idCard')", true, '', 'Download summary', 'downloadSummary()', 'dual'],
       idCard: ['Done', "setScreen('policyDetails')", true, 'Show this card when you call support or visit a partner hospital.', 'Share card', 'shareCard()', 'dual'],
       choose: ['Continue', 'continueProfile()', true, ''],
-      identity: [state.eligibleChecked ? 'View cover options' : 'Check eligibility', 'continueIdentity()', true, 'Eligibility checks are simulated in this prototype.'],
+      identity: state.identityResult === 'referred'
+        ? ['Back to home', "state.identityResult='';returnHome()", true, 'We will SMS the decision — you can close the app.', 'Contact support', "openSupport('identity')", 'dual']
+        : [state.eligibleChecked ? 'View cover options' : 'Check eligibility', 'continueIdentity()', true, 'Eligibility checks are simulated in this prototype.'],
       offer: ['Continue to disclosure', 'submitEnrollment()', state.planSelected && state.acceptedConsent, ''],
       demoIntro: ['Open demo dashboard', 'startDemoCover()', true, ''],
       submitted: ['View my protection', 'openDashboard()', true, ''],

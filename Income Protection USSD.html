@@ -185,6 +185,7 @@
     package: null,
     claimType: '',
     claimRef: '',
+    trackRef: '',
     policy: 'IP-2026-8492',
     txn: '',
     log: []
@@ -210,6 +211,12 @@
         return { title: 'M-PESA Income Protection', lines: ['Reply with a number.'],
           options: [['1', 'Enrol'], ['2', 'Cover status'], ['3', 'Pay premium'], ['4', 'Claim'], ['5', 'Help'], ['6', 'Callback'], ['0', 'End session']],
           entry: true, single: true };
+      // Enrol: through an association, or on your own (PRD FR-03)
+      case 'enrolHow':
+        return { title: 'Enrol', lines: ['How do you want to join?'],
+          options: [['1', 'With association code'], ['2', 'Register myself'], ['0', 'Back']], entry: true, single: true };
+      case 'enrolId':
+        return { title: 'Register myself', lines: ['Enter your Fayda (national ID) number.', 'Demo: 123456789012'], entry: true, action: 'Send' };
       case 'enrolCode':
         return { title: 'Enrol', lines: ['Enter your association code.', 'Demo code: IP-INV-7741'], entry: true, action: 'Send' };
       case 'enrolPackage':
@@ -219,6 +226,10 @@
       case 'enrolConfirm':
         return { title: 'Confirm enrollment', lines: [pkg.name + ' · ' + money(pkg.premium) + ' ETB/mo', money(pkg.cover) + ' ETB cover · ' + pkg.waiting + '-day waiting', 'Policy IP-2026-8492'],
           options: [['1', 'Confirm and pay first premium'], ['2', 'Change package'], ['0', 'Cancel']], entry: true, single: true };
+      // Disclosure + consent before payment (PRD FR-05)
+      case 'enrolConsent':
+        return { title: 'Before you join', lines: ['Insurer: Nyala Insurance S.C.', pkg.waiting + '-day waiting period. Exclusions apply.', 'Claims need proof of illness or accident.', 'Full terms are sent by SMS.'],
+          options: [['1', 'I accept and continue'], ['2', 'Send me the terms'], ['0', 'Cancel']], entry: true, single: true };
       case 'enrolPin':
         return { title: 'M-PESA PIN', lines: ['Enter your 4-digit PIN to authorise ' + money(pkg.premium) + ' ETB.'], entry: true, mask: true, single: false, action: 'Send' };
       case 'enrolDone':
@@ -238,7 +249,13 @@
           options: [['1', 'Back to menu'], ['0', 'End session']], entry: true, single: true };
       case 'claimMenu':
         return { title: 'Claim', lines: ['What happened?'],
-          options: [['1', 'Illness'], ['2', 'Accident'], ['3', 'Other covered event'], ['0', 'Back']], entry: true, single: true };
+          options: [['1', 'Illness'], ['2', 'Accident'], ['3', 'Other covered event'], ['4', 'Track a claim'], ['0', 'Back']], entry: true, single: true };
+      // Track a claim by its reference (PRD FR-12)
+      case 'claimTrack':
+        return { title: 'Track a claim', lines: ['Enter your claim reference.', 'Demo: IP-CLM-482915'], entry: true, action: 'Send' };
+      case 'claimStatus':
+        return { title: 'Claim status', lines: ['Ref ' + state.trackRef, 'Status: Under review', 'Documents received 05 Dec 2026', 'Decision within 5 working days. We will SMS you.'],
+          options: [['1', 'Back to menu'], ['0', 'End session']], entry: true, single: true };
       case 'claimDone':
         return { title: 'Claim registered', done: true, lines: [state.claimType + ' · 04 Dec 2026', 'Reference ' + state.claimRef, 'We will SMS the required documents and the next step.'],
           options: [['1', 'Back to menu'], ['0', 'End session']], entry: true, single: true };
@@ -261,6 +278,11 @@
     const map = {
       dial: 'Enter USSD code *848*55#',
       menu: 'Main menu — 1 Enrol, 2 Cover status, 3 Pay premium, 4 Claim, 5 Help, 6 Callback',
+      enrolHow: 'Enrol — 1 Association code, 2 Register myself',
+      enrolId: 'Enter Fayda (national ID) number',
+      enrolConsent: 'Disclosure — waiting period, exclusions, insurer · 1 Accept, 2 Send terms',
+      claimTrack: 'Enter claim reference',
+      claimStatus: 'Claim ' + (state.trackRef || '') + ' · Under review',
       enrolCode: 'Enter association code',
       enrolPackage: 'Choose package — 1 Essential, 2 Plus, 3 Family',
       enrolConfirm: 'Confirm ' + pkg.name + ' · ' + money(pkg.premium) + ' ETB/mo',
@@ -270,7 +292,7 @@
       payConfirm: 'Pay ' + money(pkg.premium) + ' ETB for IP-2026-8492?',
       payPin: 'Enter M-PESA PIN',
       payDone: 'Payment successful · 150.00 ETB · ref Q748201 · next due 15 Jan 2027',
-      claimMenu: 'Claim type — 1 Illness, 2 Accident, 3 Other',
+      claimMenu: 'Claim — 1 Illness, 2 Accident, 3 Other, 4 Track a claim',
       claimDone: 'Claim registered · ' + state.claimRef,
       help: 'M-PESA Insurance Care · 8484 · 8am–8pm',
       callback: 'Callback requested · ref CB-4471',
@@ -281,7 +303,7 @@
 
   function go(step) {
     state.step = step;
-    state.entry = step === 'dial' ? '*848*55#' : (step === 'enrolCode' ? 'IP-INV-7741' : '');
+    state.entry = { dial: '*848*55#', enrolCode: 'IP-INV-7741', enrolId: '123456789012', claimTrack: state.claimRef || 'IP-CLM-482915' }[step] || '';
     state.error = '';
     addLog('out', outSummary(step));
     render();
@@ -299,13 +321,13 @@
   }
 
   function softLeft() {
-    if (state.entry && (dialog().mask || state.step === 'dial' || state.step === 'enrolCode')) {
+    if (state.entry && (dialog().mask || ['dial', 'enrolCode', 'enrolId', 'claimTrack'].includes(state.step))) {
       state.entry = '';
       state.error = '';
       render();
       return;
     }
-    const up = { enrolCode: 'menu', enrolPackage: 'menu', enrolConfirm: 'enrolPackage', enrolPin: 'enrolConfirm', payConfirm: 'menu', payPin: 'payConfirm', claimMenu: 'menu', claimDone: 'menu', status: 'menu', help: 'menu', callback: 'help', enrolDone: 'menu', payDone: 'menu', menu: 'dial', ended: 'dial' };
+    const up = { enrolHow: 'menu', enrolId: 'enrolHow', enrolConsent: 'enrolConfirm', claimTrack: 'claimMenu', claimStatus: 'menu', enrolCode: 'enrolHow', enrolPackage: 'menu', enrolConfirm: 'enrolPackage', enrolPin: 'enrolConfirm', payConfirm: 'menu', payPin: 'payConfirm', claimMenu: 'menu', claimDone: 'menu', status: 'menu', help: 'menu', callback: 'help', enrolDone: 'menu', payDone: 'menu', menu: 'dial', ended: 'dial' };
     if (up[state.step]) { addLog('in', 'Back'); go(up[state.step]); }
     else { state.entry = ''; render(); }
   }
@@ -321,6 +343,33 @@
       if (!e) return fail('Enter the USSD code *848*55#.');
       if (/^\*848\*55#$/.test(e.replace(/\s+/g, ''))) { addLog('in', 'Dial ' + e); go('menu'); }
       else fail('Unknown code. Dial *848*55#.');
+      return;
+    }
+    if (step === 'enrolHow') {
+      if (e === '1') { addLog('in', '1'); go('enrolCode'); }
+      else if (e === '2') { addLog('in', '2'); go('enrolId'); }
+      else if (e === '0') { addLog('in', '0'); go('menu'); }
+      else fail('Reply 1, 2 or 0.');
+      return;
+    }
+    if (step === 'enrolId') {
+      if (!/^\d{12}$/.test(e.replace(/\s+/g, ''))) return fail('Enter the 12-digit Fayda number.');
+      addLog('in', e);
+      go('enrolPackage');
+      return;
+    }
+    if (step === 'enrolConsent') {
+      if (e === '1') { addLog('in', '1'); go('enrolPin'); }
+      else if (e === '2') { addLog('in', '2'); state.error = 'Terms sent by SMS. Reply 1 to accept.'; render(); }
+      else if (e === '0') { addLog('in', '0'); go('menu'); }
+      else fail('Reply 1 to accept, 2 for the terms, 0 to cancel.');
+      return;
+    }
+    if (step === 'claimTrack') {
+      if (!/^IP-CLM-\d{6}$/i.test(e)) return fail('Enter a reference like IP-CLM-482915.');
+      addLog('in', e);
+      state.trackRef = e.toUpperCase();
+      go('claimStatus');
       return;
     }
     if (step === 'enrolCode') {
@@ -339,7 +388,7 @@
       return;
     }
     if (step === 'enrolConfirm') {
-      if (e === '1') { addLog('in', '1'); go('enrolPin'); }
+      if (e === '1') { addLog('in', '1'); go('enrolConsent'); }
       else if (e === '2') { addLog('in', '2'); go('enrolPackage'); }
       else if (e === '0') { addLog('in', '0'); go('menu'); }
       else fail('Reply 1 to confirm, 2 to change, 0 to cancel.');
@@ -353,7 +402,7 @@
       return;
     }
     if (step === 'menu') {
-      const map = { '1': 'enrolCode', '2': 'status', '3': 'payConfirm', '4': 'claimMenu', '5': 'help', '6': 'callback', '0': 'ended' };
+      const map = { '1': 'enrolHow', '2': 'status', '3': 'payConfirm', '4': 'claimMenu', '5': 'help', '6': 'callback', '0': 'ended' };
       if (!map[e]) return fail('Reply 1–6, or 0 to end.');
       addLog('in', e);
       go(map[e]);
@@ -367,8 +416,9 @@
     }
     if (step === 'claimMenu') {
       if (e === '0') { addLog('in', '0'); go('menu'); return; }
+      if (e === '4') { addLog('in', '4'); go('claimTrack'); return; }
       const type = { '1': 'Illness', '2': 'Accident', '3': 'Other covered event' }[e];
-      if (!type) return fail('Reply 1, 2, 3 or 0.');
+      if (!type) return fail('Reply 1, 2, 3, 4 or 0.');
       addLog('in', e);
       state.claimType = type;
       state.claimRef = 'IP-CLM-' + String(Math.floor(100000 + Math.random() * 899999));
