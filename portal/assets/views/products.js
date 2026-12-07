@@ -77,8 +77,7 @@
 
   /* ---------- Package cards --------------------------------------------- */
   function packageCard(p) {
-    const benefits = (p.benefits || []).slice(0, 3);
-    const extra = Math.max(0, (p.benefits || []).length - benefits.length);
+    const benefits = p.benefits || [];
     const freq = String(p.frequency || 'monthly').toLowerCase();
     const period = freq === 'monthly' ? 'month' : (freq === 'quarterly' ? 'quarter' : freq);
     return '<section class="card pkg-card pkg-plan">' +
@@ -95,7 +94,6 @@
           '<ul>' + benefits.map(function (b) {
             return '<li><span class="pkg-check">' + P.icon('check') + '</span><span><b>' + ui.esc(b.label) + '</b><em>' + ui.esc(b.value) + '</em></span></li>';
           }).join('') + '</ul>' +
-          (extra ? '<span class="pkg-more">+' + extra + ' more benefit line' + (extra > 1 ? 's' : '') + '</span>' : '') +
         '</div>' +
       '</div>' +
       '<div class="card-foot pkg-plan-foot">' +
