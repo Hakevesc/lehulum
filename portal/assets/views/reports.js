@@ -335,6 +335,27 @@
     });
   }
 
+  /* Report sections switch with pill tabs instead of one long scroll */
+  function reportSections(rs, claims, over) {
+    const sections = [
+      { key: 'acquisition', label: 'Acquisition', fn: function () {
+        return '<div class="grid side">' + acquisitionCard(rs) + channelCard() + '</div>' +
+          '<div style="margin-top:18px">' + funnelCard() + '</div>';
+      } },
+      { key: 'collections', label: 'Collections', fn: function () { return premiumCard(rs); } },
+      { key: 'claims', label: 'Claims', count: over ? over + ' over SLA' : '', fn: function () {
+        return claimsCard(rs) + '<div style="margin-top:18px">' + claimSlaCard() + '</div>';
+      } },
+      { key: 'partners', label: 'Partners &amp; sectors', fn: function () {
+        return partnerCard() + '<div style="margin-top:18px">' + sectorCard() + '</div>';
+      } },
+      { key: 'rewards', label: 'Rewards', fn: function () { return rewardCard(rs); } }
+    ];
+    let active = P.tab('reports.section', 'acquisition');
+    if (!sections.some(function (s) { return s.key === active; })) active = 'acquisition';
+    const cur = sections.filter(function (s) { return s.key === active; })[0];
+    return '<section class="card tab-panel tp-rd">' + ui.rdTabs(sections, active, 'reports.section') + '<div class="tp-body">' + cur.fn() + '</div></section>';
+  }
   /* ---------- page ------------------------------------------------------ */
   function render() {
     const key = rangeKey();
@@ -373,24 +394,7 @@
         }) +
       '</div>' +
 
-      '<div class="grid side" style="margin-top:18px">' +
-        acquisitionCard(rs) +
-        channelCard() +
-      '</div>' +
-
-      '<div class="grid side-even" style="margin-top:18px">' +
-        premiumCard(rs) +
-        claimsCard(rs) +
-      '</div>' +
-
-      '<div class="grid side-even" style="margin-top:18px">' +
-        funnelCard() +
-        sectorCard() +
-      '</div>' +
-
-      '<div class="section" style="margin-top:18px">' + partnerCard() + '</div>' +
-      '<div class="section" style="margin-top:18px">' + claimSlaCard() + '</div>' +
-      '<div class="section" style="margin-top:18px">' + rewardCard(rs) + '</div>' +
+      reportSections(rs, claims, over) +
 
       '<div class="note" style="margin-top:16px">Report pack includes acquisition, premium, claims, channel, funnel, partner, sector, SLA and reward sections. ' +
         'Open claims over the decision target: ' + over + '. Exports write the underlying records as CSV.</div>';

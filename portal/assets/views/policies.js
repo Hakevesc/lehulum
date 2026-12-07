@@ -300,15 +300,10 @@
       '" data-act="policies.toggleAutoPay" data-id="' + ui.esc(p.id) + '">' + (p.autoPay ? 'On' : 'Off') + '</button>' +
       '</div>';
 
-    return ui.card({
-      title: 'Coverage',
-      sub: 'Authoritative insurer status · as at ' + fmt.dateTime(D.TODAY + ' 09:30'),
-      actions: statusBadge(p.status) + ' ' + ui.badge('Insurer-sourced', 'neutral'),
-      body: ui.kv(kv, 'tight') + autoRow,
-      foot: ui.callout('Cover state comes from ' + ui.esc(D.insurer.name) +
-        '. Changes here are recorded against the policy, written to the audit trail and communicated to the member; the app mirrors this status.',
-        { tone: 'info', icon: 'shield', title: 'Insurer-defined cover' })
-    });
+    return ui.rdGrid([['Cover status', statusBadge(p.status) + ' ' + ui.badge('Insurer-sourced', 'neutral')]].concat(kv)) + autoRow +
+      '<div class="rd-sec">' + ui.callout('Cover state comes from ' + ui.esc(D.insurer.name) +
+        ' (as at ' + fmt.dateTime(D.TODAY + ' 09:30') + '). Changes here are recorded against the policy, written to the audit trail and communicated to the member; the app mirrors this status.',
+        { tone: 'info', icon: 'shield', title: 'Insurer-defined cover' }) + '</div>';
   }
 
   function contributionsCard(p) {
@@ -333,7 +328,7 @@
       };
     });
 
-    return ui.card({
+    return ui.rdSec({
       title: 'Contribution history',
       sub: fmt.num(list.length) + ' M-PESA receipts · ' + fmt.etb(matchedSum) + ' matched',
       actions: ui.badge(fmt.num(matched.length) + ' matched', matched.length ? 'success' : 'neutral'),
@@ -372,7 +367,7 @@
         '</div></div>';
     }).join('');
 
-    return ui.card({
+    return ui.rdSec({
       title: 'Lifecycle',
       sub: 'Insurer-defined transitions · every action notifies the member',
       body: '<div class="list">' + listHtml + '</div>' +
@@ -388,9 +383,9 @@
   function packageCard(p) {
     const pv = pkg(p);
     if (!pv) {
-      return ui.card({ title: 'Package rules', body: ui.empty('Package unavailable', 'The linked package could not be found.') });
+      return ui.rdSec({ title: 'Package rules', body: ui.empty('Package unavailable', 'The linked package could not be found.') });
     }
-    return ui.card({
+    return ui.rdSec({
       title: 'Package rules',
       sub: ui.esc(pv.name) + ' · ' + ui.esc(pv.version) + ' · effective ' + fmt.date(pv.effectiveFrom),
       actions: ui.statusBadge(pv.status),
@@ -409,7 +404,7 @@
   function consentCard(p) {
     const consent = D.consents.find(function (c) { return c.policyId === p.id; }) ||
       D.consents.find(function (c) { return c.memberId === p.memberId; });
-    return ui.card({
+    return ui.rdSec({
       title: 'Consent record',
       sub: 'Captured before enrollment · ' + (consent ? ui.esc(consent.version) : 'IP-CONSENT-v3'),
       actions: ui.badge('Immutable', 'neutral'),
@@ -468,7 +463,7 @@
       items.push({ label: 'Renewal due', date: fmt.date(p.renewalDate), body: 'Automatic renewal on monthly contributions.', done: false });
     }
 
-    return ui.card({
+    return ui.rdSec({
       title: 'Lifecycle timeline',
       sub: 'Policy events and administrative actions',
       body: ui.timeline(items)
@@ -477,6 +472,14 @@
 
   function detailView(p) {
     const pv = pkg(p);
+    const nContrib = contributionRows(p).length;
+    const tabs = [
+      { key: 'coverage', label: 'Coverage', fn: function () { return coverageCard(p); } },
+      { key: 'contributions', label: 'Contributions', count: nContrib, fn: function () { return first(contributionsCard(p)); } },
+      { key: 'lifecycle', label: 'Lifecycle', fn: function () { return first(lifecycleCard(p)) + timelineCard(p); } },
+      { key: 'package', label: 'Package rules', fn: function () { return first(packageCard(p)); } },
+      { key: 'consent', label: 'Consent', fn: function () { return first(consentCard(p)); } }
+    ];
     return '<div class="page-head">' +
       '<div><h1>' + ui.esc(p.id) + '</h1><p>' + statusBadge(p.status) + ' <span style="margin-left:6px">' +
       ui.esc(p.memberName) + ' · ' + ui.esc(p.packageName) + (pv ? ' ' + ui.esc(pv.version) : '') + ' · ' +
@@ -486,11 +489,33 @@
       ui.btn('View member', { variant: 'ghost', icon: 'users', data: { go: 'members', id: p.memberId } }) +
       ui.btn('Open payments', { icon: 'wallet', data: { go: 'payments' } }) +
       '</div></div>' +
-      '<div class="grid side">' +
-      '<div class="stack">' + coverageCard(p) + contributionsCard(p) + '</div>' +
-      '<div class="stack">' + lifecycleCard(p) + packageCard(p) + consentCard(p) + timelineCard(p) + '</div>' +
-      '</div>';
+      ui.record({
+        key: 'policies.detail.tab', tabs: tabs, statusHtml: statusBadge(p.status),
+        tools: [{ icon: 'external', title: 'Open member profile', data: { go: 'members', id: p.memberId } }],
+        more: [
+          { label: 'View member', icon: 'users', data: { go: 'members', id: p.memberId } },
+          { label: 'Open payments', icon: 'wallet', data: { go: 'payments' } },
+          { label: 'Renew', icon: 'refresh', data: { act: 'policies.lifecycle', kind: 'renew', id: p.id } },
+          { label: 'Move to grace', icon: 'clock', data: { act: 'policies.lifecycle', kind: 'grace', id: p.id } },
+          { label: 'Reinstate', icon: 'checkCircle', data: { act: 'policies.lifecycle', kind: 'reinstate', id: p.id } },
+          { label: 'Cancel cover', icon: 'x', data: { act: 'policies.lifecycle', kind: 'cancel', id: p.id } }
+        ],
+        profile: {
+          name: p.memberName, person: true, id: p.id, statusHtml: statusBadge(p.status),
+          facts: [
+            { icon: 'user', label: 'Member ID', value: '<span class="mono">' + ui.esc(p.memberId) + '</span>' },
+            { icon: 'layers', label: 'Package', value: ui.esc(p.packageName) + (pv ? ' ' + ui.esc(pv.version) : '') },
+            { icon: 'wallet', label: 'Premium', value: fmt.etb(p.premium, { decimals: 0 }) + ' / mo' },
+            { icon: 'partners', label: 'Partner', value: ui.esc(partnerName(p.partnerId)) }
+          ],
+          buttons: [
+            { label: 'Lifecycle actions', icon: 'refresh', tab: 'lifecycle' },
+            { label: 'View member', icon: 'users', data: { go: 'members', id: p.memberId } }
+          ]
+        }
+      });
   }
+  function first(html) { return html.replace('class="rd-sec"', 'class="rd-sec first"'); }
 
   function notFound(id) {
     return '<div class="page-head"><div><h1>Policy not found</h1><p>No policy matches “' + ui.esc(id) +

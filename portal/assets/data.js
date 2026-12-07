@@ -743,10 +743,10 @@
 
   /* ---- PRD requirement coverage matrix --------------------------------- */
   const requirements = [
-    { id: 'FR-01', title: 'Partner / association management', mobile: 'Partner flow (consent entry only)', mobileState: 'Partial', portal: 'Partners & associations', portalState: 'Built', note: 'Create, edit, suspend, agreement dates, channels, performance.' },
+    { id: 'FR-01', title: 'Partner / association management', mobile: 'Partner invite flow (management is portal-side)', mobileState: 'Built', portal: 'Partners & associations', portalState: 'Built', note: 'Create, edit, suspend, agreement dates, channels, performance.' },
     { id: 'FR-02', title: 'Membership verification', mobile: 'Verify membership screen', mobileState: 'Built', portal: 'Members · verification', portalState: 'Built', note: 'Success / pending / failure states plus manual override with audit.' },
     { id: 'FR-03', title: 'Individual registration', mobile: 'Your details · individual flow', mobileState: 'Built', portal: 'Members · self-registration', portalState: 'Built', note: 'Same KYC & eligibility rules as group members.' },
-    { id: 'FR-04', title: 'KYC and eligibility', mobile: 'Identity check (pass path; decisions at the desk)', mobileState: 'Partial', portal: 'Enrollments · KYC state', portalState: 'Built', note: 'App validates identity fields; fail, referral and retry are decided in underwriting and reflected in the member record.' },
+    { id: 'FR-04', title: 'KYC and eligibility', mobile: 'Identity check · pass / fail + retry / referral', mobileState: 'Built', portal: 'Enrollments · KYC state', portalState: 'Built', note: 'App validates identity fields; fail, referral and retry are decided in underwriting and reflected in the member record.' },
     { id: 'FR-05', title: 'Disclosure and consent', mobile: 'Consent & disclosures with timestamp', mobileState: 'Built', portal: 'Policies · consent record', portalState: 'Built', note: 'Timestamp, channel, version and IP stored per consent.' },
     { id: 'FR-06', title: 'Product information', mobile: 'Package comparison + policy details', mobileState: 'Built', portal: 'Products & benefits', portalState: 'Built', note: 'Benefits, limits, exclusions, waiting period, claim process, insurer identity.' },
     { id: 'FR-07', title: 'Enrollment', mobile: 'Request submitted · confirmed / declined / failed', mobileState: 'Built', portal: 'Enrollments', portalState: 'Built', note: 'Underwriting queue with approve, decline, request info.' },
@@ -810,6 +810,34 @@
     consentCoverage: Math.round((members.filter(m => m.consentAt).length / members.length) * 100),
     activeRate: Math.round((policies.filter(p => p.status === 'Active').length / policies.length) * 100)
   };
+
+  /* ---- Pictures: a portrait for every person, a round logo for every partner ----
+     People photos are sample portraits (assets/people/m01–m16 men, f01–f16 women);
+     partner logos are round marks (assets/logos/<partner id>.svg). Both can be
+     changed in the portal (Change photo / Change logo), which stores the new image. */
+  const WOMEN = ['Selam', 'Selamawit', 'Hana', 'Fatuma', 'Tigist', 'Bethlehem', 'Birtukan', 'Meseret', 'Rahel', 'Mahlet',
+    'Aster', 'Liya', 'Eden', 'Zewditu', 'Sara', 'Mekdes', 'Hiwot', 'Meron', 'Hirut', 'Almaz'];
+  const firstName = n => String(n || '').replace(/^(Ato|W\/ro|Dr\.?)\s+/i, '').split(' ')[0];
+  const PHOTOS = {};
+  let mi = 0, fi = 0;
+  const plain = n => String(n || '').replace(/^(Ato|W\/ro|Dr\.?)\s+/i, '').trim();
+  function photoFor(name) {
+    if (!name) return null;
+    name = plain(name);                       // same person, same photo, with or without a title
+    if (PHOTOS[name]) return PHOTOS[name];
+    const female = WOMEN.indexOf(firstName(name)) > -1;
+    const n = female ? (fi++ % 16) + 1 : (mi++ % 16) + 1;
+    return (PHOTOS[name] = 'assets/people/' + (female ? 'f' : 'm') + String(n).padStart(2, '0') + '.webp');
+  }
+  members.forEach(m => { m.photo = photoFor(m.name); });
+  // Customer groups: generated round logos (assets/groups/g01–g16), matched by group
+  const GROUP_LOGO = { 'GRP-201': 1, 'GRP-202': 2, 'GRP-203': 3, 'GRP-204': 4, 'GRP-205': 5, 'GRP-206': 6, 'GRP-207': 7,
+    'GRP-208': 8, 'GRP-209': 9, 'GRP-210': 10, 'GRP-211': 11, 'GRP-212': 12, 'GRP-213': 13, 'GRP-214': 14 };
+  groups.forEach(g => { if (GROUP_LOGO[g.id]) g.avatar = 'assets/groups/g' + String(GROUP_LOGO[g.id]).padStart(2, '0') + '.webp'; });
+  partners.forEach(p => {
+    p.logo = 'assets/logos/' + p.id + '.svg';
+    if (p.contact && p.contact.name) p.contact.photo = photoFor(p.contact.name);
+  });
 
   window.PORTAL_DATA = {
     TODAY,

@@ -162,15 +162,18 @@
     const pending = all().filter(e => e.status === 'Pending review').length;
     const info = all().filter(e => e.status === 'Info requested').length;
     const avg = avgDecision();
-    return '<div class="grid c4">' +
+    const STATUS_COLORS = [['Pending review', '#FE353D'], ['Info requested', '#F59E0B'], ['Approved', '#1E1E22'], ['Declined', '#D4D4DA']];
+    const side = ui.kqDonut({ title: 'Queue by status', sub: all().length + ' applications in the underwriting queue',
+      segments: STATUS_COLORS.map(s => ({ label: s[0], color: s[1], value: all().filter(e => e.status === s[0]).length })),
+      centerValue: String(pending + info), centerLabel: 'need action' });
+    return ui.kpiQuad('' +
       ui.kpi({ label: 'Pending review', value: pending, icon: 'clipboard', tint: 'amber', foot: 'Awaiting an insurer decision' }) +
       ui.kpi({ label: 'Info requested', value: info, icon: 'clock', tint: 'blue', foot: '48-hour member response window' }) +
       ui.kpi({ label: 'Approved · last 30 days', value: approvedRecent(30), icon: 'checkCircle', tint: 'green', foot: 'Includes auto-approved applications' }) +
       ui.kpi({
         label: 'Avg decision time', value: avg ? avg.text : '—', icon: 'trending', tint: 'violet',
         foot: avg ? avg.n + ' decision' + (avg.n === 1 ? '' : 's') + ' on record' : 'No decisions logged yet'
-      }) +
-    '</div>';
+      }), side);
   }
 
   function list() {
@@ -249,8 +252,8 @@
     });
 
     return pageHead() + kpiStrip() +
-      '<div style="margin-top:20px">' + tabs + '</div>' +
-      '<div style="margin-top:14px">' + filtersBar + '</div>' +
+      '<section class="card tab-panel">' + tabs + '<div class="tp-body">' +
+      '<div>' + filtersBar + '</div>' +
       '<section class="card" style="margin-top:14px">' +
         '<div class="card-head"><div><h3>Underwriting queue</h3>' +
           '<small>' + matches.length + ' application' + (matches.length === 1 ? '' : 's') + ' · decisions update the enrollment and the member record</small></div>' +
@@ -258,7 +261,8 @@
         '<div class="card-body tight">' + table + '</div>' +
         '<div class="card-foot">' + ui.pager({ total: matches.length, page: page, per: PER, key: 'enrollments' }) + '</div>' +
       '</section>' +
-      '<div style="margin-top:14px">' + ui.callout('Approving activates cover on the member and their pending policy. An information request sets a 48-hour response window and keeps the member Application pending. A decline also keeps the member Application pending, with the reason in the member note.', { tone: 'info', icon: 'info', title: 'Decision rules' }) + '</div>';
+      '<div style="margin-top:14px">' + ui.callout('Approving activates cover on the member and their pending policy. An information request sets a 48-hour response window and keeps the member Application pending. A decline also keeps the member Application pending, with the reason in the member note.', { tone: 'info', icon: 'info', title: 'Decision rules' }) + '</div>' +
+      '</div></section>';
   }
 
   /* ---------- Detail ----------------------------------------------------- */
@@ -338,7 +342,7 @@
   function decisionPanel(e, m) {
     if (!isOpen(e)) {
       const actor = decisionActor(e);
-      return ui.card({
+      return ui.rdSec({
         title: 'Decision',
         sub: 'Recorded in the audit trail',
         body: ui.kv([
@@ -353,7 +357,7 @@
           : ui.callout('The member remains Application pending and the reason is on the member record. The app shows the decision on the enrollment status screen.', { tone: 'warn', icon: 'alert', title: 'Declined' })) + '</div>'
       });
     }
-    return ui.card({
+    return ui.rdSec({
       title: 'Decision',
       sub: 'One decision updates the enrollment, the member and the pending policy',
       body: ui.kv([
@@ -402,29 +406,7 @@
       '</div>' +
     '</div>';
 
-    const summary = ui.card({
-      title: 'Application',
-      sub: 'Member, cover and submission details',
-      body: '<div class="stat-strip">' +
-          '<div><small>Risk</small><b>' + riskBadge(e.risk) + '</b></div>' +
-          '<div><small>KYC</small><b>' + ui.statusBadge(e.kyc) + '</b></div>' +
-          '<div><small>SLA</small><b>' + slaBadge(e) + '</b></div>' +
-          '<div><small>Premium</small><b>' + fmt.etb(pkg.premium, { decimals: 0 }) + '</b></div>' +
-        '</div>' +
-        '<hr class="hr" style="margin:14px 0">' +
-        ui.kv([
-          ['Member', ui.esc(m.name || '—') + (m.phone ? '<small class="muted" style="display:block">' + ui.esc(m.phone) + '</small>' : '')],
-          ['Partner', partner ? ui.esc(partner.name) : 'Individual registration'],
-          ['Group', ui.esc(m.groupName || '—')],
-          ['Occupation', ui.esc(m.occupation || '—')],
-          ['Package', ui.esc(pkg.name || '—') + ' ' + ui.esc(pkg.version || '')],
-          ['Member since', m.joined ? fmt.date(m.joined) : '—'],
-          ['Submitted', fmt.dateTime(e.submitted)],
-          ['Insurer reference', ui.esc(e.insurerRef || '—')]
-        ], 'tight')
-    });
-
-    const kycCard = ui.card({
+    const kycCard = ui.rdSec({
       title: 'Identity check & consent',
       sub: 'KYC outcome and timestamped consent before enrollment',
       body: '<div class="row" style="justify-content:space-between">' +
@@ -448,7 +430,7 @@
               : ui.callout('No identity check on file. Run the eligibility check before deciding.', { tone: 'info', icon: 'info', title: 'Not started' })) + '</div>'
     });
 
-    const packageCard = ui.card({
+    const packageCard = ui.rdSec({
       title: 'Package & premium',
       sub: 'Terms the member consented to',
       actions: ui.btn('Open package', { variant: 'ghost', size: 'sm', icon: 'layers', data: { go: 'products', id: e.packageId } }),
@@ -463,7 +445,7 @@
       ], 'tight')
     });
 
-    const riskCard = ui.card({
+    const riskCard = ui.rdSec({
       title: 'Risk & underwriting note',
       sub: ui.esc(e.owner || 'Unassigned'),
       body: '<div class="row" style="justify-content:space-between"><span class="small muted">Risk level</span>' + riskBadge(e.risk) + '</div>' +
@@ -476,13 +458,13 @@
         ], 'tight')
     });
 
-    const timelineCard = ui.card({
+    const timelineCard = ui.rdSec({
       title: 'Decision timeline',
       sub: 'Submission, consent, checks and the decision',
       body: ui.timeline(timelineItems(e, m, consent))
     });
 
-    const memberCard = ui.card({
+    const memberCard = ui.rdSec({
       title: 'Linked member',
       sub: ui.esc(m.id || '—'),
       actions: ui.btn('Open profile', { variant: 'ghost', size: 'sm', icon: 'users', data: { act: 'enrollments.member', id: e.id } }),
@@ -496,7 +478,7 @@
     });
 
     const auditRows = auditFor(e.id).slice(0, 6);
-    const auditCard = ui.card({
+    const auditCard = ui.rdSec({
       title: 'Audit trail',
       sub: 'Enrollment and decision events',
       body: auditRows.length
@@ -510,11 +492,87 @@
       tight: true
     });
 
+    const tabs = [
+      { key: 'application', label: 'Application', fn: function () {
+        return ui.rdGrid([
+          ['Enrollment ID', '<span class="mono">' + ui.esc(e.id) + '</span>'],
+          ['Status', ui.statusBadge(e.status)],
+          ['Member', ui.esc(m.name || '—')],
+          ['Phone', ui.esc(m.phone || '—')],
+          ['Partner', partner ? ui.esc(partner.name) : 'Individual registration'],
+          ['Group', ui.esc(m.groupName || '—')],
+          ['Occupation', ui.esc(m.occupation || '—')],
+          ['Package', ui.esc(pkg.name || '—') + ' ' + ui.esc(pkg.version || '')],
+          ['Premium', fmt.etb(pkg.premium, { decimals: 0 })],
+          ['Risk', riskBadge(e.risk)],
+          ['KYC', ui.statusBadge(e.kyc)],
+          ['SLA', slaBadge(e)],
+          ['Member since', m.joined ? fmt.date(m.joined) : '—'],
+          ['Submitted', fmt.dateTime(e.submitted)],
+          ['Insurer reference', ui.esc(e.insurerRef || '—')]
+        ]) + memberCard;
+      } },
+      { key: 'kyc', label: 'KYC &amp; consent', fn: function () {
+        return ui.rdGrid([
+          ['KYC result', ui.statusBadge(e.kyc)],
+          ['Risk level', riskBadge(e.risk)],
+          ['Consent at', e.consent ? fmt.dateTime(e.consent) : '—'],
+          ['Consent version', CONSENT_VERSION],
+          ['Channel', consent ? ui.esc(consent.channel) : ui.esc(m.consentBy || '—')]
+        ]) + kycCard;
+      } },
+      { key: 'package', label: 'Package &amp; premium', fn: function () {
+        return ui.rdGrid([
+          ['Package', ui.esc(pkg.name || '—') + ' ' + ui.esc(pkg.version || '')],
+          ['Premium', fmt.etb(pkg.premium, { decimals: 0 }) + ' · ' + ui.esc(String(pkg.frequency || '—').toLowerCase())],
+          ['Sum assured', fmt.etb(pkg.sumAssured, { decimals: 0 })],
+          ['Waiting period', (pkg.waitingPeriod || 0) + ' days'],
+          ['Grace period', (pkg.gracePeriod || 0) + ' days'],
+          ['Benefit lines', String((pkg.benefits || []).length)],
+          ['Insurer', ui.esc(D.insurer.name)]
+        ]) +
+        ui.rdActions(ui.btn('Open package', { variant: 'ghost', size: 'sm', icon: 'layers', data: { go: 'products', id: e.packageId } }), 'Terms the member consented to');
+      } },
+      { key: 'decision', label: 'Risk &amp; decision', fn: function () {
+        return ui.rdGrid([
+          ['Current status', ui.statusBadge(e.status)],
+          ['Member status', ui.statusBadge(m.status || '—')],
+          ['Risk level', riskBadge(e.risk)],
+          ['SLA', slaBadge(e)],
+          ['Owner', ui.esc(e.owner || 'Unassigned')],
+          ['Insurer reference', ui.esc(e.insurerRef || '—')]
+        ]) + riskCard + decisionPanel(e, m);
+      } },
+      { key: 'timeline', label: 'Timeline', fn: function () { return timelineCard.replace('class="rd-sec"', 'class="rd-sec first"'); } },
+      { key: 'audit', label: 'Audit trail', count: auditRows.length, fn: function () { return auditCard.replace('class="rd-sec"', 'class="rd-sec first"'); } }
+    ];
+
     return head +
-      '<div class="grid side" style="margin-top:18px">' +
-        '<div class="stack">' + summary + decisionPanel(e, m) + kycCard + packageCard + '</div>' +
-        '<div class="stack">' + riskCard + timelineCard + memberCard + auditCard + '</div>' +
-      '</div>';
+      ui.record({
+        key: 'enrollments.detail.tab', tabs: tabs, status: e.status,
+        tools: [{ icon: 'external', title: 'Open member profile', data: { act: 'enrollments.member', id: e.id } }],
+        more: [
+          { label: 'Open member', icon: 'users', data: { act: 'enrollments.member', id: e.id } },
+          { label: 'Open package', icon: 'layers', data: { go: 'products', id: e.packageId } },
+          open ? { label: 'Approve enrollment', icon: 'check', data: { act: 'enrollments.approve', id: e.id } } : null,
+          open ? { label: 'Request information', icon: 'mail', data: { act: 'enrollments.info', id: e.id } } : null,
+          open ? { label: 'Decline', icon: 'x', data: { act: 'enrollments.decline', id: e.id } } : null,
+          { label: 'Back to queue', icon: 'arrowLeft', data: { go: 'enrollments' } }
+        ],
+        profile: {
+          name: m.name || e.id, person: true, id: e.id, status: e.status,
+          facts: [
+            { icon: 'user', label: 'Member ID', value: m.id ? '<span class="mono">' + ui.esc(m.id) + '</span>' : '—' },
+            { icon: 'phone', label: 'Phone', value: ui.esc(m.phone || '—') },
+            { icon: 'layers', label: 'Package', value: ui.esc((pkg.name || '—') + ' ' + (pkg.version || '')) },
+            { icon: 'partners', label: 'Partner', value: ui.esc(partner ? partner.short : 'Individual') }
+          ],
+          buttons: [
+            { label: 'Risk &amp; decision', icon: 'checkCircle', tab: 'decision' },
+            { label: 'Open member', icon: 'users', data: { act: 'enrollments.member', id: e.id } }
+          ]
+        }
+      });
   }
 
   /* ---------- Actions ----------------------------------------------------- */
@@ -695,7 +753,7 @@
     Array.prototype.forEach.call(rows, function (row) {
       row.addEventListener('click', function () {
         const id = row.getAttribute('data-row');
-        if (id) P.go('enrollments', id);
+        if (id) (P.peek ? P.peek('enrollments', id) : P.go('enrollments', id));
       });
     });
   }

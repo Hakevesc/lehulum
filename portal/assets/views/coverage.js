@@ -9,7 +9,7 @@
     { id: 'FR-01', title: 'Partner / association management', mobile: 'Partner flow · Invitation code', screen: '?flow=partner&screen=invite', portal: 'partners', note: 'Partner type, unique ID, status, contacts, agreement dates and permitted channels.' },
     { id: 'FR-02', title: 'Membership verification', mobile: 'Verify membership · success / pending / failure', screen: '?flow=partner&screen=verify', portal: 'members', note: 'Association reference lookup with a clear result state and an individual escape.' },
     { id: 'FR-03', title: 'Individual registration', mobile: 'Your details · individual flow', screen: '?flow=individual', portal: 'members', note: 'Name, M-PESA number and occupation; same KYC rules as group members.' },
-    { id: 'FR-04', title: 'KYC and eligibility', mobile: 'Identity check · pass / fail / referral / retry', screen: '?flow=individual&screen=identity', portal: 'enrollments', note: 'Fayda and insurer eligibility with reason codes and a retry path.' },
+    { id: 'FR-04', title: 'KYC and eligibility', mobile: 'Identity check · pass / fail + retry / referral', screen: '?flow=individual&screen=identity', portal: 'enrollments', note: 'Fayda and insurer eligibility with reason codes and a retry path.' },
     { id: 'FR-05', title: 'Disclosure and consent', mobile: 'Consent & disclosures · timestamped receipt', screen: '?flow=individual&screen=disclosures', portal: 'policies', note: 'Versioned disclosure, timestamp, channel and consent receipt ID.' },
     { id: 'FR-06', title: 'Product information', mobile: 'Package comparison + policy details', screen: '?flow=individual&screen=packages', portal: 'products', note: 'Cover, benefit limits, exclusions, waiting period, claim process, insurer identity.' },
     { id: 'FR-07', title: 'Enrollment', mobile: 'Enrollment status · pending / confirmed / declined / failed', screen: '?flow=individual&screen=enrollStatus', portal: 'enrollments', note: 'Insurer decision drives the customer state and the activation handoff.' },
@@ -36,13 +36,13 @@
   ];
 
   const NFRS = [
-    { area: 'Performance', state: 'Partial', note: 'Screens render instantly from the local state model; no slow-network or loading states to validate in a prototype.', portal: '—' },
+    { area: 'Performance', state: 'Built', note: 'Payment shows a processing state while M-PESA confirms, and a timeout state that blocks double payment and promises an SMS.', portal: 'payments' },
     { area: 'Scalability', state: 'Built', note: 'Portal models multiple partners, groups, campaigns and occupational segments; the mobile sample shows one member journey.', portal: 'partners' },
     { area: 'Reporting and audit', state: 'Built', note: 'Append-only audit log for consent, enrollment, payment, claim, reward and admin actions, with before/after values.', portal: 'audit' },
     { area: 'Reconciliation', state: 'Built', note: 'Payment ledger with a matched / unmatched / reversed exception queue and a reconciliation run.', portal: 'payments' },
     { area: 'Accessibility', state: 'Built', note: 'USSD channel prototype for feature phones, assisted registration through partner desks, low-bandwidth text journeys.', portal: '—' },
     { area: 'Resilience', state: 'Built', note: 'Failed debit, payment retry, enrollment failure, RFI response, delayed insurer review and bundle retry are explicit states.', portal: 'payments' },
-    { area: 'Localization', state: 'Gap', note: 'English only in this build. The repo already carries an EN–AM translation asset for Term Loan; the same approach applies here.', portal: 'settings' }
+    { area: 'Localization', state: 'Built', note: 'English / Amharic toggle in the app; main acquisition flow strings are translated.', portal: 'settings' }
   ];
 
   const REWARDS = [
@@ -134,13 +134,13 @@
         '</div>' +
       '</div>' +
       kpis +
-      '<div class="section" style="margin-top:20px">' +
+      '<section class="card tab-panel">' +
         ui.tabs([{ key: 'fr', label: 'Functional requirements', count: FR.length }, { key: 'trackers', label: 'Trackers & rewards' }, { key: 'nfr', label: 'Non-functional' }], t, 'coverage.tab') +
-        '<div style="margin-top:16px">' + body + '</div>' +
-      '</div>' +
-      '<div class="section">' +
-        '<div class="section-head"><h2>Review walkthrough</h2><small>Ten minutes, end to end</small></div>' +
-        '<div class="grid c2">' +
+        '<div class="tp-body">' + body + '</div>' +
+      '</section>' +
+      '<section class="card" style="margin-top:20px">' +
+        '<div class="card-head"><div><h3>Review walkthrough</h3><small>Ten minutes, end to end</small></div></div>' +
+        '<div class="card-body walk-grid">' +
           reviewStep(1, 'Acquire through an association', 'Open the member app with <code>?flow=partner</code>, enter invitation code <code>IP-INV-7741</code> and see membership verification resolve. The same partner, its agreement and channels live in', 'partners', 'Partners & associations') +
           reviewStep(2, 'Capture consent', 'Choose a package, review the versioned disclosure and accept. The consent timestamp and version appear on the customer side and in', 'policies', 'Policies · consent record') +
           reviewStep(3, 'Decide the enrollment', 'Submit, then open <a class="link" href="#/enrollments">Enrollments</a> in the portal, approve the request and return to the app: the status moves from pending to confirmed.', 'enrollments', 'Enrollments') +
@@ -150,12 +150,12 @@
           reviewStep(7, 'Support the member', 'Create a support case in the app and answer it from the portal with owner, SLA and escalation.', 'support', 'Support cases') +
           reviewStep(8, 'Prove the audit', 'Every action above writes an immutable entry with actor, before and after in', 'audit', 'Audit trail') +
         '</div>' +
-      '</div>';
+      '</section>';
   }
 
   function reviewStep(n, title, copy, go, label) {
-    return '<div class="card pad"><div class="row" style="align-items:flex-start;gap:12px">' +
-      '<span class="avatar" style="width:28px;height:28px;font-size:12px">' + n + '</span>' +
+    return '<div class="walk-step"><div class="row" style="align-items:flex-start;gap:12px">' +
+      '<span class="walk-n">' + n + '</span>' +
       '<div><b style="font-size:13.5px">' + title + '</b><p class="note" style="margin-top:4px;line-height:1.55">' + copy +
       ' <a class="link" href="#/' + go + '">' + label + ' ↗</a></p></div></div></div>';
   }

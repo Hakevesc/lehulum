@@ -355,8 +355,9 @@
         ui.kpi({ label: 'Bundle success', value: String(bundleRate), unit: '%', icon: 'mobile', tint: 'blue', foot: deliveredBundles + ' of ' + telecom.length + ' bundle awards delivered' }) +
       '</div>' +
 
-      '<div style="margin-top:20px">' + ui.tabs(tabs, tab, TAB_KEY) + '</div>' +
-      '<div style="margin-top:14px">' + content + '</div>';
+      '<section class="card tab-panel">' + ui.tabs(tabs, tab, TAB_KEY) +
+        '<div class="tp-body">' + content + '</div>' +
+      '</section>';
   }
 
   /* -------------------------------------------------------------- actions */
@@ -381,7 +382,7 @@
 
   P.action('rewards.rule.new', function () {
     P.modal({
-      title: 'New reward rule',
+      title: 'New reward rule', side: true,
       sub: 'New rules start paused until commercial and insurer approval is recorded.',
       body: '<div class="form-grid">' +
         ui.field({ label: 'Category', id: 'rr-category', options: CATEGORIES }) +

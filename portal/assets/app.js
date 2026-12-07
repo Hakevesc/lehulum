@@ -37,7 +37,6 @@
         { key: 'reports', label: 'Reports & analytics', icon: 'chart' },
         { key: 'support', label: 'Support cases', icon: 'support', count: 'cases' },
         { key: 'audit', label: 'Audit trail', icon: 'book' },
-        { key: 'coverage', label: 'PRD coverage', icon: 'checkCircle' },
         { key: 'settings', label: 'Settings', icon: 'settings' }
       ]
     }
@@ -45,11 +44,11 @@
 
   const ROLE_ACCESS = {
     'Insurer Admin': '*',
-    'Underwriting': ['dashboard', 'enrollments', 'claims', 'policies', 'members', 'coverage'],
-    'Finance': ['dashboard', 'payments', 'policies', 'reports', 'audit', 'coverage'],
-    'M-PESA Partnerships': ['dashboard', 'partners', 'groups', 'members', 'reports', 'audit', 'coverage'],
-    'Partner Manager': ['dashboard', 'partners', 'groups', 'members', 'enrollments', 'policies', 'payments', 'rewards', 'reports', 'support', 'coverage'],
-    'Support': ['dashboard', 'members', 'policies', 'claims', 'support', 'notifications', 'coverage']
+    'Underwriting': ['dashboard', 'enrollments', 'claims', 'policies', 'members'],
+    'Finance': ['dashboard', 'payments', 'policies', 'reports', 'audit'],
+    'M-PESA Partnerships': ['dashboard', 'partners', 'groups', 'members', 'reports', 'audit'],
+    'Partner Manager': ['dashboard', 'partners', 'groups', 'members', 'enrollments', 'policies', 'payments', 'rewards', 'reports', 'support'],
+    'Support': ['dashboard', 'members', 'policies', 'claims', 'support', 'notifications']
   };
 
   function allowed(key) {
@@ -71,7 +70,8 @@
 
   /* ---------- Shell ------------------------------------------------------ */
   function shell() {
-    return '<div class="shell">' +
+    const collapsed = localStorage.getItem('portal.navCollapsed') === '1';
+    return '<div class="shell' + (collapsed ? ' nav-collapsed' : '') + '">' +
       '<aside class="sidebar">' +
         '<div class="brand"><span class="brand-mark">M</span><div class="brand-txt"><strong>M-PESA</strong><small>Income Protection Portal</small></div></div>' +
         '<nav class="nav" id="nav"></nav>' +
@@ -80,6 +80,8 @@
       '</aside>' +
       '<div class="main">' +
         '<header class="topbar">' +
+          '<button type="button" class="icon-btn nav-toggle" id="navToggle" aria-label="' + (collapsed ? 'Open sidebar' : 'Collapse sidebar') + '" title="' + (collapsed ? 'Open sidebar' : 'Collapse sidebar') + '" aria-expanded="' + !collapsed + '">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="nt-arrow" d="M15 10l-2 2 2 2"/></svg></button>' +
           '<div class="crumbs" id="crumbs"></div>' +
           '<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
           '<input type="search" id="globalSearch" placeholder="Search members, policies, claims…" autocomplete="off"><kbd>⌘K</kbd></label>' +
@@ -106,7 +108,7 @@
         items.map(it => {
           const active = P.state.route.name === it.key ? ' active' : '';
           const n = it.count ? c[it.count] : 0;
-          return '<button class="nav-item' + active + '" data-go="' + it.key + '">' + icon(it.icon) +
+          return '<button class="nav-item' + active + '" data-go="' + it.key + '" title="' + it.label + '">' + icon(it.icon) +
             '<span>' + it.label + '</span>' + (n ? '<span class="count' + (it.count === 'payments' || it.count === 'cases' ? ' alert' : '') + '">' + n + '</span>' : '') + '</button>';
         }).join('') + '</div>';
     }).join('');
@@ -176,6 +178,14 @@
 
   function boot() {
     document.body.innerHTML = shell();
+    /* Sidebar collapse / open (remembered between visits) */
+    document.getElementById('navToggle').addEventListener('click', function () {
+      const sh = document.querySelector('.shell');
+      const on = sh.classList.toggle('nav-collapsed');
+      localStorage.setItem('portal.navCollapsed', on ? '1' : '0');
+      const lbl = on ? 'Open sidebar' : 'Collapse sidebar';
+      this.setAttribute('aria-label', lbl); this.title = lbl; this.setAttribute('aria-expanded', String(!on));
+    });
     P.state.route = P.parseHash();
     renderNav();
     renderWho();
@@ -189,6 +199,9 @@
         if (fn) { e.preventDefault(); e.stopPropagation(); fn(actEl.dataset, actEl, e); }
         return;
       }
+      /* List rows open a quick preview on the right; links and buttons inside still navigate */
+      const rowEl = e.target.closest('tr.clickable[data-go][data-id]');
+      if (rowEl && P.peek && P.peek.has(rowEl.dataset.go) && !e.target.closest('a, button, input, select')) { P.peek(rowEl.dataset.go, rowEl.dataset.id); return; }
       const goEl = e.target.closest('[data-go]');
       if (goEl) { e.preventDefault(); go(goEl.dataset.go, goEl.dataset.id); return; }
       const tabEl = e.target.closest('[data-tab]');
@@ -222,9 +235,31 @@
     input.addEventListener('focus', openPalette);
     input.addEventListener('input', function () { openPalette(); renderPalette(this.value); });
     document.getElementById('paletteInput').addEventListener('input', function () { renderPalette(this.value); });
+    /* Keyboard: ↑/↓ move through results, Enter opens the highlighted one */
+    document.getElementById('paletteInput').addEventListener('keydown', function (e) {
+      const items = Array.from(document.querySelectorAll('#paletteList .palette-item'));
+      if (!items.length) return;
+      let i = items.findIndex(x => x.classList.contains('on'));
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        i = e.key === 'ArrowDown' ? Math.min(items.length - 1, i + 1) : Math.max(0, i - 1);
+        items.forEach((x, k) => x.classList.toggle('on', k === i));
+        items[i].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const it = items[i >= 0 ? i : 0];
+        closePalette(); go(it.dataset.go, it.dataset.id);
+      }
+    });
+    document.getElementById('paletteList').addEventListener('click', function (e) { if (e.target.closest('.palette-item')) setTimeout(closePalette, 0); });
+    /* Show the right shortcut for the platform */
+    if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) { const kb = document.querySelector('.search kbd'); if (kb) kb.textContent = 'Ctrl K'; }
 
     document.addEventListener('keydown', function (e) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && (e.key || '').toLowerCase() === 'k') {
+        e.preventDefault();
+        if (document.getElementById('paletteWrap').classList.contains('show')) closePalette(); else openPalette();
+      }
       if (e.key === 'Escape') { closePalette(); P.closeDrawer(); P.closeModal(); }
     });
   }
@@ -253,7 +288,7 @@
     const list = document.getElementById('paletteList');
     const query = String(q || '').trim().toLowerCase();
     const hits = corpus().filter(x => !query || (x.label + ' ' + x.sub + ' ' + x.type).toLowerCase().indexOf(query) >= 0).slice(0, 24);
-    list.innerHTML = hits.length ? hits.map(h => '<div class="palette-item" data-go="' + h.go.split('/')[0] + '" data-id="' + h.go.split('/')[1] + '">' +
+    list.innerHTML = hits.length ? hits.map((h, i) => '<div class="palette-item' + (i === 0 ? ' on' : '') + '" data-go="' + h.go.split('/')[0] + '" data-id="' + h.go.split('/')[1] + '">' +
       icon(h.icon) + '<span><b style="font-weight:650">' + ui.esc(h.label) + '</b> <span class="muted small">' + ui.esc(h.sub) + '</span></span><small>' + h.type + '</small></div>').join('')
       : '<div class="palette-empty">No matches for “' + ui.esc(query) + '”. Try a name, policy or claim reference.</div>';
   }

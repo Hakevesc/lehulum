@@ -207,21 +207,31 @@
       emptyText: 'Try a different search, partner, cover status, KYC state or package.'
     });
 
+    /* Companion panel: cover status mix of the member sample */
+    function coverMix() {
+      const ORDER = [['Active', '#FE353D'], ['Application pending', '#1E1E22'], ['Grace', '#F59E0B'], ['Invited', '#9A9AA4'], ['Lapsed', '#FFB3B6'], ['Cancelled', '#D4D4DA']];
+      const segs = ORDER.map(o => ({ label: o[0], color: o[1], value: D.members.filter(m => m.status === o[0]).length })).filter(x => x.value);
+      return '<div class="kq-head"><div><h3>Cover status</h3><small>How the ' + total + ' sample members are covered today</small></div></div>' +
+        '<div class="kq-mix">' + ui.donut({ segments: segs, centerValue: Math.round(active / total * 100) + '%', centerLabel: 'active cover', size: 176 }) +
+          '<ul class="kq-list">' + segs.map(x => '<li><i style="background:' + x.color + '"></i><span>' + ui.esc(x.label) + '</span><b>' + x.value + '</b></li>').join('') + '</ul></div>';
+    }
+
     return '' +
       '<div class="page-head">' +
         '<div><h1>Members</h1><p>Working sample of ' + total + ' member records across ' + D.partners.length + ' partner records. Partner records report ' + fmt.num(reach) + ' members reached. KYC, consent and cover status in one place.</p></div>' +
         '<div class="page-actions">' +
           ui.btn('Export CSV', { variant: 'ghost', icon: 'download', data: { act: 'export.csv', entity: 'members' } }) +
+          ui.btn('Bulk KYC upload', { variant: 'ghost', icon: 'upload', data: { act: 'members.bulk' } }) +
           ui.btn('Invite member', { icon: 'plus', data: { act: 'members.invite' } }) +
         '</div>' +
       '</div>' +
 
-      '<div class="grid c4">' +
-        ui.kpi({ label: 'Members in sample', value: fmt.num(total), icon: 'users', tint: 'red', foot: fmt.num(reach) + ' portfolio reach · partner records' }) +
-        ui.kpi({ label: 'Active cover', value: fmt.num(active), icon: 'shield', tint: 'green', foot: 'of ' + total + ' sample profiles' }) +
-        ui.kpi({ label: 'Pending applications', value: fmt.num(pending), icon: 'clipboard', tint: 'amber', foot: invited + ' invited · ' + referrals + ' KYC referral' + (referrals === 1 ? '' : 's') }) +
-        ui.kpi({ label: 'Consent coverage', value: coverage, unit: '%', icon: 'lock', tint: 'blue', foot: consented + ' of ' + total + ' consent records on file' }) +
-      '</div>' +
+      ui.kpiQuad([
+        ui.kpi({ label: 'Members in sample', value: fmt.num(total), icon: 'users', tint: 'red', foot: fmt.num(reach) + ' portfolio reach · partner records' }),
+        ui.kpi({ label: 'Active cover', value: fmt.num(active), icon: 'shield', tint: 'green', foot: 'of ' + total + ' sample profiles' }),
+        ui.kpi({ label: 'Pending applications', value: fmt.num(pending), icon: 'clipboard', tint: 'amber', foot: invited + ' invited · ' + referrals + ' KYC referral' + (referrals === 1 ? '' : 's') }),
+        ui.kpi({ label: 'Consent coverage', value: coverage, unit: '%', icon: 'lock', tint: 'blue', foot: consented + ' of ' + total + ' consent records on file' })
+      ], coverMix()) +
 
       '<section class="card" style="margin-top:18px">' +
         '<div class="card-head"><div><h3>Members directory</h3><small>' + all.length + ' of ' + total + ' sample records · 12 per page</small></div>' +
@@ -327,188 +337,228 @@
         (enrollment ? ui.btn('Open enrollment', { variant: 'ghost', size: 'sm', data: { go: 'enrollments', id: enrollment.id } }) : '');
     }
 
-    const verificationCard =
-      '<section class="card">' +
-        '<div class="card-head"><div><h3>Membership verification</h3><small>Association membership and the recorded identity result</small></div>' +
-          '<div class="spacer">' + ui.badge(v.label, v.tone) + '</div></div>' +
-        '<div class="card-body">' +
-          stateRow + stateCallout +
-          '<div style="margin-top:14px">' + ui.kv([
-            ['Association reference', ui.esc(v.reference)],
-            ['Method', ui.esc(v.method)],
-            ['Result', ui.badge(v.label, v.tone)],
-            ['Checked', stampLabel(v.checked)]
-          ], 'tight') + '</div>' +
-          '<div style="margin-top:14px">' + timeline + '</div>' +
-          (supportCase && v.key !== 'success'
-            ? '<div class="row" style="margin-top:4px"><span class="note">Support case ' + ui.esc(supportCase.id) + ' tracks this referral.</span><span class="spacer"></span>' +
-              ui.btn('Open case', { variant: 'ghost', size: 'sm', data: { go: 'support', id: supportCase.id } }) + '</div>'
-            : '') +
-        '</div>' +
-        '<div class="card-foot">' + verifyFoot + '</div>' +
-      '</section>';
+    /* ---- Record detail layout: pill tabs, profile column, label/value grid ---- */
+    const dateOr = function (d) { return d && d !== '—' ? fmt.date(d) : '—'; };
+    const faydaRaw = m.fayda || m.faydaFan || m.nationalId || '';
+    const fayda = faydaRaw ? '<span class="mono">•••• ' + ui.esc(String(faydaRaw).slice(-4)) + '</span>' : '—';
+    const inviteOrConsent = consent
+      ? fmt.dateTime(consent.at) + ' · ' + ui.esc(consent.channel)
+      : (m.consentAt ? fmt.dateTime(m.consentAt) + (m.consentBy ? ' · ' + ui.esc(m.consentBy) : '') : (m.inviteCode ? '<span class="mono">' + ui.esc(m.inviteCode) + '</span> · invite code' : '—'));
 
-    /* Details card */
-    const detailsCard =
-      '<section class="card">' +
-        '<div class="card-head"><div><h3>Member details</h3><small>Identity, association and contact</small></div></div>' +
-        '<div class="card-body">' +
-          ui.kv([
-            ['Member ID', '<span class="mono">' + ui.esc(m.id) + '</span>'],
-            ['Phone', ui.esc(phoneFmt(m.phone))],
-            ['Occupation', ui.esc(m.occupation || '—')],
-            ['Partner', ui.esc(v.partner ? v.partner.short : 'Individual')],
-            ['Group', ui.esc(group ? group.name : '—')],
-            ['Joined', m.joined && m.joined !== '—' ? fmt.date(m.joined) : '—'],
-            ['Invite code', m.inviteCode ? '<span class="mono">' + ui.esc(m.inviteCode) + '</span>' : '—'],
-            ['Enrollment', enrollment ? '<span class="mono">' + ui.esc(enrollment.id) + '</span> · ' + ui.badge(enrollment.status, enrollment.status === 'Approved' ? 'success' : 'warn') : '—']
-          ], 'tight') +
-        '</div>' +
-        '<div class="card-foot">' +
-          (partner ? ui.btn('Open partner', { variant: 'ghost', size: 'sm', data: { go: 'partners', id: partner.id } }) : '') +
-          (group ? ui.btn('Open group', { variant: 'ghost', size: 'sm', data: { go: 'groups', id: group.id } }) : '') +
-          '<span class="spacer"></span><span class="note">Joined ' + (m.joined && m.joined !== '—' ? fmt.date(m.joined) : '—') + '</span>' +
-        '</div>' +
-      '</section>';
+    /* Member details */
+    const detailsTab =
+      rdGrid([
+        ['Member ID', '<span class="mono">' + ui.esc(m.id) + '</span>'],
+        ['Name', ui.esc(m.name)],
+        ['Phone', ui.esc(phoneFmt(m.phone))],
+        ['Occupation', ui.esc(m.occupation || '—')],
+        ['Partner', ui.esc(partner ? partner.short : (m.partnerName || 'Individual'))],
+        ['Customer group', ui.esc(group ? group.name : (m.groupName || '—'))],
+        ['Package', ui.esc(m.packageName || '—')],
+        ['Status', statusBadge(m.status)],
+        ['Joined', dateOr(m.joined)],
+        ['KYC', ui.badge(m.kyc, kycTone(m.kyc))],
+        ['Fayda / national ID', fayda],
+        [consent || m.consentAt ? 'Consent · date and channel' : 'Invite code', inviteOrConsent],
+        ['Enrollment', enrollment ? '<span class="mono">' + ui.esc(enrollment.id) + '</span> · ' + ui.badge(enrollment.status, enrollment.status === 'Approved' ? 'success' : 'warn') : '—'],
+        ['Note', ui.esc(m.note || '—')]
+      ]) +
+      rdActions(
+        (partner ? ui.btn('Open partner', { variant: 'ghost', size: 'sm', data: { go: 'partners', id: partner.id } }) : '') +
+        (group ? ui.btn('Open group', { variant: 'ghost', size: 'sm', data: { go: 'groups', id: group.id } }) : '') +
+        (enrollment ? ui.btn('Open enrollment', { variant: 'ghost', size: 'sm', icon: 'clipboard', data: { go: 'enrollments', id: enrollment.id } }) : ''),
+        'Identity, association and contact'
+      );
 
-    /* KYC card */
+    /* Policy & cover */
+    const policyTab = (policy
+      ? rdGrid([
+        ['Policy ID', '<span class="mono">' + ui.esc(policy.id) + '</span>'],
+        ['Package', ui.esc(policy.packageName)],
+        ['Cover status', ui.statusBadge(policy.status)],
+        ['Premium', fmt.etb(policy.premium, { decimals: 0 }) + ' · monthly'],
+        ['Sum assured', fmt.etb(policy.sumAssured, { decimals: 0 })],
+        ['Next due', policy.nextDue && policy.nextDue !== '—' ? fmt.date(policy.nextDue) + ' <span class="muted small">(' + fmt.rel(policy.nextDue) + ')</span>' : '—'],
+        ['Auto-pay', policy.autoPay ? ui.badge('On', 'success') : ui.badge('Off', 'neutral')],
+        ['Start', fmt.date(policy.start)],
+        ['Renewal date', fmt.date(policy.renewalDate)],
+        ['Paid to date', fmt.date(policy.paidToDate)],
+        ['Contributions', fmt.etb(policy.contribution, { decimals: 0 }) + ' lifetime'],
+        ['Package rules', pkg ? ui.esc(pkg.eligibility) : '—']
+      ])
+      : rdGrid([
+        ['Policy ID', '—'],
+        ['Package', ui.esc(m.packageName || '—')],
+        ['Cover status', ui.badge('Not issued', 'neutral')],
+        ['Quoted premium', m.premium ? fmt.etb(m.premium, { decimals: 0 }) + ' · monthly' : '—'],
+        ['Sum assured', m.sumAssured ? fmt.etb(m.sumAssured, { decimals: 0 }) : '—'],
+        ['Next due', dateOr(m.nextDue)]
+      ]) +
+        '<div class="rd-sec">' + ui.callout(m.status === 'Invited' ? 'A policy is created after the member accepts and enrolls.' : 'Cover has not been activated for this member.' +
+          (enrollment ? ' Enrollment ' + ui.esc(enrollment.id) + ' is ' + ui.esc(enrollment.status.toLowerCase()) + '.' : ''), { tone: 'info', icon: 'clipboard', title: 'No policy issued' }) + '</div>') +
+      rdActions(
+        (policy ? ui.btn('Open policy', { variant: 'ghost', size: 'sm', icon: 'shield', data: { go: 'policies', id: policy.id } }) : '') +
+        (enrollment ? ui.btn('Open enrollment', { variant: 'ghost', size: 'sm', icon: 'clipboard', data: { go: 'enrollments', id: enrollment.id } }) : ''),
+        'Authoritative insurer status · lifecycle actions live in Policies &amp; cover.'
+      );
+
+    /* Payments */
+    const paidCount = payments.filter(p => p.status === 'Paid' || p.status === 'Matched').length;
+    const lastPay = payments[0] || null;
+    const paymentsTab =
+      rdGrid([
+        ['Contribution records', String(payments.length)],
+        ['Paid / matched', String(paidCount)],
+        ['Last payment', ui.esc(m.lastPayment && m.lastPayment !== '—' ? fmt.date(m.lastPayment) : (lastPay ? fmt.date(lastPay.dueDate) : '—'))],
+        ['Payment status', m.paymentStatus && m.paymentStatus !== '—' ? ui.statusBadge(m.paymentStatus) : (lastPay ? ui.statusBadge(lastPay.status) : '—')]
+      ]) +
+      rdSec('Payments', payments.length + ' contribution record' + (payments.length === 1 ? '' : 's') + ' in the sample',
+        ui.btn('Open payments', { variant: 'ghost', size: 'sm', data: { go: 'payments' } }),
+        payments.length
+          ? '<div class="list">' + payments.map(function (pay) {
+            return '<div class="list-row"><span class="li-ic">' + ui.icon('wallet') + '</span>' +
+              '<div class="li-main"><b>' + fmt.etb(pay.amount, { decimals: 0 }) + '</b><small>Due ' + fmt.date(pay.dueDate) + ' · ' + ui.esc(pay.mpesaRef || '—') + '</small></div>' +
+              '<div class="li-right">' + ui.statusBadge(pay.status) + '</div></div>';
+          }).join('') + '</div>'
+          : ui.empty('No payments yet', 'Contributions appear here once the policy is active.')) +
+      '<p class="note rd-note">Matched M-PESA contributions are reconciled to ' + (policy ? ui.esc(policy.id) : 'the policy') + '.</p>';
+
+    /* Claims */
+    const openClaims = claims.filter(c => c.status !== 'Paid' && c.status !== 'Declined').length;
+    const claimsTab =
+      rdGrid([
+        ['Claims filed', String(claims.length)],
+        ['Open', String(openClaims)],
+        ['Paid', String(claims.filter(c => c.status === 'Paid').length)],
+        ['Declined', String(claims.filter(c => c.status === 'Declined').length)]
+      ]) +
+      rdSec('Claims', claims.length + ' claim' + (claims.length === 1 ? '' : 's') + ' in the sample',
+        ui.btn('Open claims', { variant: 'ghost', size: 'sm', data: { go: 'claims' } }),
+        claims.length
+          ? '<div class="list">' + claims.map(function (c) {
+            return '<div class="list-row"><span class="li-ic">' + ui.icon('file') + '</span>' +
+              '<div class="li-main"><b>' + ui.esc(c.id) + '</b><small>' + ui.esc(c.type) + ' · ' + fmt.date(c.incident) + ' · ' + fmt.etb(c.benefit, { decimals: 0 }) + '</small></div>' +
+              '<div class="li-right">' + ui.statusBadge(c.status) + ' ' +
+              ui.btn('Open', { variant: 'quiet', size: 'sm', data: { go: 'claims', id: c.id } }) + '</div></div>';
+          }).join('') + '</div>'
+          : ui.empty('No claims filed', 'Claim history appears here once a claim is reported.')) +
+      '<p class="note rd-note">Claims are decided by the insurer; payouts are reconciled in Claims.</p>';
+
+    /* Rewards */
+    const rewardsTab =
+      rdGrid([
+        ['Rewards issued', String(rewards.length)],
+        ['Fulfilled', String(rewards.filter(r => r.status === 'Fulfilled').length)],
+        ['Pending', String(rewards.filter(r => r.status === 'Pending').length)]
+      ]) +
+      rdSec('Rewards &amp; goals', 'Earned benefits and the savings-product boundary',
+        ui.btn('Open rewards', { variant: 'ghost', size: 'sm', icon: 'gift', data: { go: 'rewards' } }),
+        (rewards.length
+          ? '<div class="list">' + rewards.map(function (r) {
+            return '<div class="list-row"><span class="li-ic">' + ui.icon('gift') + '</span>' +
+              '<div class="li-main"><b>' + ui.esc(r.title) + '</b><small>' + ui.esc(r.category) + ' · expires ' + fmt.date(r.expires) + '</small></div>' +
+              '<div class="li-right">' + ui.statusBadge(r.status) + '</div></div>';
+          }).join('') + '</div>'
+          : '<div class="note">No rewards issued to this member in the sample.</div>') +
+        '<div style="margin-top:14px">' +
+          ui.callout('Goal tracking runs in the mobile app. Any monetary savings sit in a separate approved savings product — goal balances, contributions and withdrawal instructions are not held or synced by this portal.', { tone: 'info', icon: 'info', title: 'Goals are not synced here' }) +
+        '</div>');
+
+    /* KYC */
     const retryBtn = (m.kyc === 'Referral' || m.kyc === 'Failed')
       ? ui.btn('Retry checks', { variant: 'ghost', size: 'sm', icon: 'refresh', data: { act: 'members.kycRetry', id: m.id } })
       : '';
-    const kycCard =
-      '<section class="card">' +
-        '<div class="card-head"><div><h3>KYC &amp; eligibility</h3><small>Checks behind the identity result</small></div>' +
-          '<div class="spacer">' + ui.badge(m.kyc, kycTone(m.kyc)) + '</div></div>' +
-        '<div class="card-body">' +
-          '<div class="list">' + kycChecks(m) + '</div>' +
-          '<hr class="hr" style="margin:14px 0">' +
-          ui.kv([
-            ['Result', ui.badge(m.kyc, kycTone(m.kyc))],
-            ['Reason', ui.esc(m.note || (m.kyc === 'Verified' ? 'All checks passed.' : 'Referral reasons recorded in the enrollment queue.'))],
-            ['Package rules', pkg ? ui.esc(pkg.eligibility) : '—']
-          ], 'tight') +
-          '<div class="note" style="margin-top:10px">Rules are insurer-defined. A referral needs manual review; a failed check blocks cover until corrected.</div>' +
-        '</div>' +
-        '<div class="card-foot">' + (retryBtn || '<span class="note">No action required</span>') +
-          '<span class="spacer"></span>' +
-          (enrollment ? ui.btn('Open enrollment', { variant: 'quiet', size: 'sm', data: { go: 'enrollments', id: enrollment.id } }) : '') +
-        '</div>' +
-      '</section>';
+    const kycTab =
+      rdGrid([
+        ['KYC result', ui.badge(m.kyc, kycTone(m.kyc))],
+        ['Membership verification', ui.badge(v.label, v.tone)],
+        ['Association reference', ui.esc(v.reference)],
+        ['Method', ui.esc(v.method)],
+        ['Checked', stampLabel(v.checked)],
+        ['Fayda / national ID', fayda],
+        ['Enrollment', enrollment ? '<span class="mono">' + ui.esc(enrollment.id) + '</span>' + (v.sla !== null && v.key === 'pending' ? ' · SLA ' + v.sla + 'h' : '') : '—'],
+        ['Support case', supportCase ? '<span class="mono">' + ui.esc(supportCase.id) + '</span> · ' + ui.statusBadge(supportCase.status) : '—']
+      ]) +
+      rdSec('Membership verification', 'Association membership and the recorded identity result', ui.badge(v.label, v.tone),
+        stateRow + stateCallout +
+        '<div style="margin-top:14px">' + timeline + '</div>' +
+        (supportCase && v.key !== 'success'
+          ? '<div class="row" style="margin-top:4px"><span class="note">Support case ' + ui.esc(supportCase.id) + ' tracks this referral.</span><span class="spacer"></span>' +
+            ui.btn('Open case', { variant: 'ghost', size: 'sm', data: { go: 'support', id: supportCase.id } }) + '</div>'
+          : '') +
+        '<div class="rd-actions">' + verifyFoot + '</div>') +
+      rdSec('KYC &amp; eligibility', 'Checks behind the identity result', ui.badge(m.kyc, kycTone(m.kyc)),
+        '<div class="list">' + kycChecks(m) + '</div>' +
+        '<div style="margin-top:12px">' + rdGrid([
+          ['Reason', ui.esc(m.note || (m.kyc === 'Verified' ? 'All checks passed.' : 'Referral reasons recorded in the enrollment queue.'))],
+          ['Package rules', pkg ? ui.esc(pkg.eligibility) : '—']
+        ]) + '</div>' +
+        '<div class="note" style="margin-top:10px">Rules are insurer-defined. A referral needs manual review; a failed check blocks cover until corrected.</div>' +
+        '<div class="rd-actions">' + (retryBtn || '<span class="note">No action required</span>') + '<span class="spacer"></span>' +
+          (enrollment ? ui.btn('Open enrollment', { variant: 'quiet', size: 'sm', data: { go: 'enrollments', id: enrollment.id } }) : '') + '</div>');
 
-    /* Consent card */
-    const consentBody = consent
-      ? ui.kv([
-        ['Timestamp', fmt.dateTime(consent.at)],
-        ['Version', ui.badge(consent.version, 'brand')],
-        ['Channel', ui.badge(consent.channel, 'info')],
-        ['Channel basis', ui.esc(consent.basis)],
-        ['IP address', ui.esc(consent.ip)],
-        ['Disclosures', ui.esc(consent.disclosures)],
-        ['Policy reference', consent.policyId ? '<span class="mono">' + ui.esc(consent.policyId) + '</span>' : '—']
-      ], 'tight') +
-        '<div style="margin-top:12px">' + ui.callout('The member accepted version ' + ui.esc(consent.version) + ' before enrollment. A new disclosure version requires fresh consent.', { tone: 'success', icon: 'lock', title: 'Consent on file' }) + '</div>'
-      : ui.empty('No consent on file', 'Consent is captured in the app before enrollment.') +
-        '<div style="margin-top:12px">' + ui.callout('Enrollment cannot bind without a timestamped consent record.', { tone: 'warn', icon: 'alert' }) + '</div>';
-    const consentCard =
-      '<section class="card">' +
-        '<div class="card-head"><div><h3>Consent record</h3><small>Timestamp, version, channel and IP address</small></div>' +
-          '<div class="spacer">' + ui.badge(consent ? 'On file' : 'Missing', consent ? 'success' : 'warn') + '</div></div>' +
-        '<div class="card-body">' + consentBody + '</div>' +
-        '<div class="card-foot"><span class="note">Consent version IP-CONSENT-v3 is the current approved wording.</span></div>' +
-      '</section>';
+    /* Consent */
+    const consentTab =
+      rdGrid([
+        ['Consent status', ui.badge(consent ? 'On file' : 'Missing', consent ? 'success' : 'warn')],
+        ['Version', consent ? ui.badge(consent.version, 'brand') : '—'],
+        ['Timestamp', consent ? fmt.dateTime(consent.at) : (m.consentAt ? fmt.dateTime(m.consentAt) : '—')],
+        ['Channel', consent ? ui.badge(consent.channel, 'info') : '—'],
+        ['Consent by', ui.esc(m.consentBy || (consent ? 'Member' : '—'))],
+        ['Channel basis', consent ? ui.esc(consent.basis) : '—'],
+        ['IP address', consent ? ui.esc(consent.ip) : '—'],
+        ['Disclosures', consent ? ui.esc(consent.disclosures) : '—'],
+        ['Policy reference', consent && consent.policyId ? '<span class="mono">' + ui.esc(consent.policyId) + '</span>' : '—']
+      ]) +
+      '<div class="rd-sec">' +
+        (consent
+          ? ui.callout('The member accepted version ' + ui.esc(consent.version) + ' before enrollment. A new disclosure version requires fresh consent.', { tone: 'success', icon: 'lock', title: 'Consent on file' })
+          : ui.callout('Consent is captured in the app before enrollment. Enrollment cannot bind without a timestamped consent record.', { tone: 'warn', icon: 'alert', title: 'No consent on file' })) +
+        rdActions(
+          (m.status === 'Invited' ? ui.btn('Resend invitation', { variant: 'ghost', size: 'sm', icon: 'mail', data: { act: 'members.resendInvite', id: m.id } }) : '') +
+          (enrollment ? ui.btn('Open enrollment', { variant: 'ghost', size: 'sm', icon: 'clipboard', data: { go: 'enrollments', id: enrollment.id } }) : ''),
+          'Consent version IP-CONSENT-v3 is the current approved wording.') +
+      '</div>';
 
-    /* Policy card */
-    let policyBody;
-    if (policy) {
-      policyBody = ui.kv([
-        ['Policy reference', '<span class="mono">' + ui.esc(policy.id) + '</span>'],
-        ['Package', ui.esc(policy.packageName)],
-        ['Premium', fmt.etb(policy.premium, { decimals: 0 }) + ' · monthly'],
-        ['Sum assured', fmt.etb(policy.sumAssured, { decimals: 0 })],
-        ['Start', fmt.date(policy.start)],
-        ['Renewal date', fmt.date(policy.renewalDate)],
-        ['Next due', policy.nextDue && policy.nextDue !== '—' ? fmt.date(policy.nextDue) + ' <span class="muted small">(' + fmt.rel(policy.nextDue) + ')</span>' : '—'],
-        ['Auto-pay', policy.autoPay ? ui.badge('On', 'success') : ui.badge('Off', 'neutral')],
-        ['Paid to date', fmt.date(policy.paidToDate)],
-        ['Contributions', fmt.etb(policy.contribution, { decimals: 0 }) + ' lifetime']
-      ], 'tight');
-    } else {
-      policyBody = ui.empty('No policy issued', m.status === 'Invited' ? 'A policy is created after the member accepts and enrolls.' : 'Cover has not been activated for this member.') +
-        (enrollment ? '<div style="margin-top:12px">' + ui.callout('Enrollment ' + ui.esc(enrollment.id) + ' is ' + ui.esc(enrollment.status.toLowerCase()) + '.', { tone: 'info', icon: 'clipboard' }) + '</div>' : '');
-    }
-    const policyCard =
-      '<section class="card">' +
-        '<div class="card-head"><div><h3>Policy &amp; cover</h3><small>Authoritative insurer status</small></div>' +
-          '<div class="spacer">' + (policy ? ui.statusBadge(policy.status) : ui.badge('Not issued', 'neutral')) + '</div></div>' +
-        '<div class="card-body">' + policyBody + '</div>' +
-        '<div class="card-foot">' +
-          (policy ? ui.btn('Open policy', { variant: 'ghost', size: 'sm', icon: 'shield', data: { go: 'policies', id: policy.id } }) : '') +
-          (enrollment ? ui.btn('Open enrollment', { variant: 'ghost', size: 'sm', icon: 'clipboard', data: { go: 'enrollments', id: enrollment.id } }) : '') +
-          '<span class="spacer"></span><span class="note">Lifecycle actions live in Policies &amp; cover.</span>' +
-        '</div>' +
-      '</section>';
-
-    /* Rewards & goals card */
-    const rewardList = rewards.length
-      ? '<div class="stat-strip" style="margin-bottom:6px">' +
-        '<div><small>Rewards issued</small><b>' + rewards.length + '</b></div>' +
-        '<div><small>Fulfilled</small><b>' + rewards.filter(r => r.status === 'Fulfilled').length + '</b></div>' +
-        '<div><small>Pending</small><b>' + rewards.filter(r => r.status === 'Pending').length + '</b></div>' +
-        '</div>' +
-        '<div class="list">' + rewards.slice(0, 3).map(function (r) {
-          return '<div class="list-row"><span class="li-ic">' + ui.icon('gift') + '</span>' +
-            '<div class="li-main"><b>' + ui.esc(r.title) + '</b><small>' + ui.esc(r.category) + ' · expires ' + fmt.date(r.expires) + '</small></div>' +
-            '<div class="li-right">' + ui.statusBadge(r.status) + '</div></div>';
-        }).join('') + '</div>'
-      : '<div class="note">No rewards issued to this member in the sample.</div>';
-
-    const rewardsCard =
-      '<section class="card">' +
-        '<div class="card-head"><div><h3>Rewards &amp; goals</h3><small>Earned benefits and the savings-product boundary</small></div></div>' +
-        '<div class="card-body">' + rewardList +
-          '<hr class="hr" style="margin:14px 0">' +
-          ui.callout('Goal tracking runs in the mobile app. Any monetary savings sit in a separate approved savings product — goal balances, contributions and withdrawal instructions are not held or synced by this portal.', { tone: 'info', icon: 'info', title: 'Goals are not synced here' }) +
-        '</div>' +
-        '<div class="card-foot">' +
-          ui.btn('Open rewards', { variant: 'ghost', size: 'sm', icon: 'gift', data: { go: 'rewards' } }) +
-          '<span class="spacer"></span><span class="note">Goal data is owned by the savings product, not the insurer portal.</span>' +
-        '</div>' +
-      '</section>';
-
-    /* Payments preview */
-    const paymentsCard =
-      '<section class="card">' +
-        '<div class="card-head"><div><h3>Payments</h3><small>' + (payments.length > 4 ? 'Latest 4 of ' + payments.length + ' contribution records' : payments.length + ' contribution record' + (payments.length === 1 ? '' : 's') + ' in the sample') + '</small></div>' +
-          '<div class="spacer">' + ui.btn('Open payments', { variant: 'ghost', size: 'sm', data: { go: 'payments' } }) + '</div></div>' +
-        '<div class="card-body tight">' +
-          (payments.length
-            ? '<div class="list">' + payments.slice(0, 4).map(function (pay) {
-              return '<div class="list-row"><span class="li-ic">' + ui.icon('wallet') + '</span>' +
-                '<div class="li-main"><b>' + fmt.etb(pay.amount, { decimals: 0 }) + '</b><small>Due ' + fmt.date(pay.dueDate) + ' · ' + ui.esc(pay.mpesaRef || '—') + '</small></div>' +
-                '<div class="li-right">' + ui.statusBadge(pay.status) + '</div></div>';
-            }).join('') + '</div>'
-            : ui.empty('No payments yet', 'Contributions appear here once the policy is active.')) +
-        '</div>' +
-        '<div class="card-foot"><span class="note">Matched M-PESA contributions are reconciled to ' + (policy ? ui.esc(policy.id) : 'the policy') + '.</span></div>' +
-      '</section>';
-
-    /* Claims preview */
-    const claimsCard =
-      '<section class="card">' +
-        '<div class="card-head"><div><h3>Claims</h3><small>' + (claims.length > 4 ? 'Latest 4 of ' + claims.length + ' claims' : claims.length + ' claim' + (claims.length === 1 ? '' : 's') + ' in the sample') + '</small></div>' +
-          '<div class="spacer">' + ui.btn('Open claims', { variant: 'ghost', size: 'sm', data: { go: 'claims' } }) + '</div></div>' +
-        '<div class="card-body tight">' +
-          (claims.length
-            ? '<div class="list">' + claims.slice(0, 4).map(function (c) {
-              return '<div class="list-row"><span class="li-ic">' + ui.icon('file') + '</span>' +
-                '<div class="li-main"><b>' + ui.esc(c.id) + '</b><small>' + ui.esc(c.type) + ' · ' + fmt.date(c.incident) + ' · ' + fmt.etb(c.benefit, { decimals: 0 }) + '</small></div>' +
-                '<div class="li-right">' + ui.statusBadge(c.status) + ' ' +
-                ui.btn('Open', { variant: 'quiet', size: 'sm', data: { go: 'claims', id: c.id } }) + '</div></div>';
-            }).join('') + '</div>'
-            : ui.empty('No claims filed', 'Claim history appears here once a claim is reported.')) +
-        '</div>' +
-        '<div class="card-foot"><span class="note">Claims are decided by the insurer; payouts are reconciled in Claims.</span></div>' +
-      '</section>';
+    const TABS = [
+      { key: 'details', label: 'Member details', html: detailsTab },
+      { key: 'policy', label: 'Policy &amp; cover', html: policyTab },
+      { key: 'payments', label: 'Payments &amp; rewards', count: payments.length, html: paymentsTab + '<div style="margin-top:22px">' + rewardsTab + '</div>' },
+      { key: 'claims', label: 'Claims', count: claims.length, html: claimsTab },
+      { key: 'kyc', label: 'KYC', html: kycTab },
+      { key: 'consent', label: 'Consent', html: consentTab }
+    ];
+    const recordCard = ui.record({
+      key: DETAIL_TAB, fallback: 'details', tabs: TABS,
+      statusHtml: statusBadge(m.status),
+      tools: [{ icon: 'clipboard', title: 'Copy member ID', data: { act: 'members.copyId', id: m.id } }]
+        .concat(policy ? [{ icon: 'external', title: 'Open policy', data: { go: 'policies', id: policy.id } }] : []),
+      more: [
+        m.status === 'Invited' ? { label: 'Copy invite code', icon: 'clipboard', data: { act: 'members.copyCode', code: m.inviteCode || '' } } : null,
+        m.status === 'Invited' ? { label: 'Resend invitation', icon: 'mail', data: { act: 'members.resendInvite', id: m.id } } : null,
+        v.key === 'pending' && !v.invited ? { label: 'Verify membership', icon: 'shield', data: { act: 'members.verify', id: m.id } } : null,
+        (m.kyc === 'Referral' || m.kyc === 'Failed') ? { label: 'Retry KYC checks', icon: 'refresh', data: { act: 'members.kycRetry', id: m.id } } : null,
+        enrollment ? { label: 'Open enrollment', icon: 'clipboard', data: { go: 'enrollments', id: enrollment.id } } : null,
+        policy ? { label: 'Open policy', icon: 'shield', data: { go: 'policies', id: policy.id } } : null,
+        group ? { label: 'Open group', icon: 'route', data: { go: 'groups', id: group.id } } : null,
+        { label: 'Change photo', icon: 'upload', data: { act: 'members.photo', id: m.id } }
+      ],
+      profile: {
+        name: m.name, person: true, id: m.id, photo: m.photo || null, initials: m.initials || fmt.initials(m.name),
+        statusHtml: statusBadge(m.status),
+        change: { act: 'members.photo', id: m.id },
+        facts: [
+          { icon: 'user', label: 'Member ID', value: '<span class="mono">' + ui.esc(m.id) + '</span>' },
+          { icon: 'phone', label: 'Phone', value: ui.esc(phoneFmt(m.phone)) },
+          { icon: 'partners', label: 'Partner', value: ui.esc(partner ? partner.short : (m.partnerName || 'Individual')) },
+          { icon: 'layers', label: 'Package', value: ui.esc(m.packageName || '—') }
+        ],
+        buttons: [
+          { label: 'KYC &amp; verification', icon: 'shield', tab: 'kyc' },
+          partner ? { label: 'Open partner', icon: 'partners', data: { go: 'partners', id: partner.id } } : null
+        ].filter(Boolean)
+      }
+    });
 
     return '' +
       '<div class="row" style="margin-bottom:12px">' +
@@ -527,19 +577,17 @@
       '</div>' +
 
       (alertHtml ? '<div style="margin-bottom:18px">' + alertHtml + '</div>' : '') +
-
-      '<div class="grid c4">' +
-        ui.kpi({ label: 'Monthly premium', value: fmt.num(m.premium), unit: 'ETB', icon: 'wallet', tint: 'red', foot: (policy ? ui.esc(policy.status) : 'Not yet paying') }) +
-        ui.kpi({ label: 'Sum assured', value: fmt.compact(m.sumAssured), unit: 'ETB', icon: 'shield', tint: 'green', foot: ui.esc(m.packageName || 'No package') }) +
-        ui.kpi({ label: 'Next due', value: m.nextDue && m.nextDue !== '—' ? fmt.date(m.nextDue) : '—', icon: 'calendar', tint: 'amber', foot: m.nextDue && m.nextDue !== '—' ? fmt.rel(m.nextDue) : 'No payment scheduled' }) +
-        ui.kpi({ label: 'Rewards', value: rewards.length, icon: 'gift', tint: 'blue', foot: 'Issued in the sample' }) +
-      '</div>' +
-
-      '<div class="grid side" style="margin-top:18px">' + verificationCard + detailsCard + '</div>' +
-      '<div class="grid side" style="margin-top:18px">' + kycCard + consentCard + '</div>' +
-      '<div class="grid side" style="margin-top:18px">' + policyCard + rewardsCard + '</div>' +
-      '<div class="grid side-even" style="margin-top:18px">' + paymentsCard + claimsCard + '</div>';
+      recordCard;
   }
+
+  /* Record detail layout helpers (shared shape with the claim detail page) */
+  const DETAIL_TAB = 'members.detail.tab';
+  function rdGrid(pairs) { return ui.rdGrid(pairs); }
+  function rdSec(title, sub, right, body) {
+    return '<div class="rd-sec"><div class="rd-sec-head"><div><h4>' + title + '</h4>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' +
+      (right ? '<div class="spacer">' + right + '</div>' : '') + '</div>' + body + '</div>';
+  }
+  function rdActions(buttons, note) { return ui.rdActions(buttons, note); }
 
   /* ---------- Modals & actions ----------------------------------------- */
 
@@ -551,7 +599,7 @@
       ? individualGroups.map(g => ({ value: g.id, label: g.name }))
       : [{ value: '', label: 'No group — assign later' }];
     P.modal({
-      title: 'Invite a member',
+      title: 'Invite a member', side: true,
       sub: 'The member starts as Invited with KYC not started. Registration and consent happen in the app.',
       wide: true,
       body: '<div class="form-grid">' +
@@ -748,6 +796,14 @@
     } else fallback();
   });
 
+  P.action('members.copyId', function (d) {
+    const id = d.id || '';
+    function fallback() { P.toast('Member ID · ' + id); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(id).then(function () { P.toast('Member ID copied · ' + id); }).catch(fallback);
+    } else fallback();
+  });
+
   P.action('members.clearFilters', function () {
     P.setFilter(KEY, { q: '', partner: '', status: '', kyc: '', package: '', page: 1 });
   });
@@ -775,9 +831,235 @@
         tr.addEventListener('click', function (e) {
           if (e.target.closest('button, a, input, select')) return;
           const key = tr.getAttribute('data-row');
-          if (key) P.go('members', key);
+          if (key) (P.peek ? P.peek('members', key) : P.go('members', key));
         });
       });
+      // #/members?bulk=1 (App Hub link) opens the bulk KYC upload once
+      const q = (P.state.route && P.state.route.query) || {};
+      if (q.bulk === '1' && !document.querySelector('.modal-wrap')) {
+        history.replaceState(null, '', '#/members');
+        setTimeout(function () { P.actions['members.bulk'](); }, 50);
+      }
     }
   };
+
+  /* ---------- Bulk member KYC upload ------------------------------------
+     A partner uploads a CSV of members with their Fayda (national ID) details.
+     Each row is validated and run through a (simulated) Fayda KYC check:
+       Verified  — ID matches; member is invited with KYC done
+       Referral  — ID found but name / date of birth differs; invited, KYC sent for review
+       Error     — missing or invalid data, duplicate, no consent; not imported
+     Valid rows become Invited members with an invitation code (one audit entry per row). */
+  const BULK_COLS = ['full_name', 'phone', 'fayda_fan', 'date_of_birth', 'occupation', 'consent'];
+  const BULK_SAMPLE = [
+    ['Abebe Kebede', '0711223344', '123456789012', '1990-04-12', 'Bajaj driver', 'Y'],
+    ['Tigist Alemu', '0722334455', '234567890123', '1994-09-03', 'Market vendor', 'Y'],
+    ['Dawit Girma', '0733445566', '345678901234', '1988-01-27', 'Construction laborer', 'Y'],
+    ['Hirut Tesfaye', '0744556677', '456789012345', '1996-06-18', 'Domestic worker', 'Y'],
+    ['Yonas Bekele', '0755667788', '567890123456', '1992-11-05', 'Mechanic', 'Y'],
+    ['Meron Haile', '0766778899', '678901234567', '1999-02-14', 'Hairdresser', 'Y'],      // name differs on Fayda → Referral
+    ['Selam Bekele', '0712345678', '789012345678', '1993-07-21', 'Ride-hailing driver', 'Y'], // already a member
+    ['Kebede Tola', '07123', '890123456789', '1985-03-30', 'Smallholder farmer', 'Y'],        // bad phone
+    ['Sara Mulu', '0777889900', '12345', '1997-08-09', 'Cleaner', 'Y'],                       // bad FAN
+    ['Bereket Assefa', '0788990011', '901234567890', '1991-12-01', 'Security guard', 'N']      // no consent
+  ];
+  let bulk = { rows: [], file: '', partnerId: '', groupId: '' };
+
+  function csvLine(arr) { return arr.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(','); }
+  function parseCsv(text) {
+    const out = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(cur); cur = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); out.push(row); row = []; cur = ''; }
+      else cur += c;
+    }
+    if (cur || row.length) { row.push(cur); out.push(row); }
+    return out.filter(r => r.some(v => String(v).trim()));
+  }
+  function downloadText(name, text) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function ageOn(dob) { const d = new Date(dob); if (isNaN(d)) return -1; const t = new Date(D.TODAY || Date.now()); let a = t.getFullYear() - d.getFullYear(); if (t < new Date(t.getFullYear(), d.getMonth(), d.getDate())) a--; return a; }
+
+  // Validate every row, then the simulated Fayda match for rows that pass
+  function checkRows(records) {
+    const seen = {};
+    return records.map(function (r, i) {
+      const v = {}; BULK_COLS.forEach((c, k) => { v[c] = String(r[k] == null ? '' : r[k]).trim(); });
+      const issues = [];
+      if (!v.full_name) issues.push('Name missing');
+      if (!/^07\d{8}$/.test(v.phone)) issues.push('Phone must be 07 + 8 digits');
+      else if (D.members.some(m => m.phone === v.phone)) issues.push('Already a member');
+      else if (seen[v.phone]) issues.push('Duplicate in file (row ' + seen[v.phone] + ')');
+      if (!/^(\d{12}|\d{16})$/.test(v.fayda_fan)) issues.push('Fayda FAN must be 12 or 16 digits');
+      const age = ageOn(v.date_of_birth);
+      if (age < 0) issues.push('Date of birth must be YYYY-MM-DD');
+      else if (age < 18 || age > 65) issues.push('Age ' + age + ' is outside 18–65');
+      if (!/^y(es)?$/i.test(v.consent)) issues.push('No consent to share data');
+      if (v.phone) seen[v.phone] = seen[v.phone] || (i + 2);
+      // Simulated Fayda match: the sample's "Meron Haile" differs from her Fayda record
+      let kyc = 'Error';
+      if (!issues.length) {
+        if (/meron/i.test(v.full_name)) { kyc = 'Referral'; issues.push('Name on Fayda differs — sent for review'); }
+        else kyc = 'Verified';
+      }
+      return { line: i + 2, v: v, kyc: kyc, issues: issues };
+    });
+  }
+  function bulkCounts() {
+    return { ok: bulk.rows.filter(r => r.kyc === 'Verified').length, review: bulk.rows.filter(r => r.kyc === 'Referral').length, err: bulk.rows.filter(r => r.kyc === 'Error').length };
+  }
+
+  function bulkUploadBody() {
+    const partnerOptions = D.partners.map(p => ({ value: p.id, label: p.short + ' · ' + p.id }));
+    const pid = bulk.partnerId || (D.partners[0] || {}).id || '';
+    const groups = D.groups.filter(g => g.partnerId === pid);
+    return '<div class="form-grid">' +
+        ui.field({ label: 'Partner', id: 'bk-partner', options: partnerOptions, value: pid }) +
+        ui.field({ label: 'Customer group', id: 'bk-group', options: groups.map(g => ({ value: g.id, label: g.name })).concat([{ value: '', label: 'No group — assign later' }]), value: bulk.groupId }) +
+      '</div>' +
+      '<label class="bk-drop" for="bk-file">' +
+        '<span class="bk-ic">' + P.icon('upload') + '</span>' +
+        '<b>Choose a CSV file</b><small>One member per row · up to 5,000 rows · 5 MB</small>' +
+        '<input id="bk-file" type="file" accept=".csv,text/csv" hidden>' +
+      '</label>' +
+      '<div class="bk-links">' +
+        ui.btn('Download template', { variant: 'ghost', icon: 'download', data: { act: 'members.bulkTemplate' } }) +
+        ui.btn('Use sample file', { variant: 'ghost', icon: 'file', data: { act: 'members.bulkSample' } }) +
+      '</div>' +
+      ui.callout('Columns: <b>' + BULK_COLS.join(', ') + '</b>. The partner confirms each member agreed to share their data (consent = Y). Every ID is checked against Fayda before anyone is invited.', { tone: 'info', icon: 'info', title: 'What the file needs' });
+  }
+  function bulkReviewBody() {
+    const c = bulkCounts();
+    const tone = { Verified: 'success', Referral: 'warn', Error: 'danger' };
+    const label = { Verified: 'KYC verified', Referral: 'Needs review', Error: 'Error' };
+    return '<div class="bk-sum">' +
+        '<div><b>' + c.ok + '</b><small>KYC verified</small></div>' +
+        '<div class="warn"><b>' + c.review + '</b><small>Needs review</small></div>' +
+        '<div class="err"><b>' + c.err + '</b><small>Errors · not imported</small></div>' +
+      '</div>' +
+      '<p class="bk-file">' + P.icon('file') + ' ' + ui.esc(bulk.file) + ' · ' + bulk.rows.length + ' rows</p>' +
+      ui.table({
+        columns: [{ label: 'Row' }, { label: 'Member' }, { label: 'Fayda FAN' }, { label: 'KYC result' }, { label: 'Issue' }],
+        rows: bulk.rows.map(r => ({ key: 'r' + r.line, cells: [
+          { html: String(r.line) },
+          { html: ui.cellMain(ui.esc(r.v.full_name || '—'), ui.esc(r.v.phone || '—')) },
+          { html: r.v.fayda_fan ? '•••• ' + ui.esc(r.v.fayda_fan.slice(-4)) : '—' },
+          { html: ui.badge(label[r.kyc], tone[r.kyc]) },
+          { html: '<small style="color:var(--On-Surface-Low)">' + ui.esc(r.issues.join(' · ') || '—') + '</small>' }
+        ] }))
+      });
+  }
+  function bulkFooter(step) {
+    if (step === 'upload') return '<button type="button" class="btn ghost" data-close="1">Cancel</button>';
+    const c = bulkCounts(), n = c.ok + c.review;
+    return ui.btn('Back', { variant: 'ghost', data: { act: 'members.bulk' } }) +
+      (c.err ? ui.btn('Download error report', { variant: 'ghost', icon: 'download', data: { act: 'members.bulkErrors' } }) : '') +
+      ui.btn(n ? 'Import ' + n + ' member' + (n === 1 ? '' : 's') : 'Nothing to import', { icon: 'upload', data: { act: 'members.bulkImport' }, attrs: n ? '' : 'disabled' });
+  }
+  function openBulk(step) {
+    P.modal({
+      title: 'Bulk member KYC upload', side: true,
+      sub: step === 'upload' ? 'Upload members for a partner. Each Fayda ID is checked, then verified members are invited by SMS.' : 'Check the results. Only verified and review rows are imported.',
+      wide: true,
+      body: step === 'upload' ? bulkUploadBody() : bulkReviewBody(),
+      footer: bulkFooter(step),
+      onMount(wrap) {
+        if (step !== 'upload') return;
+        const partner = wrap.querySelector('#bk-partner'), group = wrap.querySelector('#bk-group');
+        partner.addEventListener('change', function () {
+          bulk.partnerId = partner.value;
+          group.innerHTML = D.groups.filter(g => g.partnerId === partner.value)
+            .map(g => '<option value="' + ui.esc(g.id) + '">' + ui.esc(g.name) + '</option>').join('') + '<option value="">No group — assign later</option>';
+        });
+        wrap.querySelector('#bk-file').addEventListener('change', function (e) {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          if (!/\.csv$/i.test(f.name)) { P.toast('Choose a .csv file', 'err'); return; }
+          const rd = new FileReader();
+          rd.onload = function () { loadBulk(f.name, String(rd.result || '')); };
+          rd.readAsText(f);
+        });
+      }
+    });
+  }
+  function rememberChoice() {
+    const root = document.querySelector('.modal-wrap'); if (!root) return;
+    bulk.partnerId = (root.querySelector('#bk-partner') || {}).value || bulk.partnerId;
+    bulk.groupId = (root.querySelector('#bk-group') || {}).value || '';
+  }
+  function loadBulk(name, text) {
+    rememberChoice();
+    const rows = parseCsv(text);
+    if (!rows.length) { P.toast('The file is empty', 'err'); return; }
+    const head = rows[0].map(h => h.trim().toLowerCase());
+    const missing = BULK_COLS.filter(c => head.indexOf(c) < 0);
+    if (missing.length) { P.toast('Missing columns: ' + missing.join(', '), 'err'); return; }
+    const records = rows.slice(1).map(r => BULK_COLS.map(c => r[head.indexOf(c)]));
+    bulk.file = name; bulk.rows = checkRows(records);
+    openBulk('review');
+  }
+
+  P.action('members.bulk', function () { openBulk('upload'); });
+  P.action('members.bulkTemplate', function () {
+    downloadText('member-kyc-template.csv', [csvLine(BULK_COLS), csvLine(['Abebe Kebede', '0711223344', '123456789012', '1990-04-12', 'Bajaj driver', 'Y'])].join('\n'));
+  });
+  P.action('members.bulkSample', function () {
+    loadBulk('sample-members.csv', [csvLine(BULK_COLS)].concat(BULK_SAMPLE.map(csvLine)).join('\n'));
+  });
+  P.action('members.bulkErrors', function () {
+    const bad = bulk.rows.filter(r => r.kyc === 'Error');
+    downloadText('member-kyc-errors.csv', [csvLine(['row'].concat(BULK_COLS).concat(['issue']))]
+      .concat(bad.map(r => csvLine([r.line].concat(BULK_COLS.map(c => r.v[c])).concat([r.issues.join('; ')])))).join('\n'));
+  });
+  P.action('members.bulkImport', function () {
+    const good = bulk.rows.filter(r => r.kyc !== 'Error');
+    if (!good.length) return;
+    const partner = D.partners.filter(p => p.id === bulk.partnerId)[0] || D.partners[0];
+    const group = bulk.groupId ? D.groups.filter(g => g.id === bulk.groupId)[0] : null;
+    good.forEach(function (r) {
+      const id = nextMemberId(), code = nextInviteCode();
+      P.store.add('members', {
+        id: id, name: r.v.full_name, phone: r.v.phone, groupId: group ? group.id : null, groupName: group ? group.name : '—',
+        partnerId: partner ? partner.id : null, partnerName: partner ? partner.short : 'Individual',
+        packageId: 'PKG-ESS', packageName: 'Essential',
+        status: 'Invited', kyc: r.kyc === 'Verified' ? 'Verified' : 'Referral', joined: '—', consentAt: null, consentBy: 'Partner · bulk upload',
+        policyId: null, premium: 150, sumAssured: 50000, nextDue: '—', autoPay: false,
+        occupation: r.v.occupation || (group ? group.occupation : '—'), claims: 0, rewards: 0,
+        lastPayment: '—', paymentStatus: '—', inviteCode: code, inviteSent: D.TODAY,
+        note: 'Added by bulk KYC upload (' + bulk.file + ', row ' + r.line + '). ' + (r.kyc === 'Verified' ? 'Fayda KYC verified.' : 'Fayda details differ — KYC referred for review.'),
+        initials: fmt.initials(r.v.full_name)
+      }, { action: 'Bulk KYC upload · member invited', silent: true });
+    });
+    const c = bulkCounts();
+    P.store.log('Bulk KYC upload', 'members', bulk.file, bulk.rows.length + ' rows', c.ok + ' verified · ' + c.review + ' review · ' + c.err + ' errors');
+    P.closeModal();
+    P.toast(good.length + ' members invited · ' + c.review + ' sent for KYC review' + (c.err ? ' · ' + c.err + ' rows skipped' : ''));
+    bulk = { rows: [], file: '', partnerId: '', groupId: '' };
+    P.store.refresh();
+  });
+
+  /* Member photo: upload, replace or remove (falls back to initials) */
+  P.action('members.photo', function (d) {
+    const m = memberById(d.id);
+    if (!m) return;
+    P.modal({
+      title: 'Member photo',
+      sub: 'Shown on the member record, lists and avatars across the portal.',
+      body: ui.imgPick({ id: 'mp-photo', label: m.name, src: m.photo || '', name: m.name, round: true }),
+      footer: '<button type="button" class="btn ghost" data-close="1">Cancel</button>' +
+        ui.btn('Save photo', { icon: 'check', data: { act: 'members.photoSave', id: m.id } })
+    });
+  });
+  P.action('members.photoSave', function (d) {
+    const root = document.querySelector('.modal-wrap');
+    const src = P.pickedImage(root, 'mp-photo');
+    P.store.patch('members', d.id, { photo: src || '' }, { action: src ? 'Updated member photo' : 'Removed member photo', note: src ? 'Photo updated' : 'Photo removed' });
+    P.closeModal();
+  });
 })();

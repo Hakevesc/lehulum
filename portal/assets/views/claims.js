@@ -146,10 +146,9 @@
         ui.kpi({ label: 'Declined', value: String(settled), icon: 'x', tint: 'violet', foot: settled + ' of ' + decided + ' decisions' }) +
       '</div>' +
 
-      '<section class="card" style="margin-top:18px">' +
+      '<section class="card tab-panel tp-flush">' + ui.tabs(tabs, tab, TAB_KEY) +
         '<div class="card-head"><div><h3>Claim register</h3><small>Select a claim to open the evidence, RFI, decision and payout desk.</small></div>' +
           '<div class="spacer">' + ui.badge(filtered.length + ' shown', 'plain') + '</div></div>' +
-        '<div style="padding:8px 18px 0">' + ui.tabs(tabs, tab, TAB_KEY) + '</div>' +
         '<div style="padding:12px 14px 4px">' +
           ui.filters({
             key: FILTER_KEY,
@@ -189,48 +188,119 @@
     );
   }
 
-  function overviewCard(c) {
+  /* Record detail layout helpers: pill tabs, profile column, label/value grid */
+  const DETAIL_TAB = 'claims.detail.tab';
+  function rdGrid(pairs) { return ui.rdGrid(pairs); }
+  /* Same options as ui.card, rendered as a borderless section inside the record card */
+  function sec(o) { return ui.rdSec(o); }
+  function slaInfo(c) {
+    if (DECIDED.indexOf(c.status) >= 0) return { label: 'Decided', html: ui.badge('Decided', 'success') };
+    const over = c.timeline.some(function (t) { return String(t.date).toLowerCase().indexOf('over sla') >= 0; });
+    const rep = new Date(String(c.reported).slice(0, 10) + 'T00:00:00');
+    let due = '';
+    if (!isNaN(rep)) {
+      rep.setDate(rep.getDate() + 5);
+      due = rep.getFullYear() + '-' + String(rep.getMonth() + 1).padStart(2, '0') + '-' + String(rep.getDate()).padStart(2, '0');
+    }
+    const late = over || (due && due < String(D.TODAY).slice(0, 10));
+    return { html: (due ? esc(fmt.date(due)) + ' ' : '') + ui.badge(late ? 'Over SLA' : 'Within SLA', late ? 'danger' : 'success') };
+  }
+  function approvedAmount(c) {
+    if (c.payout && c.payout.amount) return fmt.etb(c.payout.amount, { decimals: 0 });
+    if (c.status === 'Approved' || c.status === 'Paid') return fmt.etb(c.benefit, { decimals: 0 });
+    return '';
+  }
+
+  function overviewTab(c) {
     const pol = policyFor(c);
-    const member = memberFor(c);
-    const partner = partnerFor(c);
     const blocked = coverIssue(c);
     const claimed = c.benefit ? fmt.etb(c.benefit, { decimals: 0 }) : '—';
+    const approved = approvedAmount(c);
     const decision = c.decisionNote || (c.status === 'Paid' ? 'Paid to member wallet' : c.status === 'Approved' ? 'Approved — awaiting payout queue' : 'Pending insurer decision');
     const showCoverIssue = blocked && DECIDED.indexOf(c.status) < 0;
 
-    return ui.card({
-      title: 'Claim summary',
-      sub: esc(c.id) + ' · insurer ref ' + esc(c.insurerRef),
-      actions: ui.statusBadge(c.status),
-      body: '' +
-        '<div class="row" style="align-items:flex-start;gap:12px">' +
-          ui.av(c.memberName, { cls: 'lg' }) +
-          '<div style="min-width:0"><b style="font-size:15px">' + esc(c.memberName) + '</b>' +
-            '<div class="small muted">' + esc(c.type) + ' · incident ' + esc(fmt.date(c.incident)) + ' · reported ' + esc(fmt.dateTime(c.reported)) + '</div>' +
-            '<div class="small muted">' + esc(member ? member.phone : '—') + ' · ' + esc(partner ? partner.short : 'Individual') + '</div>' +
-          '</div>' +
-          '<span class="spacer"></span>' +
-          '<div style="text-align:right"><b style="font-size:16px">' + esc(claimed) + '</b><small class="muted" style="display:block">benefit claimed</small></div>' +
-        '</div>' +
-        '<div style="margin-top:16px">' +
-          '<div class="row" style="margin-bottom:5px"><span class="small muted">Claim progress</span><span class="spacer small" style="font-weight:700">' + (Number(c.progress) || 0) + '%</span></div>' +
-          ui.progress(c.progress, c.status === 'Paid' || c.status === 'Approved' ? 'green' : c.status === 'On hold' ? 'amber' : '') +
-        '</div>' +
-        '<div class="hr" style="margin:16px 0"></div>' +
-        ui.kv([
-          ['Policy', esc(c.policyId) + (pol ? ' · ' + ui.statusBadge(pol.status) : '')],
-          ['Cover', pol ? esc(pol.packageName) + ' · sum assured ' + esc(fmt.etb(pol.sumAssured, { decimals: 0 })) : '<span class="muted">No policy linked</span>'],
-          ['Assessor', esc(c.assessor)],
-          ['Insurer reference', '<span class="mono">' + esc(c.insurerRef) + '</span>'],
-          ['Incident date', esc(fmt.date(c.incident))],
-          ['Reported', esc(fmt.dateTime(c.reported))],
-          ['Benefit claimed', esc(claimed)],
-          ['Decision', esc(decision)]
-        ]) +
-        '<p class="note" style="margin-top:14px">' + esc(c.description) + '</p>' +
+    return rdGrid([
+      ['Claim ID', '<span class="mono">' + esc(c.id) + '</span>'],
+      ['Benefit claimed', esc(claimed)],
+      ['Approved amount', approved ? esc(approved) : '<span class="muted">—</span>'],
+      ['Type of loss', esc(c.type)],
+      ['Date of event', esc(fmt.date(c.incident))],
+      ['Date reported', esc(fmt.dateTime(c.reported))],
+      ['Policy number', '<span class="mono">' + esc(c.policyId) + '</span>' + (pol ? ' ' + ui.statusBadge(pol.status) : '')],
+      ['Status', ui.statusBadge(c.status)],
+      ['Decision due (5-day SLA)', slaInfo(c).html],
+      ['Cover', pol ? esc(pol.packageName) + ' · sum assured ' + esc(fmt.etb(pol.sumAssured, { decimals: 0 })) : '<span class="muted">No policy linked</span>'],
+      ['Insurer reference', '<span class="mono">' + esc(c.insurerRef) + '</span>'],
+      ['Assessor', esc(c.assessor)],
+      ['Cause / description', esc(c.description || '—')],
+      ['Decision', esc(decision)]
+    ]) +
+      '<div class="rd-sec">' +
+        '<div class="row" style="margin-bottom:5px"><span class="small muted">Claim progress</span><span class="spacer small" style="font-weight:700">' + (Number(c.progress) || 0) + '%</span></div>' +
+        ui.progress(c.progress, c.status === 'Paid' || c.status === 'Approved' ? 'green' : c.status === 'On hold' ? 'amber' : '') +
         (showCoverIssue ? '<div style="margin-top:14px">' + coverWarning(c, blocked) + '</div>' : '') +
-        (c.status === 'Declined' && c.decisionNote ? '<div style="margin-top:14px">' + ui.callout(esc(c.decisionNote), { tone: 'warn', icon: 'alert', title: 'Decline reason' }) + '</div>' : '')
-    });
+        (c.status === 'Declined' && c.decisionNote ? '<div style="margin-top:14px">' + ui.callout(esc(c.decisionNote), { tone: 'warn', icon: 'alert', title: 'Decline reason' }) + '</div>' : '') +
+      '</div>' +
+      timelineCard(c);
+  }
+
+  function claimantTab(c) {
+    const member = memberFor(c);
+    const partner = partnerFor(c);
+    return rdGrid([
+      ['Name', esc(c.memberName)],
+      ['Phone', esc(member ? member.phone : '—')],
+      ['Member ID', '<span class="mono">' + esc(c.memberId) + '</span>'],
+      ['Occupation', esc(member ? (member.occupation || '—') : '—')],
+      ['Partner', esc(partner ? partner.short : (member && member.partnerName) || 'Individual')],
+      ['Customer group', esc(member ? (member.groupName || '—') : '—')],
+      ['Package', esc(member ? (member.packageName || '—') : '—')],
+      ['Member status', member ? ui.statusBadge(member.status) : '—'],
+      ['KYC', member ? ui.statusBadge(member.kyc) : '—']
+    ]) +
+      '<div class="rd-actions">' +
+        ui.btn('Open member profile', { variant: 'ghost', size: 'sm', icon: 'users', data: { go: 'members', id: c.memberId } }) +
+        (partner ? ui.btn('Open partner', { variant: 'ghost', size: 'sm', data: { go: 'partners', id: partner.id } }) : '') +
+      '</div>' +
+      paymentsCard(c);
+  }
+
+  function evidenceTab(c) {
+    const st = evidenceStats(c);
+    return rdGrid([
+      ['Documents required', String(st.total)],
+      ['Verified', st.verified + ' of ' + st.total],
+      ['Outstanding', String(c.evidence.filter(function (e) { return e.status === 'Requested' || e.status === 'Insufficient'; }).length)],
+      ['Information request', c.rfi ? ui.badge(isClosed(c) ? 'Closed' : 'Open', isClosed(c) ? 'neutral' : 'warn') : ui.badge('None', 'neutral')]
+    ]) + evidenceCard(c) + rfiCard(c);
+  }
+
+  function decisionTab(c) {
+    const approved = approvedAmount(c);
+    return rdGrid([
+      ['Status', ui.statusBadge(c.status)],
+      ['Benefit claimed', c.benefit ? esc(fmt.etb(c.benefit, { decimals: 0 })) : '—'],
+      ['Approved amount', approved ? esc(approved) : '<span class="muted">—</span>'],
+      ['Payout status', c.payout ? ui.statusBadge(c.payout.status) : ui.badge('Not queued', 'neutral')],
+      ['Assessor', esc(c.assessor)],
+      ['Decision note', esc(c.decisionNote || '—')]
+    ]) + decisionCard(c) + payoutCard(c);
+  }
+
+  function walletTab(c) {
+    const member = memberFor(c);
+    const p = c.payout;
+    return rdGrid([
+      ['Payout destination', 'Member M-PESA wallet'],
+      ['Wallet number', '<span class="mono">' + esc(member ? member.phone : '—') + '</span>'],
+      ['Beneficiary', esc(c.memberName)],
+      ['Payout amount', p ? esc(fmt.etb(p.amount, { decimals: 0 })) : (approvedAmount(c) ? esc(approvedAmount(c)) : '<span class="muted">—</span>')],
+      ['Payout status', p ? ui.statusBadge(p.status) : (c.status === 'Approved' ? ui.badge('Awaiting queue', 'warn') : ui.badge('Not queued', 'neutral'))],
+      ['M-PESA receipt', p && p.ref && p.ref !== '—' ? '<span class="mono">' + esc(p.ref) + '</span>' : '<span class="muted">Pending</span>'],
+      ['Paid / scheduled', p ? esc(p.status === 'Paid' ? fmt.dateTime(p.date) : (p.date || 'Next cycle')) : '—'],
+      ['Wallet status', member ? (member.kyc === 'Verified' ? ui.badge('Verified wallet', 'success') : ui.statusBadge(member.kyc)) : '—']
+    ]) +
+      '<p class="note rd-note">Payouts go only to the verified M-PESA wallet registered to the member. Queue, settle and reconcile from Decision &amp; payout.</p>';
   }
 
   function decisionCard(c) {
@@ -286,7 +356,7 @@
         '</div>';
     }
 
-    return ui.card({
+    return sec({
       title: 'Decision',
       sub: 'Benefit amount, decline reason and decision record',
       body: body
@@ -336,7 +406,7 @@
         ]) + '</div>';
     }
 
-    return ui.card({
+    return sec({
       title: 'Payout',
       sub: 'Wallet disbursement and reconciliation',
       actions: actions,
@@ -367,7 +437,7 @@
         '</div>';
     }).join('');
 
-    return ui.card({
+    return sec({
       title: 'Evidence checklist',
       sub: 'Required documents for ' + esc(c.type.toLowerCase()) + ' claims',
       actions: ui.badge(st.verified + ' of ' + st.total + ' verified', st.pct === 100 ? 'success' : 'warn'),
@@ -395,7 +465,7 @@
         '</div>';
     }
 
-    return ui.card({
+    return sec({
       title: 'Information request (RFI)',
       sub: 'Insurer request, reminders and member response',
       actions: hasRfi ? ui.badge(closed ? 'Closed' : 'Open', closed ? 'neutral' : 'warn') : ui.badge('None', 'neutral'),
@@ -415,7 +485,7 @@
         done: t.done !== false
       };
     });
-    return ui.card({
+    return sec({
       title: 'Claim timeline',
       sub: 'Append-only record of every claim event',
       actions: ui.badge(c.timeline.length + ' events', 'plain'),
@@ -438,7 +508,7 @@
       rows = '<tr><td colspan="4">' + ui.empty('No contributions found', 'No premium payments are linked to this policy.') + '</td></tr>';
     }
 
-    return ui.card({
+    return sec({
       title: 'Related payments',
       sub: 'Premium contributions for policy ' + esc(c.policyId),
       actions: ui.btn('Open policy', { variant: 'ghost', size: 'sm', icon: 'shield', data: { go: 'policies', id: c.policyId } }),
@@ -452,6 +522,17 @@
 
   function detail(c) {
     const pol = policyFor(c);
+    const member = memberFor(c);
+    const st = evidenceStats(c);
+    const open = !isClosed(c);
+    const TABS = [
+      { key: 'overview', label: 'Claim overview', fn: function () { return overviewTab(c); } },
+      { key: 'claimant', label: 'Claimant details', fn: function () { return claimantTab(c); } },
+      { key: 'evidence', label: 'Evidence', count: st.verified + '/' + st.total, fn: function () { return evidenceTab(c); } },
+      { key: 'decision', label: 'Decision &amp; payout', fn: function () { return decisionTab(c); } },
+      { key: 'wallet', label: 'Wallet / payout details', fn: function () { return walletTab(c); } }
+    ];
+
     return '' +
       '<div class="page-head">' +
         '<div style="min-width:0">' +
@@ -465,15 +546,32 @@
         '</div>' +
       '</div>' +
 
-      '<div class="grid side-even">' +
-        '<div class="stack">' + overviewCard(c) + evidenceCard(c) + '</div>' +
-        '<div class="stack">' + decisionCard(c) + payoutCard(c) + rfiCard(c) + '</div>' +
-      '</div>' +
-
-      '<div class="grid side-even" style="margin-top:18px">' +
-        timelineCard(c) +
-        paymentsCard(c) +
-      '</div>';
+      ui.record({
+        key: DETAIL_TAB, fallback: 'overview', tabs: TABS, status: c.status,
+        tools: [{ icon: 'external', title: 'Open policy record', data: { go: 'policies', id: c.policyId } }],
+        more: [
+          { label: 'Member profile', icon: 'users', data: { go: 'members', id: c.memberId } },
+          { label: 'Policy record', icon: 'shield', data: { go: 'policies', id: c.policyId } },
+          open && c.rfi ? { label: 'Send RFI reminder', icon: 'refresh', data: { act: 'claims.rfi.remind', id: c.id } } : null,
+          c.status === 'Approved' && !c.payout ? { label: 'Queue payout', icon: 'swap', data: { act: 'claims.queuePayout', id: c.id } } : null,
+          c.payout && c.payout.status === 'Queued' ? { label: 'Mark payout paid', icon: 'wallet', data: { act: 'claims.payoutForm', id: c.id } } : null,
+          { label: 'All claims', icon: 'arrowLeft', data: { go: 'claims' } }
+        ],
+        profile: {
+          name: c.memberName, person: true, id: c.id, status: c.status,
+          photo: member && member.photo ? member.photo : null,
+          facts: [
+            { icon: 'user', label: 'Member ID', value: '<span class="mono">' + esc(c.memberId) + '</span>' },
+            { icon: 'file', label: 'Claim type', value: esc(c.type) },
+            { icon: 'wallet', label: 'Benefit', value: c.benefit ? esc(fmt.etb(c.benefit, { decimals: 0 })) : '—' },
+            { icon: 'shield', label: 'Policy', value: '<span class="mono">' + esc(c.policyId) + '</span>' }
+          ],
+          buttons: [
+            { label: 'Decision &amp; payout', icon: 'checkCircle', tab: 'decision' },
+            member ? { label: 'Open member', icon: 'users', data: { go: 'members', id: c.memberId } } : null
+          ].filter(Boolean)
+        }
+      });
   }
 
   function render(ctx) {

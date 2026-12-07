@@ -134,8 +134,8 @@
       sub: 'Every domain writes to the same append-only stream',
       actions: ui.badge('Append-only', 'success'),
       body:
-        '<div class="tag-list">' + TYPES.map(function (t) {
-          return '<span class="chip">' + ui.esc(t) + ' <span class="n">' + (counts[t] || 0) + '</span></span>';
+        '<div class="pkg-facts log-tiles">' + TYPES.map(function (t) {
+          return '<div><small>' + ui.esc(t) + '</small><b>' + fmt.num(counts[t] || 0) + '</b></div>';
         }).join('') + '</div>' +
         '<div style="margin-top:12px">' +
           ui.callout('Consent, enrollment, payment, claim handoff, reward fulfilment and administrative changes are captured with actor, role and before/after values. Entries cannot be edited or deleted; corrections are new entries.',

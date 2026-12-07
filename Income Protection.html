@@ -57,6 +57,44 @@
   /* ============================================================
      1. Full-Bleed Cover Screen (Inspired by Reference 2 + Lehulum Red)
      ============================================================ */
+  /* Intro slider: full-bleed photo, header and buttons float over it */
+  .phone-frame.ip-hero .top-header { position:absolute; top:0; left:0; right:0; z-index:20; background:transparent; }
+  .phone-frame.ip-hero .status-bar, .phone-frame.ip-hero .header-nav { background:transparent; }
+  .phone-frame.ip-hero .status-bar .time, .phone-frame.ip-hero .header-title { color:#FFF; }
+  .phone-frame.ip-hero .status-icons svg path, .phone-frame.ip-hero .status-icons svg rect { fill:#FFF; stroke:#FFF; }
+  .phone-frame.ip-hero .icon-btn { background:rgba(0,0,0,.25); backdrop-filter:blur(6px); }
+  .phone-frame.ip-hero .icon-btn svg { stroke:#FFF; }
+  .phone-frame.ip-hero .scroll { padding:0; overflow:hidden; }
+  .phone-frame.ip-hero .bottom-area { position:absolute; left:0; right:0; bottom:22px; background:transparent; border-top:0; padding:0 16px; }
+  .phone-frame.ip-hero .bottom-area .button-note { color:rgba(255,255,255,.75); }
+  .phone-frame.ip-hero .bottom-area .ghost-solid { background:rgba(255,255,255,.16); color:#FFF; border:1px solid rgba(255,255,255,.45); backdrop-filter:blur(8px); }
+  .phone-frame.ip-hero .bottom-area .primary-btn { border-radius:999px; box-shadow:0 8px 24px rgba(254,53,61,.45); }
+  /* Stacked buttons on the intro: Explore cover on top, invitation code below */
+  .phone-frame.ip-hero .footer-dual { display:flex; flex-direction:column-reverse; gap:10px; }
+  .phone-frame.ip-hero .footer-dual > button { width:100%; height:50px; border-radius:999px; }
+  .phone-frame.ip-hero .home-indicator-wrap { position:absolute; left:0; right:0; bottom:0; z-index:21; background:transparent; }
+  .hero { position:relative; flex:1; height:100%; min-height:100%; background:#1C1C21; }
+  .hero-track { position:absolute; inset:0; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .hero-track::-webkit-scrollbar { display:none; }
+  .hero-slide { position:relative; flex:0 0 100%; height:100%; scroll-snap-align:start; overflow:hidden; }
+  .hero-slide img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 30%; }
+  .hero-shade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 42%, rgba(12,12,14,.55) 62%, rgba(12,12,14,.92) 100%); }
+  .hero-card { position:absolute; left:18px; top:36%; width:128px; padding:12px 10px 11px; border-radius:16px; background:rgba(255,255,255,.82); backdrop-filter:blur(10px); box-shadow:0 10px 28px rgba(0,0,0,.25); text-align:center; }
+  .hero-card .hc-ic { width:34px; height:34px; margin:0 auto 7px; border-radius:50%; background:var(--Primary); display:flex; align-items:center; justify-content:center; }
+  .hero-card .hc-ic svg { width:18px; height:18px; stroke:#FFF; stroke-width:2.4; fill:none; }
+  .hero-card small { display:block; font-size:11px; color:#3A3A42; }
+  .hero-card b { display:block; margin-top:3px; font-size:16px; font-weight:800; color:#1C1C21; }
+  .hero-copy { position:absolute; left:20px; right:20px; bottom:var(--ip-bottom, 190px); color:#FFF; text-align:center; }
+  .hero-kicker { display:inline-block; margin-bottom:10px; padding:4px 10px; border-radius:999px; background:rgba(254,53,61,.9); font-size:10.5px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; }
+  .hero-copy h1 { font-size:28px; font-weight:800; line-height:1.12; letter-spacing:-.6px; }
+  .hero-copy p { margin-top:10px; font-size:13.5px; line-height:1.5; color:rgba(255,255,255,.88); }
+  .hero-dots { position:absolute; top:102px; left:0; right:0; z-index:5; display:flex; justify-content:center; gap:6px; }
+  .hero-dots i { width:7px; height:7px; border-radius:4px; background:rgba(255,255,255,.55); cursor:pointer; transition:width .25s, background .25s; }
+  .hero-dots i.on { width:22px; background:#FFF; }
+  .hero .hero-lang { position:absolute; top:112px; right:14px; z-index:25; background:rgba(0,0,0,.28); border-color:rgba(255,255,255,.35); backdrop-filter:blur(6px); }
+  .hero .hero-lang button { color:rgba(255,255,255,.85); }
+  .hero .hero-lang button.selected { color:var(--On-Surface); }
+  .hero .hero-dots { top:120px; }
   .cover-wrap { display:flex; flex-direction:column; min-height:100%; background:#FFF; }
   .cover-media { position:relative; height:360px; flex-shrink:0; overflow:hidden; background:#8F0D16; }
   .cover-photo { width:100%; height:100%; object-fit:cover; object-position:center 32%; display:block; }
@@ -199,6 +237,17 @@
   .ph-mid { position:relative; z-index:1; margin-top:16px; display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
   .ph-mid small { display:block; font-size:11px; color:rgba(255,255,255,.8); text-transform:uppercase; letter-spacing:.4px; }
   .ph-mid strong { display:block; margin-top:2px; font-size:20px; font-weight:700; letter-spacing:-.2px; }
+  .pay-wait { display:flex; flex-direction:column; align-items:center; text-align:center; padding:72px 24px 24px; }
+  .pay-wait h2 { margin-top:22px; font-size:19px; font-weight:700; }
+  .pay-wait p { margin-top:6px; font-size:13.5px; color:var(--On-Surface-Mid, #55555E); }
+  .pay-wait small { margin-top:18px; font-size:12px; color:var(--On-Surface-Low, #8A8A93); }
+  .pay-spin { width:54px; height:54px; border-radius:50%; border:4px solid #FFE1E3; border-top-color:var(--Primary); animation:paySpin .9s linear infinite; }
+  @keyframes paySpin { to { transform:rotate(360deg); } }
+  .ph-mid strong em { font-style:normal; font-size:14px; font-weight:600; opacity:.85; }
+  .ph-autopay { display:inline-flex; align-items:center; gap:5px; height:30px; padding:0 12px; border-radius:999px; background:#FFF; color:var(--Primary-Dark); font-size:11.5px; font-weight:700; white-space:nowrap; box-shadow:0 3px 10px rgba(0,0,0,.12); }
+  .ph-autopay svg { width:13px; height:13px; stroke:currentColor; stroke-width:2.6; fill:none; }
+  .ph-autopay.off { background:rgba(255,255,255,.22); color:#FFF; box-shadow:none; }
+  #helpBtn { position:absolute; right:58px; }
   .ph-cta {
     height:34px; padding:0 14px; border:0; border-radius:999px; background:#FFF; color:var(--Primary-Dark);
     font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;
@@ -407,16 +456,35 @@
   .ghost-btn:hover { border-color:#F7C6CA; color:var(--Primary-Dark); }
 
   /* M-PESA PIN authorisation */
+  .party-card { background:#FFF; border-radius:16px; padding:14px; display:flex; align-items:center; gap:12px; box-shadow:0 2px 8px rgba(0,0,0,.04); flex-shrink:0; }
+  .party-avatar { width:44px; height:44px; border-radius:50%; background:#FFE9EA; color:var(--Primary); display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; flex-shrink:0; }
+  .party-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .party-name { font-size:15px; font-weight:700; color:var(--On-Surface); }
+  .party-sub { font-size:12.5px; color:var(--On-Surface-Low); }
+  .party-sub b { color:var(--On-Surface); font-weight:600; }
+  .pin-prompt { display:flex; align-items:center; justify-content:center; gap:7px; margin-top:12px; }
+  .pin-prompt svg { width:15px; height:15px; stroke:var(--On-Surface); stroke-width:2; fill:none; }
+  .pin-prompt span { font-size:14px; font-weight:600; color:var(--On-Surface); }
+  .pin-container { display:flex; gap:12px; flex-shrink:0; }
+  .pin-box { flex:1; height:60px; border-radius:14px; background:#F1F1F4; border:2px solid transparent; display:flex; align-items:center; justify-content:center; transition:border-color .18s, background .18s; }
+  .pin-box.active { border-color:var(--Primary); background:#FFF7F7; }
+  .pin-box.error { border-color:var(--Primary); background:#FFF4F4; animation:pinShake .35s; }
+  .pin-box .caret { display:none; width:2px; height:26px; background:var(--Primary); border-radius:1px; animation:pinBlink 1.05s step-end infinite; }
+  .pin-box.active .caret { display:block; }
+  .pin-box .dot { display:none; width:11px; height:11px; border-radius:50%; background:var(--On-Surface); }
+  .pin-box.filled .dot { display:block; }
+  @keyframes pinBlink { 50% { opacity:0; } }
+  @keyframes pinShake { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
   .pin-dots { display:flex; justify-content:center; gap:14px; margin:14px 0 2px; }
   .pin-dot { width:15px; height:15px; border-radius:50%; border:1.8px solid #C8C8D0; transition:background .15s,border-color .15s; }
   .pin-dot.on { background:var(--On-Surface); border-color:var(--On-Surface); }
   .pin-dot.err { border-color:var(--Primary); background:#FFE8E9; }
-  .keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:12px; padding:9px; border:1px solid var(--Border); border-radius:18px; background:#FFF; box-shadow:0 2px 10px rgba(0,0,0,.04); }
-  .key { height:44px; border:0; border-radius:11px; background:transparent; color:#55555E; font-size:20px; font-weight:500; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .12s,transform .1s; }
+  .keypad { display:grid; grid-template-columns:repeat(3,1fr); margin-top:auto; padding:14px 10px; border-radius:20px; background:#FFF; box-shadow:0 2px 8px rgba(0,0,0,.04); flex-shrink:0; }
+  .key { height:54px; border:0; border-radius:12px; background:transparent; color:#55555E; font-size:24px; font-weight:500; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .12s,transform .1s; }
+  .key svg { width:26px; height:26px; stroke:#55555E; stroke-width:1.7; fill:none; }
+  .key.empty { pointer-events:none; }
   .key:hover { background:#F7F7F8; }
   .key:active { background:#EFEFF2; transform:scale(.95); }
-  .key.empty { pointer-events:none; }
-  .key svg { width:22px; height:22px; stroke:#55555E; stroke-width:1.7; fill:none; }
 
   /* Reward / fulfilment stepper */
   .stepper { display:flex; align-items:flex-start; margin-top:8px; }
@@ -529,7 +597,8 @@
     <div class="header-nav">
       <button class="icon-btn" id="backButton" onclick="handleHeaderButton()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
       <span class="header-title" id="headerTitle">Income Protection</span>
-      <button class="icon-btn" id="rightBtn" onclick="openDemoPreview()" aria-label="Preview demo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+      <button class="icon-btn" id="helpBtn" onclick="openSupport('dashboard')" aria-label="Help and support" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+      <button class="icon-btn" id="rightBtn"onclick="openDemoPreview()" aria-label="Preview demo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
     </div>
     </div>
     <main class="scroll" id="screen" aria-live="polite"></main>
@@ -601,6 +670,8 @@
     policyNo: isApprovedFlow ? 'IP-2026-8410' : 'IP-2026-8492',
     payError: '',
     payDemo: false,
+    payBusy: false,
+    idAttempts: 3,
     payPin: '',
     txnRef: '',
     coverStatus: 'active',
@@ -639,19 +710,20 @@
     cancelCover: { field: 'coverStatus', allowed: ['active', 'grace', 'lapsed', 'cancelled'] },
     renewal: { field: 'coverStatus', allowed: ['active', 'grace', 'lapsed', 'cancelled'] },
     rewardDetail: { field: 'bundleState', allowed: ['delivered', 'failed'] },
-    payAuth: { field: 'payDemo', allowed: ['insufficient', 'ok'] },
-    identity: { field: 'identityResult', allowed: ['passed', 'referred'] }
+    payAuth: { field: 'payDemo', allowed: ['insufficient', 'ok', 'timeout'] },
+    identity: { field: 'identityResult', allowed: ['passed', 'referred', 'failed'] }
   };
   (function applyStateVariant() {
     const variant = (params.get('state') || '').toLowerCase();
     if (!variant) return;
     const def = STATE_VARIANTS[state.screen];
     if (!def) return;
-    if (def.field === 'payDemo') { state.payDemo = variant === 'insufficient'; return; }
+    if (def.field === 'payDemo') { if (variant === 'timeout') state.payError = 'timeout'; else state.payDemo = variant === 'insufficient'; return; }
     if (def.allowed.indexOf(variant) > -1) state[def.field] = variant;
     if (state.screen === 'claimDetail') state.claimDetailId = 'current';
     if (state.screen === 'verify' && variant === 'failed') state.inviteCode = 'IP-INV-0000';
     if (state.screen === 'identity' && variant === 'passed') { state.identityResult = ''; state.eligibleChecked = true; }
+    if (state.screen === 'identity' && variant === 'failed') state.idAttempts = 2;
   })();
 
   /* PRD customer segments (7 sectors) */
@@ -672,6 +744,11 @@
       'home.hl1': 'All work types', 'home.hl2': 'M-PESA billing', 'home.hl3': 'Fast claims',
       'home.cta': 'Explore cover', 'home.ctaPartner': 'Continue to membership check', 'home.invite': 'I have an invitation code',
       'home.note': 'No payment is collected at this step.',
+      'home.s2h': 'Cover from 150 ETB a month', 'home.s2p': 'Premiums are paid straight from your M-PESA wallet. Pause or renew any time.',
+      'home.s3h': 'Claims paid to your wallet', 'home.s3p': 'Approved claims land in your M-PESA within days. No paperwork queues.',
+      'home.c1t': 'You are covered', 'home.c1v': 'Illness & injury',
+      'home.c2t': 'Premium paid', 'home.c2v': 'ETB 150',
+      'home.c3t': 'Claim paid', 'home.c3v': 'ETB 4,200',
       'invite.verify': 'Verify membership', 'common.individual': 'Register individually',
       'verify.continue': 'Continue to packages', 'verify.retryNow': 'Retry now', 'verify.notify': 'Notify me', 'verify.retry': 'Retry verification',
       'packages.continue': 'Continue with {pkg}', 'disclosures.submit': 'Agree & submit',
@@ -688,6 +765,11 @@
       'home.hl1': 'ሁሉም የሥራ ዓይነቶች', 'home.hl2': 'በM-PESA ክፍያ', 'home.hl3': 'ፈጣን የካሳ ጥያቄ',
       'home.cta': 'ሽፋኑን ይመልከቱ', 'home.ctaPartner': 'ወደ አባልነት ማረጋገጫ ይቀጥሉ', 'home.invite': 'የግብዣ ኮድ አለኝ',
       'home.note': 'በዚህ ደረጃ ምንም ክፍያ አይሰበሰብም።',
+      'home.s2h': 'ሽፋን ከወር 150 ብር ጀምሮ', 'home.s2p': 'ክፍያው በቀጥታ ከM-PESA ቦርሳዎ ይከፈላል። በማንኛውም ጊዜ ማቆም ወይም ማደስ ይችላሉ።',
+      'home.s3h': 'ካሳ ወደ ቦርሳዎ ይከፈላል', 'home.s3p': 'የጸደቀ ካሳ በጥቂት ቀናት ውስጥ ወደ M-PESA ሂሳብዎ ይገባል።',
+      'home.c1t': 'ሽፋን አለዎት', 'home.c1v': 'ህመም እና ጉዳት',
+      'home.c2t': 'ክፍያ ተፈጽሟል', 'home.c2v': '150 ብር',
+      'home.c3t': 'ካሳ ተከፍሏል', 'home.c3v': '4,200 ብር',
       'invite.verify': 'አባልነትዎን ያረጋግጡ', 'common.individual': 'በግል ይመዝገቡ',
       'verify.continue': 'ወደ ጥቅሎች ይቀጥሉ', 'verify.retryNow': 'አሁን እንደገና ይሞክሩ', 'verify.notify': 'አሳውቁኝ', 'verify.retry': 'ማረጋገጫውን እንደገና ይሞክሩ',
       'packages.continue': 'በ{pkg} ጥቅል ይቀጥሉ', 'disclosures.submit': 'ይስማሙ እና ያስገቡ',
@@ -803,34 +885,47 @@
   }
 
   /* ── 1. Full-Bleed Cover Screen ── */
+  /* Intro: three full-screen photo slides (auto-advance, swipe, dots), copy over the photo */
+  const HERO_SLIDES = [
+    { img: 'assets/income-protection/ip-hero-driver.webp', h: 'home.h1',  p: 'home.sub', ic: 'shield', ct: 'home.c1t', cv: 'home.c1v', alt: 'Bajaj driver with his phone' },
+    { img: 'assets/income-protection/ip-hero-trader.webp', h: 'home.s2h', p: 'home.s2p', ic: 'check',  ct: 'home.c2t', cv: 'home.c2v', alt: 'Market trader with her phone' },
+    { img: 'assets/income-protection/ip-hero-worker.webp', h: 'home.s3h', p: 'home.s3p', ic: 'wallet', ct: 'home.c3t', cv: 'home.c3v', alt: 'Construction worker with his phone' }
+  ];
   function homeScreen() {
     const isPartner = state.flow === 'partner';
-    return '<div class="cover-wrap">' +
-      '<div class="cover-media">' +
-        '<img class="cover-photo" src="assets/income-protection-cover.jpg" alt="Family protected by Income Protection">' +
-        '<div class="cover-gradient"></div>' +
-        '<div class="cover-pattern"></div>' +
-        '<span class="cover-float-pill pill-tl">' + icon('shield') + ' Illness &amp; Injury</span>' +
-        '<span class="cover-float-pill pill-tr">' + icon('wallet') + ' M-PESA Pay</span>' +
-        '<span class="cover-float-pill pill-bl">' + icon('check') + (isPartner ? ' Partner Verified' : ' Approved Insurer') + '</span>' +
+    return '<div class="hero" id="hero">' +
+      '<div class="hero-track" id="heroTrack" onscroll="onHeroScroll()">' +
+      HERO_SLIDES.map(function (sl, i) {
+        const sub = (i === 0 && isPartner) ? t('home.subPartner') : t(sl.p);
+        return '<section class="hero-slide" aria-label="Slide ' + (i + 1) + ' of 3">' +
+          '<img src="' + sl.img + '" alt="' + esc(sl.alt) + '"' + (i ? ' loading="lazy"' : '') + '>' +
+          '<div class="hero-shade"></div>' +
+          '<div class="hero-card"><span class="hc-ic">' + icon(sl.ic) + '</span><small>' + esc(t(sl.ct)) + '</small><b>' + esc(t(sl.cv)) + '</b></div>' +
+          '<div class="hero-copy">' +
+            (i === 0 ? '<span class="hero-kicker">' + esc(isPartner ? t('home.kickerPartner') : t('home.kicker')) + '</span>' : '') +
+            '<h1>' + esc(t(sl.h)) + '</h1><p>' + esc(sub) + '</p>' +
+          '</div>' +
+        '</section>';
+      }).join('') +
       '</div>' +
-      '<div class="cover-sheet">' +
-        '<div class="lang-toggle" role="group" aria-label="Language">' +
-          '<button type="button" class="' + (state.lang === 'en' ? 'selected' : '') + '" aria-pressed="' + (state.lang === 'en') + '" onclick="setLang(\'en\')">EN</button>' +
-          '<button type="button" lang="am" class="' + (state.lang === 'am' ? 'selected' : '') + '" aria-pressed="' + (state.lang === 'am') + '" onclick="setLang(\'am\')">አማ</button>' +
-        '</div>' +
-        '<div class="cover-emblem">' + icon('shield') + '</div>' +
-        '<span class="cover-kicker">' + esc(isPartner ? t('home.kickerPartner') : t('home.kicker')) + '</span>' +
-        '<h1>' + esc(t('home.h1')) + '</h1>' +
-        '<p>' + esc(isPartner ? t('home.subPartner') : t('home.sub')) + '</p>' +
-        '<div class="cover-highlights">' +
-          '<div class="cover-hl"><i>' + icon('heart') + '</i><span>' + esc(t('home.hl1')) + '</span></div>' +
-          '<div class="cover-hl"><i>' + icon('wallet') + '</i><span>' + esc(t('home.hl2')) + '</span></div>' +
-          '<div class="cover-hl"><i>' + icon('file') + '</i><span>' + esc(t('home.hl3')) + '</span></div>' +
-        '</div>' +
-      '</div>' +
+      '<div class="hero-dots" id="heroDots">' + HERO_SLIDES.map(function (_, i) { return '<i class="' + (i === 0 ? 'on' : '') + '" onclick="goHeroSlide(' + i + ')"></i>'; }).join('') + '</div>' +
     '</div>';
   }
+  let heroTimer = null;
+  function heroIndex() { const tr = $('heroTrack'); return tr ? Math.round(tr.scrollLeft / tr.clientWidth) : 0; }
+  function onHeroScroll() {
+    const i = heroIndex();
+    document.querySelectorAll('#heroDots i').forEach(function (d, k) { d.classList.toggle('on', k === i); });
+  }
+  function goHeroSlide(i) { const tr = $('heroTrack'); if (tr) tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); startHeroTimer(); }
+  function startHeroTimer() {
+    clearInterval(heroTimer);
+    heroTimer = setInterval(function () {
+      if (state.screen !== 'home' || !$('heroTrack')) { clearInterval(heroTimer); return; }
+      goHeroSlideNoReset((heroIndex() + 1) % HERO_SLIDES.length);
+    }, 4500);
+  }
+  function goHeroSlideNoReset(i) { const tr = $('heroTrack'); if (tr) tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); }
 
   /* ── 2. Individual Details (No Individual/Partner toggle) ── */
   function chooseScreen() {
@@ -858,8 +953,10 @@
         '</div>' +
         '<div class="notice">' + icon('info') + '<span>Nothing has been charged. If approved, you can continue from the SMS link without re-entering your details.</span></div>';
     }
+    const failed = state.identityResult === 'failed';
     return stepBar(2, 3, 'Step 2 of 3') +
       '<div class="page-heading"><h1>Identity check</h1><p>Verify your ID to receive your tailored cover offer.</p></div>' +
+      (failed ? '<div class="state-banner danger">' + icon('alert') + '<div><strong>We couldn’t verify your ID</strong><span>The ID number or date of birth doesn’t match ' + esc(state.identityType) + ' records. Check both and try again · ' + state.idAttempts + ' attempt' + (state.idAttempts === 1 ? '' : 's') + ' left.</span></div></div>' : '') +
       '<div class="card">' +
         '<div class="field"><label for="identityType">Document</label><select id="identityType" onchange="state.identityType=this.value;render()"><option ' + (state.identityType === 'Fayda ID' ? 'selected' : '') + '>Fayda ID</option><option ' + (state.identityType === 'Other approved ID' ? 'selected' : '') + '>Other approved ID</option></select></div>' +
         '<div class="field"><label for="identityNumber">' + esc(state.identityType) + ' number</label><input id="identityNumber" value="' + esc(state.identityNumber) + '" placeholder="Enter your ID number" autocomplete="off"></div>' +
@@ -1035,10 +1132,10 @@
     const claimAction = isLive && state.claimDemo === 'rfi';
     return '<div class="policy-hero-card">' +
         '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>' + esc(policySub) + '</small></div></div><span class="ph-pill">' + esc(pillText) + '</span></div>' +
-        '<div class="ph-mid"><div><small>' + (isLive ? 'Next premium due' : 'Coverage status') + '</small><strong>' + (isLive ? esc(nextDueLabel()) : 'Awaiting approval') + '</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'policyDetails\')">View Policy ›</button></div>' +
-        '<div class="ph-meta"><span>' + (isLive ? money(pkg.premium) + ' ETB · Monthly' : 'Set by insurer') + '</span><span>Auto-pay ' + (isLive ? 'active' : 'not set') + '</span></div>' +
+        '<div class="ph-mid"><div><small>' + (isLive ? 'Monthly premium' : 'Coverage status') + '</small><strong>' + (isLive ? money(pkg.premium) + ' <em>ETB</em>' : 'Awaiting approval') + '</strong></div>' +
+          '<span class="ph-autopay' + (isLive ? '' : ' off') + '">' + icon(isLive ? 'check' : 'wallet') + 'Auto-pay ' + (isLive ? 'active' : 'not set') + '</span></div>' +
         (isLive && state.coverStatus === 'active'
-          ? '<div class="ph-cycle"><span>Payment cycle</span><b>' + days + ' days to next payment</b></div><div class="ph-track"><i style="width:' + cyclePct + '%"></i></div>'
+          ? '<div class="ph-cycle"><span>Next due ' + esc(nextDueLabel().replace(' 2026', '')) + '</span><b>' + days + ' days left</b></div><div class="ph-track"><i style="width:' + cyclePct + '%"></i></div>'
           : '') +
       '</div>' +
       '<div class="quick-grid">' +
@@ -1064,8 +1161,7 @@
       '<button type="button" class="dash-action" onclick="openGoals(\'dashboard\')">' +
         '<span class="choice-icon">' + icon('star') + '</span>' +
         '<span style="flex:1;min-width:0"><strong>My Goals</strong><small>Set a goal and track your progress</small></span>' +
-        '<span class="chevron">›</span></button>' +
-      '<button type="button" class="dash-action" onclick="openSupport(\'dashboard\')"><span class="choice-icon">' + icon('help') + '</span><span><strong>Need help with your cover?</strong><small>FAQs, cases and customer care</small></span><span class="chevron">›</span></button>';
+        '<span class="chevron">›</span></button>';
   }
 
   function claimsList() {
@@ -1164,29 +1260,34 @@
   function keyBtn(n) { return '<button type="button" class="key" onclick="pressPin(\'' + n + '\')">' + n + '</button>'; }
   function payAuthScreen() {
     const pkg = getPkg();
-    const dots = [0, 1, 2, 3].map(function (i) {
-      return '<span class="pin-dot ' + (i < state.payPin.length ? 'on ' : '') + (state.payError ? 'err' : '') + '"></span>';
-    }).join('');
+    if (state.payBusy) {
+      return '<div class="pay-wait"><span class="pay-spin" aria-hidden="true"></span><h2>Confirming with M-PESA</h2><p>' + money(pkg.premium) + ' ETB · policy ' + esc(state.policyNo) + '</p><small>Don’t close the app or pay again.</small></div>';
+    }
+    if (state.payError === 'timeout') {
+      return '<div class="state-banner warn">' + icon('clock') + '<div><strong>Payment is taking longer than usual</strong><span>M-PESA hasn’t confirmed yet. Don’t pay again: if the money left your wallet, we’ll match it to your policy and SMS you.</span></div></div>' +
+        '<div class="card"><div class="card-title">' + icon('wallet') + 'Pending payment</div>' +
+          '<div class="plan-row"><span>Amount</span><strong>' + money(pkg.premium) + ' ETB</strong></div>' +
+          '<div class="plan-row"><span>Policy reference</span><strong>' + esc(state.policyNo) + '</strong></div>' +
+          '<div class="plan-row"><span>Request ID</span><strong>MP-REQ-55120</strong></div>' +
+          '<div class="plan-row"><span>Status</span><strong>Awaiting confirmation</strong></div>' +
+        '</div>';
+    }
     const err = state.payError === 'insufficient'
       ? '<div class="state-banner danger">' + icon('alert') + '<div><strong>Insufficient M-PESA balance</strong><span>Your wallet cannot cover ' + money(pkg.premium) + ' ETB. Top up, or change the payment method, then try again.</span>' +
           '<div class="sb-action"><button type="button" class="ghost-btn" onclick="retryPayment()">Retry</button><button type="button" class="ghost-btn" onclick="changePaymentMethod()">Change payment method</button></div></div></div>'
       : '';
-    return '<div class="page-heading"><h1>Authorise payment</h1></div>' +
-      err +
-      '<div class="card"><div class="card-title">' + icon('wallet') + 'Payment summary</div>' +
-        '<div class="plan-row"><span>' + esc(pkg.name) + ' package</span><strong>' + money(pkg.premium) + ' ETB</strong></div>' +
-        '<div class="plan-row"><span>Policy reference</span><strong>' + esc(state.policyNo) + '</strong></div>' +
-        '<div class="plan-row"><span>Transaction fee</span><strong>0.00 ETB</strong></div>' +
-        '<div class="plan-row"><span>Wallet</span><strong>0712 345 678 · M-PESA</strong></div>' +
-      '</div>' +
-      '<div class="card"><div class="card-title" style="justify-content:center">' + icon('lock') + 'Enter M-PESA PIN</div>' +
-        '<div class="pin-dots">' + dots + '</div>' +
-        '<div class="keypad">' +
-          [1, 2, 3, 4, 5, 6, 7, 8, 9].map(keyBtn).join('') +
-          '<button type="button" class="key empty"></button>' + keyBtn(0) +
-          '<button type="button" class="key" onclick="pressBackspacePin()" aria-label="Delete">' + icon('close') + '</button>' +
-        '</div>' +
-        '<div class="button-note" style="margin-top:8px">Your PIN is never stored by this prototype.</div>' +
+    const n = state.payPin.length;
+    const boxes = [0, 1, 2, 3].map(function (i) {
+      return '<div class="pin-box' + (i < n ? ' filled' : '') + (i === n && !state.payError ? ' active' : '') + (state.payError ? ' error' : '') + '"><span class="caret"></span><span class="dot"></span></div>';
+    }).join('');
+    return err +
+      '<div class="party-card"><div class="party-avatar">IP</div><div class="party-info"><span class="party-name">Income Protection</span><span class="party-sub"><b>Amount:</b> ' + money(pkg.premium) + ' ETB</span></div></div>' +
+      '<div class="pin-prompt">' + icon('lock') + '<span>Enter Your M-PESA PIN</span></div>' +
+      '<div class="pin-container">' + boxes + '</div>' +
+      '<div class="keypad">' +
+        [1, 2, 3, 4, 5, 6, 7, 8, 9].map(keyBtn).join('') +
+        '<button type="button" class="key empty" tabindex="-1"></button>' + keyBtn(0) +
+        '<button type="button" class="key" onclick="pressBackspacePin()" aria-label="Delete"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5H9L3 12l6 7h11a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 20 5z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/></svg></button>' +
       '</div>';
   }
   function pressPin(d) {
@@ -1201,12 +1302,15 @@
   function submitPayment() {
     if (state.payPin.length !== 4) { showToast('Enter your 4-digit M-PESA PIN.'); return; }
     if (state.payDemo) { state.payError = 'insufficient'; state.payPin = ''; render(); return; }
-    state.txnRef = 'Q748201';
-    state.payError = '';
-    state.payPin = '';
-    if (state.coverStatus === 'lapsed') state.coverStatus = 'active';
-    setScreen('payReceipt');
-    showToast('Payment successful · ' + money(getPkg().premium) + ' ETB');
+    state.payBusy = true; state.payPin = ''; render();
+    setTimeout(function () {
+      state.payBusy = false;
+      state.txnRef = 'Q748201';
+      state.payError = '';
+      if (state.coverStatus === 'lapsed') state.coverStatus = 'active';
+      setScreen('payReceipt');
+      showToast('Payment successful · ' + money(getPkg().premium) + ' ETB');
+    }, 1400);
   }
 
   /* ── 13. Receipt + reconciliation reference (FR-8, FR-9) ── */
@@ -1757,8 +1861,7 @@
         '<small class="field-hint">Sent to members of an approved association, cooperative or employer group.</small>' +
         '<div class="field"><label for="assocRef">Association reference <span style="color:var(--On-Surface-Low);font-weight:500">(optional)</span></label><input id="assocRef" value="' + esc(state.assocRef) + '" placeholder="e.g. ARD-KIRKOS-014" autocomplete="off" oninput="state.assocRef=this.value"></div>' +
         '<small class="field-hint">Printed on your membership card. We use it to match you to the right group.</small>' +
-      '</div>' +
-      '<div class="notice">' + icon('info') + '<span>No code? You can register as an individual — the same KYC and eligibility rules apply, and you can join a group later.</span></div>';
+      '</div>';
   }
   function verifyMembership() {
     state.inviteCode = (($('inviteCode') || {}).value || state.inviteCode || '').trim();
@@ -1953,6 +2056,7 @@
 
   function render() {
     const isCover = state.screen === 'home';
+    $('phoneFrame').classList.toggle('ip-hero', isCover);
     const isDashboard = state.screen === 'dashboard';
     const titles = {
       home: t('title.home'),
@@ -1997,6 +2101,7 @@
     $('backButton').setAttribute('aria-label', 'Back');
 
     const rb = $('rightBtn');
+    $('helpBtn').style.display = isDashboard ? '' : 'none';
     if (isCover) {
       rb.style.visibility = 'visible';
       rb.innerHTML = icon('info');
@@ -2029,8 +2134,9 @@
       invite: inviteScreen, verify: verifyScreen
     };
     $('screen').innerHTML = (screens[state.screen] || homeScreen)();
+    if (state.screen === 'home') startHeroTimer(); else clearInterval(heroTimer);
 
-    if (['claims', 'rewards', 'help', 'inbox', 'rewardDetail', 'supportThread'].indexOf(state.screen) > -1) {
+    if (['claims', 'rewards', 'help', 'inbox', 'rewardDetail', 'supportThread'].indexOf(state.screen) > -1 || (state.screen === 'payAuth' && state.payBusy)) {
       $('bottomArea').style.padding = '';
       $('bottomArea').style.display = 'none';
       $('bottomArea').innerHTML = '';
@@ -2041,13 +2147,15 @@
     $('bottomArea').style.padding = '';
     const pkg = getPkg();
     const footers = {
-      home: [state.flow === 'partner' ? t('home.ctaPartner') : t('home.cta'), state.flow === 'partner' ? "setScreen('invite')" : "setScreen('choose')", true, esc(t('home.note')), state.flow === 'partner' ? '' : t('home.invite'), "setScreen('invite')", 'dual'],
-      invite: [t('invite.verify'), 'verifyMembership()', true, '', t('common.individual'), 'individualEscape()', 'dual'],
+      home: [state.flow === 'partner' ? t('home.ctaPartner') : t('home.cta'), state.flow === 'partner' ? "setScreen('invite')" : "setScreen('choose')", true, '', state.flow === 'partner' ? '' : t('home.invite'), "setScreen('invite')", 'dual'],
+      invite: [t('invite.verify'), 'verifyMembership()', true, ''],   // association members only: no individual option here
       verify: verifyFooter(),
       packages: [t('packages.continue', { pkg: pkg.name }), "setScreen('disclosures')", true, ''],
       disclosures: [t('disclosures.submit'), 'submitConsent()', state.consentRead && state.consentData, 'Consent is stored with a timestamp and disclosure version.'],
       enrollStatus: enrollFooter(),
-      payAuth: ['Pay ' + money(pkg.premium) + ' ETB', 'submitPayment()', state.payPin.length === 4, 'Fee 0.00 ETB · policy ' + esc(state.policyNo)],
+      payAuth: state.payBusy ? null : state.payError === 'timeout'
+        ? ['Check status', "state.payError='';state.txnRef='Q748201';setScreen('payReceipt');showToast('Payment confirmed by M-PESA')", true, 'We check again automatically every few minutes.', 'Back to my protection', "state.payError='';openDashboard()", 'dual']
+        : ['Confirm', 'submitPayment()', state.payPin.length === 4, ''],
       payReceipt: ['Back to my protection', 'openDashboard()', true, '', 'View contribution history', "setScreen('manageCover')"],
       manageCover: coverFooter(),
       cancelCover: ['Confirm cancellation', 'confirmCancel()', !!state.cancelReason, ''],
@@ -2056,7 +2164,9 @@
       policyDetails: ['View ID card', "setScreen('idCard')", true, '', 'Download summary', 'downloadSummary()', 'dual'],
       idCard: ['Done', "setScreen('policyDetails')", true, 'Show this card when you call support or visit a partner hospital.', 'Share card', 'shareCard()', 'dual'],
       choose: ['Continue', 'continueProfile()', true, ''],
-      identity: state.identityResult === 'referred'
+      identity: state.identityResult === 'failed'
+        ? ['Try again', 'continueIdentity()', true, 'Still stuck? Customer care can verify you by phone.', 'Contact support', "openSupport('identity')", 'dual']
+        : state.identityResult === 'referred'
         ? ['Back to home', "state.identityResult='';returnHome()", true, 'We will SMS the decision — you can close the app.', 'Contact support', "openSupport('identity')", 'dual']
         : [state.eligibleChecked ? 'View cover options' : 'Check eligibility', 'continueIdentity()', true, 'Eligibility checks are simulated in this prototype.'],
       offer: ['Continue to disclosure', 'submitEnrollment()', state.planSelected && state.acceptedConsent, ''],
@@ -2081,6 +2191,7 @@
           '<button class="primary-btn" ' + (f[2] ? '' : 'disabled') + ' onclick="' + f[1] + '">' + esc(f[0]) + '</button>' +
         '</div>' +
         (f[3] ? '<div class="button-note">' + f[3] + '</div>' : '');
+      if (isCover) fitHeroCopy();
       return;
     }
     $('bottomArea').innerHTML = before +
@@ -2088,6 +2199,15 @@
       (f[4] ? '<button type="button" class="secondary-btn" onclick="' + f[5] + '">' + esc(f[4]) + '</button>' : '') +
       (f[3] ? '<div class="button-note">' + f[3] + '</div>' : '');
   }
+
+  // Intro: the slide text sits just above the stacked buttons, whatever their height
+  function fitHeroCopy() {
+    const b = $('bottomArea'), fr = $('phoneFrame');
+    if (!b || !fr) return;
+    const gap = fr.getBoundingClientRect().bottom - b.getBoundingClientRect().top;
+    fr.style.setProperty('--ip-bottom', Math.ceil(gap + 16) + 'px');
+  }
+  window.addEventListener('resize', function () { if (state.screen === 'home') fitHeroCopy(); });
 
   function saveJoinDetails() {
     if ($('fullName')) state.name = $('fullName').value.trim();
@@ -2115,6 +2235,13 @@
     state.birthDate = $('birthDate').value;
     state.identityType = $('identityType').value;
     if (state.identityNumber.length < 5 || !state.birthDate) { showToast('Enter your identity number and date of birth.'); return; }
+    /* Demo: an ID starting 0000 fails the registry match; attempts run down, then the case is referred */
+    if (/^0000/.test(state.identityNumber)) {
+      state.idAttempts = (state.identityResult === 'failed' ? state.idAttempts : 3) - 1;
+      state.identityResult = state.idAttempts > 0 ? 'failed' : 'referred';
+      render(); return;
+    }
+    state.identityResult = '';
     state.eligibleChecked = true;
     render();
   }

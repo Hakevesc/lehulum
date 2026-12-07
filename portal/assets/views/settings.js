@@ -20,17 +20,16 @@
     { key: 'reports', label: 'Reports & analytics' },
     { key: 'support', label: 'Support cases' },
     { key: 'audit', label: 'Audit trail' },
-    { key: 'coverage', label: 'PRD coverage' },
     { key: 'settings', label: 'Settings' }
   ];
 
   const ROLE_ACCESS = {
     'Insurer Admin': '*',
-    'Underwriting': ['dashboard', 'enrollments', 'claims', 'policies', 'members', 'coverage'],
-    'Finance': ['dashboard', 'payments', 'policies', 'reports', 'audit', 'coverage'],
-    'M-PESA Partnerships': ['dashboard', 'partners', 'groups', 'members', 'reports', 'audit', 'coverage'],
-    'Partner Manager': ['dashboard', 'partners', 'groups', 'members', 'enrollments', 'policies', 'payments', 'rewards', 'reports', 'support', 'coverage'],
-    'Support': ['dashboard', 'members', 'policies', 'claims', 'support', 'notifications', 'coverage']
+    'Underwriting': ['dashboard', 'enrollments', 'claims', 'policies', 'members'],
+    'Finance': ['dashboard', 'payments', 'policies', 'reports', 'audit'],
+    'M-PESA Partnerships': ['dashboard', 'partners', 'groups', 'members', 'reports', 'audit'],
+    'Partner Manager': ['dashboard', 'partners', 'groups', 'members', 'enrollments', 'policies', 'payments', 'rewards', 'reports', 'support'],
+    'Support': ['dashboard', 'members', 'policies', 'claims', 'support', 'notifications']
   };
 
   const ROLE_TONE = {
@@ -218,61 +217,154 @@
   }
 
   /* ---------- Users & roles ---------------------------------------------- */
-  function renderUsers() {
-    const invited = D.users.filter(function (u) { return u.status === 'Invited'; }).length;
-    const activeToday = D.users.filter(function (u) { return /^Today/.test(String(u.last)); }).length;
+  /* ---------- Users & roles: directory + role manager ------------------- */
+  const A = 'Insurer Admin', UW = 'Underwriting', MP = 'M-PESA Partnerships', FN = 'Finance', PM = 'Partner Manager', SP = 'Support';
+  const PERM_GROUPS = [
+    { label: 'Partners & acquisition', icon: 'partners', items: [
+      ['p.view', 'View partners and customer groups', [A, MP, PM]],
+      ['p.edit', 'Create and edit partners', [A, MP]],
+      ['p.groups', 'Manage customer groups', [A, MP, PM]],
+      ['p.invite', 'Send member invitations', [A, MP, PM]]] },
+    { label: 'Enrollment & underwriting', icon: 'clipboard', items: [
+      ['e.view', 'View the enrollment queue', [A, UW, PM]],
+      ['e.decide', 'Approve or decline enrollments', [A, UW]],
+      ['e.kyc', 'Override a KYC referral', [A, UW]]] },
+    { label: 'Policies & payments', icon: 'shield', items: [
+      ['pol.view', 'View policies and cover', [A, UW, FN, PM, SP]],
+      ['pol.change', 'Cancel or reinstate cover', [A, UW]],
+      ['pay.recon', 'Run payment reconciliation', [A, FN]],
+      ['pay.export', 'Export the payment ledger', [A, FN, PM]]] },
+    { label: 'Claims', icon: 'file', items: [
+      ['c.view', 'View claims', [A, UW, SP]],
+      ['c.rfi', 'Request information from members', [A, UW, SP]],
+      ['c.decide', 'Approve or decline claims', [A, UW]],
+      ['c.payout', 'Release claim payouts', [A, FN]]] },
+    { label: 'Rewards & messaging', icon: 'gift', items: [
+      ['r.rules', 'Configure reward rules', [A]],
+      ['r.fulfil', 'Retry or reverse reward fulfilment', [A, PM]],
+      ['n.send', 'Send notifications', [A, SP]],
+      ['n.tpl', 'Edit message templates', [A]]] },
+    { label: 'Governance', icon: 'settings', items: [
+      ['g.reports', 'View reports and analytics', [A, FN, MP, PM]],
+      ['g.audit', 'View the audit trail', [A, FN, MP]],
+      ['g.users', 'Manage users and roles', [A]],
+      ['g.org', 'Edit organisation settings', [A]]] }
+  ];
+  const PERMS = {};
+  function seedPerms(role, copyFrom) {
+    PERMS[role] = {};
+    PERM_GROUPS.forEach(function (g) {
+      g.items.forEach(function (it) { PERMS[role][it[0]] = copyFrom ? !!(PERMS[copyFrom] || {})[it[0]] : it[2].indexOf(role) >= 0; });
+    });
+  }
+  D.roles.forEach(function (r) { seedPerms(r); });
+  const PERM_TOTAL = PERM_GROUPS.reduce(function (n, g) { return n + g.items.length; }, 0);
+  function permCount(role) { return Object.keys(PERMS[role] || {}).filter(function (k) { return PERMS[role][k]; }).length; }
+  function userBy(email) { return D.users.filter(function (x) { return x.email === email; })[0]; }
+  function adminCount() { return D.users.filter(function (x) { return x.role === A && x.status !== 'Suspended'; }).length; }
+  const SCOPES = ['All partners · all products', 'Assigned partner portfolio', 'Enrollment & claims decisions', 'Payments & reconciliation', 'Support cases', 'Own partner only · own members'];
 
-    const stats = '<div class="card pad" style="margin-bottom:14px"><div class="stat-strip">' +
-      '<div><small>Team members</small><b>' + D.users.length + '</b></div>' +
-      '<div><small>Roles configured</small><b>' + D.roles.length + '</b></div>' +
-      '<div><small>Pending invitations</small><b>' + invited + '</b></div>' +
-      '<div><small>Active today</small><b>' + activeToday + '</b></div>' +
-      '<div><small>Partner-scoped seats</small><b>' + D.users.filter(function (u) { return u.role === 'Partner Manager'; }).length + '</b></div>' +
-      '</div></div>';
+  function userMenu(u) {
+    const items = [
+      ['View details', 'eye', 'settings.user.open'],
+      ['Edit user', 'edit', 'settings.user.edit'],
+      ['Change role', 'swap', 'settings.user.role'],
+      ['Edit role permissions', 'lock', 'settings.user.perms'],
+      u.status === 'Invited' ? ['Resend invitation', 'mail', 'settings.user.resend'] : null,
+      u.status === 'Suspended' ? ['Reactivate', 'refresh', 'settings.user.suspend'] : ['Suspend access', 'clock', 'settings.user.suspend']
+    ].filter(Boolean);
+    return '<details class="rd-more um-more"><summary class="btn ghost sm icon-only" title="Actions" aria-label="Actions for ' + ui.esc(u.name) + '">' + P.icon('dots') + '</summary>' +
+      '<div class="rd-menu" role="menu">' + items.map(function (m) {
+        return '<button type="button" role="menuitem" data-act="' + m[2] + '" data-email="' + ui.esc(u.email) + '">' + P.icon(m[1]) + '<span>' + m[0] + '</span></button>';
+      }).join('') +
+      '<hr class="um-sep"><button type="button" role="menuitem" class="danger" data-act="settings.user.delete" data-email="' + ui.esc(u.email) + '">' + P.icon('trash') + '<span>Delete user</span></button>' +
+      '</div></details>';
+  }
 
-    const rows = D.users.map(function (u) {
+  function usersList() {
+    const F = P.state.filters.users || {};
+    const q = String(F.q || '').toLowerCase();
+    const roleF = F.role || 'All roles';
+    const list = D.users.filter(function (u) {
+      return (roleF === 'All roles' || u.role === roleF) && (!q || (u.name + ' ' + u.email).toLowerCase().indexOf(q) >= 0);
+    });
+    const rows = list.map(function (u) {
       return '<tr>' +
-        '<td>' + ui.cellMain(ui.esc(u.name), ui.esc(u.email), { avatar: u.name, avatarCls: ROLE_AVATAR[u.role] || '' }) + '</td>' +
+        '<td><button type="button" class="um-open" data-act="settings.user.open" data-email="' + ui.esc(u.email) + '">' + ui.cellMain(ui.esc(u.name), ui.esc(u.email), { avatar: u.name, avatarCls: ROLE_AVATAR[u.role] || '' }) + '</button></td>' +
         '<td>' + ui.badge(u.role, ROLE_TONE[u.role] || 'neutral') + '</td>' +
         '<td class="small">' + ui.esc(u.scope) + '</td>' +
         '<td>' + ui.statusBadge(u.status) + '</td>' +
         '<td class="nowrap small">' + ui.esc(u.last) + '</td>' +
-        '<td class="right">' + ui.btn('Edit role', { variant: 'quiet', size: 'sm', icon: 'edit', data: { act: 'settings.user.role', email: u.email } }) + '</td>' +
+        '<td class="right um-act">' + userMenu(u) + '</td>' +
         '</tr>';
     }).join('');
+    return '<div class="um-bar">' +
+        '<div class="um-search">' + P.icon('search') + '<input id="um-q" placeholder="Search name or email" value="' + ui.esc(F.q || '') + '" data-filter="users:q"></div>' +
+        '<select id="um-role" data-filter="users:role">' + ['All roles'].concat(D.roles).map(function (r) { return '<option' + (r === roleF ? ' selected' : '') + '>' + ui.esc(r) + '</option>'; }).join('') + '</select>' +
+        '<span class="spacer"></span>' + ui.btn('Invite user', { icon: 'plus', data: { act: 'settings.invite' } }) +
+      '</div>' +
+      '<div class="table-wrap um-table"><table class="tbl"><thead><tr>' +
+        '<th>User</th><th>Role</th><th>Scope</th><th>Status</th><th>Last active</th><th class="right"></th>' +
+      '</tr></thead><tbody>' + (rows || '<tr><td colspan="6" class="muted" style="text-align:center;padding:28px">No users match</td></tr>') + '</tbody></table></div>';
+  }
 
-    const table = '<section class="card">' +
-      '<div class="card-head"><div><h3>Users &amp; roles</h3><small>Everyone who can sign in, with their role and data scope</small></div>' +
-      '<div class="spacer">' + ui.btn('Invite user', { icon: 'plus', data: { act: 'settings.invite' } }) + '</div></div>' +
-      '<div class="table-wrap"><table class="tbl"><thead><tr>' +
-      '<th>User</th><th>Role</th><th>Scope</th><th>Status</th><th>Last active</th><th class="right">Actions</th>' +
-      '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div class="card-foot"><span class="note">Directory changes are audited. Roles take effect at the next sign-in; the signed-in session is switched from the account menu.</span></div>' +
-      '</section>';
-
-    const header = '<tr><th>Module</th>' + D.roles.map(function (role) {
-      const n = D.users.filter(function (u) { return u.role === role; }).length;
-      return '<th style="text-align:center;text-transform:none;letter-spacing:0">' + ui.esc(role) +
-        '<div class="note" style="font-weight:400;margin-top:2px">' + n + ' user' + (n === 1 ? '' : 's') + (role === P.state.user.role ? ' · you' : '') + '</div></th>';
+  function roleManager() {
+    const focus = P.state.umFocusRole || '';
+    const head = '<tr><th>Actions</th>' + D.roles.map(function (r) {
+      const n = D.users.filter(function (u) { return u.role === r; }).length;
+      return '<th class="pm-role' + (r === focus ? ' focus' : '') + '"><b>' + ui.esc(r) + '</b><small>' + n + ' user' + (n === 1 ? '' : 's') + ' · ' + permCount(r) + '/' + PERM_TOTAL + '</small></th>';
     }).join('') + '</tr>';
-
-    const matrixRows = MODULES.map(function (m) {
-      return '<tr><td><b style="font-weight:600">' + ui.esc(m.label) + '</b></td>' +
-        D.roles.map(function (role) {
-          return '<td style="text-align:center">' + (hasAccess(role, m.key)
-            ? '<span title="Access" aria-label="Access" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--Success)"></span>'
-            : '<span class="muted" title="No access" aria-label="No access">·</span>') + '</td>';
-        }).join('') + '</tr>';
+    const body = PERM_GROUPS.map(function (g) {
+      return '<tr class="pm-group"><td colspan="' + (D.roles.length + 1) + '">' + P.icon(g.icon) + '<span>' + ui.esc(g.label) + '</span></td></tr>' +
+        g.items.map(function (it) {
+          return '<tr><td>' + ui.esc(it[1]) + '</td>' + D.roles.map(function (r) {
+            const locked = r === A;
+            return '<td class="pm-cell' + (r === focus ? ' focus' : '') + '"><input type="checkbox" data-perm="' + it[0] + '" data-role="' + ui.esc(r) + '"' +
+              (PERMS[r][it[0]] ? ' checked' : '') + (locked ? ' disabled title="Insurer Admin always has full access"' : '') +
+              ' aria-label="' + ui.esc(it[1] + ' · ' + r) + '"></td>';
+          }).join('') + '</tr>';
+        }).join('');
     }).join('');
+    return '<div class="um-bar"><span class="note">Tick an action to allow it for a role. Changes apply at the next sign-in and are written to the audit trail.</span><span class="spacer"></span>' +
+        ui.btn('New role', { icon: 'plus', data: { act: 'settings.role.new' } }) + '</div>' +
+      '<div class="table-wrap"><table class="tbl perm-matrix"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
+  }
 
-    const matrix = '<section class="card" style="margin-top:18px">' +
-      '<div class="card-head"><div><h3>Role access matrix</h3><small>Which modules each role can open · mirrors ROLE_ACCESS in assets/app.js</small></div>' +
-      '<div class="spacer">' + ui.badge('Navigation rules', 'plain') + '</div></div>' +
-      '<div class="table-wrap"><table class="tbl"><thead>' + header + '</thead><tbody>' + matrixRows + '</tbody></table></div>' +
-      '<div class="card-foot">' + ui.callout('A green dot means the role can open the module. This build only hides navigation and routes; production must enforce the same rules server-side on every request.', { tone: 'info', icon: 'lock', title: 'Authorisation' }) + '</div>' +
-      '</section>';
+  function renderUsers() {
+    const sub = P.tab('settings.users.sub', 'all');
+    const seg = '<div class="um-tabs" role="tablist">' +
+      '<button type="button" role="tab" class="' + (sub === 'all' ? 'on' : '') + '" data-tabkey="settings.users.sub" data-tab="all">All users <span>' + D.users.length + '</span></button>' +
+      '<button type="button" role="tab" class="' + (sub === 'roles' ? 'on' : '') + '" data-tabkey="settings.users.sub" data-tab="roles">User role manager</button>' +
+      '</div>';
+    return '<section class="card um-card">' + seg + (sub === 'roles' ? roleManager() : usersList()) + '</section>';
+  }
 
-    return stats + table + matrix;
+  function openUser(u) {
+    const perms = PERMS[u.role] || {};
+    const allowed = PERM_GROUPS.map(function (g) {
+      const on = g.items.filter(function (it) { return perms[it[0]]; });
+      return '<div class="ud-perm"><div class="ud-perm-h">' + P.icon(g.icon) + '<b>' + ui.esc(g.label) + '</b><small>' + on.length + '/' + g.items.length + '</small></div>' +
+        (on.length ? '<ul>' + on.map(function (it) { return '<li>' + P.icon('check') + ui.esc(it[1]) + '</li>'; }).join('') + '</ul>' : '<div class="note">No access</div>') + '</div>';
+    }).join('');
+    P.drawer({
+      title: ui.esc(u.name),
+      sub: ui.esc(u.email),
+      body: '<div class="ud-top">' + ui.av(u.name, { cls: (ROLE_AVATAR[u.role] || '') + ' lg' }) +
+          '<div>' + ui.badge(u.role, ROLE_TONE[u.role] || 'neutral') + ' ' + ui.statusBadge(u.status) + '<div class="note" style="margin-top:6px">Last active · ' + ui.esc(u.last) + '</div></div></div>' +
+        '<div class="form-grid" style="margin-top:18px">' +
+          '<div class="full">' + ui.field({ label: 'Full name', id: 'ud-name', value: u.name }) + '</div>' +
+          '<div class="full">' + ui.field({ label: 'Work email', id: 'ud-email', type: 'email', value: u.email }) + '</div>' +
+          ui.field({ label: 'Role', id: 'ud-role', options: D.roles, value: u.role }) +
+          ui.field({ label: 'Status', id: 'ud-status', options: ['Active', 'Invited', 'Suspended'], value: u.status }) +
+          '<div class="full">' + ui.field({ label: 'Data scope', id: 'ud-scope', options: SCOPES.indexOf(u.scope) >= 0 ? SCOPES : [u.scope].concat(SCOPES), value: u.scope }) + '</div>' +
+        '</div>' +
+        '<div class="ud-sec"><div class="ud-sec-h"><b>Permissions from ' + ui.esc(u.role) + '</b><button type="button" class="btn ghost sm" data-act="settings.user.perms" data-email="' + ui.esc(u.email) + '">' + P.icon('lock') + 'Edit role</button></div>' + allowed + '</div>',
+      footer: '<button type="button" class="btn ghost danger-text" data-act="settings.user.delete" data-email="' + ui.esc(u.email) + '">' + P.icon('trash') + 'Delete</button><span class="spacer"></span>' +
+        '<button type="button" class="btn ghost" data-close="1">Cancel</button>' +
+        ui.btn('Save changes', { icon: 'check', data: { act: 'settings.user.save', email: u.email } })
+    });
+    const d = document.querySelector('.drawer');
+    if (d) d.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', P.closeDrawer); });
   }
 
   /* ---------- Channels --------------------------------------------------- */
@@ -446,7 +538,6 @@
       '<div class="page-actions">' +
       ui.btn('Templates', { variant: 'ghost', icon: 'edit', data: { act: 'settings.openTemplates' } }) +
       ui.btn('Audit trail', { variant: 'ghost', icon: 'book', data: { go: 'audit' } }) +
-      ui.btn('PRD coverage', { variant: 'ghost', icon: 'checkCircle', data: { go: 'coverage' } }) +
       '</div>' +
       '</div>';
 
@@ -457,7 +548,7 @@
       { key: 'data', label: 'Data' }
     ], tab, 'settings.tab');
 
-    return head + tabs + '<div style="margin-top:18px">' + body + '</div>';
+    return head + '<section class="card tab-panel">' + tabs + '<div class="tp-body">' + body + '</div></section>';
   }
 
   P.views.settings = { title: 'Settings', render: render };
@@ -525,7 +616,7 @@
       '<div class="note" style="margin-top:10px">The invitee appears as Invited until their first sign-in. Module access follows the role matrix on the Users tab.</div>';
     const footer = ui.btn('Cancel', { variant: 'ghost', attrs: 'data-close="1"' }) +
       ui.btn('Send invitation', { icon: 'mail', data: { act: 'settings.invite.send' } });
-    P.modal({ title: 'Invite user', sub: 'Add a colleague to the portal directory.', body: body, footer: footer });
+    P.modal({ side: true, title: 'Invite user', sub: 'Add a colleague to the portal directory.', body: body, footer: footer });
   });
 
   P.action('settings.invite.send', function () {
@@ -582,6 +673,114 @@
     P.closeModal();
     P.store.log('Changed user role', 'user', u.email, before, role);
     P.toast('Role updated · ' + role);
+    P.render();
+  });
+
+  /* ---------- User directory actions ------------------------------------ */
+  P.action('settings.user.open', function (d) { const u = userBy(d.email); if (u) openUser(u); });
+  P.action('settings.user.edit', function (d) { const u = userBy(d.email); if (u) { openUser(u); setTimeout(function () { const f = document.getElementById('ud-name'); if (f) f.focus(); }, 260); } });
+
+  P.action('settings.user.save', function (d) {
+    const u = userBy(d.email);
+    if (!u) return;
+    const name = val('ud-name'), email = val('ud-email'), role = val('ud-role'), status = val('ud-status'), scope = val('ud-scope');
+    if (!name) { P.toast('Full name is required', 'err'); return; }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { P.toast('Enter a valid work email', 'err'); return; }
+    if (email !== u.email && userBy(email)) { P.toast('That email is already in the directory', 'err'); return; }
+    if (u.role === A && (role !== A || status === 'Suspended') && adminCount() <= 1) { P.toast('Keep at least one active Insurer Admin', 'err'); return; }
+    const before = u.role + ' · ' + u.status;
+    Object.assign(u, { name: name, email: email, role: role, status: status, scope: scope, initials: fmt.initials(name) });
+    P.closeDrawer();
+    P.store.log('Updated user', 'user', u.email, before, u.role + ' · ' + u.status);
+    P.toast('User updated');
+    P.render();
+  });
+
+  P.action('settings.user.perms', function (d) {
+    const u = userBy(d.email);
+    P.closeDrawer();
+    P.state.umFocusRole = u ? u.role : '';
+    P.setTab('settings.users.sub', 'roles');
+  });
+
+  P.action('settings.user.resend', function (d) {
+    const u = userBy(d.email); if (!u) return;
+    P.store.log('Resent invitation', 'user', u.email);
+    P.toast('Invitation resent to ' + u.email);
+  });
+
+  P.action('settings.user.suspend', function (d) {
+    const u = userBy(d.email); if (!u) return;
+    const next = u.status === 'Suspended' ? 'Active' : 'Suspended';
+    if (next === 'Suspended' && u.role === A && adminCount() <= 1) { P.toast('Keep at least one active Insurer Admin', 'err'); return; }
+    if (next === 'Suspended' && u.name === P.state.user.name) { P.toast('You can’t suspend your own account', 'err'); return; }
+    const before = u.status;
+    u.status = next;
+    P.store.log(next === 'Suspended' ? 'Suspended user' : 'Reactivated user', 'user', u.email, before, next);
+    P.toast(next === 'Suspended' ? u.name + ' can no longer sign in' : u.name + ' reactivated');
+    P.render();
+  });
+
+  P.action('settings.user.delete', function (d) {
+    const u = userBy(d.email); if (!u) return;
+    P.modal({
+      title: 'Delete ' + ui.esc(u.name) + '?',
+      sub: 'They lose access immediately. Their past actions stay in the audit trail.',
+      body: '<div class="cell-main">' + ui.av(u.name, { cls: ROLE_AVATAR[u.role] || '' }) + '<div><b>' + ui.esc(u.name) + '</b><div class="note">' + ui.esc(u.email) + ' · ' + ui.esc(u.role) + '</div></div></div>',
+      footer: '<button type="button" class="btn ghost" data-close="1">Cancel</button>' +
+        '<button type="button" class="btn danger" data-act="settings.user.delete.go" data-email="' + ui.esc(u.email) + '">' + P.icon('trash') + 'Delete user</button>'
+    });
+  });
+
+  P.action('settings.user.delete.go', function (d) {
+    const u = userBy(d.email); if (!u) return;
+    if (u.role === A && adminCount() <= 1) { P.toast('Keep at least one active Insurer Admin', 'err'); return; }
+    if (u.name === P.state.user.name) { P.toast('You can’t delete your own account', 'err'); return; }
+    D.users.splice(D.users.indexOf(u), 1);
+    P.closeModal(); P.closeDrawer();
+    P.store.log('Deleted user', 'user', u.email, u.role, '—');
+    P.toast(u.name + ' deleted');
+    P.render();
+  });
+
+  /* ---------- Role manager actions -------------------------------------- */
+  document.addEventListener('change', function (e) {
+    const cb = e.target.closest && e.target.closest('input[data-perm]');
+    if (!cb) return;
+    const role = cb.dataset.role, key = cb.dataset.perm;
+    if (role === A) { cb.checked = true; return; }
+    PERMS[role][key] = cb.checked;
+    let label = key;
+    PERM_GROUPS.forEach(function (g) { g.items.forEach(function (it) { if (it[0] === key) label = it[1]; }); });
+    P.store.log(cb.checked ? 'Granted permission' : 'Revoked permission', 'role', role, cb.checked ? '—' : label, cb.checked ? label : '—');
+    P.toast((cb.checked ? 'Allowed · ' : 'Removed · ') + label + ' for ' + role);
+    const th = document.querySelectorAll('.perm-matrix thead th')[D.roles.indexOf(role) + 1];
+    if (th) { const s = th.querySelector('small'); const n = D.users.filter(function (u) { return u.role === role; }).length; if (s) s.textContent = n + ' user' + (n === 1 ? '' : 's') + ' · ' + permCount(role) + '/' + PERM_TOTAL; }
+  });
+
+  P.action('settings.role.new', function () {
+    P.modal({
+      title: 'New role',
+      sub: 'Start from an existing role, then fine-tune its actions in the matrix.',
+      body: '<div class="form-grid">' +
+        ui.field({ label: 'Role name', id: 'role-name', placeholder: 'e.g. Claims Assessor' }) +
+        ui.field({ label: 'Copy permissions from', id: 'role-copy', options: D.roles, value: SP }) +
+        '</div>',
+      footer: '<button type="button" class="btn ghost" data-close="1">Cancel</button>' + ui.btn('Create role', { icon: 'plus', data: { act: 'settings.role.create' } })
+    });
+  });
+
+  P.action('settings.role.create', function () {
+    const name = val('role-name'), copy = val('role-copy');
+    if (!name) { P.toast('Enter a role name', 'err'); return; }
+    if (D.roles.some(function (r) { return r.toLowerCase() === name.toLowerCase(); })) { P.toast('That role already exists', 'err'); return; }
+    D.roles.push(name);
+    seedPerms(name, copy);
+    ROLE_ACCESS[name] = (ROLE_ACCESS[copy] === '*' ? MODULES.map(function (m) { return m.key; }) : (ROLE_ACCESS[copy] || []).slice());
+    P.closeModal();
+    P.store.log('Created role', 'role', name, '—', 'Copied from ' + copy);
+    P.state.umFocusRole = name;
+    P.toast('Role created · ' + name);
     P.render();
   });
 

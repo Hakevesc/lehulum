@@ -65,35 +65,37 @@
   }
 
   function kpiStrip() {
-    return '<div class="grid c4">' +
+    const tot = Math.max(1, all().reduce((s, p) => s + (p.enrolled || 0), 0));
+    const side = ui.kqBars({ title: 'Enrolled by package', sub: fmt.num(tot) + ' members across ' + all().length + ' packages',
+      rows: all().slice().sort((a, b) => b.enrolled - a.enrolled).map(p => ({ label: p.name + ' ' + p.version, value: fmt.num(p.enrolled), pct: Math.round(p.enrolled / tot * 100) })) });
+    return ui.kpiQuad('' +
       ui.kpi({ label: 'Packages live', value: live().length, icon: 'layers', tint: 'red', foot: all().length + ' in catalogue · ' + drafts() + ' draft' }) +
       ui.kpi({ label: 'Members on a package', value: fmt.num(enrolledTotal()), icon: 'users', tint: 'green', foot: 'Live and pilot packages' }) +
       ui.kpi({ label: 'Average cover', value: fmt.money(avgCover(), { decimals: 0 }), unit: 'ETB', icon: 'shield', tint: 'blue', foot: 'Sum assured · live packages' }) +
-      ui.kpi({ label: 'Awaiting insurer approval', value: drafts(), icon: 'clock', tint: 'amber', foot: 'Draft wording not served in the app' }) +
-    '</div>';
+      ui.kpi({ label: 'Awaiting insurer approval', value: drafts(), icon: 'clock', tint: 'amber', foot: 'Draft wording not served in the app' }), side);
   }
 
   /* ---------- Package cards --------------------------------------------- */
   function packageCard(p) {
-    return '<section class="card">' +
+    return '<section class="card pkg-card">' +
       '<div class="card-head"><div><h3>' + ui.esc(p.name) + ' <span class="badge plain no-dot">' + ui.esc(p.version) + '</span></h3>' +
         '<small>' + ui.esc(p.tagline) + '</small></div>' +
         '<div class="spacer">' + ui.statusBadge(p.status) + '</div></div>' +
       '<div class="card-body">' +
         '<div class="row" style="align-items:baseline;gap:6px"><b style="font-size:23px;letter-spacing:-.5px">' + fmt.etb(p.premium, { decimals: 0 }) + '</b>' +
           '<span class="muted small">' + ui.esc(String(p.frequency || '').toLowerCase()) + '</span></div>' +
-        '<div style="margin-top:12px">' + ui.kv([
+        /* Compact 2x2 facts instead of a long label/value list */
+        '<div class="pkg-facts">' + [
           ['Sum assured', fmt.etb(p.sumAssured, { decimals: 0 })],
-          ['Waiting period', p.waitingPeriod + ' days'],
-          ['Grace period', p.gracePeriod + ' days'],
-          ['Enrolled', fmt.num(p.enrolled)]
-        ], 'tight') + '</div>' +
+          ['Enrolled', fmt.num(p.enrolled)],
+          ['Waiting', p.waitingPeriod + ' days'],
+          ['Grace', p.gracePeriod + ' days']
+        ].map(f => '<div><small>' + f[0] + '</small><b>' + f[1] + '</b></div>').join('') + '</div>' +
       '</div>' +
       '<div class="card-foot">' +
-        '<span class="note">' + (p.effectiveFrom === '—' ? 'No effective date' : 'Effective ' + fmt.date(p.effectiveFrom)) + '</span>' +
-        '<span class="spacer"></span>' +
-        ui.btn('Open', { variant: 'ghost', size: 'sm', icon: 'eye', data: { go: 'products', id: p.id } }) +
-        ui.btn('Edit', { variant: 'ghost', size: 'sm', icon: 'edit', data: { act: 'products.edit', id: p.id } }) +
+        '<div class="pkg-eff"><small>Effective</small><b>' + (p.effectiveFrom === '—' ? 'Not set' : fmt.date(p.effectiveFrom)) + '</b></div>' +
+        '<button type="button" class="btn ghost sm icon-only" title="Edit" aria-label="Edit ' + ui.esc(p.name) + '" data-act="products.edit" data-id="' + ui.esc(p.id) + '">' + P.icon('edit') + '</button>' +
+        ui.btn('Open', { size: 'sm', icon: 'eye', data: { go: 'products', id: p.id } }) +
       '</div>' +
     '</section>';
   }
@@ -231,7 +233,7 @@
   function benefitsCard(p) {
     const list = p.benefits || [];
     if (!list.length) {
-      return ui.card({
+      return ui.rdSec({
         title: 'Benefits and limits',
         sub: 'Shown in the app before consent',
         body: ui.empty('No benefit lines yet', 'Add benefit lines before the package leaves draft.')
@@ -241,7 +243,7 @@
       key: 'benefit-' + i,
       cells: [{ html: '<b>' + ui.esc(b.label) + '</b>' }, { html: ui.esc(b.value) }]
     }));
-    return ui.card({
+    return ui.rdSec({
       title: 'Benefits and limits',
       sub: 'Shown in the app before consent',
       body: ui.table({ columns: [{ label: 'Benefit line' }, { label: 'Limit / value' }], rows: rows }),
@@ -252,7 +254,7 @@
 
   function exclusionsCard(p) {
     const list = p.exclusions || [];
-    return ui.card({
+    return ui.rdSec({
       title: 'Exclusions',
       sub: 'Not payable under this package',
       body: list.length
@@ -264,7 +266,7 @@
 
   function claimDocsCard(p) {
     const docs = p.claimDocs || [];
-    return ui.card({
+    return ui.rdSec({
       title: 'Claim documents',
       sub: 'Requested by the insurer at claim time',
       body: docs.length
@@ -280,7 +282,7 @@
 
   function eligibilityCard(p) {
     const checks = String(p.eligibility || '').split('·').map(s => s.trim()).filter(Boolean);
-    return ui.card({
+    return ui.rdSec({
       title: 'Eligibility',
       sub: 'Rules applied at enrollment by the insurer',
       body: (p.eligibility
@@ -292,30 +294,9 @@
     });
   }
 
-  function configCard(p) {
-    return ui.card({
-      title: 'Package configuration',
-      sub: 'Applied to new enrollments',
-      body: ui.kv([
-        ['Version', '<span class="mono">' + ui.esc(p.version) + '</span>'],
-        ['Status', ui.statusBadge(p.status)],
-        ['Frequency', ui.esc(p.frequency)],
-        ['Cover term', ui.esc(p.coverTerm)],
-        ['Renewal', ui.esc(p.renewal)],
-        ['Grace period', p.gracePeriod + ' days'],
-        ['Commission', ui.esc(p.commission)],
-        ['Effective from', p.effectiveFrom === '—' ? 'Not set' : fmt.date(p.effectiveFrom)],
-        ['Live since', p.liveSince === '—' ? 'Not live' : fmt.date(p.liveSince)],
-        ['Enrolled', fmt.num(p.enrolled)],
-        ['Binding', p.binding ? 'Yes · insurer terms locked' : 'No · draft terms'],
-        ['Insurer', ui.esc(D.insurer.name)]
-      ], 'tight')
-    });
-  }
-
   function disclosureCard(p) {
     const a = approval(p);
-    return ui.card({
+    return ui.rdSec({
       title: 'Disclosure text',
       sub: 'Used by the mobile consent screen (' + CONSENT_VERSION + ')',
       actions: approvalBadge(p),
@@ -354,12 +335,12 @@
         tone: p.status === 'Live' || p.status === 'Pilot' ? 'green' : ''
       }
     ];
-    return ui.card({ title: 'Version history', sub: 'Configuration and approval trail', body: ui.timeline(items) });
+    return ui.rdSec({ title: 'Version history', sub: 'Configuration and approval trail', body: ui.timeline(items) });
   }
 
   function auditCard(p) {
     const rows = auditFor(p.id);
-    return ui.card({
+    return ui.rdSec({
       title: 'Audit trail',
       sub: 'Configuration changes for this package',
       actions: ui.btn('Open audit trail', { variant: 'ghost', size: 'sm', icon: 'book', data: { go: 'audit' } }),
@@ -402,19 +383,88 @@
       '</div>' +
     '</div>';
 
-    const kpis = '<div class="grid c4">' +
-      ui.kpi({ label: 'Premium', value: fmt.money(p.premium, { decimals: 0 }), unit: 'ETB', icon: 'wallet', tint: 'red', foot: ui.esc(p.frequency) + ' contribution' }) +
-      ui.kpi({ label: 'Sum assured', value: fmt.money(p.sumAssured, { decimals: 0 }), unit: 'ETB', icon: 'shield', tint: 'green', foot: p.binding ? 'Binding cover' : 'Draft terms' }) +
-      ui.kpi({ label: 'Waiting period', value: p.waitingPeriod, unit: 'days', icon: 'clock', tint: 'blue', foot: 'From cover start' }) +
-      ui.kpi({ label: 'Grace period', value: p.gracePeriod, unit: 'days', icon: 'calendar', tint: 'amber', foot: 'Before lapse' }) +
-    '</div>';
+    const audits = auditFor(p.id);
+    const tabs = [
+      { key: 'config', label: 'Package overview', fn: function () {
+        return ui.rdGrid([
+          ['Package', ui.esc(p.name)],
+          ['Version', '<span class="mono">' + ui.esc(p.version) + '</span>'],
+          ['Status', ui.statusBadge(p.status)],
+          ['Premium', fmt.etb(p.premium, { decimals: 0 }) + ' · ' + ui.esc(String(p.frequency || '').toLowerCase())],
+          ['Sum assured', fmt.etb(p.sumAssured, { decimals: 0 }) + ' <span class="muted small">(' + (p.binding ? 'binding cover' : 'draft terms') + ')</span>'],
+          ['Waiting period', p.waitingPeriod + ' days'],
+          ['Grace period', p.gracePeriod + ' days'],
+          ['Cover term', ui.esc(p.coverTerm)],
+          ['Renewal', ui.esc(p.renewal)],
+          ['Commission', ui.esc(p.commission)],
+          ['Effective from', p.effectiveFrom === '—' ? 'Not set' : fmt.date(p.effectiveFrom)],
+          ['Live since', p.liveSince === '—' ? 'Not live' : fmt.date(p.liveSince)],
+          ['Enrolled', fmt.num(p.enrolled)],
+          ['Binding', p.binding ? 'Yes · insurer terms locked' : 'No · draft terms'],
+          ['Insurer', ui.esc(D.insurer.name)]
+        ]) +
+        eligibilityCard(p) +
+        ui.rdActions(
+          ui.btn('Edit package', { size: 'sm', icon: 'edit', data: { act: 'products.edit', id: p.id } }) +
+          ui.btn(t.label, { variant: 'ghost', size: 'sm', icon: p.status === 'Live' ? 'lock' : 'globe', data: { act: 'products.status', id: p.id } }),
+          'Applied to new enrollments');
+      } },
+      { key: 'benefits', label: 'Benefits &amp; exclusions', count: (p.benefits || []).length, fn: function () {
+        return ui.rdGrid([
+          ['Benefit lines', fmt.num((p.benefits || []).length)],
+          ['Exclusions', fmt.num((p.exclusions || []).length)],
+          ['Waiting period', p.waitingPeriod + ' days']
+        ]) + benefitsCard(p) + exclusionsCard(p);
+      } },
+      { key: 'docs', label: 'Claim documents', count: (p.claimDocs || []).length, fn: function () {
+        return ui.rdGrid([
+          ['Documents required', fmt.num((p.claimDocs || []).length)],
+          ['Requested by', ui.esc(D.insurer.name)],
+          ['Requested at', 'Claim time']
+        ]) + claimDocsCard(p);
+      } },
+      { key: 'disclosure', label: 'Disclosure &amp; versions', fn: function () {
+        const a = approval(p);
+        return ui.rdGrid([
+          ['Consent version', CONSENT_VERSION],
+          ['Insurer approval', approvalBadge(p)],
+          ['Effective date', p.effectiveFrom === '—' ? 'Pending approval' : fmt.date(p.effectiveFrom)],
+          ['Approval state', ui.esc(a.label)]
+        ]) + disclosureCard(p) + historyCard(p);
+      } },
+      { key: 'audit', label: 'Audit trail', count: audits.length, fn: function () {
+        return ui.rdGrid([
+          ['Changes recorded', fmt.num(audits.length)],
+          ['Last change', audits[0] ? fmt.dateTime(audits[0].at) : '—'],
+          ['Last actor', audits[0] ? ui.esc(audits[0].actor) : '—']
+        ]) + auditCard(p);
+      } }
+    ];
 
-    return head + kpis +
-      '<div class="grid side" style="margin-top:18px">' +
-        '<div class="stack">' + benefitsCard(p) + exclusionsCard(p) + claimDocsCard(p) + eligibilityCard(p) + '</div>' +
-        '<div class="stack">' + configCard(p) + disclosureCard(p) + historyCard(p) + '</div>' +
-      '</div>' +
-      '<div style="margin-top:18px">' + auditCard(p) + '</div>';
+    return head +
+      ui.record({
+        key: 'products.detail.tab', tabs: tabs, status: p.status,
+        more: [
+          { label: 'Edit package', icon: 'edit', data: { act: 'products.edit', id: p.id } },
+          { label: 'Preview consent text', icon: 'eye', data: { act: 'products.preview', id: p.id } },
+          { label: t.label, icon: p.status === 'Live' ? 'lock' : 'globe', data: { act: 'products.status', id: p.id } },
+          { label: 'All packages', icon: 'arrowLeft', data: { go: 'products' } }
+        ],
+        profile: {
+          name: p.name, id: p.version, status: p.status, meta: approvalBadge(p),
+          iconHtml: '<span style="display:grid;place-items:center;gap:2px"><span>' + ui.esc(fmt.initials(p.name)) + '</span><small style="font-size:12px;font-weight:650;letter-spacing:0">' + ui.esc(p.version) + '</small></span>',
+          facts: [
+            { icon: 'wallet', label: 'Premium', value: fmt.etb(p.premium, { decimals: 0 }) + ' · ' + ui.esc(String(p.frequency || '').toLowerCase()) },
+            { icon: 'shield', label: 'Sum assured', value: fmt.etb(p.sumAssured, { decimals: 0 }) },
+            { icon: 'clock', label: 'Waiting', value: p.waitingPeriod + ' days' },
+            { icon: 'users', label: 'Enrolled', value: fmt.num(p.enrolled) }
+          ],
+          buttons: [
+            { label: 'Edit package', icon: 'edit', data: { act: 'products.edit', id: p.id } },
+            { label: 'Preview consent text', icon: 'eye', data: { act: 'products.preview', id: p.id } }
+          ]
+        }
+      });
   }
 
   /* ---------- Modal: disclosure preview --------------------------------- */
@@ -466,7 +516,7 @@
     '<div style="margin-top:14px">' + ui.callout('Saving writes an audit entry with the previous and new value. Cover terms changed here bump the package version; existing members keep the wording they consented to.', { tone: 'info', icon: 'refresh', title: 'Versioned change' }) + '</div>';
 
     P.modal({
-      title: 'Edit package · ' + ui.esc(p.name),
+      title: 'Edit package · ' + ui.esc(p.name), side: true,
       sub: ui.esc(p.version) + ' · changes apply to new enrollments only',
       wide: true,
       body: body,
@@ -493,7 +543,7 @@
     '<div style="margin-top:14px">' + ui.callout('New packages start without benefit lines or claim documents. Add them after saving, then submit for insurer approval before publishing.', { tone: 'info', icon: 'info', title: 'Draft only' }) + '</div>';
 
     P.modal({
-      title: 'New package',
+      title: 'New package', side: true,
       sub: 'Draft a package. Disclosure wording is not served to the app until approval.',
       wide: true,
       body: body,
@@ -537,14 +587,15 @@
       { key: 'rules', label: 'Reward rules' }
     ], tab, TAB);
     return pageHead() + kpiStrip() +
-      '<div style="margin-top:20px">' + tabs + '</div>' +
-      '<div style="margin-top:16px">' +
-        (tab === 'catalogue' ? catalogueTab() : tab === 'rules' ? rulesTab() : packagesTab()) +
-      '</div>';
+      '<section class="card tab-panel">' + tabs +
+        '<div class="tp-body">' +
+          (tab === 'catalogue' ? catalogueTab() : tab === 'rules' ? rulesTab() : packagesTab()) +
+        '</div>' +
+      '</section>';
   }
 
   function packagesTab() {
-    return '<div class="grid c2">' + all().map(packageCard).join('') + '</div>' +
+    return '<div class="pkg-grid">' + all().map(packageCard).join('') + '</div>' +
       '<div style="margin-top:18px">' + comparisonCard() + '</div>' +
       '<div class="grid side" style="margin-top:18px">' + versionCard() + disclosureSummary() + '</div>';
   }
@@ -711,7 +762,7 @@
     const p = pkgById(d.id) || featured();
     if (!p) return;
     P.modal({
-      title: 'Disclosure text · ' + ui.esc(p.name),
+      title: 'Disclosure text · ' + ui.esc(p.name), side: true,
       sub: 'Used by the mobile consent screen (' + CONSENT_VERSION + ') · ' + ui.esc(p.version),
       wide: true,
       body: disclosureBody(p),

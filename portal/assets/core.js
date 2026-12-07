@@ -109,6 +109,7 @@ window.Portal = (function () {
     route: '<circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h4a4 4 0 0 0 4-4V9"/>',
     upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/>',
     globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/>',
+    trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>',
     dots: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'
   };
 
@@ -118,15 +119,82 @@ window.Portal = (function () {
   }
 
   /* ---------- UI kit ----------------------------------------------------- */
+  /* Pictures on file: member photos, partner logos, partner contact photos (by name) */
+  const plainName = n => String(n || '').replace(/^(Ato|W\/ro|Dr\.?)\s+/i, '').trim();
+  function picFor(name) {
+    if (!name || typeof DB === 'undefined') return null;
+    const key = plainName(name);
+    const m = (DB.members || []).find(x => x.name === key);
+    if (m && m.photo) return m.photo;
+    const p = (DB.partners || []).find(x => x.short === name || x.name === name);
+    if (p && p.logo) return p.logo;
+    const c = (DB.partners || []).find(x => x.contact && plainName(x.contact.name) === key);
+    if (c && c.contact.photo) return c.contact.photo;
+    return null;
+  }
+  function isLogo(name) { return (typeof DB !== 'undefined') && (DB.partners || []).some(x => x.short === name || x.name === name); }
+  function pickedImage(root, id) {
+    const el = (root || document).querySelector('.img-pick[data-pick="' + id + '"]');
+    return el ? (el.getAttribute('data-src') || '') : undefined;
+  }
+  document.addEventListener('change', function (e) {
+    const input = e.target;
+    const box = input && input.closest && input.closest('.img-pick');
+    if (!box || input.type !== 'file' || !input.files || !input.files[0]) return;
+    const f = input.files[0];
+    if (!/^image\/(png|jpeg|svg\+xml|webp)$/.test(f.type)) { toast('Choose a PNG, JPG, SVG or WebP image', 'err'); return; }
+    if (f.size > 1024 * 1024) { toast('Image is over 1 MB', 'err'); return; }
+    const rd = new FileReader();
+    rd.onload = function () {
+      box.setAttribute('data-src', rd.result);
+      box.querySelector('.ip-prev').innerHTML = '<img src="' + rd.result + '" alt="">';
+    };
+    rd.readAsDataURL(f);
+  });
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('.img-pick .ip-clear');
+    if (!b) return;
+    const box = b.closest('.img-pick');
+    box.setAttribute('data-src', '');
+    box.querySelector('.ip-prev').innerHTML = '<span>—</span>';
+  });
+
+  /* Record page ⋯ menus: close on outside click, Escape, or after choosing an item */
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.rd-more[open]').forEach(function (d) {
+      if (!d.contains(e.target) || (e.target.closest && e.target.closest('.rd-menu button'))) d.removeAttribute('open');
+    });
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.querySelectorAll('details.rd-more[open]').forEach(function (d) { d.removeAttribute('open'); });
+  });
+
   const ui = {
     esc(v) {
       return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     },
     icon,
 
+    /* Avatar: a person's photo or a partner's round logo when one is on file, else initials */
     av(name, opts) {
       opts = opts || {};
+      const img = opts.img !== undefined ? opts.img : picFor(name);
+      if (img) {
+        const logo = /logos\/|^data:image\/svg/.test(img) || isLogo(name);
+        return '<span class="avatar has-img' + (logo ? ' is-logo' : '') + ' ' + (opts.cls || '') + '" title="' + ui.esc(name) + '"><img src="' + ui.esc(img) + '" alt=""></span>';
+      }
       return '<span class="avatar ' + (opts.cls || '') + '" title="' + ui.esc(name) + '">' + ui.esc(opts.initials || fmt.initials(name)) + '</span>';
+    },
+    /* Image field for a photo or logo: preview, upload (PNG/JPG/SVG/WebP up to 1 MB), remove.
+       Read the chosen image with Portal.pickedImage(root, id). */
+    imgPick(o) {
+      const src = o.src || '';
+      return '<div class="img-pick' + (o.round ? ' round' : '') + '" data-pick="' + ui.esc(o.id) + '" data-src="' + ui.esc(src) + '">' +
+        '<div class="ip-prev">' + (src ? '<img src="' + ui.esc(src) + '" alt="">' : '<span>' + ui.esc(fmt.initials(o.name || '?')) + '</span>') + '</div>' +
+        '<div class="ip-txt"><b>' + (o.label || 'Picture') + '</b><small>' + (o.hint || 'PNG, JPG, SVG or WebP · up to 1 MB') + '</small>' +
+          '<div class="ip-btns"><label class="btn ghost sm">' + icon('upload') + '<span>Upload</span><input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden></label>' +
+          '<button type="button" class="btn quiet sm ip-clear">Remove</button></div></div>' +
+      '</div>';
     },
 
     badge(text, tone) {
@@ -176,8 +244,11 @@ window.Portal = (function () {
       const flat = d !== null && d !== undefined && /^(0|On target|no change)/i.test(String(d));
       const dcls = negative ? 'down' : (flat ? 'flat' : '');
       return '<div class="kpi ' + (o.tint ? 'tint-' + o.tint : '') + '">' +
-        '<div class="kpi-top"><span class="kpi-ic">' + icon(o.icon || 'chart') + '</span><span class="kpi-label">' + ui.esc(o.label) + '</span></div>' +
+        /* Same layout as the dashboard cards: plain icon (+ optional ↗ link), big number, quiet label, foot */
+        '<div class="kpi-top"><span class="kpi-ic">' + icon(o.icon || 'chart') + '</span>' +
+          (o.go ? '<button type="button" class="kpi-go" data-go="' + ui.esc(o.go) + '" title="Open" aria-label="Open ' + ui.esc(o.label) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></button>' : '') + '</div>' +
         '<div class="kpi-val">' + o.value + (o.unit ? ' <small>' + o.unit + '</small>' : '') + '</div>' +
+        '<span class="kpi-label">' + ui.esc(o.label) + '</span>' +
         (d !== null && d !== undefined || o.foot
           ? '<div class="kpi-foot">' + (d !== null && d !== undefined ? '<span class="delta ' + dcls + '">' + ui.esc(d) + '</span>' : '') + (o.foot ? '<span class="muted small">' + o.foot + '</span>' : '') + '</div>'
           : '') +
@@ -365,12 +436,107 @@ window.Portal = (function () {
       )).join('') + '</div>';
     },
 
+    /* Four KPI cards as a 2x2 block beside a companion panel (chart or breakdown), instead of one long row */
+    kpiQuad(kpis, side) {
+      return '<div class="kpi-quad"><div class="kq-grid">' + (Array.isArray(kpis) ? kpis.join('') : kpis) + '</div>' +
+        '<section class="card kq-side">' + side + '</section></div>';
+    },
+
+    /* Companion panel: donut + list of segments */
+    kqDonut(o) {
+      const segs = o.segments.filter(x => x.value);
+      return '<div class="kq-head"><div><h3>' + o.title + '</h3><small>' + o.sub + '</small></div></div>' +
+        '<div class="kq-mix">' + ui.donut({ segments: segs, centerValue: o.centerValue, centerLabel: o.centerLabel, size: 176 }) +
+          '<ul class="kq-list">' + segs.map(x => '<li><i style="background:' + x.color + '"></i><span>' + ui.esc(x.label) + '</span><b>' + fmt.num(x.value) + '</b></li>').join('') + '</ul></div>';
+    },
+    /* Companion panel: ranked rows with a progress bar */
+    kqBars(o) {
+      return '<div class="kq-head"><div><h3>' + o.title + '</h3><small>' + o.sub + '</small></div></div>' +
+        '<ul class="kq-bars">' + o.rows.map(r => '<li><div class="kb-top"><span>' + ui.esc(r.label) + '</span><b>' + r.value + '</b></div>' +
+          ui.progress(r.pct) + (r.note ? '<small>' + r.note + '</small>' : '') + '</li>').join('') + '</ul>';
+    },
+
     legend(segments) {
       return '<div class="legend">' + segments.map(s => '<span><i style="background:' + s.color + '"></i>' + ui.esc(s.label) + '</span>').join('') + '</div>';
     },
 
     tabs(items, active, key) {
       return '<div class="tabs">' + items.map(it => '<button type="button" class="' + (it.key === active ? 'on' : '') + '" data-tab="' + it.key + '" data-tabkey="' + (key || '') + '">' + it.label + (it.count !== undefined ? ' <span class="muted small">' + it.count + '</span>' : '') + '</button>').join('') + '</div>';
+    },
+
+    /* ---- Record detail layout (pill tabs · profile column · label/value grid) ---- */
+    rdTabs(items, active, key) {
+      return '<div class="rd-tabs" role="tablist">' + items.map(it => '<button type="button" role="tab" aria-selected="' + (it.key === active) + '" class="' + (it.key === active ? 'on' : '') + '" data-tab="' + it.key + '" data-tabkey="' + (key || '') + '">' +
+        it.label + (it.count !== undefined && it.count !== '' ? ' <span class="rd-count">' + it.count + '</span>' : '') + '</button>').join('') + '</div>';
+    },
+    rdGrid(pairs) {
+      return '<div class="rd-grid">' + pairs.filter(Boolean).map(p => '<div class="rd-f"><small>' + p[0] + '</small><div>' + (p[1] === undefined || p[1] === null || p[1] === '' ? '—' : p[1]) + '</div></div>').join('') + '</div>';
+    },
+    /* Same options as ui.card, rendered as a borderless section inside a record card */
+    rdSec(o) {
+      o = o || {};
+      return '<div class="rd-sec">' +
+        (o.title || o.actions ? '<div class="rd-sec-head"><div><h4>' + (o.title || '') + '</h4>' + (o.sub ? '<small>' + o.sub + '</small>' : '') + '</div>' +
+          (o.actions ? '<div class="spacer btn-row">' + o.actions + '</div>' : '') + '</div>' : '') +
+        (o.body || '') +
+        (o.foot ? '<div class="rd-actions">' + o.foot + '</div>' : '') +
+      '</div>';
+    },
+    rdActions(buttons, note) {
+      /* Buttons sit at the bottom right of the tab; the old caption note is no longer shown */
+      return buttons ? '<div class="rd-actions rd-actions-end">' + buttons + '</div>' : '';
+    },
+    /* Record page: LEFT profile card + RIGHT content card with pill tabs.
+       o: { key (P.tab key), fallback, tabs:[{key,label,count,html|fn}],
+            status: 'Active' (badge text, or statusHtml), tools: [{icon,title,data}] square buttons,
+            more: [{label,icon,data}] items for the ⋯ menu,
+            profile: { name, photo, logo, iconHtml, initials, person, id, status/statusHtml, meta,
+                       facts: [{icon,label,value(html)}], buttons: [{label,icon,data,tab,primary}],
+                       change: {data attrs} → adds "Change photo/logo" } } */
+    record(o) {
+      let active = window.Portal.tab(o.key, o.fallback || o.tabs[0].key);
+      if (!o.tabs.some(t => t.key === active)) active = o.tabs[0].key;
+      const cur = o.tabs.filter(t => t.key === active)[0];
+      const pr = o.profile || {};
+      const attrs = d => d ? Object.keys(d).map(k => ' data-' + k + '="' + ui.esc(d[k]) + '"').join('') : '';
+      const statusHtml = pr.statusHtml || (pr.status ? ui.statusBadge(pr.status) : '') || o.statusHtml || (o.status ? ui.statusBadge(o.status) : '');
+      const tone = (/badge (success|warn|danger|info|violet|brand)/.exec(statusHtml) || [])[1] || 'neutral';
+      const ph = pr.logo || pr.photo || (pr.iconHtml ? null : picFor(pr.name));
+      const logo = !!pr.logo || !!(ph && /(logos|groups)\//.test(ph));
+      const btn = b => {
+        const data = b.tab ? attrs({ tab: b.tab, tabkey: o.key }) : attrs(b.data);
+        return '<button type="button" class="btn ' + (b.primary ? '' : 'ghost') + ' block rd-pbtn' + (b.tab && b.tab === active ? ' is-on' : '') + '"' + data + (b.disabled ? ' disabled' : '') + '>' +
+          (b.icon ? icon(b.icon) : '') + '<span>' + b.label + '</span></button>';
+      };
+      const buttons = (pr.buttons || []).slice();
+      if (pr.change) buttons.push({ label: logo ? 'Change logo' : 'Change photo', icon: 'upload', data: pr.change });
+      const topStatus = o.statusHtml || (o.status ? ui.statusBadge(o.status) : statusHtml);
+      const more = (o.more || []).filter(Boolean);
+
+      return '<div class="rd-wrap">' +
+        '<aside class="card rd-pcard">' +
+          '<div class="rd-avatar' + (logo ? ' logo' : '') + '">' +
+            (ph ? '<img src="' + ui.esc(ph) + '" alt="">' : (pr.iconHtml || '<span>' + ui.esc(pr.initials || fmt.initials(pr.name || '')) + '</span>')) +
+            (pr.person && statusHtml ? '<i class="rd-dot ' + tone + '" title="' + ui.esc((statusHtml.replace(/<[^>]+>/g, '') || '').trim()) + '"></i>' : '') +
+          '</div>' +
+          '<h2 class="rd-pname">' + ui.esc(pr.name || '') + '</h2>' +
+          '<div class="rd-pmeta">' + statusHtml + (statusHtml && pr.id ? '<span class="rd-vr"></span>' : '') + (pr.id ? '<span class="mono">' + ui.esc(pr.id) + '</span>' : '') + (pr.meta || '') + '</div>' +
+          ((pr.facts || []).length ? '<div class="rd-facts">' + pr.facts.filter(Boolean).map(f =>
+            '<div class="rd-fact">' + icon(f.icon || 'info') + '<span>' + f.label + '</span><b>' + (f.value === undefined || f.value === null || f.value === '' ? '—' : f.value) + '</b></div>').join('') + '</div>' : '') +
+          (buttons.length ? '<div class="rd-pbtns">' + buttons.map(btn).join('') + '</div>' : '') +
+        '</aside>' +
+        '<section class="card rd-ccard">' +
+          '<div class="rd-tabbar">' +
+            ui.rdTabs(o.tabs, active, o.key) +
+            '<div class="rd-tools">' + topStatus +
+              (o.tools || []).map(t => '<button type="button" class="btn ghost sm icon-only rd-tool" title="' + ui.esc(t.title || '') + '" aria-label="' + ui.esc(t.title || '') + '"' + attrs(t.data) + '>' + icon(t.icon || 'external') + '</button>').join('') +
+              (more.length ? '<details class="rd-more"><summary class="btn ghost sm icon-only rd-tool" title="More actions" aria-label="More actions">' + icon('dots') + '</summary>' +
+                '<div class="rd-menu" role="menu">' + more.map(m => '<button type="button" role="menuitem"' + attrs(m.data) + '>' + (m.icon ? icon(m.icon) : '') + '<span>' + m.label + '</span></button>').join('') + '</div></details>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="rd-main">' + (typeof cur.fn === 'function' ? cur.fn() : cur.html) + '</div>' +
+        '</section>' +
+      '</div>';
     },
 
     seg(items, active, key) {
@@ -473,9 +639,9 @@ window.Portal = (function () {
   function modal(o) {
     closeModal();
     const wrap = document.createElement('div');
-    wrap.className = 'modal-wrap';
-    wrap.innerHTML = '<div class="modal ' + (o.wide ? 'wide' : '') + '" role="dialog" aria-modal="true">' +
-      '<div class="modal-head"><h2>' + (o.title || '') + '</h2>' + (o.sub ? '<p>' + o.sub + '</p>' : '') + '</div>' +
+    wrap.className = 'modal-wrap' + (o.side ? ' side' : '');
+    wrap.innerHTML = '<div class="modal ' + (o.wide ? 'wide ' : '') + (o.side ? 'side' : '') + '" role="dialog" aria-modal="true">' +
+      '<div class="modal-head"><div><h2>' + (o.title || '') + '</h2>' + (o.sub ? '<p>' + o.sub + '</p>' : '') + '</div>' + (o.side ? '<button type="button" class="icon-btn" data-close="1" aria-label="Close">' + icon('x') + '</button>' : '') + '</div>' +
       '<div class="modal-body">' + (o.body || '') + '</div>' +
       (o.footer ? '<div class="modal-foot">' + o.footer + '</div>' : '') + '</div>';
     document.body.appendChild(wrap);
@@ -581,7 +747,7 @@ window.Portal = (function () {
 
   return {
     data: DB, raw: data, state, filters, setFilter,
-    fmt, icon, ui, toast, drawer, closeDrawer, modal, closeModal,
+    fmt, icon, ui, toast, drawer, closeDrawer, modal, closeModal, pickedImage, picFor,
     store, go, render, rerender: render, parseHash,
     views: {}
   };

@@ -152,17 +152,6 @@
 
     const page = Math.max(1, Number(f.page) || 1);
     const pageRows = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-    const stats = delivery();
-    const failed = D.notifications.filter(function (n) { return n.status === 'Failed'; }).length;
-    const sentToday = D.notifications.filter(function (n) { return String(n.sent).indexOf(D.TODAY) === 0; }).length;
-    const last = D.notifications.slice().sort(function (a, b) { return String(b.sent).localeCompare(String(a.sent)); })[0];
-
-    const kpis = '<div class="grid c4">' +
-      ui.kpi({ label: 'Sent today', value: sentToday, icon: 'bell', tint: 'red', foot: last ? 'Last send ' + fmt.dateTime(last.sent) : 'No sends recorded' }) +
-      ui.kpi({ label: 'Delivery rate', value: fmt.pct(stats.rate, 1), icon: 'checkCircle', tint: 'green', foot: fmt.num(stats.reach) + ' of ' + fmt.num(stats.audience) + ' recipients' }) +
-      ui.kpi({ label: 'Failed sends', value: failed, icon: 'alert', tint: 'amber', foot: failed ? 'Resend from the table' : 'No failures in the log' }) +
-      ui.kpi({ label: 'Members reached', value: fmt.num(stats.reach), icon: 'users', tint: 'blue', foot: D.notifications.length + ' sends · ' + TYPES.length + ' event types' }) +
-      '</div>';
 
     const filters = ui.filters({
       key: 'notifications',
@@ -243,7 +232,7 @@
       ui.btn('Channel preferences', { variant: 'ghost', size: 'sm', icon: 'bell', data: { act: 'notifications.openPrefs' } }) + '</div>' +
       '</div>';
 
-    return kpis +
+    return ''  +
       '<div style="margin-top:18px">' + tableCard + '</div>' +
       '<div class="grid side-even" style="margin-top:18px">' + healthCard + rulesCard + '</div>';
   }
@@ -310,6 +299,21 @@
       '</div>';
   }
 
+  function notifKpis() {
+    const stats = delivery();
+    const failed = D.notifications.filter(function (n) { return n.status === 'Failed'; }).length;
+    const sentToday = D.notifications.filter(function (n) { return String(n.sent).indexOf(D.TODAY) === 0; }).length;
+    const last = D.notifications.slice().sort(function (a, b) { return String(b.sent).localeCompare(String(a.sent)); })[0];
+
+    const kpis = '<div class="grid c4">' +
+      ui.kpi({ label: 'Sent today', value: sentToday, icon: 'bell', tint: 'red', foot: last ? 'Last send ' + fmt.dateTime(last.sent) : 'No sends recorded' }) +
+      ui.kpi({ label: 'Delivery rate', value: fmt.pct(stats.rate, 1), icon: 'checkCircle', tint: 'green', foot: fmt.num(stats.reach) + ' of ' + fmt.num(stats.audience) + ' recipients' }) +
+      ui.kpi({ label: 'Failed sends', value: failed, icon: 'alert', tint: 'amber', foot: failed ? 'Resend from the table' : 'No failures in the log' }) +
+      ui.kpi({ label: 'Members reached', value: fmt.num(stats.reach), icon: 'users', tint: 'blue', foot: D.notifications.length + ' sends · ' + TYPES.length + ' event types' }) +
+      '</div>';
+    return kpis;
+  }
+
   /* ---------- View ------------------------------------------------------- */
   function render() {
     const tab = P.tab('notifications.tab', 'sent');
@@ -329,7 +333,7 @@
       { key: 'preferences', label: 'Preferences', count: PREF_EVENTS.length }
     ], tab, 'notifications.tab');
 
-    return head + tabs + '<div style="margin-top:18px">' + body + '</div>';
+    return head + notifKpis() + '<section class="card tab-panel">' + tabs + '<div class="tp-body">' + body + '</div></section>';
   }
 
   function mount(root) {
@@ -434,7 +438,7 @@
       '<div class="note" style="margin-top:10px">Sends are logged to the audit trail and appear at the top of the sent list. Delivery is simulated.</div>';
     const footer = ui.btn('Cancel', { variant: 'ghost', attrs: 'data-close="1"' }) +
       ui.btn('Send notification', { icon: 'bell', data: { act: 'notifications.compose.send' } });
-    P.modal({ title: 'Compose notification', sub: 'Send an event message to a member audience.', body: body, footer: footer });
+    P.modal({ side: true, title: 'Compose notification', sub: 'Send an event message to a member audience.', body: body, footer: footer });
   });
 
   P.action('notifications.compose.send', function () {
@@ -479,7 +483,7 @@
       '<div class="note" style="margin-top:10px">Edits apply to the prototype template record and are versioned on save.</div>';
     const footer = ui.btn('Cancel', { variant: 'ghost', attrs: 'data-close="1"' }) +
       ui.btn('Save template', { icon: 'check', data: { act: 'notifications.template.save', id: t.id } });
-    P.modal({ title: 'Edit template', sub: ui.esc(t.name + ' · ' + t.event + ' event'), body: body, footer: footer });
+    P.modal({ side: true, title: 'Edit template', sub: ui.esc(t.name + ' · ' + t.event + ' event'), body: body, footer: footer });
   });
 
   P.action('notifications.template.save', function (d) {

@@ -110,7 +110,11 @@
     const escalated = D.cases.filter(function (c) { return c.status === 'Escalated'; }).length;
     const breached = D.cases.filter(function (c) { return c.sla === 'Breached' && c.status !== 'Resolved'; }).length;
     const avg = avgFirstResponse();
-    return '<div class="grid c4">' +
+    const AREAS = [['Claim', '#FE353D'], ['Payment', '#1E1E22'], ['KYC', '#F59E0B'], ['Enrollment', '#9A9AA4'], ['Reward', '#FFB3B6'], ['Policy', '#D4D4DA']];
+    const side = ui.kqDonut({ title: 'Cases by area', sub: D.cases.length + ' cases across member journeys',
+      segments: AREAS.map(a => ({ label: a[0], color: a[1], value: D.cases.filter(c => String(c.topic).indexOf(a[0]) === 0).length })),
+      centerValue: String(open + escalated), centerLabel: 'active' });
+    return ui.kpiQuad('' +
       ui.kpi({
         label: 'Open cases', value: fmt.num(open), icon: 'support', tint: 'red',
         foot: (open + escalated) + ' active · ' + D.cases.length + ' total'
@@ -126,8 +130,7 @@
       ui.kpi({
         label: 'Avg first response', value: hoursLabel(avg), icon: 'trending', tint: 'green',
         foot: respondedCount() + ' cases with a staff reply'
-      }) +
-      '</div>';
+      }), side);
   }
 
   function caseTable(list) {
@@ -162,52 +165,124 @@
 
   function conversationCard(c) {
     const messages = c.messages || [];
+    const todayKey = fmt.date(D.TODAY).split(' ').slice(0, 2).join(' ');
+    let lastKey = null;
     const bubbles = messages.length ? messages.map(function (m) {
       const isMember = m.by === 'Member';
-      return '<div style="display:flex;gap:10px;' + (isMember ? '' : 'flex-direction:row-reverse;') + '">' +
-        ui.av(m.by, { cls: isMember ? 'green' : 'violet', initials: byInitials(m.by) }) +
-        '<div style="max-width:78%;background:' + (isMember ? 'var(--Field)' : 'var(--Primary-Light)') +
-          ';border:1px solid ' + (isMember ? 'var(--Border-Soft)' : '#FFD5D7') + ';border-radius:12px;padding:10px 12px">' +
-          '<div class="row" style="gap:8px;flex-wrap:wrap"><b style="font-size:12px">' + ui.esc(m.by) + '</b>' +
-          '<span class="muted small">' + ui.esc(m.at) + '</span></div>' +
-          '<div style="font-size:12.5px;line-height:1.55;margin-top:3px">' + ui.esc(m.text) + '</div>' +
-        '</div></div>';
+      const parts = String(m.at || '').split(' ');
+      const key = parts.slice(0, 2).join(' ');
+      const time = parts.slice(2).join(' ');
+      let divider = '';
+      if (key && key !== lastKey) {
+        divider = '<div class="cv-day"><span>' + ui.esc(key === todayKey ? 'Today' : key) + '</span></div>';
+        lastKey = key;
+      }
+      const sender = isMember ? c.memberName : m.by;
+      const avatar = isMember
+        ? ui.av(c.memberName, { cls: 'green' })
+        : ui.av(m.by, { cls: 'violet', initials: byInitials(m.by), img: null });
+      return divider +
+        '<div class="cv-msg' + (isMember ? '' : ' is-agent') + '">' + avatar +
+          '<div class="cv-bubble">' +
+            '<div class="cv-head"><b>' + ui.esc(sender) + '</b><span>' + ui.esc(time || m.at) + '</span></div>' +
+            '<div class="cv-text">' + ui.esc(m.text) + '</div>' +
+          '</div>' +
+        '</div>';
     }).join('') : ui.empty('No messages yet', 'Send the first reply to start the thread.');
 
-    return ui.card({
+    return ui.rdSec({
       title: 'Conversation',
       sub: messages.length + ' message' + (messages.length === 1 ? '' : 's') + ' · ' + ui.esc(c.channel) + ' case',
-      body: '<div class="stack" style="gap:12px">' + bubbles + '</div>'
+      body: '<div class="cv-thread">' + bubbles + '</div>'
     });
   }
 
+  /* Reply composer — drafts are kept per case in memory for this session */
+  const drafts = {};
+  const REPLY_MAX = 2000;
   function replyCard(c) {
-    return ui.card({
-      title: 'Reply',
-      sub: 'Replies are appended to the thread and written to the audit trail',
-      body:
-        ui.field({
-          label: 'Reply to ' + ui.esc(c.memberName),
-          id: 'case-reply', type: 'textarea',
-          placeholder: 'Type the response the member will see…'
-        }) +
-        '<div class="row wrap" style="margin-top:10px">' +
-          '<label class="check"><input type="checkbox" id="case-resolve"> <span>Mark resolved after sending</span></label>' +
+    const draft = drafts[c.id] || '';
+    const tool = function (fmtKey, label, title) {
+      return '<button type="button" class="rc-tool" data-act="support.fmt" data-fmt="' + fmtKey + '" title="' + title + '" aria-label="' + title + '">' + label + '</button>';
+    };
+    return '<div class="rc-card">' +
+      '<div class="rc-head"><h4>Reply to ' + ui.esc(c.memberName) + '</h4>' +
+        '<small>Replies are appended to the thread and written to the audit trail.</small></div>' +
+      '<div class="rc-box">' +
+        '<textarea id="case-reply" maxlength="' + REPLY_MAX + '" placeholder="Type the response the member will see…" aria-label="Reply to ' + ui.esc(c.memberName) + '">' + ui.esc(draft) + '</textarea>' +
+        '<div class="rc-bar">' +
+          tool('bold', '<b>B</b>', 'Bold') + tool('italic', '<i>I</i>', 'Italic') + tool('underline', '<u>U</u>', 'Underline') +
+          '<span class="rc-sep"></span>' +
+          tool('bullet', '&#8226;&#8202;&#8801;', 'Bulleted list') + tool('number', '1.&#8801;', 'Numbered list') +
+          '<span class="rc-sep"></span>' +
+          '<button type="button" class="rc-tool" data-act="support.attach" data-id="' + ui.esc(c.id) + '" title="Attach a file" aria-label="Attach a file">' + ui.icon('upload') + '</button>' +
+          tool('emoji', '&#9786;', 'Insert emoji') +
           '<span class="spacer"></span>' +
-          ui.btn('Send reply', { icon: 'mail', data: { act: 'support.reply', id: c.id } }) +
-        '</div>'
-    });
+          '<span class="rc-count" id="case-reply-count">' + fmt.num(draft.length) + ' / ' + fmt.num(REPLY_MAX) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rc-foot">' +
+        '<label class="check"><input type="checkbox" id="case-resolve"' + (c.status === 'Resolved' ? ' disabled' : '') + '> <span>Mark as resolved after sending</span></label>' +
+        '<span class="spacer"></span>' +
+        ui.btn('Save draft', { variant: 'ghost', icon: 'file', data: { act: 'support.draft', id: c.id } }) +
+        ui.btn('Send reply', { icon: 'mail', data: { act: 'support.reply', id: c.id } }) +
+      '</div>' +
+    '</div>';
   }
+
+  /* Formatting toolbar: wraps the selection (or inserts) lightweight markers */
+  const FMT = {
+    bold: ['**', '**'], italic: ['_', '_'], underline: ['__', '__'],
+    bullet: ['\n• ', ''], number: ['\n1. ', ''], emoji: ['🙂', '']
+  };
+  function replyCount(ta) {
+    const el = document.getElementById('case-reply-count');
+    if (el && ta) el.textContent = fmt.num(ta.value.length) + ' / ' + fmt.num(REPLY_MAX);
+  }
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'case-reply') replyCount(e.target);
+  });
+  P.action('support.fmt', function (d) {
+    const ta = document.getElementById('case-reply');
+    const pair = FMT[d.fmt];
+    if (!ta || !pair) return;
+    let s = ta.selectionStart, en = ta.selectionEnd;
+    const v = ta.value;
+    let pre = pair[0];
+    if (d.fmt === 'bullet' || d.fmt === 'number') {
+      /* list markers go at the start of the current line */
+      s = en = v.lastIndexOf('\n', s - 1) + 1;
+      pre = pre.slice(1);
+    }
+    const sel = v.slice(s, en);
+    const next = v.slice(0, s) + pre + sel + pair[1] + v.slice(en);
+    if (next.length > REPLY_MAX) { P.toast('Reply is limited to ' + fmt.num(REPLY_MAX) + ' characters', 'err'); return; }
+    ta.value = next;
+    ta.focus();
+    const caret = s + pre.length + sel.length;
+    ta.setSelectionRange(sel ? s + pre.length : caret, caret);
+    replyCount(ta);
+  });
+  P.action('support.attach', function () {
+    P.toast('Attachments are not sent in this prototype — share documents through the member app');
+  });
+  P.action('support.draft', function (d) {
+    const ta = document.getElementById('case-reply');
+    const text = ta ? ta.value : '';
+    if (!text.trim()) { delete drafts[d.id]; P.toast('Draft cleared'); return; }
+    drafts[d.id] = text;
+    P.toast('Draft saved for ' + d.id);
+  });
 
   function memberCard(c) {
     const m = memberOf(c);
     if (!m) {
-      return ui.card({ title: 'Member context', sub: ui.esc(c.memberId), body: ui.empty('Member record missing', 'The member linked to this case could not be loaded.') });
+      return ui.rdSec({ title: 'Member context', sub: ui.esc(c.memberId), body: ui.empty('Member record missing', 'The member linked to this case could not be loaded.') });
     }
     const policy = m.policyId
       ? '<a class="link mono" href="#/policies/' + ui.esc(m.policyId) + '">' + ui.esc(m.policyId) + '</a>'
       : '—';
-    return ui.card({
+    return ui.rdSec({
       title: 'Member context',
       sub: ui.esc(m.id) + ' · ' + ui.esc(m.occupation || 'Member'),
       actions: ui.btn('Profile', { variant: 'ghost', size: 'sm', icon: 'external', data: { go: 'members', id: m.id } }),
@@ -225,30 +300,6 @@
           ['Package', ui.esc(m.packageName)],
           ['Group', ui.esc(m.groupName)]
         ], 'tight')
-    });
-  }
-
-  function slaCard(c) {
-    const last = (c.messages || [])[(c.messages || []).length - 1];
-    return ui.card({
-      title: 'SLA & ownership',
-      body:
-        '<div class="row" style="margin-bottom:14px;align-items:flex-start">' +
-          '<div><div class="note">SLA status</div><div style="margin-top:4px">' + slaBadge(c.sla) + '</div></div>' +
-          '<span class="spacer"></span>' +
-          '<div style="text-align:right"><div class="note">Open for</div><b>' + ageLabel(c) + '</b></div>' +
-        '</div>' +
-        ui.kv([
-          ['Owner', ui.esc(c.owner)],
-          ['Priority', priorityBadge(c.priority)],
-          ['Opened', fmt.dateTime(c.opened)],
-          ['First response', hoursLabel(firstResponseHours(c))],
-          ['Messages', String((c.messages || []).length)],
-          ['Last activity', last ? ui.esc(last.at) : '—']
-        ], 'tight') +
-        (c.sla === 'Breached' && c.status !== 'Resolved'
-          ? '<div style="margin-top:14px">' + ui.callout('The response target is breached. Escalate to the insurer operations desk and record a recovery note in the thread.', { tone: 'warn', icon: 'alert', title: 'SLA breach' }) + '</div>'
-          : '')
     });
   }
 
@@ -274,10 +325,83 @@
         '</div>' +
         '<div class="page-actions">' + actions + '</div>' +
       '</div>' +
-      '<div class="grid side">' +
-        '<div class="stack">' + conversationCard(c) + replyCard(c) + '</div>' +
-        '<div class="stack">' + memberCard(c) + slaCard(c) + '</div>' +
-      '</div>';
+      ui.record({
+        key: 'support.detail.tab', tabs: caseTabs(c), status: c.status,
+        tools: [{ icon: 'external', title: 'Open member profile', data: { go: 'members', id: c.memberId } }],
+        more: [
+          { label: 'Reassign', icon: 'users', data: { act: 'support.reassign', id: c.id } },
+          c.status === 'Open' ? { label: 'Escalate', icon: 'alert', data: { act: 'support.escalate', id: c.id } } : null,
+          c.status !== 'Resolved' ? { label: 'Resolve case', icon: 'check', data: { act: 'support.resolve', id: c.id } } : null,
+          { label: 'All cases', icon: 'arrowLeft', data: { go: 'support' } }
+        ],
+        profile: (function () {
+          const m = memberOf(c) || {};
+          return {
+            name: c.memberName, person: true, id: c.id, status: c.status,
+            facts: [
+              { icon: 'user', label: 'Member ID', value: '<span class="mono">' + ui.esc(c.memberId) + '</span>' },
+              { icon: 'phone', label: 'Phone', value: ui.esc(m.phone || '—') },
+              { icon: 'layers', label: 'Product', value: ui.esc(m.packageName || '—') },
+              { icon: 'partners', label: 'Partner', value: ui.esc(m.partnerName || 'Individual') }
+            ],
+            buttons: [
+              { label: 'View case overview', icon: 'clipboard', tab: 'overview' },
+              { label: 'Member context', icon: 'users', tab: 'member' }
+            ]
+          };
+        })()
+      });
+  }
+
+  function caseTabs(c) {
+    const m = memberOf(c);
+    const last = (c.messages || [])[(c.messages || []).length - 1];
+    const first = function (html) { return html.replace('class="rd-sec"', 'class="rd-sec first"'); };
+    return [
+      { key: 'overview', label: 'Case overview', fn: function () {
+        return ui.rdGrid([
+          ['Case ID', '<span class="mono">' + ui.esc(c.id) + '</span>'],
+          ['Topic', ui.esc(c.topic)],
+          ['Status', ui.statusBadge(c.status)],
+          ['Priority', priorityBadge(c.priority)],
+          ['Channel', ui.esc(c.channel)],
+          ['Opened', fmt.dateTime(c.opened)],
+          ['Owner', ui.esc(c.owner)],
+          ['SLA status', slaBadge(c.sla)],
+          ['Open for', ageLabel(c)],
+          ['First response', hoursLabel(firstResponseHours(c))],
+          ['Messages', String((c.messages || []).length)],
+          ['Last activity', last ? ui.esc(last.at) : '—']
+        ]) +
+        (c.sla === 'Breached' && c.status !== 'Resolved'
+          ? '<div class="rd-sec">' + ui.callout('The response target is breached. Escalate to the insurer operations desk and record a recovery note in the thread.', { tone: 'warn', icon: 'alert', title: 'SLA breach' }) + '</div>'
+          : '') +
+        ui.rdActions(
+          ui.btn('Reassign', { variant: 'ghost', size: 'sm', icon: 'users', data: { act: 'support.reassign', id: c.id } }) +
+          (c.status === 'Open' ? ui.btn('Escalate', { variant: 'ghost', size: 'sm', icon: 'alert', data: { act: 'support.escalate', id: c.id } }) : '') +
+          (c.status !== 'Resolved' ? ui.btn('Resolve case', { size: 'sm', icon: 'check', data: { act: 'support.resolve', id: c.id } }) : ''),
+          'SLA &amp; ownership');
+      } },
+      { key: 'conversation', label: 'Conversation', count: (c.messages || []).length, fn: function () {
+        return first(conversationCard(c)) + replyCard(c);
+      } },
+      { key: 'member', label: 'Member context', fn: function () {
+        if (!m) return first(memberCard(c));
+        return ui.rdGrid([
+          ['Member', ui.esc(m.name)],
+          ['Member ID', '<span class="mono">' + ui.esc(m.id) + '</span>'],
+          ['Phone', '<span class="mono">' + ui.esc(m.phone) + '</span>'],
+          ['Occupation', ui.esc(m.occupation || '—')],
+          ['Partner', ui.esc(m.partnerName || 'Individual')],
+          ['Group', ui.esc(m.groupName)],
+          ['Package', ui.esc(m.packageName)],
+          ['Policy', m.policyId ? '<a class="link mono" href="#/policies/' + ui.esc(m.policyId) + '">' + ui.esc(m.policyId) + '</a>' : '—'],
+          ['KYC', ui.statusBadge(m.kyc)],
+          ['Cover', ui.statusBadge(m.status)]
+        ]) +
+        ui.rdActions(ui.btn('Profile', { variant: 'ghost', size: 'sm', icon: 'external', data: { go: 'members', id: m.id } }), '');
+      } }
+    ];
   }
 
   /* ---------- page ------------------------------------------------------ */
@@ -335,6 +459,7 @@
     const resolved = !!(document.getElementById('case-resolve') || {}).checked;
     const nextStatus = resolved ? 'Resolved' : c.status;
     const messages = (c.messages || []).concat([{ by: P.state.user.name, at: nowStamp(), text: text }]);
+    delete drafts[d.id];
     P.store.patch('cases', d.id, { messages: messages, status: nextStatus }, {
       action: resolved ? 'Replied and resolved support case' : 'Replied to support case',
       note: resolved ? 'Reply sent · case resolved' : 'Reply sent',
@@ -455,7 +580,7 @@
     });
 
     P.modal({
-      title: 'New support case',
+      title: 'New support case', side: true,
       sub: 'The case opens with the member’s first message and is assigned by topic.',
       wide: true,
       body:

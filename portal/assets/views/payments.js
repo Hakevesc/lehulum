@@ -247,10 +247,9 @@
           { tone: 'warn', icon: 'refresh', title: 'Failed debits' })
         : '';
 
-    return '<section class="card">' +
+    return '<section class="card tab-panel tp-flush">' + ui.tabs(tabItems(r), tab, 'payments.tab') +
       '<div class="card-head"><div><h3>' + titles[tab] + '</h3><small>' + subs[tab] + '</small></div>' +
         '<div class="spacer">' + ui.badge(fmt.num(all.length) + ' records', tab === 'ledger' ? 'neutral' : 'warn') + '</div></div>' +
-      '<div style="padding:0 6px">' + ui.tabs(tabItems(r), tab, 'payments.tab') + '</div>' +
       '<div class="card-body" style="padding-bottom:0">' +
         ui.filters({
           key: 'payments',

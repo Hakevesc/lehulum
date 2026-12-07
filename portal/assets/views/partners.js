@@ -60,8 +60,8 @@
 
   function channelBoxes(selected) {
     return '<div class="field full"><label>Permitted acquisition channels</label>' +
-      '<div class="row wrap" style="gap:16px">' + CHANNELS.map(function (ch) {
-        return '<label class="check"><input type="checkbox" data-channel="' + ch + '"' +
+      '<div class="check-chips">' + CHANNELS.map(function (ch) {
+        return '<label class="check chip-check"><input type="checkbox" data-channel="' + ch + '"' +
           (selected && selected.indexOf(ch) >= 0 ? ' checked' : '') + '> ' + ch + '</label>';
       }).join('') + '</div>' +
       '<small>Channels this partner is approved to acquire members through.</small></div>';
@@ -70,7 +70,8 @@
   function partnerFields(prefix, p) {
     const c = p.contact || {};
     return '<div class="form-grid">' +
-      '<div class="full">' + ui.field({ label: 'Partner name', id: prefix + '-name', value: p.name || '', placeholder: 'e.g. Addis Ride-Hailing Drivers Association' }) + '</div>' +
+      '<div class="full">' + ui.imgPick({ id: prefix + '-logo', label: 'Company logo', hint: 'Shown as a round logo · PNG, JPG, SVG or WebP up to 1 MB', src: p.logo || '', name: p.short || p.name || 'New partner', round: true }) + '</div>' +
+      '<div class="span2">' + ui.field({ label: 'Partner name', id: prefix + '-name', value: p.name || '', placeholder: 'e.g. Addis Ride-Hailing Drivers Association' }) + '</div>' +
       ui.field({ label: 'Type', id: prefix + '-type', options: TYPES, value: p.type || 'Association' }) +
       ui.field({ label: 'Sector', id: prefix + '-sector', options: SECTORS, value: p.sector || SECTORS[0] }) +
       ui.field({ label: 'Region', id: prefix + '-region', value: p.region || '', placeholder: 'e.g. Addis Ababa' }) +
@@ -159,12 +160,16 @@
         '</div>' +
       '</div>' +
 
-      '<div class="grid c4">' +
-        ui.kpi({ label: 'Active partners', value: active.length, icon: 'partners', tint: 'red', foot: (D.partners.length - active.length) + ' not active · ' + D.partners.length + ' total' }) +
-        ui.kpi({ label: 'Associations vs companies', value: associations, unit: 'vs ' + companies, icon: 'building', tint: 'blue', foot: cooperatives + ' cooperative · ' + D.partners.length + ' agreements' }) +
-        ui.kpi({ label: 'Members reached', value: fmt.num(members), icon: 'users', tint: 'green', foot: fmt.num(enrolled) + ' enrolled · ' + conversion + '% conversion' }) +
-        ui.kpi({ label: 'Portfolio conversion', value: conversion, unit: '%', icon: 'trending', tint: 'violet', foot: 'Enrolled ÷ members across all partners' }) +
-      '</div>' +
+      ui.kpiQuad([
+        ui.kpi({ label: 'Active partners', value: active.length, icon: 'partners', tint: 'red', foot: (D.partners.length - active.length) + ' not active · ' + D.partners.length + ' total' }),
+        ui.kpi({ label: 'Associations vs companies', value: associations, unit: 'vs ' + companies, icon: 'building', tint: 'blue', foot: cooperatives + ' cooperative · ' + D.partners.length + ' agreements' }),
+        ui.kpi({ label: 'Members reached', value: fmt.num(members), icon: 'users', tint: 'green', foot: fmt.num(enrolled) + ' enrolled · ' + conversion + '% conversion' }),
+        ui.kpi({ label: 'Portfolio conversion', value: conversion, unit: '%', icon: 'trending', tint: 'violet', foot: 'Enrolled ÷ members across all partners' })
+      ], '<div class="kq-head"><div><h3>Members and enrolled</h3><small>By partner · members reached vs enrolled in cover</small></div>' +
+          ui.legend([{ label: 'Members', color: '#1E1E22' }, { label: 'Enrolled', color: '#FE353D' }]) + '</div>' +
+        ui.barChart({ height: 220, labels: D.partners.map(p => p.short.split(' ')[0]), series: [
+          { name: 'Members', values: D.partners.map(p => p.members), color: '#1E1E22' },
+          { name: 'Enrolled', values: D.partners.map(p => p.enrolled), color: '#FE353D' }] })) +
 
       '<section class="card" style="margin-top:18px">' +
         '<div class="card-head"><div><h3>Partner register</h3><small>' + rows.length + ' of ' + D.partners.length + ' partners shown</small></div>' +
@@ -236,9 +241,119 @@
         ui.btn('Open', { variant: 'quiet', size: 'sm', data: { go: 'members', id: m.id } }) + '</div></div>';
     }).join('');
 
-    const stat = function (label, value) {
-      return '<div><small>' + ui.esc(label) + '</small><b>' + value + '</b></div>';
-    };
+    const auditList = audit.length
+      ? '<div class="list">' + audit.map(function (a) {
+        return '<div class="list-row"><span class="li-ic">' + ui.icon('book') + '</span>' +
+          '<div class="li-main"><b>' + ui.esc(a.action) + '</b><small>' + ui.esc(a.actor) + ' · ' + fmt.dateTime(a.at) + '</small></div>' +
+          '<div class="li-right small muted">' + ui.esc((a.before || '—') + ' → ' + (a.after || '—')) + '</div></div>';
+      }).join('') + '</div>'
+      : ui.empty('No audit entries yet', 'Actions on this partner will appear here and in the audit trail.');
+    const channels = '<span class="tag-list">' + (p.channels && p.channels.length ? p.channels.map(ch => ui.badge(ch, 'plain')).join('') : '<span class="muted">None approved</span>') + '</span>';
+
+    const tabs = [
+      { key: 'overview', label: 'Partner overview', fn: function () {
+        return ui.rdGrid([
+          ['Partner ID', '<span class="mono">' + ui.esc(p.id) + '</span>'],
+          ['Name', ui.esc(p.name)],
+          ['Status', ui.statusBadge(p.status)],
+          ['Type', ui.esc(p.type)],
+          ['Sector', ui.esc(p.sector)],
+          ['Region', ui.esc(p.region)],
+          ['Members reached', fmt.num(p.members)],
+          ['Invited', fmt.num(p.invited)],
+          ['Enrolled', fmt.num(p.enrolled) + ' <span class="muted small">(' + conv + '% conversion)</span>'],
+          ['Active policies', fmt.num(p.activePolicies)],
+          ['Premium collected · MTD', fmt.etb(p.premiumMtd, { decimals: 0 })],
+          ['Growth', (p.growth > 0 ? '+' : '') + p.growth + '%'],
+          ['Customer groups', fmt.num(gs.length)],
+          ['Partner owner', ui.esc(p.owner)]
+        ]) +
+        ui.rdSec({
+          title: 'Performance', sub: 'Partner numbers vs the average active partner at each stage',
+          actions: ui.legend([{ label: p.short, color: '#FE353D' }, { label: 'Portfolio average', color: '#FFB3B6' }]),
+          body: ui.barChart({
+            labels: ['Members reached', 'Invited', 'Enrolled', 'Active policies'],
+            series: [
+              { name: p.short, values: [p.members, p.invited, p.enrolled, p.activePolicies] },
+              { name: 'Portfolio average', values: benchmark }
+            ],
+            height: 226
+          }) +
+          '<div class="note" style="margin-top:8px">Enrolled members are policies activated; active policies are those still in good standing. Portfolio average covers the ' + activePartners.length + ' active partners.</div>'
+        });
+      } },
+      { key: 'agreement', label: 'Agreement', fn: function () {
+        return ui.rdGrid([
+          ['Agreement status', ui.badge(ag.label, ag.tone)],
+          ['Agreement start', fmt.date(p.agreementStart)],
+          ['Agreement end', fmt.date(p.agreementEnd)],
+          ['Renewal due', renewalCell],
+          ['Commission', ui.esc(p.commission)],
+          ['Onboarded', p.onboarded && p.onboarded !== '—' ? fmt.date(p.onboarded) : '—'],
+          ['Permitted channels', channels],
+          ['Documents', ui.esc(p.docs)],
+          ['Partner owner', ui.esc(p.owner)]
+        ]) +
+        ui.rdActions(ui.btn('Record document', { variant: 'ghost', size: 'sm', icon: 'upload', data: { act: 'partners.doc', id: p.id } }), 'Versioned agreement evidence');
+      } },
+      { key: 'groups', label: 'Customer groups', count: gs.length, fn: function () {
+        return ui.rdGrid([
+          ['Groups', fmt.num(gs.length)],
+          ['Members in groups', fmt.num(gs.reduce((s, g) => s + (g.members || 0), 0))],
+          ['Enrolled in groups', fmt.num(gs.reduce((s, g) => s + (g.enrolled || 0), 0))]
+        ]) +
+        ui.rdSec({
+          title: 'Customer groups', sub: gs.length + ' groups attached to this partner',
+          actions: ui.btn('Manage groups', { variant: 'ghost', size: 'sm', icon: 'route', data: { go: 'groups' } }),
+          body: gs.length
+            ? ui.table({
+              columns: [
+                { label: 'Group' }, { label: 'Route / location' },
+                { label: 'Members', align: 'right' }, { label: 'Enrolled', align: 'right' },
+                { label: 'Conversion', align: 'right' }, { label: 'Avg premium', align: 'right' }
+              ],
+              rows: groupRows, onRow: true,
+              emptyTitle: 'No groups match'
+            })
+            : ui.empty('No groups yet', 'Groups define occupation and route for invitation campaigns.')
+        });
+      } },
+      { key: 'members', label: 'Members', count: ms.length, fn: function () {
+        return ui.rdGrid([
+          ['Members reached', fmt.num(p.members)],
+          ['Sample records', fmt.num(ms.length)],
+          ['Active in sample', fmt.num(ms.filter(m => m.status === 'Active').length)]
+        ]) +
+        ui.rdSec({
+          title: 'Members preview', sub: ms.length > 6 ? 'Showing 6 of ' + ms.length + ' sample records' : 'Working sample of ' + ms.length + ' member records',
+          actions: ms.length ? ui.btn('View members', { variant: 'ghost', size: 'sm', data: { act: 'partners.members', id: p.id } }) : '',
+          body: (ms.length ? '<div class="list">' + memberPreview + '</div>' : ui.empty('No members yet', 'Invite the first members once the partner is active.')) +
+            '<p class="note rd-note">The members directory is a working sample; partner totals are the portfolio counts.</p>'
+        });
+      } },
+      { key: 'contact', label: 'Contact &amp; notes', fn: function () {
+        return ui.rdGrid([
+          ['Contact', ui.esc(p.contact.name)],
+          ['Role', ui.esc(p.contact.role)],
+          ['Phone', ui.esc(p.contact.phone)],
+          ['Email', ui.esc(p.contact.email)],
+          ['Owner', ui.esc(p.owner)]
+        ]) +
+        '<div class="rd-sec">' + ui.callout(ui.esc(p.notes), { tone: 'info', icon: 'info', title: 'Partner note' }) + '</div>';
+      } },
+      { key: 'audit', label: 'Audit', count: audit.length, fn: function () {
+        return ui.rdGrid([
+          ['Recent entries', fmt.num(audit.length)],
+          ['Last action', audit[0] ? ui.esc(audit[0].action) : '—'],
+          ['Last actor', audit[0] ? ui.esc(audit[0].actor) : '—']
+        ]) +
+        ui.rdSec({
+          title: 'Audit preview', sub: 'Recent actions on this partner',
+          actions: ui.btn('Open audit', { variant: 'ghost', size: 'sm', icon: 'book', data: { go: 'audit' } }),
+          body: auditList
+        });
+      } }
+    ];
 
     return '' +
       '<div class="row" style="margin-bottom:12px">' +
@@ -257,115 +372,31 @@
 
       (alertHtml ? '<div style="margin-bottom:18px">' + alertHtml + '</div>' : '') +
 
-      '<div class="grid c4">' +
-        ui.kpi({ label: 'Members reached', value: fmt.num(p.members), icon: 'users', tint: 'red', foot: fmt.num(p.invited) + ' invited' }) +
-        ui.kpi({ label: 'Enrolled', value: fmt.num(p.enrolled), icon: 'trending', tint: 'green', foot: conv + '% conversion' }) +
-        ui.kpi({ label: 'Active policies', value: fmt.num(p.activePolicies), icon: 'shield', tint: 'blue', foot: 'In good standing' }) +
-        ui.kpi({ label: 'Premium collected · MTD', value: fmt.compact(p.premiumMtd), unit: 'ETB', icon: 'wallet', tint: 'amber', foot: 'Matched collections this month' }) +
-      '</div>' +
-
-      '<div class="grid side" style="margin-top:18px">' +
-        '<section class="card">' +
-          '<div class="card-head"><div><h3>Performance</h3><small>Partner numbers vs the average active partner at each stage</small></div>' +
-            '<div class="spacer">' + ui.legend([{ label: p.short, color: '#FE353D' }, { label: 'Portfolio average', color: '#FFB3B6' }]) + '</div></div>' +
-          '<div class="card-body">' +
-            ui.barChart({
-              labels: ['Members reached', 'Invited', 'Enrolled', 'Active policies'],
-              series: [
-                { name: p.short, values: [p.members, p.invited, p.enrolled, p.activePolicies] },
-                { name: 'Portfolio average', values: benchmark }
-              ],
-              height: 226
-            }) +
-            '<div class="note" style="margin-top:8px">Enrolled members are policies activated; active policies are those still in good standing. Portfolio average covers the ' + activePartners.length + ' active partners.</div>' +
-            '<div class="stat-strip" style="margin-top:14px">' +
-              stat('Conversion', conv + '%') +
-              stat('Growth', (p.growth > 0 ? '+' : '') + p.growth + '%') +
-              stat('Groups', fmt.num(gs.length)) +
-              stat('Invited', fmt.num(p.invited)) +
-            '</div>' +
-          '</div>' +
-        '</section>' +
-
-        '<section class="card">' +
-          '<div class="card-head"><div><h3>Partner agreement</h3><small>Terms, renewal and permitted channels</small></div>' +
-            '<div class="spacer">' + ui.badge(ag.label, ag.tone) + '</div></div>' +
-          '<div class="card-body">' +
-            ui.kv([
-              ['Agreement start', fmt.date(p.agreementStart)],
-              ['Agreement end', fmt.date(p.agreementEnd)],
-              ['Renewal due', renewalCell],
-              ['Commission', ui.esc(p.commission)],
-              ['Permitted channels', '<span class="tag-list">' + (p.channels && p.channels.length ? p.channels.map(ch => ui.badge(ch, 'plain')).join('') : '<span class="muted">None approved</span>') + '</span>'],
-              ['Documents', ui.esc(p.docs)],
-              ['Partner owner', ui.esc(p.owner)],
-              ['Onboarded', p.onboarded && p.onboarded !== '—' ? fmt.date(p.onboarded) : '—']
-            ], 'tight') +
-          '</div>' +
-          '<div class="card-foot">' +
-            ui.btn('Record document', { variant: 'ghost', size: 'sm', icon: 'upload', data: { act: 'partners.doc', id: p.id } }) +
-            '<span class="spacer"></span>' +
-            '<span class="note">Versioned agreement evidence</span>' +
-          '</div>' +
-        '</section>' +
-      '</div>' +
-
-      '<div class="grid side" style="margin-top:18px">' +
-        '<section class="card">' +
-          '<div class="card-head"><div><h3>Customer groups</h3><small>' + gs.length + ' groups attached to this partner</small></div>' +
-            '<div class="spacer">' + ui.btn('Manage groups', { variant: 'ghost', size: 'sm', icon: 'route', data: { go: 'groups' } }) + '</div></div>' +
-          (gs.length
-            ? ui.table({
-              columns: [
-                { label: 'Group' }, { label: 'Route / location' },
-                { label: 'Members', align: 'right' }, { label: 'Enrolled', align: 'right' },
-                { label: 'Conversion', align: 'right' }, { label: 'Avg premium', align: 'right' }
-              ],
-              rows: groupRows, onRow: true,
-              emptyTitle: 'No groups match'
-            })
-            : '<div class="card-body">' + ui.empty('No groups yet', 'Groups define occupation and route for invitation campaigns.') + '</div>') +
-        '</section>' +
-
-        '<section class="card">' +
-          '<div class="card-head"><div><h3>Members preview</h3><small>' + (ms.length > 6 ? 'Showing 6 of ' + ms.length + ' sample records' : 'Working sample of ' + ms.length + ' member records') + '</small></div>' +
-            '<div class="spacer">' + (ms.length ? ui.btn('View members', { variant: 'ghost', size: 'sm', data: { act: 'partners.members', id: p.id } }) : '') + '</div></div>' +
-          '<div class="card-body tight">' +
-            (ms.length ? '<div class="list">' + memberPreview + '</div>' : ui.empty('No members yet', 'Invite the first members once the partner is active.')) +
-          '</div>' +
-          '<div class="card-foot"><span class="note">The members directory is a working sample; partner totals above are the portfolio counts.</span></div>' +
-        '</section>' +
-      '</div>' +
-
-      '<div class="grid side-even" style="margin-top:18px">' +
-        '<section class="card">' +
-          '<div class="card-head"><div><h3>Contact &amp; notes</h3><small>Relationship owner and servicing context</small></div></div>' +
-          '<div class="card-body">' +
-            ui.kv([
-              ['Contact', ui.esc(p.contact.name)],
-              ['Role', ui.esc(p.contact.role)],
-              ['Phone', ui.esc(p.contact.phone)],
-              ['Email', ui.esc(p.contact.email)],
-              ['Owner', ui.esc(p.owner)]
-            ], 'tight') +
-            '<div style="margin-top:14px">' + ui.callout(ui.esc(p.notes), { tone: 'info', icon: 'info', title: 'Partner note' }) + '</div>' +
-          '</div>' +
-        '</section>' +
-
-        '<section class="card">' +
-          '<div class="card-head"><div><h3>Audit preview</h3><small>Recent actions on this partner</small></div>' +
-            '<div class="spacer">' + ui.btn('Open audit', { variant: 'ghost', size: 'sm', icon: 'book', data: { go: 'audit' } }) + '</div></div>' +
-          '<div class="card-body tight">' +
-            (audit.length
-              ? '<div class="list">' + audit.map(function (a) {
-                return '<div class="list-row"><span class="li-ic">' + ui.icon('book') + '</span>' +
-                  '<div class="li-main"><b>' + ui.esc(a.action) + '</b><small>' + ui.esc(a.actor) + ' · ' + fmt.dateTime(a.at) + '</small></div>' +
-                  '<div class="li-right small muted">' + ui.esc((a.before || '—') + ' → ' + (a.after || '—')) + '</div></div>';
-              }).join('') + '</div>'
-              : '<div style="padding:14px 0">' + ui.empty('No audit entries yet', 'Actions on this partner will appear here and in the audit trail.') + '</div>') +
-          '</div>' +
-        '</section>' +
-      '</div>';
+      ui.record({
+        key: 'partners.detail.tab', tabs: tabs, status: p.status,
+        tools: [{ icon: 'external', title: 'View partner members', data: { act: 'partners.members', id: p.id } }],
+        more: [
+          { label: 'Edit partner', icon: 'edit', data: { act: 'partners.edit', id: p.id } },
+          { label: 'Record document', icon: 'upload', data: { act: 'partners.doc', id: p.id } },
+          p.status === 'Active' ? { label: 'Bulk invite', icon: 'mail', data: { act: 'partners.bulkInvite', id: p.id } } : null,
+          p.status === 'Active' ? { label: 'Suspend', icon: 'lock', data: { act: 'partners.suspend', id: p.id } } : { label: p.status === 'Suspended' ? 'Reactivate' : 'Activate partner', icon: 'refresh', data: { act: 'partners.activate', id: p.id } },
+          { label: 'Open audit', icon: 'book', data: { go: 'audit' } }
+        ],
+        profile: {
+          name: p.short, initials: fmt.initials(p.short), logo: p.logo || null, id: p.id, status: p.status,
+          change: { act: 'partners.edit', id: p.id },
+          facts: [
+            { icon: 'clipboard', label: 'Partner ID', value: '<span class="mono">' + ui.esc(p.id) + '</span>' },
+            { icon: 'building', label: 'Type', value: ui.esc(p.type) },
+            { icon: 'pin', label: 'Region', value: ui.esc(p.region) },
+            { icon: 'user', label: 'Contact', value: ui.esc(p.contact ? p.contact.name : '—') }
+          ],
+          buttons: [
+            { label: 'Contact &amp; notes', icon: 'phone', tab: 'contact' },
+            { label: 'View members', icon: 'users', data: { act: 'partners.members', id: p.id } }
+          ]
+        }
+      });
   }
 
   /* ---------- Modals & actions ----------------------------------------- */
@@ -374,7 +405,7 @@
     P.modal({
       title: title,
       sub: sub,
-      wide: true,
+      side: true,
       body: partnerFields(prefix, p || {}),
       footer: '<button type="button" class="btn ghost" data-close="1">Cancel</button>' +
         ui.btn(p ? 'Save changes' : 'Create partner', { data: { act: submitAct } })
@@ -408,7 +439,7 @@
         email: fieldValue(root, 'np-email')
       },
       owner: P.state.user.name + ' · ' + P.state.user.role,
-      onboarded: D.TODAY, docs: 'Awaiting signature',
+      onboarded: D.TODAY, docs: 'Awaiting signature', logo: P.pickedImage(root, 'np-logo') || '',
       notes: 'Created in the portal on ' + fmt.date(D.TODAY) + '. Agreement awaiting signature.'
     };
     P.store.add('partners', record, { action: 'Created partner record', note: 'Partner created · ' + id });
@@ -436,9 +467,11 @@
       region: fieldValue(root, 'ep-region') || p.region,
       commission: fieldValue(root, 'ep-commission') || p.commission,
       channels: readChannels(root),
+      logo: P.pickedImage(root, 'ep-logo') || '',
       contact: {
         name: contact, role: fieldValue(root, 'ep-role'),
-        phone: fieldValue(root, 'ep-phone'), email: fieldValue(root, 'ep-email')
+        phone: fieldValue(root, 'ep-phone'), email: fieldValue(root, 'ep-email'),
+        photo: (p.contact || {}).photo
       }
     }, { action: 'Updated partner profile', note: 'Partner profile updated' });
     P.closeModal();
@@ -626,7 +659,7 @@
           if (e.target.closest('button, a, input, select')) return;
           const key = tr.getAttribute('data-row');
           if (key && key.indexOf('GRP-') === 0) P.go('groups', key);
-          else if (key) P.go('partners', key);
+          else if (key) (P.peek ? P.peek('partners', key) : P.go('partners', key));
         });
       });
     }
