@@ -56,7 +56,13 @@
   .dp-acts button { height: 50px; border-radius: 14px; font-family: Switzer, sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; }
   .dp-acts .no { border: 1.5px solid #E0E0E4; background: #FFF; color: #55555E; }
   .dp-acts .ok { border: none; background: var(--Primary, #FE353D); color: #FFF; box-shadow: 0 4px 16px rgba(254,53,61,0.25); }
-  .dp-acts .ok:disabled { background: #E0E0E0; color: #7C7C87; box-shadow: none; }`;
+  .dp-acts .ok:disabled { background: #E0E0E0; color: #7C7C87; box-shadow: none; }
+  .dp-portal.dp-scrim { position: fixed; inset: 0; z-index: 300; background: rgba(28,28,33,.12); backdrop-filter: blur(1px); }
+  .dp-portal.dp-sheet { position: fixed; left: var(--dp-left, 12px); top: var(--dp-top, 12px); right: auto; bottom: auto; width: 340px; max-width: calc(100vw - 24px); padding: 14px 16px 16px; border: 1px solid #E6E6EA; border-radius: 18px; box-shadow: 0 18px 48px rgba(28,28,33,.2); transform: translateY(5px); opacity: 0; visibility: hidden; }
+  .dp-portal.dp-sheet.show { transform: none; opacity: 1; visibility: visible; }
+  .dp-portal.dp-grip { display: none; }
+  .dp-portal.dp-field { height: 40px; min-height: 40px; padding: 0 12px; border-color: var(--Field-Border, #EFEFF1); border-radius: 10px; background: var(--Field, #F8F8F9); font-size: 13px; font-weight: 400; }
+  .dp-portal.dp-field svg { width: 17px; height: 17px; stroke: var(--On-Surface-Low, #7C7C87); }`;
 
   let sheet, scrim, cur = null, view = null, pick = null;
   const host = () => document.querySelector('.phone-frame') || document.body;
@@ -64,8 +70,9 @@
   function build() {
     if (sheet) return;
     addCss();
-    scrim = document.createElement('div'); scrim.className = 'dp-scrim'; scrim.onclick = close;
-    sheet = document.createElement('div'); sheet.className = 'dp-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Choose a date');
+    const portalMode = !document.querySelector('.phone-frame');
+    scrim = document.createElement('div'); scrim.className = 'dp-scrim' + (portalMode ? ' dp-portal' : ''); scrim.onclick = close;
+    sheet = document.createElement('div'); sheet.className = 'dp-sheet' + (portalMode ? ' dp-portal' : ''); sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Choose a date');
     sheet.innerHTML = `<div class="dp-grip"></div><p class="dp-title" id="dpTitle">Select date</p><p class="dp-sel" id="dpSel"></p>
       <div class="dp-head"><button type="button" class="dp-month" id="dpMonth"></button><span class="dp-nav"><button type="button" id="dpPrev" aria-label="Previous month">${L}</button><button type="button" id="dpNext" aria-label="Next month">${R}</button></span></div>
       <div class="dp-week">${['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => `<span>${d}</span>`).join('')}</div>
@@ -115,9 +122,19 @@
   function open(inp) {
     build(); cur = inp;
     pick = parse(inp.value); view = pick ? new Date(pick.getFullYear(), pick.getMonth(), 1) : (() => { const t = lim(inp, 'min') || new Date(); return new Date(t.getFullYear(), t.getMonth(), 1); })();
-    const lab = inp.closest('label, .field, .blk'), t = lab && lab.querySelector('span');
+    const lab = inp.closest('label, .field, .blk'), t = lab && lab.querySelector('label, span');
     sheet.querySelector('#dpTitle').textContent = t && t.textContent.trim() ? t.textContent.trim() : 'Select date';
     sheet.classList.remove('years'); draw();
+    if (sheet.classList.contains('dp-portal')) {
+      const r = inp._dpBtn.getBoundingClientRect(), margin = 12;
+      const width = Math.min(340, window.innerWidth - margin * 2);
+      const left = Math.max(margin, Math.min(r.left, window.innerWidth - width - margin));
+      const height = sheet.offsetHeight || 460;
+      let top = r.bottom + 8;
+      if (top + height > window.innerHeight - margin) top = Math.max(margin, r.top - height - 8);
+      sheet.style.setProperty('--dp-left', Math.round(left) + 'px');
+      sheet.style.setProperty('--dp-top', Math.round(top) + 'px');
+    }
     scrim.classList.add('show'); sheet.classList.add('show'); inp._dpBtn.classList.add('open');
   }
   function close() { if (!sheet) return; scrim.classList.remove('show'); sheet.classList.remove('show'); if (cur && cur._dpBtn) cur._dpBtn.classList.remove('open'); }
@@ -131,7 +148,7 @@
   function enhance(inp) {
     if (inp._dpBtn) return;
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'dp-field';
+    btn.type = 'button'; btn.className = 'dp-field' + (!document.querySelector('.phone-frame') ? ' dp-portal' : '');
     btn.innerHTML = `<span class="t"></span>${CAL}`;
     btn.onclick = e => { e.preventDefault(); open(inp); };
     inp.classList.add('dp-src'); inp.tabIndex = -1; inp.setAttribute('aria-hidden', 'true');
@@ -145,7 +162,16 @@
   // Styles go in up front so the field looks right before the calendar is ever opened
   let cssIn = false;
   function addCss() { if (cssIn) return; cssIn = true; const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }
-  function init() { addCss(); document.querySelectorAll('input[type="date"]').forEach(enhance); }
+  function scan(root) {
+    if (!root) return;
+    if (root.matches && root.matches('input[type="date"]')) enhance(root);
+    if (root.querySelectorAll) root.querySelectorAll('input[type="date"]').forEach(enhance);
+  }
+  function init() {
+    addCss(); scan(document);
+    const observer = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(scan)));
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.MPDatePicker = { enhance, open };
 })();

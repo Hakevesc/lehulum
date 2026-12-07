@@ -205,7 +205,7 @@
       '<div style="margin-top:12px">' +
         ui.card({
           title: 'Audit events',
-          sub: 'Newest first · click a row for the full record',
+          cls: 'activity-log-card',
           actions: ui.badge('Append-only', 'success'),
           tight: true,
           body: table(shown) + '<div style="padding:0 14px 8px">' +

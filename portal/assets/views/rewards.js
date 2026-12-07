@@ -233,7 +233,7 @@
       '<div style="margin-top:14px">' + cards + '</div>' +
       '<div style="margin-top:18px">' + ui.card({
         title: 'Recently closed issues',
-        sub: 'Reversed and expired rewards, with the reason recorded on the award',
+        cls: 'activity-log-card',
         actions: ui.badge(recent.length + ' records', 'plain'),
         tight: true,
         body: '<div class="table-wrap"><table class="tbl">' +

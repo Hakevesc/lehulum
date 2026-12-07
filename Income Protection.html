@@ -165,8 +165,6 @@
   .step-fill { height:100%; border-radius:99px; background:linear-gradient(90deg, var(--Primary), #FF6B70); transition:width .3s ease; }
   .step-label { font-size:11.5px; font-weight:600; color:var(--On-Surface-Low); white-space:nowrap; }
 
-  .page-heading h1 { font-size:21px; font-weight:700; line-height:1.2; letter-spacing:-.25px; }
-  .page-heading p { margin-top:5px; color:var(--On-Surface-Low); font-size:13px; line-height:1.48; }
 
   .card { background:#FFF; border:1px solid var(--Border); border-radius:18px; padding:16px; box-shadow:0 2px 10px rgba(0,0,0,.035); }
   .card-title { display:flex; align-items:center; gap:9px; margin-bottom:10px; font-size:15.5px; font-weight:700; }
@@ -327,6 +325,8 @@
   .q-tile i { width:34px; height:34px; border-radius:11px; background:var(--Primary-Light); color:var(--Primary); display:grid; place-items:center; }
   .q-tile i svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.9; fill:none; }
   .q-tile span { font-size:11px; font-weight:600; color:var(--On-Surface); text-align:center; line-height:1.2; }
+  .manage-actions .q-tile { min-height:78px; padding:10px 4px; gap:6px; }
+  .manage-actions .q-tile > span:not(.q-badge) { font-size:12px; line-height:1.2; }
 
   .sec-row { display:flex; align-items:center; justify-content:space-between; margin:2px 2px -4px; }
   .sec-row b { font-size:15px; font-weight:700; }
@@ -411,6 +411,41 @@
      ============================================================ */
 
   /* Selectable insurance packages */
+  .pk-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px; border-radius:16px; background:#ECECF0; flex-shrink:0; }
+  .pk-tab { position:relative; display:flex; flex-direction:column; align-items:center; gap:1px; padding:9px 4px; border:0; border-radius:12px; background:transparent; cursor:pointer; color:var(--On-Surface-Low); transition:background .15s, color .15s, box-shadow .15s; }
+  .pk-tab b { font-size:14px; font-weight:700; }
+  .pk-tab.on { background:#FFF; color:var(--Primary); box-shadow:0 3px 10px rgba(0,0,0,.08); }
+  .pk-dot { position:absolute; top:7px; right:9px; width:7px; height:7px; border-radius:50%; background:var(--Primary); }
+  .pk-hero { position:relative; overflow:hidden; flex-shrink:0; padding:18px; border-radius:22px; color:#FFF; background:radial-gradient(120% 90% at 100% 0%, #FF8A5C 0%, rgba(255,138,92,0) 55%), linear-gradient(160deg, #FE353D 0%, #C8101A 100%); box-shadow:0 12px 26px rgba(200,16,26,.25); animation:pkIn .25s ease; }
+  .pk-hero::after { content:''; position:absolute; right:-40px; bottom:-60px; width:170px; height:170px; border-radius:50%; background:rgba(255,255,255,.08); }
+  .pk-hero-top { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .pk-hero-ic { width:42px; height:42px; border-radius:13px; background:rgba(255,255,255,.2); display:grid; place-items:center; }
+  .pk-hero-ic svg { width:21px; height:21px; stroke:#FFF; stroke-width:2; fill:none; }
+  .pk-hero-tag { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; background:#FFF; color:var(--Primary-Dark); font-size:11px; font-weight:700; }
+  .pk-hero-tag svg { width:12px; height:12px; stroke:currentColor; stroke-width:2.4; fill:none; }
+  .pk-hero-tag.soft { background:rgba(255,255,255,.22); color:#FFF; }
+  .pk-hero > small { position:relative; z-index:1; font-size:12px; color:rgba(255,255,255,.85); }
+  .pk-hero-price { position:relative; z-index:1; display:flex; align-items:baseline; gap:6px; margin-top:2px; }
+  .pk-hero-price b { font-size:34px; font-weight:800; letter-spacing:-.8px; }
+  .pk-hero-price span { font-size:13px; font-weight:600; color:rgba(255,255,255,.85); }
+  .pk-hero-sum { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding:11px 14px; border-radius:14px; background:rgba(255,255,255,.16); font-size:12.5px; }
+  .pk-hero-sum b { font-size:15px; }
+  .pk-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; flex-shrink:0; animation:pkIn .3s ease; }
+  .pk-stats > div { padding:13px; border-radius:16px; background:#FFF; box-shadow:0 2px 8px rgba(0,0,0,.04); display:flex; flex-direction:column; gap:2px; }
+  .pk-sic { width:30px; height:30px; border-radius:10px; background:#FFE9EA; display:grid; place-items:center; margin-bottom:6px; }
+  .pk-sic svg { width:15px; height:15px; stroke:var(--Primary); stroke-width:2; fill:none; }
+  .pk-stats small { font-size:11.5px; color:var(--On-Surface-Low); }
+  .pk-stats b { font-size:13.5px; font-weight:700; color:var(--On-Surface); }
+  .pk-benefits { flex-shrink:0; animation:pkIn .35s ease; }
+  .pk-ben { display:flex; flex-direction:column; gap:2px; padding:10px 0; border-top:1px solid var(--Border); }
+  .pk-benefits .card-title + .pk-ben { border-top:0; padding-top:2px; }
+  .pk-ben span { font-size:12px; color:var(--On-Surface-Low); }
+  .pk-ben strong { font-size:13.5px; font-weight:600; color:var(--On-Surface); }
+  .pk-terms-row { display:flex; align-items:center; gap:8px; width:100%; flex-shrink:0; padding:12px 14px; border:0; border-radius:14px; background:#FFF; cursor:pointer; text-align:left; font-size:12px; color:var(--On-Surface-Low); box-shadow:0 2px 8px rgba(0,0,0,.04); }
+  .pk-terms-row svg { width:15px; height:15px; stroke:var(--On-Surface-Low); stroke-width:2; fill:none; flex-shrink:0; }
+  .pk-terms-row span { flex:1; }
+  .pk-terms-row b { color:var(--Primary); font-size:12px; white-space:nowrap; }
+  @keyframes pkIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
   .pkg-list { display:flex; flex-direction:column; gap:10px; }
   .pkg-card { position:relative; display:block; padding:14px; border:1.5px solid var(--Border); border-radius:18px; background:#FFF; box-shadow:0 2px 10px rgba(0,0,0,.04); cursor:pointer; }
   .pkg-card.selected { border-color:var(--Primary); background:#FFFCFC; box-shadow:0 5px 18px rgba(254,53,61,.11); }
@@ -426,12 +461,36 @@
   .pkg-terms { display:flex; justify-content:center; margin-top:2px; }
 
   /* Versioned disclosure + consent receipt */
-  .disc-section { padding:11px 0; border-bottom:1px solid #F0F0F2; }
-  .disc-section:first-child { padding-top:0; }
-  .disc-section:last-child { border-bottom:0; padding-bottom:0; }
-  .disc-section h3 { font-size:13.5px; font-weight:700; }
-  .disc-section p { margin-top:4px; color:var(--On-Surface-Low); font-size:12.5px; line-height:1.5; }
-  .disc-section ul { margin:5px 0 0; padding-left:16px; color:var(--On-Surface-Low); font-size:12.5px; line-height:1.55; }
+  .disclosure-source { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .disclosure-source .card-title { margin-bottom:5px; }
+  .disclosure-source p { font-size:13px; color:var(--On-Surface-Low); line-height:1.45; }
+  .disclosure-group { flex-shrink:0; overflow:hidden; border:1px solid var(--Border); border-radius:16px; background:#FFF; box-shadow:0 2px 8px rgba(0,0,0,.025); }
+  .disclosure-group summary { display:flex; align-items:center; gap:10px; min-height:54px; padding:12px 15px; list-style:none; cursor:pointer; font-size:14px; font-weight:700; }
+  .disclosure-group summary::-webkit-details-marker { display:none; }
+  .disclosure-group summary > svg { width:19px; height:19px; color:var(--Primary); stroke:currentColor; stroke-width:1.9; fill:none; flex-shrink:0; }
+  .disclosure-chevron { width:16px; height:16px; margin-left:auto; color:var(--On-Surface-Low); transition:transform .15s ease; }
+  .disclosure-group summary > .disclosure-chevron { width:16px; height:16px; flex:0 0 16px; color:var(--On-Surface-Low); }
+  .disclosure-group[open] .disclosure-chevron { transform:rotate(180deg); }
+  .disclosure-content { padding:2px 15px 14px; border-top:1px solid #F0F0F2; color:var(--On-Surface-Low); font-size:13px; line-height:1.5; }
+  .disclosure-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding-top:12px; }
+  .disclosure-fact { min-width:0; display:flex; flex-direction:column; gap:4px; padding:11px 12px; border-radius:12px; background:var(--Field); }
+  .disclosure-fact small { font-size:11.5px; color:var(--On-Surface-Low); }
+  .disclosure-fact b { font-size:13px; line-height:1.35; color:var(--On-Surface); overflow-wrap:anywhere; }
+  .disclosure-fact.primary { background:var(--Primary-Light); }
+  .disclosure-fact.primary b { color:var(--Primary-Dark); }
+  .disclosure-list { display:flex; flex-direction:column; gap:0; list-style:none; padding:3px 0 0; }
+  .disclosure-list li { display:flex; align-items:flex-start; gap:9px; padding:9px 0; border-bottom:1px solid #F0F0F2; }
+  .disclosure-list li:last-child { border-bottom:0; padding-bottom:0; }
+  .disclosure-list svg { width:17px; height:17px; margin-top:1px; flex:0 0 17px; stroke:var(--Success); stroke-width:2; fill:none; }
+  .disclosure-list.exclusions svg { stroke:#D97706; }
+  .disclosure-steps { display:grid; gap:11px; padding-top:12px; }
+  .disclosure-step { display:flex; align-items:flex-start; gap:10px; color:var(--On-Surface); }
+  .disclosure-step i { width:23px; height:23px; display:grid; place-items:center; border-radius:50%; flex:0 0 23px; background:var(--Primary-Light); color:var(--Primary); font-size:12px; font-style:normal; font-weight:700; }
+  .disclosure-note { margin-top:12px; padding:10px 12px; border-radius:11px; background:#F7F7F9; color:var(--On-Surface-Low); font-size:12px; }
+  .disclosure-cost { margin-top:12px; }
+  .disclosure-cost .plan-row:first-child { padding-top:0; }
+  .disclosure-consent { padding:16px; }
+  .disclosure-consent .term-row { font-size:14px; line-height:1.5; }
   .ver-tag { padding:3px 8px; border-radius:6px; border:1px solid var(--Border); background:var(--Field); color:var(--On-Surface-Low); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; font-weight:600; white-space:nowrap; }
   .receipt-mini { padding:12px 14px; border:1.5px dashed #D9D9DF; border-radius:14px; background:#FCFCFD; }
   .receipt-mini-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; font-size:10.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--On-Surface-Low); }
@@ -570,8 +629,10 @@
   .receipt-hero p { font-size:11.5px; color:var(--On-Surface-Low); }
   .receipt-amt { margin-top:6px; font-size:30px; font-weight:800; letter-spacing:-.8px; color:var(--On-Surface); }
   .receipt-amt small { margin-left:4px; font-size:13px; font-weight:600; color:var(--On-Surface-Low); letter-spacing:0; }
+  .receipt-details .plan-row { padding:10px 0; font-size:14px; }
+  .receipt-details .plan-row strong { font-size:14px; }
   .dashed-rule { height:0; margin:6px 0; border:0; border-top:1.5px dashed #E2E2E8; }
-  .copy-inline { display:inline-flex; align-items:center; gap:4px; padding:0; border:0; background:none; color:var(--Primary); font-size:10.5px; font-weight:700; cursor:pointer; }
+  .copy-inline { display:inline-flex; align-items:center; gap:4px; padding:0; border:0; background:none; color:var(--Primary); font-size:12px; font-weight:700; cursor:pointer; }
   .copy-inline svg { width:12px; height:12px; stroke:currentColor; stroke-width:2; fill:none; }
 
   @media (max-width:480px) {
@@ -930,7 +991,7 @@
   /* ── 2. Individual Details (No Individual/Partner toggle) ── */
   function chooseScreen() {
     return stepBar(1, 3, 'Step 1 of 3') +
-      '<div class="page-heading"><h1>Your details</h1><p>Tell us about yourself to check your cover eligibility.</p></div>' +
+      '' +
       '<div class="card">' +
         '<div class="field"><label for="fullName">Full name</label><input id="fullName" autocomplete="name" value="' + esc(state.name) + '" placeholder="As shown on your ID"></div>' +
         '<div class="field"><label for="mobile">M-PESA mobile number</label><input id="mobile" type="tel" inputmode="numeric" maxlength="10" pattern="07[0-9]{8}" autocomplete="tel" oninput="onMobileInput(this)" value="' + esc(state.phone) + '" placeholder="07•• ••• •••"></div>' +
@@ -955,7 +1016,7 @@
     }
     const failed = state.identityResult === 'failed';
     return stepBar(2, 3, 'Step 2 of 3') +
-      '<div class="page-heading"><h1>Identity check</h1><p>Verify your ID to receive your tailored cover offer.</p></div>' +
+      '' +
       (failed ? '<div class="state-banner danger">' + icon('alert') + '<div><strong>We couldn’t verify your ID</strong><span>The ID number or date of birth doesn’t match ' + esc(state.identityType) + ' records. Check both and try again · ' + state.idAttempts + ' attempt' + (state.idAttempts === 1 ? '' : 's') + ' left.</span></div></div>' : '') +
       '<div class="card">' +
         '<div class="field"><label for="identityType">Document</label><select id="identityType" onchange="state.identityType=this.value;render()"><option ' + (state.identityType === 'Fayda ID' ? 'selected' : '') + '>Fayda ID</option><option ' + (state.identityType === 'Other approved ID' ? 'selected' : '') + '>Other approved ID</option></select></div>' +
@@ -969,7 +1030,7 @@
   function offerScreen() {
     const isPartner = state.flow === 'partner';
     return (isPartner ? '' : stepBar(3, 3, 'Step 3 of 3')) +
-      '<div class="page-heading"><h1>' + (isPartner ? 'Review &amp; consent' : 'Choose your cover') + '</h1><p>Confirm your cover details to continue.</p></div>' +
+      '' +
       '<div class="policy-hero-card">' +
         '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>Illness &amp; injury cover</small></div></div><span class="ph-pill">' + (isPartner ? 'Partner' : 'Standard') + '</span></div>' +
         '<div class="ph-mid"><div><small>M-PESA Insurer</small><strong>Cover summary</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'policyDetails\')">Policy terms ›</button></div>' +
@@ -987,7 +1048,7 @@
   function policyDetailsScreen() {
     const pkg = getPkg();
     if (!state.approved && !state.previewActive) {
-      return '<div class="page-heading"><h1>Policy details</h1><p>Review the cover information before sending your request.</p></div>' +
+      return '' +
         '<div class="card"><div class="card-title">' + icon('shield') + 'Income Protection</div>' +
           '<div class="plan-row"><span>Premium</span><strong>Insurer confirms</strong></div>' +
           '<div class="plan-row"><span>Benefits and exclusions</span><strong>Policy terms</strong></div>' +
@@ -998,7 +1059,7 @@
     const benefits = COVER_BENEFITS[pkg.id] || COVER_BENEFITS.essential;
     const policyNo = state.approved ? state.policyNo : 'IP-DEMO-2048';
     const meta = coverStatusMeta();
-    return '<div class="page-heading"><h1>Policy details</h1><p>Policy ' + esc(policyNo) + ' · ' + esc(INSURER) + '</p></div>' +
+    return '' +
       '<div class="policy-hero-card">' +
         '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>' + esc(pkg.name) + ' · ' + esc(pkg.members) + '</small></div></div><span class="ph-pill">' + esc(state.approved ? meta.label : 'Sample') + '</span></div>' +
         '<div class="ph-mid"><div><small>Total cover</small><strong>' + Number(pkg.cover).toLocaleString() + ' ETB</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'idCard\')">ID card ›</button></div>' +
@@ -1023,7 +1084,7 @@
   function idCardScreen() {
     const pkg = getPkg();
     const policyNo = state.approved ? state.policyNo : 'IP-DEMO-2048';
-    return '<div class="page-heading"><h1>Digital ID card</h1><p>Show this card when you call support or visit a partner hospital.</p></div>' +
+    return '' +
       '<div class="id-card">' +
         '<div class="id-brand"><span>M-PESA</span><b>' + esc(INSURER) + '</b></div>' +
         '<div class="id-holder"><strong>Selam Bekele</strong><small>Member since ' + POLICY_START + '</small></div>' +
@@ -1090,7 +1151,7 @@
   }
 
   function demoIntroScreen() {
-    return '<div class="page-heading"><h1>Preview demo cover</h1><p>Walk through a sample Income Protection dashboard.</p></div>' +
+    return '' +
       '<div class="policy-hero-card"><div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>Demo preview · not a live policy</small></div></div><span class="ph-pill">Sample</span></div><div class="ph-mid"><div><small>Policy reference</small><strong>IP-DEMO-2048</strong></div></div></div>' +
       '<div class="card"><div class="card-title">' + icon('shield') + 'What you can explore</div><p style="font-size:13px;line-height:1.5;color:var(--On-Surface-Low)">See how your active policy card, M-PESA payments, claim tracking timeline, and rewards appear in your protection hub.</p></div>' +
       '<div class="notice">' + icon('info') + '<span>This is a sample flow. It does not activate cover or make a payment.</span></div>';
@@ -1099,7 +1160,7 @@
   /* ── 5. Request Submitted (Timeline Style) ── */
   function submittedScreen() {
     return '<div class="status-card pending">' + icon('info') + '<div><strong>Request received</strong><small>Waiting for insurer review. Cover is not active yet.</small></div></div>' +
-      '<div class="page-heading"><h1>We’ll update you</h1><p>Track your enrollment progress below.</p></div>' +
+      '' +
       '<div class="card"><div class="card-title">' + icon('bell') + 'Enrollment timeline</div>' +
         '<div class="timeline">' +
           '<div class="timeline-item done"><div class="timeline-mark"><i></i><b></b></div><div class="timeline-copy"><strong>Consent &amp; request sent</strong><small>Received by M-PESA</small></div></div>' +
@@ -1185,7 +1246,7 @@
       return '<div class="card"><div class="card-title">' + icon('heart') + 'Claims</div><p style="font-size:13px;line-height:1.5;color:var(--On-Surface-Low)">Claims become available once your cover is approved and active.</p><button class="primary-btn" style="margin-top:14px" disabled>' + esc('Start a claim') + '</button></div>';
     }
     const list = claimsList();
-    return '<div class="page-heading"><h1>Claims</h1><p>Track every claim from submission to payout.</p></div>' +
+    return '' +
       list.map(function (c) {
         return '<button type="button" class="dash-action" onclick="openClaimDetail(\'' + c.id + '\')">' +
           '<span class="choice-icon">' + icon('file') + '</span>' +
@@ -1199,7 +1260,7 @@
   }
 
   function rewardsTab() {
-    return '<div class="page-heading"><h1>Rewards</h1><p>Benefits unlocked as you stay protected — the six PRD categories.</p></div>' +
+    return '' +
       REWARDS.map(function (r) {
         return '<button type="button" class="reward-card btn" onclick="openReward(\'' + r.id + '\')">' +
           '<span class="reward-icon">' + r.icon + '</span>' +
@@ -1212,7 +1273,7 @@
   }
 
   function helpTab() {
-    return '<div class="page-heading"><h1>Help &amp; FAQs</h1></div>' +
+    return '' +
       '<div class="card">' +
         '<details class="faq-item"><summary>When does cover start?</summary><p>After insurer approval and your first M-PESA payment.</p></details>' +
         '<details class="faq-item"><summary>Where do I see my premium?</summary><p>Your final premium is confirmed before enrollment.</p></details>' +
@@ -1222,7 +1283,7 @@
   }
 
   function paymentScreen() {
-    return '<div class="page-heading"><h1>M-PESA payment</h1></div>' +
+    return '' +
       '<div class="card"><div class="card-title">' + icon('wallet') + 'Contribution</div>' +
         '<div class="list-row"><div><strong>Amount</strong></div><b>' + (state.approved ? '150.00 ETB' : 'Waiting for quote') + '</b></div>' +
         '<div class="list-row"><div><strong>Frequency</strong></div><b>' + (state.approved ? 'Monthly' : 'Not set') + '</b></div>' +
@@ -1233,7 +1294,7 @@
   }
 
   function claimScreen() {
-    return '<div class="page-heading"><h1>Start a claim</h1><p>Tell us what happened to submit your claim.</p></div>' +
+    return '' +
       '<div class="card">' +
         '<div class="field"><label for="claimType">What happened?</label><select id="claimType"><option value="">Select an event</option><option>Illness</option><option>Accident</option><option>Other covered event</option></select></div>' +
         '<div class="field"><label for="claimDate">When did it happen?</label><input id="claimDate" type="date"></div>' +
@@ -1322,7 +1383,7 @@
         '<div class="receipt-amt">' + money(pkg.premium) + '<small>ETB</small></div>' +
         '<span class="pill-soft ok">Auto-pay active</span>' +
       '</div>' +
-      '<div class="card"><div class="card-title">' + icon('file') + 'Receipt</div>' +
+      '<div class="card receipt-details"><div class="card-title">' + icon('file') + 'Receipt</div>' +
         '<div class="plan-row"><span>M-PESA transaction ID</span><strong><button type="button" class="copy-inline" onclick="copyTxn()">' + esc(state.txnRef || 'Q748201') + icon('copy') + '</button></strong></div>' +
         '<div class="plan-row"><span>Policy reference</span><strong>' + esc(state.policyNo) + '</strong></div>' +
         '<div class="plan-row"><span>Package</span><strong>' + esc(pkg.name) + '</strong></div>' +
@@ -1330,8 +1391,7 @@
         '<div class="plan-row"><span>Payment channel</span><strong>M-PESA · 0712 345 678</strong></div>' +
         '<div class="plan-row"><span>Next due date</span><strong>' + NEXT_DUE_PAID + '</strong></div>' +
         '<div class="plan-row"><span>Auto-pay</span><strong>On · monthly</strong></div>' +
-      '</div>' +
-      '<div class="notice">' + icon('info') + '<span>Your contribution is reconciled against policy ' + esc(state.policyNo) + '. Keep the transaction ID for any query.</span></div>';
+      '</div>';
   }
   function copyTxn() {
     const ref = state.txnRef || 'Q748201';
@@ -1372,26 +1432,27 @@
         '<div class="plan-row"><span>Auto-pay</span><strong>' + (state.coverStatus === 'cancelled' ? 'Stopped' : (state.coverStatus === 'lapsed' ? 'Failed · not collected' : 'On · M-PESA wallet')) + '</strong></div>' +
         '<div class="plan-row"><span>Cover start</span><strong>' + POLICY_START + '</strong></div>' +
       '</div>' +
+      '<div class="sec-row"><b>Quick actions</b></div>' +
+      '<div class="quick-grid manage-actions">' +
+        '<button type="button" class="q-tile" onclick="showToast(\'Payment method change is not part of this prototype.\')"><i>' + icon('wallet') + '</i><span>Payment method</span></button>' +
+        '<button type="button" class="q-tile" onclick="setScreen(\'renewal\')"><i>' + icon('refresh') + '</i><span>Renew cover</span></button>' +
+        '<button type="button" class="q-tile" onclick="setScreen(\'idCard\')"><i>' + icon('user') + '</i><span>Digital ID</span></button>' +
+        (state.coverStatus === 'cancelled' || state.coverStatus === 'lapsed'
+          ? '<button type="button" class="q-tile" onclick="setScreen(\'renewal\')"><i>' + icon('shield') + '</i><span>Reinstate</span></button>'
+          : '<button type="button" class="q-tile" onclick="setScreen(\'cancelCover\')"><i>' + icon('close') + '</i><span>Cancel cover</span></button>') +
+      '</div>' +
       '<div class="card"><div class="card-title">' + icon('file') + 'Payment history</div>' +
         PAYMENTS.map(function (p) {
           return '<div class="plan-row"><span>' + p.date + ' · ' + p.ref + '</span><strong>' + p.amount + ' ETB · <span style="color:var(--Success)">' + p.status + '</span></strong></div>';
         }).join('') +
         '<div class="button-note" style="text-align:left;margin-top:8px">Status as at ' + esc(stampNow()) + ' · source: ' + esc(INSURER) + '</div>' +
-      '</div>' +
-      '<div class="sec-row"><b>Manage cover</b></div>' +
-      '<button type="button" class="dash-action" onclick="setScreen(\'payAuth\')"><span class="choice-icon">' + icon('wallet') + '</span><span><strong>Pay premium</strong><small>Authorise with your M-PESA PIN</small></span><span class="chevron">›</span></button>' +
-      '<button type="button" class="dash-action" onclick="showToast(\'Payment method change is not part of this prototype.\')"><span class="choice-icon">' + icon('wallet') + '</span><span><strong>Change payment method</strong><small>Update the wallet used for auto-pay</small></span><span class="chevron">›</span></button>' +
-      '<button type="button" class="dash-action" onclick="setScreen(\'renewal\')"><span class="choice-icon">' + icon('refresh') + '</span><span><strong>Renew cover</strong><small>Next renewal ' + RENEWAL_DATE + '</small></span><span class="chevron">›</span></button>' +
-      '<button type="button" class="dash-action" onclick="setScreen(\'idCard\')"><span class="choice-icon">' + icon('user') + '</span><span><strong>Digital ID card</strong><small>Show your cover at a partner</small></span><span class="chevron">›</span></button>' +
-      (state.coverStatus === 'cancelled' || state.coverStatus === 'lapsed'
-        ? '<button type="button" class="dash-action" onclick="setScreen(\'renewal\')"><span class="choice-icon">' + icon('shield') + '</span><span><strong>Reinstate cover</strong><small>Restore protection without new underwriting</small></span><span class="chevron">›</span></button>'
-        : '<button type="button" class="dash-action" onclick="setScreen(\'cancelCover\')"><span class="choice-icon">' + icon('close') + '</span><span><strong>Cancel cover</strong><small>Ends cover · no refund of paid contributions</small></span><span class="chevron">›</span></button>');
+      '</div>';
   }
 
   /* ── 15. Cancellation request (FR-10) ── */
   function cancelCoverScreen() {
     const reasons = ['Too expensive', 'No longer needed', 'Claims experience', 'Other'];
-    return '<div class="page-heading"><h1>Cancel cover</h1><p>Tell us why — it helps the insurer improve the product.</p></div>' +
+    return '' +
       '<div class="card"><div class="card-title">' + icon('file') + 'Reason for cancelling</div>' +
         reasons.map(function (r) {
           return '<label class="term-row" style="padding:10px 0;border-bottom:1px solid #F0F0F2"><input type="radio" name="cancelReason" ' + (state.cancelReason === r ? 'checked' : '') + ' onchange="state.cancelReason=\'' + r + '\';render()"><span>' + esc(r) + '</span></label>';
@@ -1415,7 +1476,7 @@
   /* ── 16. Renewal confirmation (FR-10) ── */
   function renewalScreen() {
     const pkg = getPkg(state.renewPkg);
-    return '<div class="page-heading"><h1>' + (state.coverStatus === 'lapsed' || state.coverStatus === 'cancelled' ? 'Reinstate cover' : 'Renew cover') + '</h1><p>Confirm your renewal before ' + RENEWAL_DATE + '.</p></div>' +
+    return '' +
       '<div class="card"><div class="card-title">' + icon('calendar') + 'Renewal summary</div>' +
         '<div class="plan-row"><span>Renewal date</span><strong>' + RENEWAL_DATE + '</strong></div>' +
         '<div class="plan-row"><span>Current premium</span><strong>' + money(getPkg().premium) + ' ETB / month</strong></div>' +
@@ -1456,7 +1517,7 @@
     const required = rules.filter(function (r) { return r.required; });
     const done = required.filter(function (r) { return state.claimEvidence[r.id]; }).length;
     const pct = required.length ? Math.round((done / required.length) * 100) : 0;
-    return '<div class="page-heading"><h1>Required evidence</h1><p>' + esc(claimEvidenceType()) + ' claim · attach each required document to continue.</p></div>' +
+    return '' +
       '<div class="card"><div class="card-title">' + icon('file') + 'Evidence checklist</div>' +
         rules.map(function (r) {
           const attached = !!state.claimEvidence[r.id];
@@ -1566,7 +1627,7 @@
       return (i ? '<div class="stepper-line ' + (done ? 'done' : '') + '"></div>' : '') +
         '<div class="stepper-node ' + (done ? 'done' : '') + '"><i>' + (done ? '✓' : (i + 1)) + '</i><span>' + label + '</span></div>';
     }).join('') + '</div>';
-    return '<div class="page-heading"><h1>' + esc(r.title) + '</h1><p>' + esc(r.desc) + '</p></div>' +
+    return '' +
       '<div class="card">' +
         '<div class="reward-title-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong style="font-size:16px">' + esc(r.value) + '</strong><span class="pill-soft ' + r.tone + '">' + esc(r.status) + '</span></div>' +
         '<div class="plan-row" style="margin-top:10px"><span>Reward type</span><strong>' + esc(r.title) + '</strong></div>' +
@@ -1612,7 +1673,7 @@
       { t: 'Cover', icon: 'shield', s: 'Status, renewal, cancel' },
       { t: 'Complaint', icon: 'alert', s: 'Raise and escalate' }
     ];
-    return '<div class="page-heading"><h1>Get help</h1><p>Talk to M-PESA Care or the insurer. Every case gets a reference, an owner and a service level.</p></div>' +
+    return '' +
       '<div class="topic-grid">' + topics.map(function (x) {
         return '<button type="button" class="topic-tile" onclick="startCase(\'' + x.t + '\')"><i>' + icon(x.icon) + '</i><strong>' + esc(x.t) + '</strong><small>' + esc(x.s) + '</small></button>';
       }).join('') + '</div>' +
@@ -1630,7 +1691,7 @@
   }
   function supportCaseScreen() {
     const topics = ['Claim', 'Payment', 'Cover', 'Complaint'];
-    return '<div class="page-heading"><h1>Create a case</h1><p>Describe the issue. You will get a case reference immediately.</p></div>' +
+    return '' +
       '<div class="card">' +
         '<div class="field"><label for="caseTopic">Topic</label><select id="caseTopic" onchange="state.supportTopic=this.value">' + topics.map(function (t) {
           return '<option ' + (state.supportTopic === t ? 'selected' : '') + '>' + esc(t) + '</option>';
@@ -1702,7 +1763,7 @@
     const filters = [['all', 'All'], ['payments', 'Payments'], ['claims', 'Claims'], ['rewards', 'Rewards'], ['cover', 'Cover']];
     const items = INBOX.filter(function (i) { return state.inboxFilter === 'all' || i.cat === state.inboxFilter; });
     const unread = unreadCount();
-    return '<div class="page-heading"><h1>Inbox</h1><p>' + (unread ? unread + ' unread update' + (unread > 1 ? 's' : '') : 'You are up to date') + ' · App, SMS and USSD events in one place.</p></div>' +
+    return '' +
       '<div class="chips">' + filters.map(function (f) {
         return '<button type="button" class="chip ' + (state.inboxFilter === f[0] ? 'selected' : '') + '" onclick="state.inboxFilter=\'' + f[0] + '\';render()">' + f[1] + '</button>';
       }).join('') + '</div>' +
@@ -1855,7 +1916,7 @@
 
   /* ── 7. Invitation / association reference (FR-02) ── */
   function inviteScreen() {
-    return '<div class="page-heading"><h1>Association invitation</h1><p>Enter the invitation code or association reference your association shared by SMS.</p></div>' +
+    return '' +
       '<div class="card">' +
         '<div class="field"><label for="inviteCode">Invitation code</label><input id="inviteCode" value="' + esc(state.inviteCode) + '" placeholder="IP-INV-0000" autocomplete="off" oninput="state.inviteCode=this.value"></div>' +
         '<small class="field-hint">Sent to members of an approved association, cooperative or employer group.</small>' +
@@ -1914,62 +1975,93 @@
 
   /* ── 9. Package selection (FR-06) ── */
   function packagesScreen() {
-    return '<div class="page-heading"><h1>Choose your package</h1><p>All packages are billed monthly through M-PESA. Change cover at renewal, or when your association re-opens enrollment.</p></div>' +
-      '<div class="pkg-list">' + PACKAGES.map(function (p) {
-        const sel = p.id === state.pkg;
-        return '<label class="pkg-card ' + (sel ? 'selected' : '') + '">' +
-          '<input class="pkg-radio" type="radio" name="pkg" aria-label="' + esc(p.name) + ' package" ' + (sel ? 'checked' : '') + ' onchange="selectPackage(\'' + p.id + '\')">' +
-          '<div class="pkg-head"><div class="pkg-name">' + esc(p.name) + (p.tag ? '<span class="pkg-badge">' + esc(p.tag) + '</span>' : '') + '</div>' +
-          '<div class="pkg-price"><b>' + money(p.premium) + '</b> ETB / month</div></div>' +
-          '<ul class="pkg-bullets">' + p.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
-          '</label>';
-      }).join('') + '</div>' +
-      '<div class="pkg-terms"><button type="button" class="small-link" onclick="state.policyBack=\'packages\';setScreen(\'policyDetails\')">Policy terms</button></div>' +
-      '<div class="notice">' + icon('info') + '<span>Waiting periods and exclusions apply. The full product disclosure is shown before you consent.</span></div>';
+    const p = getPkg();
+    const benefits = COVER_BENEFITS[p.id] || COVER_BENEFITS.essential;
+    const perks = { essential: ['Wallet payout', 'Standard review'], plus: ['Wallet payout', 'Priority review'], family: ['Wallet payout', 'Family support'] }[p.id] || ['Wallet payout', 'Standard review'];
+    const tabs = '<div class="pk-tabs" role="tablist" aria-label="Packages">' + PACKAGES.map(function (x) {
+      const on = x.id === p.id;
+      return '<button type="button" role="tab" aria-selected="' + on + '" class="pk-tab' + (on ? ' on' : '') + '" onclick="selectPackage(\'' + x.id + '\')">' +
+        (x.tag ? '<i class="pk-dot" aria-hidden="true"></i>' : '') + '<b>' + esc(x.name) + '</b></button>';
+    }).join('') + '</div>';
+    return '' +
+      tabs +
+      '<div class="pk-hero">' +
+        '<div class="pk-hero-top"><span class="pk-hero-ic">' + icon(p.id === 'family' ? 'users' : 'shield') + '</span>' +
+          (p.tag ? '<span class="pk-hero-tag">' + icon('star') + esc(p.tag) + '</span>' : '<span class="pk-hero-tag soft">' + esc(p.members) + '</span>') + '</div>' +
+        '<small>' + esc(p.name) + ' package</small>' +
+        '<div class="pk-hero-price"><b>' + money(p.premium) + '</b><span>ETB / month</span></div>' +
+        '<div class="pk-hero-sum"><span>Sum assured</span><b>' + money(p.cover).replace('.00', '') + ' ETB</b></div>' +
+      '</div>' +
+      '<div class="pk-stats">' +
+        '<div><span class="pk-sic">' + icon('clock') + '</span><small>Waiting period</small><b>' + p.waiting + ' days</b></div>' +
+        '<div><span class="pk-sic">' + icon('users') + '</span><small>Covered</small><b>' + esc(p.members.replace('Member + spouse + 3 children', 'You + family of 4')) + '</b></div>' +
+        '<div><span class="pk-sic">' + icon('wallet') + '</span><small>Payout</small><b>' + perks[0] + '</b></div>' +
+        '<div><span class="pk-sic">' + icon('file') + '</span><small>Claims</small><b>' + perks[1] + '</b></div>' +
+      '</div>' +
+      '<div class="card pk-benefits"><div class="card-title">' + icon('check') + 'What you get</div>' +
+        benefits.map(function (bn) { return '<div class="pk-ben"><span>' + esc(bn[0]) + '</span><strong>' + esc(bn[1]) + '</strong></div>'; }).join('') +
+      '</div>' +
+      '<button type="button" class="pk-terms-row" onclick="state.policyBack=\'packages\';setScreen(\'policyDetails\')">' + icon('info') + '<span>Waiting periods and exclusions apply</span><b>Policy terms ›</b></button>';
   }
   function selectPackage(id) { state.pkg = id; state.renewPkg = id; render(); }
 
   /* ── 10. Versioned disclosure + timestamped consent (FR-05, FR-06) ── */
   function disclosuresScreen() {
     const pkg = getPkg();
-    const both = state.consentRead && state.consentData;
-    return '<div class="page-heading"><h1>Product disclosure</h1><p>Read and consent before your enrollment is submitted to the insurer.</p></div>' +
-      '<div class="card">' +
-        '<div class="card-title" style="justify-content:space-between">' + icon('file') + 'Income Protection <span class="ver-tag">' + esc(state.consentVersion) + '</span></div>' +
-        '<div class="disc-section"><h3>Insurer</h3><p>' + esc(INSURER) + ', regulated by the National Bank of Ethiopia. Distributed through M-PESA.</p></div>' +
-        '<div class="disc-section"><h3>Your cover</h3>' +
-          '<div class="plan-row"><span>Package</span><strong>' + esc(pkg.name) + '</strong></div>' +
-          '<div class="plan-row"><span>Sum assured</span><strong>' + money(pkg.cover) + ' ETB</strong></div>' +
-          '<div class="plan-row"><span>Premium</span><strong>' + money(pkg.premium) + ' ETB / month</strong></div>' +
-          '<div class="plan-row"><span>Waiting period</span><strong>' + pkg.waiting + ' days</strong></div>' +
-          '<div class="plan-row"><span>Covered</span><strong>' + esc(pkg.members) + '</strong></div>' +
-        '</div>' +
-        '<div class="disc-section"><h3>Benefit limits</h3><ul>' +
-          '<li>Monthly income benefit of up to ' + money(pkg.cover) + ' ETB, paid for a maximum of 3 months per event.</li>' +
-          '<li>One claim per insured person per 12-month period.</li>' +
-          '<li>Benefits are paid to your verified M-PESA wallet.</li>' +
-        '</ul></div>' +
-        '<div class="disc-section"><h3>Exclusions</h3><ul>' +
-          '<li>Pre-existing conditions in the first 12 months.</li>' +
-          '<li>Self-inflicted injury, or injury while committing an offence.</li>' +
-          '<li>Claims without the required evidence (ID, medical report, income evidence).</li>' +
-        '</ul></div>' +
-        '<div class="disc-section"><h3>Claim process</h3><p>Notify M-PESA → upload required evidence → insurer review (5 working days) → decision → payout to your wallet. Requests for information pause the clock until the document arrives.</p></div>' +
-        '<div class="disc-section"><h3>Premium and frequency</h3><p>' + money(pkg.premium) + ' ETB collected monthly from your M-PESA wallet on the 15th. Auto-pay continues until you cancel or the cover lapses. No fee is charged for collection.</p></div>' +
+    const fact = function (label, value, primary) {
+      return '<div class="disclosure-fact' + (primary ? ' primary' : '') + '"><small>' + label + '</small><b>' + value + '</b></div>';
+    };
+    const group = function (title, glyph, content, open) {
+      return '<details class="disclosure-group"' + (open ? ' open' : '') + '><summary>' + icon(glyph) + '<span>' + title + '</span>' +
+        '<svg class="disclosure-chevron" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>' +
+        '<div class="disclosure-content">' + content + '</div></details>';
+    };
+    const list = function (items, type) {
+      return '<ul class="disclosure-list' + (type === 'exclusions' ? ' exclusions' : '') + '">' + items.map(function (item) {
+        return '<li>' + icon(type === 'exclusions' ? 'alert' : 'check') + '<span>' + item + '</span></li>';
+      }).join('') + '</ul>';
+    };
+    const steps = ['Tell M-PESA about your claim', 'Send the required documents', 'Nyala Insurance reviews it within 5 working days', 'Get the decision and any payment in your M-PESA wallet'];
+    return '<div class="card disclosure-source">' +
+        '<div><div class="card-title">' + icon('file') + 'Income Protection</div><p>Provided by ' + esc(INSURER) + ' · Regulated by the National Bank of Ethiopia · via M-PESA.</p></div>' +
+        '<span class="ver-tag">' + esc(state.consentVersion) + '</span>' +
       '</div>' +
-      '<div class="consent-panel">' +
-        '<label class="term-row" style="margin-bottom:12px"><input type="checkbox" ' + (state.consentRead ? 'checked' : '') + ' onchange="state.consentRead=this.checked;render()"><span>I have read and understood the product disclosures, benefit limits, exclusions and waiting period.</span></label>' +
-        '<label class="term-row"><input type="checkbox" ' + (state.consentData ? 'checked' : '') + ' onchange="state.consentData=this.checked;render()"><span>I consent to share my data with ' + esc(INSURER) + ' for eligibility and claims, and to automatic monthly premium collection from my M-PESA wallet.</span></label>' +
-      '</div>' +
-      (both
-        ? '<div class="receipt-mini"><div class="receipt-mini-head"><span>Consent receipt</span><span class="ver-tag">' + esc(state.consentVersion) + '</span></div>' +
-            '<div class="rm-row"><span>Member</span><b>Selam Bekele</b></div>' +
-            '<div class="rm-row"><span>Association</span><b>' + esc(ASSOCIATION) + '</b></div>' +
-            '<div class="rm-row"><span>Package</span><b>' + esc(pkg.name) + ' · ' + money(pkg.premium) + ' ETB</b></div>' +
-            '<div class="rm-row"><span>Consented at</span><b>' + esc(state.consentAt || stampNow()) + '</b></div>' +
-            '<div class="rm-row"><span>Channel</span><b>M-PESA App</b></div>' +
-          '</div>'
-        : '<div class="state-banner info">' + icon('info') + '<div><strong>Consent not yet recorded</strong><span>Tick both statements to generate the timestamped consent receipt.</span></div></div>');
+      group('Your cover', 'shield', '<div class="disclosure-facts">' +
+        fact('Package', esc(pkg.name)) +
+        fact('Cover amount', money(pkg.cover) + ' ETB', true) +
+        fact('Monthly premium', money(pkg.premium) + ' ETB') +
+        fact('Waiting period', pkg.waiting + ' days') +
+        fact('Covered', esc(pkg.members)) +
+      '</div>', true) +
+      group('Benefits', 'check', list([
+        'Up to ' + money(pkg.cover) + ' ETB each month, for up to 3 months per event.',
+        'One claim per insured person every 12 months.',
+        'Payments go to your verified M-PESA wallet.'
+      ], 'benefits')) +
+      group('When cover does not apply', 'alert', list([
+        'Pre-existing conditions during the first 12 months.',
+        'Self-inflicted injury or injury while committing an offence.',
+        'Claims without the required ID, medical report or income evidence.'
+      ], 'exclusions')) +
+      group('How to claim', 'file', '<div class="disclosure-steps">' + steps.map(function (step, index) {
+        return '<div class="disclosure-step"><i>' + (index + 1) + '</i><span>' + step + '</span></div>';
+      }).join('') + '</div><div class="disclosure-note">If we ask for more documents, review pauses until you send them.</div>') +
+      group('Monthly payments', 'wallet', '<div class="disclosure-cost">' +
+        '<div class="plan-row"><span>Amount</span><strong>' + money(pkg.premium) + ' ETB</strong></div>' +
+        '<div class="plan-row"><span>Collection date</span><strong>15th of each month</strong></div>' +
+        '<div class="plan-row"><span>Automatic payments</span><strong>Until you cancel or cover ends</strong></div>' +
+        '<div class="plan-row"><span>Collection fee</span><strong>None</strong></div>' +
+      '</div>') +
+      group('Your information', 'user', '<p>Your details are shared with ' + esc(INSURER) + ' to check your cover and review claims. Your association cannot see your claims or medical documents.</p>') +
+      '<div class="consent-panel disclosure-consent">' +
+        '<label class="term-row"><input type="checkbox" ' + (state.consentRead && state.consentData ? 'checked' : '') + ' onchange="setCombinedConsent(this.checked)"><span>I have reviewed this cover and agree to share my details for cover checks and claims, and to monthly payments from my M-PESA wallet.</span></label>' +
+      '</div>';
+  }
+  function setCombinedConsent(checked) {
+    state.consentRead = !!checked;
+    state.consentData = !!checked;
+    const button = $('bottomArea').querySelector('.primary-btn');
+    if (button) button.disabled = !checked;
   }
   function submitConsent() {
     if (!state.consentRead || !state.consentData) { showToast('Tick both consent statements to continue.'); return; }
@@ -2151,7 +2243,7 @@
       invite: [t('invite.verify'), 'verifyMembership()', true, ''],   // association members only: no individual option here
       verify: verifyFooter(),
       packages: [t('packages.continue', { pkg: pkg.name }), "setScreen('disclosures')", true, ''],
-      disclosures: [t('disclosures.submit'), 'submitConsent()', state.consentRead && state.consentData, 'Consent is stored with a timestamp and disclosure version.'],
+      disclosures: [t('disclosures.submit'), 'submitConsent()', state.consentRead && state.consentData, ''],
       enrollStatus: enrollFooter(),
       payAuth: state.payBusy ? null : state.payError === 'timeout'
         ? ['Check status', "state.payError='';state.txnRef='Q748201';setScreen('payReceipt');showToast('Payment confirmed by M-PESA')", true, 'We check again automatically every few minutes.', 'Back to my protection', "state.payError='';openDashboard()", 'dual']
@@ -2269,5 +2361,6 @@
 <script src="figma-export.js"></script>
 <script src="test-scenarios-data.js"></script>
 <script src="test-scenarios.js"></script>
+<script src="components/date-picker.js?v=4"></script>
 </body>
 </html>

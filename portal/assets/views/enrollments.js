@@ -480,7 +480,7 @@
     const auditRows = auditFor(e.id).slice(0, 6);
     const auditCard = ui.rdSec({
       title: 'Audit trail',
-      sub: 'Enrollment and decision events',
+      cls: 'activity-log',
       body: auditRows.length
         ? ui.listRows(auditRows.map(a => ({
           icon: 'book',
@@ -544,7 +544,7 @@
         ]) + riskCard + decisionPanel(e, m);
       } },
       { key: 'timeline', label: 'Timeline', fn: function () { return timelineCard.replace('class="rd-sec"', 'class="rd-sec first"'); } },
-      { key: 'audit', label: 'Audit trail', count: auditRows.length, fn: function () { return auditCard.replace('class="rd-sec"', 'class="rd-sec first"'); } }
+      { key: 'audit', label: 'Audit trail', count: auditRows.length, fn: function () { return auditCard.replace('class="rd-sec', 'class="rd-sec first'); } }
     ];
 
     return head +

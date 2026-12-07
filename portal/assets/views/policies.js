@@ -330,7 +330,7 @@
 
     return ui.rdSec({
       title: 'Contribution history',
-      sub: fmt.num(list.length) + ' M-PESA receipts · ' + fmt.etb(matchedSum) + ' matched',
+      cls: 'activity-log',
       actions: ui.badge(fmt.num(matched.length) + ' matched', matched.length ? 'success' : 'neutral'),
       body: ui.table({
         columns: [
@@ -342,8 +342,8 @@
         emptyText: 'This policy has no M-PESA receipts. Payments appear here once a contribution is collected.'
       }),
       tight: true,
-      foot: '<span class="note">' + fmt.num(matched.length) + ' matched contributions · ' +
-        fmt.etb(matchedSum) + ' collected against this policy. Failed or unmatched receipts stay in the payments exception queue.</span>' +
+      foot: '<span class="note">' + fmt.num(matched.length) + ' payments · ' +
+        fmt.etb(matchedSum) + ' collected.</span>' +
         '<span class="spacer"></span>' +
         ui.btn('Open ledger', { variant: 'ghost', size: 'sm', icon: 'wallet', data: { go: 'payments' } })
     });
@@ -515,7 +515,7 @@
         }
       });
   }
-  function first(html) { return html.replace('class="rd-sec"', 'class="rd-sec first"'); }
+  function first(html) { return html.replace('class="rd-sec', 'class="rd-sec first'); }
 
   function notFound(id) {
     return '<div class="page-head"><div><h1>Policy not found</h1><p>No policy matches “' + ui.esc(id) +

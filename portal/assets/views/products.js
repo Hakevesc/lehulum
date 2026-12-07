@@ -335,14 +335,14 @@
         tone: p.status === 'Live' || p.status === 'Pilot' ? 'green' : ''
       }
     ];
-    return ui.rdSec({ title: 'Version history', sub: 'Configuration and approval trail', body: ui.timeline(items) });
+    return ui.rdSec({ title: 'Version history', cls: 'activity-log', body: ui.timeline(items) });
   }
 
   function auditCard(p) {
     const rows = auditFor(p.id);
     return ui.rdSec({
       title: 'Audit trail',
-      sub: 'Configuration changes for this package',
+      cls: 'activity-log',
       actions: ui.btn('Open audit trail', { variant: 'ghost', size: 'sm', icon: 'book', data: { go: 'audit' } }),
       body: rows.length
         ? ui.table({

@@ -283,6 +283,10 @@ window.Portal = (function () {
     empty(title, text) {
       return '<div class="empty">' + icon('search') + '<b>' + ui.esc(title) + '</b>' + (text ? '<span class="small">' + ui.esc(text) + '</span>' : '') + '</div>';
     },
+    activityEmpty(title, text, glyph) {
+      return '<div class="log-empty"><span class="log-empty-icon">' + icon(glyph || 'clock') + '</span>' +
+        '<div class="log-empty-copy"><b>' + ui.esc(title) + '</b>' + (text ? '<span>' + ui.esc(text) + '</span>' : '') + '</div></div>';
+    },
 
     progress(pct, tone) {
       return '<div class="prog ' + (tone || '') + '"><i style="width:' + Math.max(0, Math.min(100, Number(pct) || 0)) + '%"></i></div>';
@@ -475,7 +479,7 @@ window.Portal = (function () {
     /* Same options as ui.card, rendered as a borderless section inside a record card */
     rdSec(o) {
       o = o || {};
-      return '<div class="rd-sec">' +
+      return '<div class="rd-sec' + (o.cls ? ' ' + ui.esc(o.cls) : '') + '">' +
         (o.title || o.actions ? '<div class="rd-sec-head"><div><h4>' + (o.title || '') + '</h4>' + (o.sub ? '<small>' + o.sub + '</small>' : '') + '</div>' +
           (o.actions ? '<div class="spacer btn-row">' + o.actions + '</div>' : '') + '</div>' : '') +
         (o.body || '') +

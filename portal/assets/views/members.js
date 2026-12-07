@@ -412,7 +412,7 @@
         ['Last payment', ui.esc(m.lastPayment && m.lastPayment !== '—' ? fmt.date(m.lastPayment) : (lastPay ? fmt.date(lastPay.dueDate) : '—'))],
         ['Payment status', m.paymentStatus && m.paymentStatus !== '—' ? ui.statusBadge(m.paymentStatus) : (lastPay ? ui.statusBadge(lastPay.status) : '—')]
       ]) +
-      rdSec('Payments', payments.length + ' contribution record' + (payments.length === 1 ? '' : 's') + ' in the sample',
+      rdSec('Payments', '',
         ui.btn('Open payments', { variant: 'ghost', size: 'sm', data: { go: 'payments' } }),
         payments.length
           ? '<div class="list">' + payments.map(function (pay) {
@@ -420,8 +420,7 @@
               '<div class="li-main"><b>' + fmt.etb(pay.amount, { decimals: 0 }) + '</b><small>Due ' + fmt.date(pay.dueDate) + ' · ' + ui.esc(pay.mpesaRef || '—') + '</small></div>' +
               '<div class="li-right">' + ui.statusBadge(pay.status) + '</div></div>';
           }).join('') + '</div>'
-          : ui.empty('No payments yet', 'Contributions appear here once the policy is active.')) +
-      '<p class="note rd-note">Matched M-PESA contributions are reconciled to ' + (policy ? ui.esc(policy.id) : 'the policy') + '.</p>';
+          : ui.activityEmpty('No payments yet', 'Payments will appear here when collected.', 'wallet'), 'activity-log');
 
     /* Claims */
     const openClaims = claims.filter(c => c.status !== 'Paid' && c.status !== 'Declined').length;
@@ -432,7 +431,7 @@
         ['Paid', String(claims.filter(c => c.status === 'Paid').length)],
         ['Declined', String(claims.filter(c => c.status === 'Declined').length)]
       ]) +
-      rdSec('Claims', claims.length + ' claim' + (claims.length === 1 ? '' : 's') + ' in the sample',
+      rdSec('Claims', '',
         ui.btn('Open claims', { variant: 'ghost', size: 'sm', data: { go: 'claims' } }),
         claims.length
           ? '<div class="list">' + claims.map(function (c) {
@@ -441,8 +440,7 @@
               '<div class="li-right">' + ui.statusBadge(c.status) + ' ' +
               ui.btn('Open', { variant: 'quiet', size: 'sm', data: { go: 'claims', id: c.id } }) + '</div></div>';
           }).join('') + '</div>'
-          : ui.empty('No claims filed', 'Claim history appears here once a claim is reported.')) +
-      '<p class="note rd-note">Claims are decided by the insurer; payouts are reconciled in Claims.</p>';
+          : ui.activityEmpty('No claims yet', 'Reported claims will appear here.', 'file'), 'activity-log');
 
     /* Rewards */
     const rewardsTab =
@@ -583,8 +581,8 @@
   /* Record detail layout helpers (shared shape with the claim detail page) */
   const DETAIL_TAB = 'members.detail.tab';
   function rdGrid(pairs) { return ui.rdGrid(pairs); }
-  function rdSec(title, sub, right, body) {
-    return '<div class="rd-sec"><div class="rd-sec-head"><div><h4>' + title + '</h4>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' +
+  function rdSec(title, sub, right, body, cls) {
+    return '<div class="rd-sec' + (cls ? ' ' + ui.esc(cls) : '') + '"><div class="rd-sec-head"><div><h4>' + title + '</h4>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' +
       (right ? '<div class="spacer">' + right + '</div>' : '') + '</div>' + body + '</div>';
   }
   function rdActions(buttons, note) { return ui.rdActions(buttons, note); }

@@ -247,7 +247,7 @@
           '<div class="li-main"><b>' + ui.esc(a.action) + '</b><small>' + ui.esc(a.actor) + ' · ' + fmt.dateTime(a.at) + '</small></div>' +
           '<div class="li-right small muted">' + ui.esc((a.before || '—') + ' → ' + (a.after || '—')) + '</div></div>';
       }).join('') + '</div>'
-      : ui.empty('No audit entries yet', 'Actions on this partner will appear here and in the audit trail.');
+      : ui.activityEmpty('No activity yet', 'Partner actions will appear here.', 'book');
     const channels = '<span class="tag-list">' + (p.channels && p.channels.length ? p.channels.map(ch => ui.badge(ch, 'plain')).join('') : '<span class="muted">None approved</span>') + '</span>';
 
     const tabs = [
@@ -348,7 +348,7 @@
           ['Last actor', audit[0] ? ui.esc(audit[0].actor) : '—']
         ]) +
         ui.rdSec({
-          title: 'Audit preview', sub: 'Recent actions on this partner',
+          title: 'Recent activity', cls: 'activity-log',
           actions: ui.btn('Open audit', { variant: 'ghost', size: 'sm', icon: 'book', data: { go: 'audit' } }),
           body: auditList
         });

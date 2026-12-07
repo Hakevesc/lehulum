@@ -487,7 +487,7 @@
     });
     return sec({
       title: 'Claim timeline',
-      sub: 'Append-only record of every claim event',
+      cls: 'activity-log',
       actions: ui.badge(c.timeline.length + ' events', 'plain'),
       body: '<div style="padding:4px 2px 0">' + ui.timeline(items) + '</div>'
     });
@@ -510,13 +510,12 @@
 
     return sec({
       title: 'Related payments',
-      sub: 'Premium contributions for policy ' + esc(c.policyId),
+      cls: 'activity-log',
       actions: ui.btn('Open policy', { variant: 'ghost', size: 'sm', icon: 'shield', data: { go: 'policies', id: c.policyId } }),
       tight: true,
       body: '<div class="table-wrap"><table class="tbl">' +
         '<thead><tr><th>Paid</th><th class="right">Amount</th><th>M-PESA ref</th><th>Status</th></tr></thead>' +
-        '<tbody>' + rows + '</tbody></table></div>',
-      foot: '<span class="note">Payouts are reconciled against the same verified member wallet.</span>'
+        '<tbody>' + rows + '</tbody></table></div>'
     });
   }
 

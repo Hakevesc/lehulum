@@ -267,7 +267,7 @@
           '<div class="li-main"><b>' + ui.esc(a.after || '—') + '</b><small>' + ui.esc(a.actor) + ' · ' + fmt.dateTime(a.at) + '</small></div>' +
           '<div class="li-right small muted">Expires ' + fmt.date(addDays(D.TODAY, 14)) + '</div></div>';
       }).join('') + '</div>'
-      : '<div class="note">No invitation codes generated for this group yet.</div>';
+      : ui.activityEmpty('No codes yet', 'Generate a code to invite members to this group.', 'mail');
 
     const tabs = [
       { key: 'details', label: 'Group details', fn: function () {
@@ -297,8 +297,8 @@
           ui.btn('View group members', { variant: 'ghost', size: 'sm', icon: 'users', data: { act: 'groups.viewMembers', id: g.id } }),
           ui.badge(headroom + ' to invite', headroom ? 'info' : 'neutral')) +
         ui.rdSec({
-          title: 'Recent codes', sub: 'Codes for this group, logged in the audit trail',
-          body: codeList + '<div class="note" style="margin-top:12px">Codes are intended for one member each and expire after 14 days. This prototype records the code and audit entry; it does not enforce redemption or send SMS.</div>'
+          title: 'Recent codes', cls: 'activity-log',
+          body: codeList + '<div class="log-foot">' + ui.icon('info') + '<span>Each code is for one member and expires after 14 days.</span></div>'
         });
       } },
       { key: 'members', label: 'Members', count: members.length, fn: function () {

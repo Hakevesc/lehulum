@@ -356,7 +356,7 @@
   function caseTabs(c) {
     const m = memberOf(c);
     const last = (c.messages || [])[(c.messages || []).length - 1];
-    const first = function (html) { return html.replace('class="rd-sec"', 'class="rd-sec first"'); };
+    const first = function (html) { return html.replace('class="rd-sec', 'class="rd-sec first'); };
     return [
       { key: 'overview', label: 'Case overview', fn: function () {
         return ui.rdGrid([
