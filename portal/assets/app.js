@@ -73,7 +73,7 @@
     const collapsed = localStorage.getItem('portal.navCollapsed') === '1';
     return '<div class="shell' + (collapsed ? ' nav-collapsed' : '') + '">' +
       '<aside class="sidebar">' +
-        '<div class="brand"><span class="brand-mark">M</span><div class="brand-txt"><strong>M-PESA</strong><small>Income Protection Portal</small></div></div>' +
+        '<div class="brand"><span class="brand-mark"><img src="assets/logos/mpesa-icon.svg" alt=""></span><div class="brand-txt"><img class="brand-word" src="../assets/M-PESA-red-logo.svg" alt="M-PESA"><small>Income Protection Portal</small></div></div>' +
         '<nav class="nav" id="nav"></nav>' +
         '<div class="sidebar-foot"><div class="sidebar-note"><b>Partner &amp; Insurer Portal</b><br>Manage the proposition, acquisition and servicing. ' +
           '<a class="link" href="../Income Protection.html?flow=approved" target="_blank" rel="noopener">Open member app ↗</a></div></div>' +

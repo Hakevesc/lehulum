@@ -313,6 +313,45 @@
   .dash-badge.active { color:var(--Success); background:var(--Success-Light); }
 
   /* 4 Quick Action Tiles (Ref 1 & 4) */
+  .quick-grid.q5 { grid-template-columns:repeat(5, 1fr); gap:6px; }
+  .quick-grid.q5 .q-tile { padding:10px 2px; gap:6px; min-height:0; }
+  .quick-grid.q5 .q-tile span { font-size:11px; }
+  .qa-bento { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.6fr); gap:8px; flex-shrink:0; }
+  .qa-main { display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; gap:10px; padding:14px; border:0; border-radius:18px; cursor:pointer; text-align:left; color:#FFF; background:linear-gradient(160deg, #FE353D 0%, #C8101A 100%); box-shadow:0 8px 18px rgba(200,16,26,.22); transition:transform .1s; }
+  .qa-main:active, .qa-tile:active { transform:scale(.97); }
+  .qa-main i { width:38px; height:38px; border-radius:12px; background:rgba(255,255,255,.2); display:grid; place-items:center; }
+  .qa-main i svg { width:20px; height:20px; stroke:#FFF; stroke-width:2; fill:none; }
+  .qa-main b { display:block; font-size:14px; font-weight:700; }
+  .qa-main small { display:block; margin-top:2px; font-size:11.5px; color:rgba(255,255,255,.85); }
+  .qa-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .qa-tile { display:flex; align-items:center; gap:8px; padding:11px 10px; border:1px solid var(--Border); border-radius:16px; background:#FFF; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.04); transition:transform .1s, border-color .15s; }
+  .qa-tile:hover { border-color:#F7C6CA; }
+  .qa-tile i { width:30px; height:30px; border-radius:10px; background:var(--Primary-Light); display:grid; place-items:center; flex-shrink:0; }
+  .qa-tile i svg { width:16px; height:16px; stroke:var(--Primary); stroke-width:2; fill:none; }
+  .qa-tile span { font-size:12px; font-weight:600; color:var(--On-Surface); white-space:nowrap; }
+  /* Payment history: same white box as the Lehulum Home transactions list */
+  .tx-block { display:flex; flex-direction:column; gap:16px; padding:16px; border-radius:24px; background:#FFF; box-shadow:0 2px 12px rgba(0,0,0,.04); flex-shrink:0; }
+  .tx-block .tx-head { align-items:flex-end; margin:0; }
+  .tx-block .tx-head b { font-size:16px; font-weight:400; line-height:1.5; }
+  .tx-block .tx-all { color:var(--On-Surface); font-size:12px; font-weight:400; text-decoration:underline; }
+  .tx-block .tx-list { gap:16px; }
+  .tx-block .tx-card { padding:0; border-radius:8px; background:none; box-shadow:none; gap:16px; }
+  .tx-block .tx-logo { width:36px; height:36px; background:#F5F5F5; }
+  .tx-block .tx-logo svg { width:18px; height:18px; }
+  .tx-block .tx-name b, .tx-block .tx-right b { font-size:14px; font-weight:400; line-height:1.5; }
+  .tx-block .tx-name small, .tx-block .tx-right small { font-size:12px; font-weight:300; line-height:1.5; }
+  .tx-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .tx-head b { font-size:15px; font-weight:700; color:var(--On-Surface); }
+  .tx-all { border:0; background:none; color:var(--Primary); font-size:12.5px; font-weight:600; cursor:pointer; padding:0; }
+  .tx-list { display:flex; flex-direction:column; gap:8px; }
+  .tx-card { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:16px; background:#FFF; box-shadow:0 2px 8px rgba(0,0,0,.04); }
+  .tx-logo { width:40px; height:40px; border-radius:50%; background:#FFE9EA; display:grid; place-items:center; flex-shrink:0; }
+  .tx-logo svg { width:18px; height:18px; stroke:var(--Primary); stroke-width:2; fill:none; }
+  .tx-name { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .tx-name b { font-size:13.5px; font-weight:600; color:var(--On-Surface); }
+  .tx-name small, .tx-right small { font-size:11.5px; color:var(--On-Surface-Low); }
+  .tx-right { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
+  .tx-right b { font-size:13.5px; font-weight:700; color:var(--On-Surface); font-variant-numeric:tabular-nums; }
   .quick-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
   .q-tile {
     position:relative;
@@ -874,6 +913,7 @@
     refresh:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></svg>',
     gift:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8S9.5 3 7 4.5 8.5 8 12 8zM12 8s2.5-5 5-3.5S15.5 8 12 8z"/></svg>',
     copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    swap:'<svg viewBox="0 0 24 24"><path d="M7 16V4M3 8l4-4 4 4"/><path d="M17 8v12M21 16l-4 4-4-4"/></svg>',
     home:'<svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10z"/></svg>'
   }[name] || '');
 
@@ -1420,32 +1460,38 @@
     } else if (state.coverStatus === 'cancelled') {
       banner = '<div class="state-banner danger">' + icon('close') + '<div><strong>Cover cancelled</strong><span>Cancelled 28 Nov 2026. No further premiums are collected and paid contributions are not refunded. Reinstatement is open until 28 Dec 2026.</span></div></div>';
     }
+    const live = state.coverStatus === 'active' || state.coverStatus === 'grace';
+    const days = daysToNextPayment();
+    const cyclePct = Math.max(6, Math.min(100, Math.round(((30 - Math.min(30, days)) / 30) * 100)));
+    const ended = state.coverStatus === 'cancelled' || state.coverStatus === 'lapsed';
+    const actions = [
+      ['wallet', 'Pay', "setScreen('payAuth')"],
+      ['swap', 'Method', "showToast('Payment method change is not part of this prototype.')"],
+      ['refresh', 'Renew', "setScreen('renewal')"],
+      ['user', 'ID card', "setScreen('idCard')"],
+      ended ? ['shield', 'Reinstate', "setScreen('renewal')"] : ['close', 'Cancel', "setScreen('cancelCover')"]
+    ];
     return '<div class="policy-hero-card">' +
         '<div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>Policy ' + esc(state.policyNo) + '</small></div></div><span class="ph-pill">' + esc(meta.label) + '</span></div>' +
-        '<div class="ph-mid"><div><small>Sum assured</small><strong>' + money(pkg.cover) + ' ETB</strong></div><button type="button" class="ph-cta" onclick="setScreen(\'payAuth\')">Pay premium ›</button></div>' +
-        '<div class="ph-meta"><span>' + money(pkg.premium) + ' ETB / month</span><span>Next due ' + nextDueLabel() + '</span></div>' +
+        '<div class="ph-mid"><div><small>Sum assured</small><strong>' + money(pkg.cover).replace('.00', '') + ' <em>ETB</em></strong></div>' +
+          '<span class="ph-autopay' + (live ? '' : ' off') + '">' + icon(live ? 'check' : 'wallet') + 'Auto-pay ' + (live ? 'active' : 'off') + '</span></div>' +
+        (live
+          ? '<div class="ph-cycle"><span>' + money(pkg.premium) + ' ETB / month · due ' + esc(nextDueLabel().replace(' 2026', '')) + '</span><b>' + days + ' days left</b></div><div class="ph-track"><i style="width:' + cyclePct + '%"></i></div>'
+          : '') +
       '</div>' +
       banner +
-      '<div class="card"><div class="card-title">' + icon('calendar') + 'Premium and next due</div>' +
-        '<div class="plan-row"><span>Next due date</span><strong>' + nextDueLabel() + ' · ' + nextDueNote() + '</strong></div>' +
-        '<div class="plan-row"><span>Premium</span><strong>' + money(pkg.premium) + ' ETB / month</strong></div>' +
-        '<div class="plan-row"><span>Auto-pay</span><strong>' + (state.coverStatus === 'cancelled' ? 'Stopped' : (state.coverStatus === 'lapsed' ? 'Failed · not collected' : 'On · M-PESA wallet')) + '</strong></div>' +
-        '<div class="plan-row"><span>Cover start</span><strong>' + POLICY_START + '</strong></div>' +
-      '</div>' +
-      '<div class="sec-row"><b>Quick actions</b></div>' +
-      '<div class="quick-grid manage-actions">' +
-        '<button type="button" class="q-tile" onclick="showToast(\'Payment method change is not part of this prototype.\')"><i>' + icon('wallet') + '</i><span>Payment method</span></button>' +
-        '<button type="button" class="q-tile" onclick="setScreen(\'renewal\')"><i>' + icon('refresh') + '</i><span>Renew cover</span></button>' +
-        '<button type="button" class="q-tile" onclick="setScreen(\'idCard\')"><i>' + icon('user') + '</i><span>Digital ID</span></button>' +
-        (state.coverStatus === 'cancelled' || state.coverStatus === 'lapsed'
-          ? '<button type="button" class="q-tile" onclick="setScreen(\'renewal\')"><i>' + icon('shield') + '</i><span>Reinstate</span></button>'
-          : '<button type="button" class="q-tile" onclick="setScreen(\'cancelCover\')"><i>' + icon('close') + '</i><span>Cancel cover</span></button>') +
-      '</div>' +
-      '<div class="card"><div class="card-title">' + icon('file') + 'Payment history</div>' +
-        PAYMENTS.map(function (p) {
-          return '<div class="plan-row"><span>' + p.date + ' · ' + p.ref + '</span><strong>' + p.amount + ' ETB · <span style="color:var(--Success)">' + p.status + '</span></strong></div>';
-        }).join('') +
-        '<div class="button-note" style="text-align:left;margin-top:8px">Status as at ' + esc(stampNow()) + ' · source: ' + esc(INSURER) + '</div>' +
+      /* Bento: one large action on the left, four compact actions (2 top, 2 bottom) on the right */
+      /* Same quick-action row as My protection; Pay lives in the bottom button only */
+      '<div class="quick-grid">' + actions.slice(1).map(function (x) {
+        return '<button type="button" class="q-tile" onclick="' + x[2] + '"><i>' + icon(x[0]) + '</i><span>' + x[1] + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="tx-block">' +
+        '<div class="tx-head"><b>Payment history</b><button type="button" class="tx-all" onclick="showToast(\'Full history opens in My Activity.\')">See all</button></div>' +
+        '<div class="tx-list">' + PAYMENTS.map(function (x) {
+          return '<div class="tx-card"><span class="tx-logo">' + icon('shield') + '</span>' +
+            '<span class="tx-name"><b>Monthly premium</b><small>' + esc(x.ref) + ' · ' + esc(x.status) + '</small></span>' +
+            '<span class="tx-right"><b>-' + esc(x.amount) + '</b><small>' + esc(x.date.replace(' 2026', '')) + '</small></span></div>';
+        }).join('') + '</div>' +
       '</div>';
   }
 
@@ -1483,12 +1529,14 @@
         '<div class="plan-row"><span>Current package</span><strong>' + esc(getPkg().name) + '</strong></div>' +
       '</div>' +
       '<div class="card"><div class="card-title">' + icon('shield') + 'Keep or change package</div>' +
-        '<div class="field"><label for="renewPkg">Package for the next term</label><select id="renewPkg" onchange="state.renewPkg=this.value;render()">' +
-          PACKAGES.map(function (p) {
-            return '<option value="' + p.id + '" ' + (state.renewPkg === p.id ? 'selected' : '') + '>' + esc(p.name) + ' · ' + money(p.premium) + ' ETB/mo · ' + money(p.cover) + ' ETB cover</option>';
-          }).join('') +
-        '</select></div>' +
+        /* Same 3-tab package switcher as "Choose a package" instead of a cramped dropdown */
+        '<div class="pk-tabs" role="tablist" aria-label="Package for the next term">' + PACKAGES.map(function (p) {
+          const on = p.id === pkg.id;
+          return '<button type="button" role="tab" aria-selected="' + on + '" class="pk-tab' + (on ? ' on' : '') + '" onclick="state.renewPkg=\'' + p.id + '\';render()">' +
+            '<b>' + esc(p.name) + '</b><small>' + money(p.premium).replace('.00', '') + ' ETB/mo</small></button>';
+        }).join('') + '</div>' +
         '<div class="plan-row" style="margin-top:10px"><span>New monthly premium</span><strong>' + money(pkg.premium) + ' ETB</strong></div>' +
+        '<div class="plan-row"><span>Sum assured</span><strong>' + money(pkg.cover).replace('.00', '') + ' ETB</strong></div>' +
         '<div class="plan-row"><span>Waiting period</span><strong>' + pkg.waiting + ' days</strong></div>' +
       '</div>' +
       '<div class="state-banner warn">' + icon('info') + '<div><strong>If you do not renew</strong><span>Cover continues for a 30-day grace period. After that the policy lapses and claims are no longer payable until cover is reinstated.</span></div></div>';
@@ -2136,7 +2184,7 @@
     if (state.coverStatus === 'cancelled') return ['Reinstate cover', "setScreen('renewal')", true, 'Reinstatement is subject to insurer approval.'];
     if (state.coverStatus === 'lapsed') return ['Pay premium', "setScreen('payAuth')", true, 'Cover resumes after a successful payment.'];
     if (state.coverStatus === 'grace') return ['Pay ' + money(getPkg().premium) + ' ETB', "setScreen('payAuth')", true, 'Grace ends 14 Dec — pay to keep cover active.'];
-    return ['Pay premium', "setScreen('payAuth')", true, 'Next due ' + nextDueLabel() + ' · auto-pay active.'];
+    return ['Pay premium', "setScreen('payAuth')", true, ''];
   }
 
   function claimFooter() {

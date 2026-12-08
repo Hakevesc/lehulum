@@ -1580,3 +1580,9 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: not-allowed; }
 .rd-main > .rd-actions-end { margin-top: auto; padding-top: 22px; }
 .rd-actions, .rd-actions-end { justify-content: flex-end; }
 .rd-actions .spacer { display: none; }
+
+/* Brand: official M-PESA icon + wordmark */
+.brand-mark { background: #FFF; border: 1px solid var(--Border-Soft, #ECECF0); box-shadow: 0 4px 12px rgba(20, 20, 30, .06); }
+.brand-mark img { width: 30px; height: 30px; display: block; }
+.brand-word { display: block; height: 20px; width: auto; }
+.brand-txt small { margin-top: 4px; }
