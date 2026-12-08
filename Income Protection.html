@@ -1254,14 +1254,9 @@
         '<span class="choice-icon">' + icon('gift') + '</span>' +
         '<span style="flex:1;min-width:0"><strong>Rewards</strong><small>4 of 6 contributions · 500 MB next</small><span class="mini-prog on-green"><i style="width:67%"></i></span></span>' +
         '<span class="chevron">›</span></button>' +
-      '<div class="sec-row"><b>Plan ahead</b></div>' +
       '<button type="button" class="dash-action" onclick="openTracker()">' +
         '<span class="choice-icon">' + icon('calendar') + '</span>' +
-        '<span style="flex:1;min-width:0"><strong>Bills &amp; premiums</strong><small>Upcoming and overdue premiums and bills</small></span>' +
-        '<span class="chevron">›</span></button>' +
-      '<button type="button" class="dash-action" onclick="openGoals(\'dashboard\')">' +
-        '<span class="choice-icon">' + icon('star') + '</span>' +
-        '<span style="flex:1;min-width:0"><strong>My Goals</strong><small>Set a goal and track your progress</small></span>' +
+        '<span style="flex:1;min-width:0"><strong>Tracker</strong><small>Expenses, bills, auto-pay and goals</small></span>' +
         '<span class="chevron">›</span></button>';
   }
 
@@ -1960,7 +1955,7 @@
 
   /* Goals (FR-16) and the Expense & Bill Tracker live in the shared Trackers page */
   function openGoals() { location.href = 'Trackers.html?view=goals'; }
-  function openTracker() { location.href = 'Trackers.html?view=bills'; }
+  function openTracker() { location.href = 'Trackers.html'; }
 
   /* ── 7. Invitation / association reference (FR-02) ── */
   function inviteScreen() {

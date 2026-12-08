@@ -304,7 +304,7 @@
   function setView(v) { state.view = v; render(); $('screen').scrollTop = 0; }
   function goBack() {
     if (state.view !== 'expense' && !urlView) { setView('expense'); return; }
-    location.href = 'More Services.html';
+    location.href = 'Income Protection.html?flow=approved&screen=dashboard';
   }
 
   function quickNav() {
