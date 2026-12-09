@@ -1006,7 +1006,7 @@
   .pl-wait { font-size:13px !important; }
   .pl-tabs { flex-shrink:0; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -16px; padding:2px 16px 4px; }
   .pl-tabs::-webkit-scrollbar { display:none; }
-  .pl-tabs button { flex-shrink:0; height:38px; padding:0 11px; border:0; border-radius:20px; background:#FFF; color:var(--On-Surface, #1C1C21); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px; white-space:nowrap; box-shadow:0 2px 8px rgba(15,23,42,.06); transition:background .15s, color .15s; }
+  .pl-tabs button { flex-shrink:0; height:38px; padding:0 18px; border:0; border-radius:20px; background:#FFF; color:var(--On-Surface, #1C1C21); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px; white-space:nowrap; box-shadow:0 2px 8px rgba(15,23,42,.06); transition:background .15s, color .15s; }
   .pl-tabs button svg { width:16px; height:16px; stroke:#FE353D; stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
   .pl-tabs button.on { background:#FE353D; color:#FFF; box-shadow:0 4px 12px rgba(254,53,61,.3); }
   .pl-tabs button.on svg { stroke:#FFF; }
@@ -1534,7 +1534,7 @@
   function openPlan(id) { state.planId = id; state.coverId = null; go('cover'); }
   function setCat(c) { state.cat = c; render(); $('screen').scrollTop = 0; }
   function catTabs() {
-    return '<nav class="pl-tabs">' + CATS.map(c => '<button type="button" class="' + (state.cat === c[0] ? 'on' : '') + '" onclick="setCat(\'' + c[0] + '\')">' + icon(c[2]) + '<span>' + esc(c[1]) + '</span></button>').join('') + '</nav>';
+    return '<nav class="pl-tabs">' + CATS.map(c => '<button type="button" class="' + (state.cat === c[0] ? 'on' : '') + '" onclick="setCat(\'' + c[0] + '\')">' + esc(c[1]) + '</button>').join('') + '</nav>';
   }
   function planScreen() {
     const pl = planOf(state.planId), own = planOwned(pl), list = pl.covers.map(coverOf);
