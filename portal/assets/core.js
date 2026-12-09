@@ -206,7 +206,7 @@ window.Portal = (function () {
     statusBadge(status) {
       const map = {
         Active: 'success', Live: 'success', Paid: 'success', Matched: 'success', Fulfilled: 'success', Approved: 'success', Resolved: 'success', Verified: 'success', Sent: 'success',
-        'Pending review': 'warn', Pending: 'warn', 'Info requested': 'warn', 'On hold': 'warn', Grace: 'warn', 'Grace period': 'warn', Queued: 'warn', Draft: 'neutral', Partial: 'warn', Requested: 'warn', Received: 'info', Referral: 'warn', Invited: 'info',
+        'Pending review': 'warn', Pending: 'warn', 'Info requested': 'warn', 'On hold': 'warn', 'Payout on hold · KYC': 'violet', Paused: 'neutral', Grace: 'warn', 'Grace period': 'warn', Queued: 'warn', Draft: 'neutral', Partial: 'warn', Requested: 'warn', Received: 'info', Referral: 'warn', Invited: 'info',
         Submitted: 'info', 'Under review': 'info', Open: 'info', Issued: 'info', Pilot: 'info', Onboarding: 'info', Unmatched: 'warn', 'Not started': 'neutral',
         Declined: 'danger', Failed: 'danger', Lapsed: 'danger', Expired: 'danger', Reversed: 'danger', Suspended: 'danger', Cancelled: 'neutral', Escalated: 'danger', Breached: 'danger', Insufficient: 'danger'
       };

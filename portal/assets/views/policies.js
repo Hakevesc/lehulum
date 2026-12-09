@@ -277,7 +277,13 @@
       ['Policy reference', '<b>' + ui.esc(p.id) + '</b>'],
       ['Member', goLink('members', p.memberId, p.memberName) + ' <span class="muted small">· ' + ui.esc(p.memberId) + '</span>'],
       ['Partner', ui.esc(partnerName(p.partnerId))],
-      ['Package', ui.esc(p.packageName) + (pv ? ' <span class="muted small">· ' + ui.esc(pv.version) + '</span>' : '')],
+      p.covers && p.covers.length
+        ? ['Covers', ui.esc(p.packageName) + ' <span class="muted small">· ' + p.covers.map(function (id) {
+            const c = D.packages.find(function (x) { return x.id === id; });
+            return c ? ui.esc(c.name) + ' ' + fmt.money(c.premium, { decimals: 0 }) : ui.esc(id);
+          }).join(' + ') + ' ETB · bought in the M-PESA app</span>']
+        : ['Package', ui.esc(p.packageName) + (pv ? ' <span class="muted small">· ' + ui.esc(pv.version) + '</span>' : '')],
+      ['Insurer', ui.esc(p.insurer || D.insurer.name)],
       ['Sum assured', '<b>' + fmt.etb(p.sumAssured, { decimals: 0 }) + '</b>'],
       ['Premium', fmt.etb(p.premium) + ' <span class="muted small">/ month</span>'],
       ['Next due', p.nextDue === '—'
@@ -294,7 +300,7 @@
 
     const autoRow = '<div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--Border-Soft)">' +
       '<div><b style="font-size:13px">Auto-pay</b><small class="note" style="display:block">' +
-      (p.autoPay ? 'Monthly contribution is debited from the member wallet.' : 'Member pays manually each cycle.') +
+      (p.autoPay ? 'Monthly contribution is debited from the member wallet' + (p.mandate ? ' under mandate <span class="mono">' + ui.esc(p.mandate) + '</span>' : '') + '.' : 'Member pays manually each cycle.') +
       '</small></div><span class="spacer"></span>' +
       '<button type="button" class="chip ' + (p.autoPay ? 'on' : '') + '" title="Toggle auto-pay" aria-pressed="' + (p.autoPay ? 'true' : 'false') +
       '" data-act="policies.toggleAutoPay" data-id="' + ui.esc(p.id) + '">' + (p.autoPay ? 'On' : 'Off') + '</button>' +
@@ -384,6 +390,23 @@
     const pv = pkg(p);
     if (!pv) {
       return ui.rdSec({ title: 'Package rules', body: ui.empty('Package unavailable', 'The linked package could not be found.') });
+    }
+    if (p.covers && p.covers.length) {
+      const list = p.covers.map(function (id) { return D.packages.find(function (x) { return x.id === id; }); }).filter(Boolean);
+      return ui.rdSec({
+        title: 'Cover rules',
+        sub: list.length + ' covers bought together · one monthly premium of ' + fmt.etb(p.premium, { decimals: 0 }),
+        actions: ui.btn('Open covers', { variant: 'ghost', size: 'sm', icon: 'layers', data: { go: 'products' } }),
+        body: ui.kv(list.map(function (c) {
+          return [ui.esc(c.name), fmt.etb(c.premium, { decimals: 0 }) + ' / month · ' + ui.esc((c.benefits[0] || {}).value || '') + ' · ' +
+            (c.waitingPeriod ? c.waitingPeriod + '-day wait' : 'no waiting period')];
+        }).concat([
+          ['Grace period', '<b>' + (list[0].gracePeriod || 14) + ' days</b>'],
+          ['Renewal', ui.esc(list[0].renewal)],
+          ['Auto-pay mandate', p.mandate ? '<span class="mono">' + ui.esc(p.mandate) + '</span>' : '—']
+        ]), 'tight'),
+        foot: '<span class="note">Cover rules are product configuration owned by ' + ui.esc(p.insurer || D.insurer.name) + ' and versioned per cover.</span>'
+      });
     }
     return ui.rdSec({
       title: 'Package rules',

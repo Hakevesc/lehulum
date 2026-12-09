@@ -2,7 +2,11 @@
    M-PESA Income Protection — Portal mock data layer
    Deterministic, internally consistent dataset for the Partner & Insurer
    Management Portal (PRD Platform 1). The same entities power the mobile
-   prototype (policy IP-2026-8410, claim IP-CLM-408219, 150 ETB Essential).
+   prototype: Selam Bekele (MB-100238, 0712345678), policy IP-2026-8410 with
+   Sick days + Hospital stay = 210 ETB / month, auto-pay mandate MP-MAN-4471,
+   claim IP-CLM-408219. The app sells four covers (Sick days, Hospital stay,
+   Accident, Family) individually or combined; the older packages are kept as
+   "Legacy · full KYC flow" for members who enrolled before the covers launched.
    Swap this file for API calls without touching the views.
    ========================================================================== */
 (function () {
@@ -120,11 +124,45 @@
     { id: 'GRP-214', partnerId: null, name: 'Individual self-registration', occupation: 'Mixed', route: 'App + USSD', members: 96, enrolled: 61, avgPremium: 150 }
   ];
 
-  /* ---- Products & packages -------------------------------------------- */
-  const packages = [
+  /* ---- Products: the four covers sold in the M-PESA app -----------------
+     Mirrors COVERS in Manage Income Protection/index.html. A customer can buy
+     one cover or combine several; the monthly premium is the sum. */
+  const COVER_EXCLUSIONS = ['Pre-existing conditions in first 6 months', 'Self-inflicted injury', 'War and civil unrest'];
+  const COVER_ELIGIBILITY = 'Age 18–65 · active M-PESA wallet · identity verified by the insurer after purchase (no KYC step in the app)';
+  const C = (id, appId, name, tagline, premium, sumAssured, waitingPeriod, enrolled, benefits, claimDocs, extra) => Object.assign({
+    id, appId, name, tagline, kind: 'cover', channel: 'M-PESA app · no KYC at purchase', version: 'v1.0',
+    status: 'Live', premium, frequency: 'Monthly', sumAssured, waitingPeriod,
+    coverTerm: '12 months', renewal: 'Automatic · monthly M-PESA auto-pay', gracePeriod: 14, commission: '10%',
+    effectiveFrom: '2026-07-01', liveSince: '2026-07-15', enrolled, binding: true,
+    benefits, exclusions: COVER_EXCLUSIONS.slice(), claimDocs, eligibility: COVER_ELIGIBILITY
+  }, extra || {});
+  const covers = [
+    C('CVR-SICK', 'sick', 'Sick days', 'Daily pay while you can’t work', 120, 30000, 7, 1268, [
+      { label: 'Daily income while you can’t work', value: '60% of daily earnings · up to 45 days' },
+      { label: 'Waiting period', value: '7 days' }
+    ], ['Medical report or sick note', 'Discharge summary (if admitted)', 'Income evidence (M-PESA statement)']),
+    C('CVR-HOSP', 'hospital', 'Hospital stay', 'Cash for every night in hospital', 90, 27000, 14, 904, [
+      { label: 'Cash for each night in hospital', value: '900 ETB / night · up to 30 nights' },
+      { label: 'Waiting period', value: '14 days' }
+    ], ['Hospital admission record', 'Discharge summary']),
+    C('CVR-ACC', 'accident', 'Accident', 'Accidental injury, disability or death', 75, 120000, 0, 731, [
+      { label: 'Accidental injury, disability or death', value: 'Up to 120,000 ETB' },
+      { label: 'Waiting period', value: 'None — covered from day one' }
+    ], ['Hospital or clinic record', 'Police report (road and work accidents)']),
+    C('CVR-FAM', 'family', 'Family', 'Hospital & accident cover for your family', 200, 100000, 14, 212, [
+      { label: 'Hospital & accident cover for your family', value: 'Spouse + up to 3 children' },
+      { label: 'Waiting period', value: '14 days' }
+    ], ['Dependant names and birth years', 'Hospital or clinic record for the dependant', 'Proof of relationship (if asked)'],
+    { eligibility: 'Member age 18–65 · spouse + up to 3 children · identity verified by the insurer after purchase' })
+  ];
+
+  /* ---- Legacy packages (earlier full-KYC enrollment flow) ---------------
+     No longer sold in the app. Kept because existing members, enrollments and
+     policies still reference them; Paused = no new sales, existing cover continues. */
+  const legacyPackages = [
     {
-      id: 'PKG-ESS', name: 'Essential', tagline: 'Everyday income protection', version: 'v1.2',
-      status: 'Live', premium: 150, frequency: 'Monthly', sumAssured: 50000,
+      id: 'PKG-ESS', name: 'Essential', tagline: 'Legacy · full KYC flow', version: 'v1.2',
+      status: 'Paused', premium: 150, frequency: 'Monthly', sumAssured: 50000,
       waitingPeriod: 14, coverTerm: '12 months', renewal: 'Automatic · monthly contributions',
       gracePeriod: 14, commission: '12%', effectiveFrom: '2026-03-01', liveSince: '2026-03-04',
       enrolled: 1842, binding: true,
@@ -139,8 +177,8 @@
       eligibility: 'Age 18–65 · valid Fayda ID · active M-PESA wallet · occupation on approved list'
     },
     {
-      id: 'PKG-PLS', name: 'Plus', tagline: 'Higher cover, faster payout', version: 'v1.0',
-      status: 'Live', premium: 300, frequency: 'Monthly', sumAssured: 120000,
+      id: 'PKG-PLS', name: 'Plus', tagline: 'Legacy · full KYC flow', version: 'v1.0',
+      status: 'Paused', premium: 300, frequency: 'Monthly', sumAssured: 120000,
       waitingPeriod: 7, coverTerm: '12 months', renewal: 'Automatic · monthly contributions',
       gracePeriod: 21, commission: '10%', effectiveFrom: '2026-05-01', liveSince: '2026-05-06',
       enrolled: 612, binding: true,
@@ -156,8 +194,8 @@
       eligibility: 'Age 18–65 · valid Fayda ID · active M-PESA wallet · 2 months of M-PESA activity'
     },
     {
-      id: 'PKG-FAM', name: 'Family', tagline: 'Protection for the household', version: 'v0.9',
-      status: 'Pilot', premium: 450, frequency: 'Monthly', sumAssured: 200000,
+      id: 'PKG-FAM', name: 'Family (legacy)', tagline: 'Legacy · full KYC flow', version: 'v0.9',
+      status: 'Paused', premium: 450, frequency: 'Monthly', sumAssured: 200000,
       waitingPeriod: 14, coverTerm: '12 months', renewal: 'Automatic · monthly contributions',
       gracePeriod: 14, commission: '8%', effectiveFrom: '2026-09-01', liveSince: '2026-09-08',
       enrolled: 88, binding: true,
@@ -172,7 +210,7 @@
       eligibility: 'Age 18–65 · married or single parent · valid Fayda ID'
     },
     {
-      id: 'PKG-AGR', name: 'Agri Seasonal', tagline: 'Quarterly cover for harvest cycles', version: 'v0.3',
+      id: 'PKG-AGR', name: 'Agri Seasonal', tagline: 'Legacy · full KYC flow', version: 'v0.3',
       status: 'Draft', premium: 240, frequency: 'Quarterly', sumAssured: 60000,
       waitingPeriod: 21, coverTerm: '6 months', renewal: 'Quarterly, seasonal window',
       gracePeriod: 10, commission: '8%', effectiveFrom: '—', liveSince: '—',
@@ -186,6 +224,8 @@
       eligibility: 'Age 18–65 · active cooperative membership · seasonal income'
     }
   ];
+  legacyPackages.forEach(p => { p.kind = 'legacy'; p.legacy = true; p.channel = 'Legacy · full KYC flow'; });
+  const packages = covers.concat(legacyPackages);
 
   /* ---- Members --------------------------------------------------------- */
   // Compact tuples keep the mock set readable; expanded below.
@@ -194,10 +234,11 @@
   }, extra || {});
 
   const members = [
-    M('MB-100238', 'Selam Bekele', '0712345678', 'GRP-202', 'PKG-ESS', 'Active', '2026-03-12', {
-      kyc: 'Verified', policyId: 'IP-2026-8410', consentAt: '2026-03-12 09:41', occupation: 'Ride-hailing driver',
-      nextDue: '2026-12-15', autoPay: true, premium: 150, sumAssured: 50000, claims: 1, rewards: 3,
-      consentBy: 'App · OTP verified', lastPayment: '2026-11-15', paymentStatus: 'Paid', npss: 1
+    M('MB-100238', 'Selam Bekele', '0712345678', 'GRP-202', 'CVR-SICK', 'Active', '2026-08-15', {
+      covers: ['CVR-SICK', 'CVR-HOSP'], insurer: 'Nyala Insurance S.C.', mandate: 'MP-MAN-4471', paidCount: 4,
+      kyc: 'Verified', policyId: 'IP-2026-8410', consentAt: '2026-08-15 08:01', occupation: 'Ride-hailing driver',
+      nextDue: '2026-12-15', autoPay: true, premium: 210, sumAssured: 57000, claims: 1, rewards: 2,
+      consentBy: 'App · M-PESA PIN', lastPayment: '2026-11-15', paymentStatus: 'Paid', npss: 1
     }),
     M('MB-100239', 'Abebe Tesfaye', '0911556021', 'GRP-201', 'PKG-ESS', 'Active', '2026-03-14', {
       kyc: 'Verified', policyId: 'IP-2026-8411', consentAt: '2026-03-14 14:02', occupation: 'Bajaj driver',
@@ -368,7 +409,14 @@
     m.partnerName = partner ? partner.short : 'Individual';
     const grp = groups.find(x => x.id === m.groupId);
     m.groupName = grp ? grp.name : '—';
-    m.packageName = (packages.find(p => p.id === m.packageId) || {}).name || '—';
+    if (m.covers && m.covers.length) {
+      // Covers bought in the app act as one plan: names joined, premium summed
+      const list = m.covers.map(id => packages.find(p => p.id === id)).filter(Boolean);
+      m.coverNames = list.map(p => p.name);
+      m.packageName = m.coverNames.join(' + ');
+    } else {
+      m.packageName = (packages.find(p => p.id === m.packageId) || {}).name || '—';
+    }
     m.initials = m.name.split(' ').map(w => w[0]).slice(0, 2).join('');
   });
 
@@ -391,6 +439,10 @@
     partnerId: m.partnerId,
     packageId: m.packageId,
     packageName: m.packageName,
+    covers: m.covers || null,
+    coverNames: m.coverNames || null,
+    insurer: m.insurer || 'Nyala Insurance S.C.',
+    mandate: m.mandate || null,
     premium: m.premium,
     sumAssured: m.sumAssured,
     start: m.joined,
@@ -415,6 +467,7 @@
     return d.toISOString().slice(0, 10);
   }
   function paidCount(m) {
+    if (m.paidCount) return m.paidCount;
     if (m.status === 'Lapsed') return 7;
     if (m.status === 'Cancelled') return 5;
     if (m.status === 'Application pending') return 0;
@@ -463,6 +516,16 @@
       });
     }
   });
+  /* The canonical demo customer's ledger matches the app's payment history exactly */
+  const SELAM_PAYMENTS = [
+    ['2026-08-15 08:01', 'Q691305'], ['2026-09-15 08:02', 'Q704912'], ['2026-10-15 08:01', 'Q718440'], ['2026-11-15 08:03', 'Q732118']
+  ];
+  for (let k = payments.length - 1; k >= 0; k--) if (payments[k].policyId === 'IP-2026-8410') payments.splice(k, 1);
+  SELAM_PAYMENTS.slice().reverse().forEach((x, k) => payments.unshift({
+    id: 'MP-' + (8790 - k), policyId: 'IP-2026-8410', memberId: 'MB-100238', memberName: 'Selam Bekele', partnerId: 'PT-1042',
+    amount: 210, dueDate: x[0].slice(0, 10), paidAt: x[0], status: 'Matched', mpesaRef: x[1], channel: 'App',
+    reconciledBy: 'auto', mandate: 'MP-MAN-4471', note: 'Auto-pay · mandate MP-MAN-4471 · Sick days 120 + Hospital stay 90 ETB'
+  }));
 
   /* ---- Claims ---------------------------------------------------------- */
   const claims = [
@@ -483,8 +546,9 @@
         { label: 'Decision', date: 'Pending', done: false },
         { label: 'Wallet payout', date: 'Pending', done: false }
       ],
-      description: 'Acute malaria with 4 days unable to work. Seeking weekly income benefit.',
-      rfi: 'Discharge summary requested from member on 01 Dec 2026; reminder sent by SMS.'
+      cover: 'Sick days', rfiDue: '2026-12-06',
+      description: 'Acute malaria with 4 days unable to work. Sick days benefit (60% of daily income) under policy IP-2026-8410.',
+      rfi: 'Discharge summary requested from member on 01 Dec 2026, due 06 Dec 2026. Shown in the app as “Action needed”; reminder sent by SMS.'
     },
     {
       id: 'IP-CLM-408102', policyId: 'IP-2026-8441', memberId: 'MB-100243', memberName: 'Yonas Alemu',
@@ -648,6 +712,44 @@
       ],
       description: 'Hand injury at work.',
       rfi: 'Payment for November failed; claim on hold until the contribution is settled or grace ends on 12 Dec 2026.'
+    },
+    /* Claims from customers who bought in the no-KYC app. The claim is assessed as
+       normal, but the payout is held until the insurer verifies the customer's KYC
+       (see kycReviews · claimRef). Verifying releases it; rejecting declines it. */
+    {
+      id: 'IP-CLM-408262', policyId: 'IP-2026-8495', memberId: null, kycId: 'KYC-5103', memberName: 'Dawit Mengistu', phone: '0913778899',
+      partnerId: null, type: 'Accident', cover: 'Accident', incident: '2026-12-03', reported: '2026-12-04 07:15',
+      status: 'Payout on hold · KYC', afterKyc: 'Approved', progress: 70, insurerRef: 'NYL-CLM-55644', assessor: 'Assessor · K. Demissie',
+      benefit: 6000, evidence: [
+        { name: 'Hospital or clinic record', status: 'Verified' },
+        { name: 'Police report (road accident)', status: 'Received' }
+      ],
+      timeline: [
+        { label: 'Claim reported in M-PESA app', date: '04 Dec 2026', done: true },
+        { label: 'Evidence received', date: '04 Dec 2026', done: true },
+        { label: 'Insurer assessment', date: '04 Dec 2026', done: true },
+        { label: 'Payout held · KYC not verified', date: 'Waiting for KYC-5103', done: false },
+        { label: 'Wallet payout', date: 'Pending', done: false }
+      ],
+      description: 'Delivery motorbike collision; fractured wrist. Accident cover bought 02 Dec 2026 in the app (no KYC at purchase).',
+      rfi: 'Payout held until KYC review KYC-5103 is decided. Duplicate-ID flag open on the review.'
+    },
+    {
+      id: 'IP-CLM-408266', policyId: 'IP-2026-8489', memberId: null, kycId: 'KYC-5104', memberName: 'Meron Alemayehu', phone: '0914001122',
+      partnerId: null, type: 'Accident', cover: 'Accident', incident: '2026-12-02', reported: '2026-12-03 16:40',
+      status: 'Payout on hold · KYC', afterKyc: 'Under review', progress: 35, insurerRef: 'NYL-CLM-55631', assessor: 'Assessor · T. Bekele',
+      benefit: 3500, evidence: [
+        { name: 'Hospital or clinic record', status: 'Received' }
+      ],
+      timeline: [
+        { label: 'Claim reported in M-PESA app', date: '03 Dec 2026', done: true },
+        { label: 'Evidence received', date: '03 Dec 2026', done: true },
+        { label: 'Payout held · KYC not verified', date: 'Waiting for KYC-5104', done: false },
+        { label: 'Insurer review', date: 'Pending', done: false },
+        { label: 'Wallet payout', date: 'Pending', done: false }
+      ],
+      description: 'Burn injury to the hand at the salon; 3 days unable to work.',
+      rfi: 'Customer asked for a Fayda or Kebele ID photo (KYC-5104). The claim continues once identity is verified.'
     }
   ];
 
@@ -667,9 +769,8 @@
   };
 
   const rewards = [
-    { id: 'RW-90211', ruleId: 'RW-R1', category: 'Welcome benefit', memberId: 'MB-100238', memberName: 'Selam Bekele', title: '500MB data bundle', issued: '2026-03-12', expires: '2026-04-11', status: 'Fulfilled', channel: 'Telecom bundle', ref: 'ETC-448210', value: '500MB' },
-    { id: 'RW-90212', ruleId: 'RW-R2', category: 'Consistency milestone', memberId: 'MB-100238', memberName: 'Selam Bekele', title: '100 min voice bundle', issued: '2026-09-12', expires: '2026-10-27', status: 'Fulfilled', channel: 'Telecom bundle', ref: 'ETC-451002', value: '100 min' },
-    { id: 'RW-90213', ruleId: 'RW-R3', category: 'Renewal recognition', memberId: 'MB-100238', memberName: 'Selam Bekele', title: 'Partner voucher · 500 ETB', issued: '2026-11-01', expires: '2026-12-31', status: 'Issued', channel: 'Voucher code', ref: 'VCH-77120', value: '500 ETB' },
+    { id: 'RW-90211', ruleId: 'RW-R1', category: 'Welcome benefit', memberId: 'MB-100238', memberName: 'Selam Bekele', title: '500MB data bundle', issued: '2026-08-15', expires: '2026-09-14', status: 'Fulfilled', channel: 'Telecom bundle', ref: 'ETC-448210', value: '500MB' },
+    { id: 'RW-90212', ruleId: 'RW-R2', category: 'Consistency milestone', memberId: 'MB-100238', memberName: 'Selam Bekele', title: '100 min voice bundle · 4-month streak', issued: '2026-11-15', expires: '2026-12-30', status: 'Issued', channel: 'Telecom bundle', ref: 'ETC-457102', value: '100 min', note: '4 on-time payments (Aug–Nov 2026). 500MB data unlocks at 6.' },
     { id: 'RW-90220', ruleId: 'RW-R1', category: 'Welcome benefit', memberId: 'MB-100244', memberName: 'Tigist Assefa', title: '500MB data bundle', issued: '2026-02-26', expires: '2026-03-28', status: 'Fulfilled', channel: 'Telecom bundle', ref: 'ETC-440118', value: '500MB' },
     { id: 'RW-90226', ruleId: 'RW-R4', category: 'Referral reward', memberId: 'MB-100244', memberName: 'Tigist Assefa', title: '1GB data · referral', issued: '2026-10-02', expires: '2026-11-01', status: 'Expired', channel: 'Telecom bundle', ref: 'ETC-453390', value: '1GB' },
     { id: 'RW-90231', ruleId: 'RW-R5', category: 'Occupation-based offer', memberId: 'MB-100260', memberName: 'Abdi Hassan', title: 'Vehicle service 15% off', issued: '2026-11-15', expires: '2027-02-13', status: 'Issued', channel: 'Promo code', ref: 'PRM-88410', value: '15%' },
@@ -685,7 +786,11 @@
 
   /* ---- Support cases --------------------------------------------------- */
   const cases = [
-    { id: 'IP-CASE-4471', memberId: 'MB-100238', memberName: 'Selam Bekele', topic: 'Claim · missing document', channel: 'App', opened: '2026-12-01 10:12', owner: 'Insurer · Claims desk', sla: '8h left', status: 'Open', priority: 'High', messages: [{ by: 'Member', at: '01 Dec 10:12', text: 'I uploaded the discharge summary but the app still says requested.' }, { by: 'Insurer · Claims desk', at: '01 Dec 14:40', text: 'Document received; we are re-checking the claim checklist.' }] },
+    /* Raised from the app's Help page: call 8484, request a call back, or raise a complaint (IP-SUP-xxxxx) */
+    { id: 'IP-SUP-20417', memberId: 'MB-100238', memberName: 'Selam Bekele', topic: 'Claim · discharge summary', channel: 'App · Help', kind: 'Complaint', claimRef: 'IP-CLM-408219', opened: '2026-12-03 18:22', owner: 'Insurer · Claims desk', sla: '8h left', status: 'Open', priority: 'High', messages: [{ by: 'Member', at: '03 Dec 18:22', text: 'My claim IP-CLM-408219 says action needed for the discharge summary. The hospital says it will take a week. Will my claim be closed before 06 Dec?' }, { by: 'Insurer · Claims desk', at: '04 Dec 08:50', text: 'Your claim stays open. Upload the discharge summary in My claims when you have it; we have extended the due date while the hospital prepares it.' }] },
+    { id: 'IP-SUP-20409', memberId: 'MB-100260', memberName: 'Abdi Hassan', topic: 'Claim · call back requested', channel: 'App · Help', kind: 'Call back', claimRef: 'IP-CLM-408240', opened: '2026-12-02 07:40', owner: 'Insurer · Claims desk', sla: 'Resolved', status: 'Resolved', priority: 'Medium', messages: [{ by: 'Member', at: '02 Dec 07:40', text: 'Call back requested from the Help page: which medical report do you need for my flu claim?' }, { by: 'Insurer · Claims desk', at: '02 Dec 10:05', text: 'Called the member on 0913998877. Explained the medical report from the clinic is enough.' }] },
+    { id: 'IP-SUP-20414', memberId: 'MB-100268', memberName: 'Bereket Girmay', topic: 'Policy · adding the Family cover', channel: 'App · Help', kind: 'Call back', opened: '2026-12-03 12:16', owner: 'Insurer · Service desk', sla: '1d left', status: 'Open', priority: 'Low', messages: [{ by: 'Member', at: '03 Dec 12:16', text: 'Call back requested: can I add Family cover for my wife and two children, and what is the waiting period?' }] },
+    { id: 'IP-SUP-20402', memberId: 'MB-100264', memberName: 'Habtamu Legesse', topic: 'Payment · charged twice', channel: 'App · Help', kind: 'Call 8484', opened: '2026-11-30 19:05', owner: 'M-PESA Ops · Wallet', sla: 'Resolved', status: 'Resolved', priority: 'Medium', messages: [{ by: 'Member', at: '30 Nov 19:05', text: 'Called 8484 from the Help page: two premium debits on 19 Nov.' }, { by: 'M-PESA Ops · Wallet', at: '01 Dec 09:30', text: 'Duplicate debit confirmed and reversed to the wallet. The member was told by SMS.' }] },
     { id: 'IP-CASE-4468', memberId: 'MB-100243', memberName: 'Yonas Alemu', topic: 'Claim · police report delay', channel: 'Assisted', opened: '2026-11-28 09:02', owner: 'Partner · EthioBuild desk', sla: 'Breached', status: 'Escalated', priority: 'High', messages: [{ by: 'Partner desk', at: '28 Nov 09:02', text: 'Member cannot obtain the police report before 05 Dec.' }, { by: 'Insurer · Claims desk', at: '29 Nov 11:20', text: 'Escalated to underwriting for conditional acceptance.' }] },
     { id: 'IP-CASE-4460', memberId: 'MB-100241', memberName: 'Dawit Mekonnen', topic: 'Payment · failed debit', channel: 'USSD', opened: '2026-11-29 18:44', owner: 'M-PESA Ops · Wallet', sla: '2d left', status: 'Open', priority: 'Medium', messages: [{ by: 'Member', at: '29 Nov 18:44', text: 'The premium was not deducted but I had balance.' }] },
     { id: 'IP-CASE-4452', memberId: 'MB-100253', memberName: 'Rahel Solomon', topic: 'KYC · referral', channel: 'App', opened: '2026-12-03 09:31', owner: 'M-PESA Ops · KYC', sla: '1d left', status: 'Open', priority: 'Medium', messages: [{ by: 'Member', at: '03 Dec 09:31', text: 'My Fayda photo was rejected. What should I do?' }, { by: 'M-PESA Ops · KYC', at: '03 Dec 12:02', text: 'Please re-take the selfie in daylight and confirm your birth year.' }] },
@@ -746,21 +851,21 @@
     { id: 'FR-01', title: 'Partner / association management', mobile: 'Partner invite flow (management is portal-side)', mobileState: 'Built', portal: 'Partners & associations', portalState: 'Built', note: 'Create, edit, suspend, agreement dates, channels, performance.' },
     { id: 'FR-02', title: 'Membership verification', mobile: 'Verify membership screen', mobileState: 'Built', portal: 'Members · verification', portalState: 'Built', note: 'Success / pending / failure states plus manual override with audit.' },
     { id: 'FR-03', title: 'Individual registration', mobile: 'Your details · individual flow', mobileState: 'Built', portal: 'Members · self-registration', portalState: 'Built', note: 'Same KYC & eligibility rules as group members.' },
-    { id: 'FR-04', title: 'KYC and eligibility', mobile: 'Identity check · pass / fail + retry / referral', mobileState: 'Built', portal: 'Enrollments · KYC state', portalState: 'Built', note: 'App validates identity fields; fail, referral and retry are decided in underwriting and reflected in the member record.' },
+    { id: 'FR-04', title: 'KYC and eligibility', mobile: 'No KYC at purchase · cover provisional until verified', mobileState: 'Built', portal: 'KYC verification', portalState: 'Built', note: 'The app sells cover with no KYC step. The insurer verifies identity from M-PESA, Fayda and screening; claim payouts are held (Payout on hold · KYC) until verified.' },
     { id: 'FR-05', title: 'Disclosure and consent', mobile: 'Consent & disclosures with timestamp', mobileState: 'Built', portal: 'Policies · consent record', portalState: 'Built', note: 'Timestamp, channel, version and IP stored per consent.' },
-    { id: 'FR-06', title: 'Product information', mobile: 'Package comparison + policy details', mobileState: 'Built', portal: 'Products & benefits', portalState: 'Built', note: 'Benefits, limits, exclusions, waiting period, claim process, insurer identity.' },
+    { id: 'FR-06', title: 'Product information', mobile: 'Four covers · what each pays · combine', mobileState: 'Built', portal: 'Products & benefits', portalState: 'Built', note: 'Sick days 120, Hospital stay 90, Accident 75, Family 200 ETB / month, sold alone or combined; benefits, limits, waiting period, insurer identity.' },
     { id: 'FR-07', title: 'Enrollment', mobile: 'Request submitted · confirmed / declined / failed', mobileState: 'Built', portal: 'Enrollments', portalState: 'Built', note: 'Underwriting queue with approve, decline, request info.' },
     { id: 'FR-08', title: 'Payment collection', mobile: 'Premium payment · PIN · receipt', mobileState: 'Built', portal: 'Payments & reconciliation', portalState: 'Built', note: 'M-PESA collection reconciled to policy reference.' },
     { id: 'FR-09', title: 'Coverage dashboard', mobile: 'Manage cover · payments · next due', mobileState: 'Built', portal: 'Policies', portalState: 'Built', note: 'Authoritative insurer status mirrored to the app.' },
     { id: 'FR-10', title: 'Renewal / lapse', mobile: 'Grace, lapse and reinstatement screens', mobileState: 'Built', portal: 'Policies · lifecycle actions', portalState: 'Built', note: 'Renew, grace, lapse, reinstate, cancel with notifications.' },
     { id: 'FR-11', title: 'Claims initiation', mobile: 'Start a claim · evidence checklist', mobileState: 'Built', portal: 'Claims', portalState: 'Built', note: 'Required evidence driven by product configuration.' },
-    { id: 'FR-12', title: 'Claims tracking', mobile: 'Claim detail · timeline · RFI', mobileState: 'Built', portal: 'Claims · RFI & decision', portalState: 'Built', note: 'Reference, status, information requests, decision notes.' },
+    { id: 'FR-12', title: 'Claims tracking', mobile: 'My claims · status · action needed', mobileState: 'Built', portal: 'Claims · RFI & decision', portalState: 'Built', note: 'Submitted, Under review, Info requested, Payout on hold (KYC), Approved, Paid, Declined; information requests and decision notes.' },
     { id: 'FR-13', title: 'Payout facilitation', mobile: 'Payout card · wallet receipt', mobileState: 'Built', portal: 'Claims · payout', portalState: 'Built', note: 'Disbursement to verified wallet with reconciliation.' },
     { id: 'FR-14', title: 'Rewards engine', mobile: 'Rewards catalogue · 6 categories', mobileState: 'Built', portal: 'Rewards', portalState: 'Built', note: 'Configurable triggers, inventory, expiry, fulfilment, reversal.' },
     { id: 'FR-15', title: 'Telecom bundle fulfilment', mobile: 'Reward bundle status', mobileState: 'Built', portal: 'Rewards · fulfilment', portalState: 'Built', note: 'Bundle API status surfaced; retry and reversal paths.' },
     { id: 'FR-16', title: 'Goal tracking', mobile: 'My goals · claim & goal tracker', mobileState: 'Built', portal: 'Members · goals (read)', portalState: 'Built', note: 'Savings held in separate approved product.' },
     { id: 'FR-17', title: 'Notifications', mobile: 'Notification centre', mobileState: 'Built', portal: 'Notifications', portalState: 'Built', note: 'Event-based SMS / app messages with delivery status.' },
-    { id: 'FR-18', title: 'Customer support', mobile: 'Help · contact support · case reference', mobileState: 'Built', portal: 'Support cases', portalState: 'Built', note: 'Case ownership, SLA, escalation.' },
+    { id: 'FR-18', title: 'Customer support', mobile: 'Help · call 8484, call back, complaint', mobileState: 'Built', portal: 'Support cases', portalState: 'Built', note: 'Help-page requests arrive as IP-SUP cases (channel App · Help) with ownership, SLA and escalation.' },
     { id: 'FR-19', title: 'Reporting', mobile: '—', mobileState: 'n/a', portal: 'Reports & analytics', portalState: 'Built', note: 'Acquisition, enrollment, payment, claim, reward, partner performance.' }
   ];
 
@@ -801,7 +906,7 @@
     members: members.length,
     activePolicies: policies.filter(p => p.status === 'Active').length,
     pendingEnrollments: enrollments.filter(e => e.status === 'Pending review' || e.status === 'Info requested').length,
-    claimsOpen: claims.filter(c => ['Submitted', 'Under review', 'Info requested', 'On hold', 'Approved'].includes(c.status)).length,
+    claimsOpen: claims.filter(c => ['Submitted', 'Under review', 'Info requested', 'On hold', 'Payout on hold · KYC', 'Approved'].includes(c.status)).length,
     premiumCollected: payments.filter(p => p.status === 'Matched').reduce((s, p) => s + p.amount, 0),
     exceptions: payments.filter(p => p.status === 'Unmatched' || p.status === 'Reversed').length,
     failedPayments: payments.filter(p => p.status === 'Failed').length,
@@ -829,7 +934,7 @@
     }),
     K('KYC-5102', 'Tigist Haile', '0912556677', {
       status: 'Pending review', risk: 'Medium', sla: 6, owner: 'Underwriting · Yonas G.', submitted: '2026-12-03 09:15',
-      covers: ['Hospital stay', 'Doctor on call'], premium: 120, policyId: 'IP-2026-8498', paymentRef: 'Q747930', occupation: 'Textile vendor',
+      covers: ['Hospital stay'], premium: 90, policyId: 'IP-2026-8498', paymentRef: 'Q747930', occupation: 'Textile vendor',
       mpesa: { name: 'TIGIST HAILE', idType: 'Kebele ID', idNo: '•••• 2280', dob: '1988-09-30', registered: '2021-02-17', tier: 'Basic' },
       fayda: { name: 'Tigist Haile Mariam', dob: '1988-09-03', gender: 'Female', region: 'Addis Ababa · Merkato', photo: true },
       checks: { mpesa: 'Pass', fayda: 'Partial match', sanctions: 'Clear', duplicate: 'None', age: 'Eligible' },
@@ -838,22 +943,22 @@
     }),
     K('KYC-5103', 'Dawit Mengistu', '0913778899', {
       status: 'Pending review', risk: 'High', sla: 2, owner: 'Underwriting · Hanna T.', submitted: '2026-12-02 21:07',
-      covers: ['Accident', 'On the road'], premium: 125, policyId: 'IP-2026-8495', paymentRef: 'Q747512', occupation: 'Delivery rider',
+      covers: ['Accident', 'Hospital stay'], premium: 165, policyId: 'IP-2026-8495', paymentRef: 'Q747512', occupation: 'Delivery rider',
       mpesa: { name: 'DAWIT MENGISTU', idType: 'Fayda ID', idNo: '•••• •••• 9032', dob: '1999-01-22', registered: '2024-11-30', tier: 'Full KYC' },
       fayda: { name: 'Dawit Mengistu Bekele', dob: '1999-01-22', gender: 'Male', region: 'Oromia · Adama', photo: true },
       checks: { mpesa: 'Pass', fayda: 'Match', sanctions: 'Clear', duplicate: 'Possible', age: 'Eligible' },
       flags: ['Same Fayda ID linked to policy IP-2026-8331 on another number', 'Claim submitted 2 days after cover started'],
-      docs: [], claimHeld: true, claimRef: 'IP-CLM-408231'
+      docs: [], claimHeld: true, claimRef: 'IP-CLM-408262'
     }),
     K('KYC-5104', 'Meron Alemayehu', '0914001122', {
       status: 'Info requested', risk: 'Medium', sla: 30, owner: 'Underwriting · Hanna T.', submitted: '2026-12-01 14:30',
-      covers: ['New baby'], premium: 45, policyId: 'IP-2026-8489', paymentRef: 'Q746810', occupation: 'Hair stylist',
+      covers: ['Accident'], premium: 75, policyId: 'IP-2026-8489', paymentRef: 'Q746810', occupation: 'Hair stylist',
       mpesa: { name: 'MERON ALEMAYEHU', idType: 'Passport', idNo: '•••• 5519', dob: '1995-06-18', registered: '2020-08-09', tier: 'Full KYC' },
       fayda: null,
       checks: { mpesa: 'Pass', fayda: 'No record', sanctions: 'Clear', duplicate: 'None', age: 'Eligible' },
       flags: ['No Fayda record found for this customer'],
       docs: [{ name: 'Fayda ID or Kebele ID photo', status: 'Requested' }],
-      request: 'Send a photo of your Fayda ID or Kebele ID in the M-PESA app.', requestedAt: '2026-12-02 10:05', claimHeld: false
+      request: 'Send a photo of your Fayda ID or Kebele ID in the M-PESA app.', requestedAt: '2026-12-02 10:05', claimHeld: true, claimRef: 'IP-CLM-408266'
     }),
     K('KYC-5105', 'Kedir Mohammed', '0915334455', {
       status: 'Info requested', risk: 'Low', sla: 12, owner: 'Underwriting · Yonas G.', submitted: '2026-11-30 11:48',
@@ -875,7 +980,7 @@
     }),
     K('KYC-5107', 'Bereket Assefa', '0917445566', {
       status: 'Verified', risk: 'Low', sla: 0, owner: 'Underwriting · Yonas G.', submitted: '2026-11-28 16:02',
-      covers: ['Emergency cash'], premium: 60, policyId: 'IP-2026-8470', paymentRef: 'Q744383', occupation: 'Security guard',
+      covers: ['Accident'], premium: 75, policyId: 'IP-2026-8470', paymentRef: 'Q744383', occupation: 'Security guard',
       mpesa: { name: 'BEREKET ASSEFA', idType: 'Kebele ID', idNo: '•••• 7712', dob: '1990-10-10', registered: '2017-05-22', tier: 'Basic' },
       fayda: { name: 'Bereket Assefa Wolde', dob: '1990-10-10', gender: 'Male', region: 'Addis Ababa · Kolfe', photo: true },
       checks: { mpesa: 'Pass', fayda: 'Match', sanctions: 'Clear', duplicate: 'None', age: 'Eligible' },

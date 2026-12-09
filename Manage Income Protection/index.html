@@ -792,7 +792,7 @@
   .nd-grip { align-self:center; width:40px; height:4px; border-radius:99px; background:#DADAE0; }
   .nd-sh-hero { flex-shrink:0; position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:flex-start; min-height:170px; padding:16px; border-radius:22px; background:var(--bg); }
   .nd-sh-hero > b { font-size:19px; font-weight:800; letter-spacing:-.3px; }
-  .nd-sh-hero .nd-art { right:-6px; bottom:22px; width:96px; height:96px; border-radius:28px; }
+  .nd-sh-hero .nd-art { right:-16px; bottom:-20px; width:104px; height:104px; border-radius:30px; }
   .nd-sh-hero .nd-art svg { width:46px; height:46px; }
   .nd-sh-hero .nd-copy strong { font-size:36px; }
   .nd-sh-hero { background:radial-gradient(90% 120% at 100% 0%, rgba(255,255,255,.16), transparent 60%), linear-gradient(140deg, #FF4A50, #C8101A); color:#FFF; box-shadow:0 10px 24px rgba(200,16,26,.22); }
@@ -822,7 +822,11 @@
   .sk-card.at-risk { border-color:#F1E0B9; }
   .sk-top { display:flex; align-items:center; gap:8px; }
   .sk-flame { width:42px; height:42px; border-radius:50%; background:linear-gradient(160deg, #FF8A5C, #FE353D); display:grid; place-items:center; flex-shrink:0; }
-  .sk-flame svg { width:24px; height:24px; fill:#FFF; stroke:none; }
+  .sk-flame { position:relative; animation:skGlow 1.8s ease-in-out infinite; }
+  .sk-flame svg { width:24px; height:24px; fill:#FFF; stroke:none; transform-origin:50% 90%; animation:skFlicker 1.1s ease-in-out infinite; }
+  @keyframes skFlicker { 0%,100% { transform:scale(1) rotate(-3deg); } 25% { transform:scale(1.08,.94) rotate(2deg); } 50% { transform:scale(.95,1.1) rotate(-1deg); } 75% { transform:scale(1.05,.97) rotate(3deg); } }
+  @keyframes skGlow { 0%,100% { box-shadow:0 0 0 0 rgba(254,53,61,.35); } 50% { box-shadow:0 0 0 7px rgba(254,53,61,0), 0 4px 14px rgba(255,138,92,.55); } }
+  @media (prefers-reduced-motion: reduce) { .sk-flame, .sk-flame svg { animation:none; } }
   .at-risk .sk-flame { background:linear-gradient(160deg, #FFC94D, #F59E0B); }
   .sk-top strong { font-size:34px; font-weight:800; letter-spacing:-1px; line-height:1; }
   .sk-top > span:not(.sk-flame) { font-size:14px; font-weight:600; color:var(--On-Surface); }
@@ -913,6 +917,42 @@
   .hm-head { flex-shrink:0; display:flex; align-items:baseline; justify-content:space-between; padding:6px 4px 0; }
   .hm-head b { font-size:14px; font-weight:700; color:var(--On-Surface); }
   .hm-head small { font-size:12px; color:var(--On-Surface-Low); }
+  /* Claim tracking */
+  .ct-list { flex-shrink:0; display:flex; flex-direction:column; gap:10px; }
+  .ct-card { display:flex; flex-direction:column; gap:10px; width:100%; padding:14px; border:1px solid var(--Border); border-radius:20px; background:#FFF; box-shadow:0 2px 8px rgba(0,0,0,.04); text-align:left; cursor:pointer; font:inherit; color:inherit; }
+  .ct-top { display:flex; align-items:center; gap:12px; }
+  .ct-mid { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .ct-mid b { font-size:15px; font-weight:700; }
+  .ct-mid small { font-size:12px; color:var(--On-Surface-Low); }
+  .ct-card .cv-bar { margin-top:0; }
+  .ct-pill { flex-shrink:0; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; background:#EEF2FF; color:#3949AB; }
+  .ct-pill.warn { background:#FFF4DC; color:#9A5A00; } .ct-pill.ok { background:#E7F7EE; color:#0A8F4E; } .ct-pill.bad { background:#FFE5E6; color:#C8101A; }
+  .ct-need { display:flex; align-items:center; gap:6px; padding:8px 10px; border-radius:12px; background:#FFF6E5; color:#7A4A00; font-size:12px; font-weight:600; }
+  .ct-need svg, .ct-action b svg { width:15px; height:15px; stroke:currentColor; stroke-width:2; fill:none; flex-shrink:0; }
+  .ct-empty { margin:40px auto 0; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; color:var(--On-Surface-Low); }
+  .ct-empty svg { width:40px; height:40px; stroke:var(--Primary); stroke-width:1.6; fill:none; }
+  .ct-empty b { color:var(--On-Surface); font-size:15px; }
+  .ct-head { flex-shrink:0; display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:2px 2px 0; }
+  .ct-head h2 { font-size:22px; font-weight:800; letter-spacing:-.4px; }
+  .ct-head p { font-size:12.5px; color:var(--On-Surface-Low); }
+  .ct-action { flex-shrink:0; display:flex; flex-direction:column; gap:6px; padding:14px; border-radius:20px; background:#FFF8EC; border:1px solid #F7DDA8; }
+  .ct-action b { display:flex; align-items:center; gap:6px; font-size:13.5px; color:#7A4A00; }
+  .ct-action small { font-size:12px; color:#7A5A2A; line-height:1.4; }
+  .ct-action #upField { margin-top:4px; }
+  .ct-steps { display:flex; flex-direction:column; }
+  .ct-step { position:relative; display:grid; grid-template-columns:28px 1fr; column-gap:10px; padding:0 0 18px; }
+  .ct-step:last-child { padding-bottom:0; }
+  .ct-step::before { content:''; position:absolute; left:13px; top:26px; bottom:0; width:2px; background:#ECECF0; }
+  .ct-step:last-child::before { display:none; }
+  .ct-step.done::before { background:var(--Primary); }
+  .ct-dot { grid-row:span 2; width:26px; height:26px; border-radius:50%; border:2px solid #DADAE0; background:#FFF; display:grid; place-items:center; }
+  .ct-dot svg { width:14px; height:14px; stroke:#FFF; stroke-width:3; fill:none; }
+  .ct-step.done .ct-dot { background:var(--Primary); border-color:var(--Primary); }
+  .ct-step.now .ct-dot { border-color:var(--Primary); box-shadow:0 0 0 4px rgba(254,53,61,.15); }
+  .ct-step b { font-size:14px; font-weight:600; padding-top:3px; }
+  .ct-step:not(.done):not(.now) b { color:var(--On-Surface-Low); font-weight:500; }
+  .ct-step small { font-size:12px; color:var(--On-Surface-Low); }
+  .field textarea { width:100%; padding:12px 14px; border:1px solid var(--Field-Border); border-radius:14px; background:var(--Field); font:inherit; font-size:14px; resize:none; }
   /* Covers list: red square icon, text on the right */
   .cl-list { flex-shrink:0; display:flex; flex-direction:column; gap:10px; }
   .cl-row { display:flex; align-items:center; gap:12px; width:100%; padding:14px; border:1px solid var(--Border); border-radius:20px; background:#FFF; box-shadow:0 2px 8px rgba(0,0,0,.04); text-align:left; cursor:pointer; font:inherit; color:inherit; transition:transform .12s; }
@@ -1131,6 +1171,8 @@
     consent: false, pin: '', busy: false,
     payments: member ? SEED_PAYMENTS.slice() : [],
     policyNo: 'IP-2026-8410',
+    claims: member ? [{ ref: 'IP-CLM-408219', type: 'Illness', date: '26 Nov 2026', sent: '27 Nov 2026', status: 'info', benefit: 4200, need: 'Discharge summary', due: '06 Dec' }] : [],
+    claimId: null, cases: [],
     claimRef: '', back: null
   };
 
@@ -1142,12 +1184,12 @@
       'aud.all': 'For you', 'aud.drivers': 'Drivers', 'aud.traders': 'Traders', 'aud.workers': 'Workers', 'aud.family': 'Family',
       'home.kicker': 'M-PESA Income Protection',
       'home.h1': 'Protect your income every day', 'home.sub': 'Financial support when illness or injury keeps you from work — managed directly in M-PESA.',
-      'home.s2h': 'Cover from 150 ETB a month', 'home.s2p': 'Premiums are paid straight from your M-PESA wallet. Pause or renew any time.',
+      'home.s2h': 'Cover from\n75 ETB a month', 'home.s2p': 'Premiums are paid straight from your M-PESA wallet. Pause or renew any time.',
       'home.s3h': 'Claims paid to your wallet', 'home.s3p': 'Approved claims land in your M-PESA within days. No paperwork queues.',
-      'home.c1t': 'You are covered', 'home.c1v': 'Illness & injury', 'home.c2t': 'Premium paid', 'home.c2v': 'ETB 150', 'home.c3t': 'Claim paid', 'home.c3v': 'ETB 4,200',
+      'home.c1t': 'You are covered', 'home.c1v': 'Illness & injury', 'home.c2t': 'Premium paid', 'home.c2v': 'ETB 210', 'home.c3t': 'Claim paid', 'home.c3v': 'ETB 4,200',
       'home.explore': 'Explore cover', 'home.invite': 'Have an invitation code?', 'home.go': 'Continue', 'home.inviteErr': 'This code isn’t valid. Check it and try again.',
       'title.covers': 'Choose your cover', 'title.confirm': 'Confirm & pay', 'title.payAuth': 'M-PESA PIN', 'title.done': 'Confirmation Receipt', 'title.dashboard': 'My protection',
-      'title.rewards': 'Rewards', 'title.tracker': 'Tracker', 'title.history': 'Payment history', 'title.claim': 'Make a claim', 'title.claimSent': 'Claim sent', 'title.policy': 'My policy',
+      'title.rewards': 'Rewards', 'title.tracker': 'Tracker', 'title.history': 'Payment history', 'title.claims': 'My claims', 'title.claimView': 'Claim tracking', 'title.help': 'Help & support', 'title.claim': 'Make a claim', 'title.claimSent': 'Claim sent', 'title.policy': 'My policy',
       'cv.month': '/ month', 'cv.sum': 'Sum assured', 'cv.more': 'See what’s covered', 'cv.less': 'Hide details', 'cv.choose': 'Choose {pkg}',
       'cv.waiting': 'Waiting period', 'cv.who': 'Who’s covered', 'cv.days': '{n} days', 'cv.invited': 'Invited by {org}', 'cv.hook': 'Join this month and get 500 MB data',
       'q.claim': 'Claim', 'q.policy': 'Policy', 'q.rewards': 'Rewards', 'q.tracker': 'Tracker',
@@ -1161,12 +1203,12 @@
       'aud.all': 'ለእርስዎ', 'aud.drivers': 'አሽከርካሪዎች', 'aud.traders': 'ነጋዴዎች', 'aud.workers': 'ሠራተኞች', 'aud.family': 'ቤተሰብ',
       'home.kicker': 'M-PESA የገቢ ጥበቃ መድን',
       'home.h1': 'ገቢዎን በየቀኑ ይጠብቁ', 'home.sub': 'ህመም ወይም ጉዳት ከሥራ ሲያስቀርዎ የገንዘብ ድጋፍ — በቀጥታ በM-PESA የሚተዳደር።',
-      'home.s2h': 'ሽፋን ከወር 150 ብር ጀምሮ', 'home.s2p': 'ክፍያው በቀጥታ ከM-PESA ቦርሳዎ ይከፈላል። በማንኛውም ጊዜ ማቆም ወይም ማደስ ይችላሉ።',
+      'home.s2h': 'ሽፋን\nከወር 75 ብር ጀምሮ', 'home.s2p': 'ክፍያው በቀጥታ ከM-PESA ቦርሳዎ ይከፈላል። በማንኛውም ጊዜ ማቆም ወይም ማደስ ይችላሉ።',
       'home.s3h': 'ካሳ ወደ ቦርሳዎ ይከፈላል', 'home.s3p': 'የጸደቀ ካሳ በጥቂት ቀናት ውስጥ ወደ M-PESA ሂሳብዎ ይገባል።',
-      'home.c1t': 'ሽፋን አለዎት', 'home.c1v': 'ህመም እና ጉዳት', 'home.c2t': 'ክፍያ ተፈጽሟል', 'home.c2v': '150 ብር', 'home.c3t': 'ካሳ ተከፍሏል', 'home.c3v': '4,200 ብር',
+      'home.c1t': 'ሽፋን አለዎት', 'home.c1v': 'ህመም እና ጉዳት', 'home.c2t': 'ክፍያ ተፈጽሟል', 'home.c2v': '210 ብር', 'home.c3t': 'ካሳ ተከፍሏል', 'home.c3v': '4,200 ብር',
       'home.explore': 'ሽፋኑን ይመልከቱ', 'home.invite': 'የግብዣ ኮድ አለዎት?', 'home.go': 'ይቀጥሉ', 'home.inviteErr': 'ይህ ኮድ ትክክል አይደለም። ያረጋግጡና እንደገና ይሞክሩ።',
       'title.covers': 'ሽፋን ይምረጡ', 'title.confirm': 'ያረጋግጡ እና ይክፈሉ', 'title.payAuth': 'የM-PESA ፒን', 'title.done': 'የክፍያ ደረሰኝ', 'title.dashboard': 'የእኔ ጥበቃ',
-      'title.rewards': 'ሽልማቶች', 'title.tracker': 'መከታተያ', 'title.history': 'የክፍያ ታሪክ', 'title.claim': 'የካሳ ጥያቄ', 'title.claimSent': 'ጥያቄው ተልኳል', 'title.policy': 'የእኔ ፖሊሲ',
+      'title.rewards': 'ሽልማቶች', 'title.tracker': 'መከታተያ', 'title.history': 'የክፍያ ታሪክ', 'title.claims': 'የእኔ የካሳ ጥያቄዎች', 'title.claimView': 'የካሳ ክትትል', 'title.help': 'እገዛ', 'title.claim': 'የካሳ ጥያቄ', 'title.claimSent': 'ጥያቄው ተልኳል', 'title.policy': 'የእኔ ፖሊሲ',
       'cv.month': '/ በወር', 'cv.sum': 'የመድን መጠን', 'cv.more': 'ሽፋኑን ይመልከቱ', 'cv.less': 'ዝርዝሩን ይደብቁ', 'cv.choose': '{pkg} ይምረጡ',
       'cv.waiting': 'የመቆያ ጊዜ', 'cv.who': 'የሚሸፈኑ', 'cv.days': '{n} ቀናት', 'cv.invited': 'በ{org} የተጋበዙ', 'cv.hook': 'በዚህ ወር ይቀላቀሉ እና 500 MB ዳታ ያግኙ',
       'q.claim': 'ካሳ', 'q.policy': 'ፖሊሲ', 'q.rewards': 'ሽልማቶች', 'q.tracker': 'መከታተያ',
@@ -1180,12 +1222,12 @@
       'aud.all': 'Siif', 'aud.drivers': 'Konkolaachiftoota', 'aud.traders': 'Daldaltoota', 'aud.workers': 'Hojjettoota', 'aud.family': 'Maatii',
       'home.kicker': 'Eegumsa Galii M-PESA',
       'home.h1': 'Galii kee guyyaa guyyaan eegadhu', 'home.sub': 'Yeroo dhukkubni ykn miidhaan hojii irraa si dhorku deeggarsa maallaqaa — kallattiin M-PESA keessatti.',
-      'home.s2h': 'Haguuggii ji’aan qarshii 150 irraa', 'home.s2p': 'Kaffaltiin kallattiin waaleetii M-PESA kee irraa ta’a. Yeroo barbaadde dhaabuu ykn haaromsuu dandeessa.',
+      'home.s2h': 'Haguuggii\nji’aan qarshii 75 irraa', 'home.s2p': 'Kaffaltiin kallattiin waaleetii M-PESA kee irraa ta’a. Yeroo barbaadde dhaabuu ykn haaromsuu dandeessa.',
       'home.s3h': 'Beenyaan gara waaleetii keetti', 'home.s3p': 'Beenyaan mirkanaa’e guyyoota muraasa keessatti M-PESA kee seena.',
-      'home.c1t': 'Haguugamteetta', 'home.c1v': 'Dhukkuba fi miidhaa', 'home.c2t': 'Kaffaltii raawwatame', 'home.c2v': 'Qarshii 150', 'home.c3t': 'Beenyaa kaffalame', 'home.c3v': 'Qarshii 4,200',
+      'home.c1t': 'Haguugamteetta', 'home.c1v': 'Dhukkuba fi miidhaa', 'home.c2t': 'Kaffaltii raawwatame', 'home.c2v': 'Qarshii 210', 'home.c3t': 'Beenyaa kaffalame', 'home.c3v': 'Qarshii 4,200',
       'home.explore': 'Haguuggii ilaali', 'home.invite': 'Koodii affeerraa qabdaa?', 'home.go': 'Itti fufi', 'home.inviteErr': 'Koodiin kun sirrii miti. Mirkaneessiitii irra deebi’ii yaali.',
       'title.covers': 'Haguuggii filadhu', 'title.confirm': 'Mirkaneessi fi kaffali', 'title.payAuth': 'PIN M-PESA', 'title.done': 'Ragaa kaffaltii', 'title.dashboard': 'Eegumsa koo',
-      'title.rewards': 'Badhaasa', 'title.tracker': 'Hordoffii', 'title.history': 'Seenaa kaffaltii', 'title.claim': 'Gaaffii beenyaa', 'title.claimSent': 'Gaaffiin ergameera', 'title.policy': 'Poolisii koo',
+      'title.rewards': 'Badhaasa', 'title.tracker': 'Hordoffii', 'title.history': 'Seenaa kaffaltii', 'title.claims': 'Gaaffiiwwan koo', 'title.claimView': 'Hordoffii gaaffii', 'title.help': 'Gargaarsa', 'title.claim': 'Gaaffii beenyaa', 'title.claimSent': 'Gaaffiin ergameera', 'title.policy': 'Poolisii koo',
       'cv.month': '/ ji’aan', 'cv.sum': 'Hanga beenyaa', 'cv.more': 'Waan haguugamu ilaali', 'cv.less': 'Dhoksi', 'cv.choose': '{pkg} filadhu',
       'cv.waiting': 'Yeroo eeggannoo', 'cv.who': 'Kan haguugamu', 'cv.days': 'Guyyaa {n}', 'cv.invited': 'Kan {org} affeere', 'cv.hook': 'Ji’a kana makamii 500 MB daataa argadhu',
       'q.claim': 'Beenyaa', 'q.policy': 'Poolisii', 'q.rewards': 'Badhaasa', 'q.tracker': 'Hordoffii',
@@ -1199,12 +1241,12 @@
       'aud.all': 'ንዓኹም', 'aud.drivers': 'መራሕቲ መካይን', 'aud.traders': 'ነጋዶ', 'aud.workers': 'ሰራሕተኛታት', 'aud.family': 'ስድራቤት',
       'home.kicker': 'M-PESA ውሕስነት እቶት',
       'home.h1': 'እቶትኩም መዓልታዊ ሕለዉ', 'home.sub': 'ሕማም ወይ ማህሰይቲ ካብ ስራሕ ምስ ዝኽልክለኩም ገንዘባዊ ደገፍ — ብቐጥታ ኣብ M-PESA ዝመሓደር።',
-      'home.s2h': 'ሽፋን ካብ 150 ብር ኣብ ወርሒ', 'home.s2p': 'ክፍሊት ብቐጥታ ካብ M-PESA ቦርሳኹም ይኽፈል። ኣብ ዝደለኹምዎ እዋን ከተቋርጹ ወይ ከሐድሱ ትኽእሉ።',
+      'home.s2h': 'ሽፋን\nካብ 75 ብር ኣብ ወርሒ', 'home.s2p': 'ክፍሊት ብቐጥታ ካብ M-PESA ቦርሳኹም ይኽፈል። ኣብ ዝደለኹምዎ እዋን ከተቋርጹ ወይ ከሐድሱ ትኽእሉ።',
       'home.s3h': 'ካሕሳ ናብ ቦርሳኹም ይኽፈል', 'home.s3p': 'ዝጸደቐ ካሕሳ ኣብ ውሑዳት መዓልታት ናብ M-PESA ይኣቱ።',
-      'home.c1t': 'ሽፋን ኣለኩም', 'home.c1v': 'ሕማምን ማህሰይትን', 'home.c2t': 'ክፍሊት ተፈጺሙ', 'home.c2v': '150 ብር', 'home.c3t': 'ካሕሳ ተኸፊሉ', 'home.c3v': '4,200 ብር',
+      'home.c1t': 'ሽፋን ኣለኩም', 'home.c1v': 'ሕማምን ማህሰይትን', 'home.c2t': 'ክፍሊት ተፈጺሙ', 'home.c2v': '210 ብር', 'home.c3t': 'ካሕሳ ተኸፊሉ', 'home.c3v': '4,200 ብር',
       'home.explore': 'ሽፋን ርኣዩ', 'home.invite': 'ናይ ዕድመ ኮድ ኣለኩም?', 'home.go': 'ቀጽል', 'home.inviteErr': 'እዚ ኮድ ቅኑዕ ኣይኮነን። ኣረጋግጹ እሞ ደጊምኩም ፈትኑ።',
       'title.covers': 'ሽፋን ምረጹ', 'title.confirm': 'ኣረጋግጹን ክፈሉን', 'title.payAuth': 'M-PESA ፒን', 'title.done': 'ደረሰኝ ክፍሊት', 'title.dashboard': 'ናተይ ውሕስነት',
-      'title.rewards': 'ሽልማታት', 'title.tracker': 'መከታተሊ', 'title.history': 'ታሪኽ ክፍሊት', 'title.claim': 'ሕቶ ካሕሳ', 'title.claimSent': 'ሕቶ ተላኢኹ', 'title.policy': 'ናተይ ፖሊሲ',
+      'title.rewards': 'ሽልማታት', 'title.tracker': 'መከታተሊ', 'title.history': 'ታሪኽ ክፍሊት', 'title.claims': 'ሕቶታተይ ካሕሳ', 'title.claimView': 'ምክትታል ካሕሳ', 'title.help': 'ሓገዝ', 'title.claim': 'ሕቶ ካሕሳ', 'title.claimSent': 'ሕቶ ተላኢኹ', 'title.policy': 'ናተይ ፖሊሲ',
       'cv.month': '/ ኣብ ወርሒ', 'cv.sum': 'መጠን ውሕስነት', 'cv.more': 'ሽፋን ርኣዩ', 'cv.less': 'ዝርዝር ሕብኡ', 'cv.choose': '{pkg} ምረጹ',
       'cv.waiting': 'ግዜ ምጽባይ', 'cv.who': 'ዝሽፈኑ', 'cv.days': '{n} መዓልታት', 'cv.invited': 'ብ{org} ዝተዓደሙ', 'cv.hook': 'ኣብዚ ወርሒ ተጸንበሩ እሞ 500 MB ዳታ ርኸቡ',
       'q.claim': 'ካሕሳ', 'q.policy': 'ፖሊሲ', 'q.rewards': 'ሽልማታት', 'q.tracker': 'መከታተሊ',
@@ -1216,6 +1258,28 @@
   const cName = c => t('c.' + c.id) === 'c.' + c.id ? c.name : t('c.' + c.id);
   const MON12 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const mLabel = m => { const i = MON12.indexOf(m); return i < 0 ? m : t('months').split(',')[i]; };
+  /* ── Screen translation: after each render, swap English UI text for the chosen language ── */
+  const PH = {"am": {"Yours": "የእርስዎ", "Up to 60% of your daily income": "እስከ 60% የዕለት ገቢዎ", "900 ETB for every night in hospital": "በሆስፒታል ለእያንዳንዱ ምሽት 900 ብር", "Up to 120,000 ETB for injury": "ለጉዳት እስከ 120,000 ብር", "Spouse and up to 3 children": "የትዳር አጋር እና እስከ 3 ልጆች", "Protected by Nyala Insurance S.C.": "በኒያላ ኢንሹራንስ አ.ማ. የተጠበቀ", "Licensed insurer · payouts straight to your M-PESA wallet": "ፈቃድ ያለው መድን ሰጪ · ክፍያ በቀጥታ ወደ M-PESA ቦርሳዎ", "Daily pay up to": "የዕለት ክፍያ እስከ", "of your income": "የገቢዎ", "Paid every night": "በየምሽቱ ይከፈላል", "ETB per night": "ብር በምሽት", "Pays up to": "ክፍያ እስከ", "ETB for injury": "ብር ለጉዳት", "Spouse + 3 children": "የትዳር አጋር + 3 ልጆች", "people protected": "ሰዎች ተጠብቀዋል", "Off work for 10 days? You get about": "10 ቀን ከሥራ ቀሩ? የሚያገኙት ወደ", "3 nights in hospital? You get": "3 ምሽት በሆስፒታል? የሚያገኙት", "Injured at work? Up to": "በሥራ ላይ ተጎዱ? እስከ", "Your child in hospital?": "ልጅዎ ሆስፒታል ገብቷል?", "Covered too.": "እሱም ይሸፈናል።", "Daily income while you can’t work": "መሥራት በማይችሉበት ጊዜ የዕለት ገቢ", "60% of daily earnings · up to 45 days": "የዕለት ገቢ 60% · እስከ 45 ቀናት", "Waiting period": "የመጠባበቂያ ጊዜ", "Cash for each night in hospital": "በሆስፒታል ለእያንዳንዱ ምሽት ጥሬ ገንዘብ", "900 ETB / night · up to 30 nights": "900 ብር / ምሽት · እስከ 30 ምሽቶች", "Accidental injury, disability or death": "በአደጋ ጉዳት፣ የአካል ጉዳት ወይም ሞት", "Up to 120,000 ETB": "እስከ 120,000 ብር", "None — covered from day one": "የለም — ከመጀመሪያው ቀን ጀምሮ ይሸፈናሉ", "Hospital & accident cover for your family": "ለቤተሰብዎ የሆስፒታልና የአደጋ ሽፋን", "Spouse + up to 3 children": "የትዳር አጋር + እስከ 3 ልጆች", "Good for": "ተስማሚ ለ", "Payout": "ክፍያ", "Straight to your M-PESA wallet": "በቀጥታ ወደ M-PESA ቦርሳዎ", "Join today, get 500 MB free": "ዛሬ ይቀላቀሉ፣ 500 MB በነጻ ያግኙ", "Sent right after your first payment": "ከመጀመሪያ ክፍያዎ በኋላ ወዲያው ይላካል", "I agree to the": "በ", "policy terms and exclusions": "የፖሊሲ ውሎችና ገደቦች", "and monthly auto-pay from my M-PESA wallet.": "እና ከM-PESA ቦርሳዬ በሚደረግ ወርሃዊ ራስ-ሰር ክፍያ እስማማለሁ።", "ETB": "ብር", "free data is waiting": "ነጻ ዳታ እየጠበቀዎት ነው", "is yours to claim": "ለመውሰድ ዝግጁ ነው", "Get covered": "ሽፋን ያግኙ", "Claim now": "አሁን ይውሰዱ", "Maybe later": "በኋላ", "Streak bonus": "የተከታታይ ክፍያ ሽልማት", "Welcome gift": "የእንኳን ደህና መጡ ስጦታ", "Get any cover today and 500 MB lands on your line after the first payment.": "ዛሬ ማንኛውንም ሽፋን ይግዙ፤ ከመጀመሪያ ክፍያ በኋላ 500 MB ወደ መስመርዎ ይገባል።", "for you and a friend who joins": "ለእርስዎ እና ለሚቀላቀል ጓደኛዎ", "Invite": "ይጋብዙ", "1st month": "1ኛ ወር", "free when you add Family cover": "የቤተሰብ ሽፋን ሲጨምሩ ነጻ", "See Family": "ቤተሰብን ይመልከቱ", "every month with 3 or more covers": "በየወሩ በ3 ወይም ከዚያ በላይ ሽፋኖች", "Add cover": "ሽፋን ይጨምሩ", "Keep going": "ይቀጥሉ", "Bronze shield": "የነሐስ ጋሻ", "Silver shield": "የብር ጋሻ", "Gold shield + 1 GB data": "የወርቅ ጋሻ + 1 GB ዳታ", "One-year hero + partner voucher": "የአንድ ዓመት ጀግና + የአጋር ቫውቸር", "Referral bonus": "የጓደኛ ግብዣ ሽልማት", "Welcome bundle": "የእንኳን ደህና መጡ ጥቅል", "Data": "ዳታ", "M-PESA wallet": "M-PESA ቦርሳ", "Today": "ዛሬ", "and you get 500 MB data": "እና 500 MB ዳታ ያገኛሉ", "6-month streak!": "6 ወር በተከታታይ!", "Reach 12 months for a partner voucher": "ለአጋር ቫውቸር 12 ወር ይድረሱ", "Streak at risk": "ተከታታይነቱ አደጋ ላይ ነው", "Heads up": "ማስታወሻ", "Join today and get": "ዛሬ ይቀላቀሉና ያግኙ", "500 MB data": "500 MB ዳታ", "Your welcome bundle arrives right after your first premium.": "የእንኳን ደህና መጡ ጥቅልዎ ከመጀመሪያ ክፍያዎ በኋላ ወዲያው ይደርሳል።", "First premium": "የመጀመሪያ ክፍያ", "Keep auto-pay on and it happens by itself.": "ራስ-ሰር ክፍያን ያብሩ፣ በራሱ ይሆናል።", "On-time payments": "በሰዓቱ የተከፈሉ", "Amount:": "መጠን፦", "Enter Your M-PESA PIN": "የM-PESA ፒንዎን ያስገቡ", "Confirm": "አረጋግጥ", "You’re protected!": "ተጠብቀዋል!", "Thank you for choosing M-PESA Income Protection": "M-PESA የገቢ ጥበቃን ስለመረጡ እናመሰግናለን", "Covers": "ሽፋኖች", "Policy number": "የፖሊሲ ቁጥር", "Insurer": "መድን ሰጪ", "Cover starts": "ሽፋን ይጀምራል", "Auto-pay": "ራስ-ሰር ክፍያ", "Transaction Type": "የግብይት ዓይነት", "Insurance Premium": "የመድን ክፍያ", "Transaction ID": "የግብይት መለያ", "Copy ID": "ቅዳ", "Transaction Date": "የግብይት ቀን", "No claims yet": "እስካሁን የካሳ ጥያቄ የለም", "When something happens, start a claim and track it here.": "አንድ ነገር ሲከሰት ጥያቄ ይጀምሩና እዚህ ይከታተሉ።", "New claim": "አዲስ የካሳ ጥያቄ", "Illness": "ህመም", "Submitted": "ተልኳል", "Under review": "በግምገማ ላይ", "Action needed": "እርምጃ ያስፈልጋል", "Payout on hold": "ክፍያው ተይዟል", "Approved": "ጸድቋል", "Paid": "ተከፍሏል", "Declined": "ተቀባይነት አላገኘም", "Verify your identity to get paid": "ክፍያ ለማግኘት ማንነትዎን ያረጋግጡ", "Your claim is approved. Link your Fayda ID and the payout is released to your wallet.": "ጥያቄዎ ጸድቋል። የፋይዳ መታወቂያዎን ያገናኙ፤ ክፍያው ወደ ቦርሳዎ ይለቀቃል።", "Claim sent": "ጥያቄው ተልኳል", "Insurer review": "የመድን ሰጪ ግምገማ", "Decision": "ውሳኔ", "Paid to M-PESA": "ወደ M-PESA ተከፍሏል", "What happened": "ምን ተከሰተ", "Date": "ቀን", "Expected benefit": "የሚጠበቅ ጥቅም", "After review": "ከግምገማ በኋላ", "Payout to": "ክፍያ ወደ", "Upload document": "ሰነድ ይጫኑ", "Photo or PDF · max 5 MB": "ፎቶ ወይም PDF · ከፍተኛ 5 MB", "Send document": "ሰነድ ይላኩ", "What happened?": "ምን ተከሰተ?", "Select an event": "ክስተት ይምረጡ", "When did it happen?": "መቼ ተከሰተ?", "Medical document": "የሕክምና ሰነድ", "Approved claims are paid to your M-PESA wallet. Nyala Insurance S.C. reviews every claim.": "የጸደቁ ጥያቄዎች ወደ M-PESA ቦርሳዎ ይከፈላሉ። ኒያላ ኢንሹራንስ እያንዳንዱን ጥያቄ ይገመግማል።", "Submit claim": "ጥያቄ ያስገቡ", "We’ll SMS you when the insurer decides": "መድን ሰጪው ሲወስን በኤስኤምኤስ እናሳውቅዎታለን", "Claim reference": "የጥያቄ ቁጥር", "Decision within": "ውሳኔ በ", "5 working days": "5 የሥራ ቀናት", "Track claim": "ጥያቄውን ይከታተሉ", "Policy": "ፖሊሲ", "Premium": "ክፍያ", "Add another cover": "ሌላ ሽፋን ይጨምሩ", "Monthly premium": "ወርሃዊ ክፍያ", "Upcoming": "የሚመጣ", "Missed · grace period": "ያመለጠ · የእፎይታ ጊዜ", "No premiums yet. Once you’re covered, every Income Protection payment shows here.": "እስካሁን ክፍያ የለም። ሽፋን ሲያገኙ እያንዳንዱ ክፍያ እዚህ ይታያል።", "Pay": "ይክፈሉ፦", "Pay now": "አሁን ይክፈሉ", "Call us · 8484": "ይደውሉልን · 8484", "Free call, 24/7": "ነጻ ጥሪ፣ 24/7", "Request a call back": "መልሰው እንዲደውሉ ይጠይቁ", "An agent calls you within 2 hours": "ወኪል በ2 ሰዓት ውስጥ ይደውልልዎታል", "Raise a complaint": "ቅሬታ ያቅርቡ", "We reply within 3 working days": "በ3 የሥራ ቀናት ውስጥ እንመልሳለን", "About": "ስለ", "My claim": "የካሳ ጥያቄዬ", "Payment or auto-pay": "ክፍያ ወይም ራስ-ሰር ክፍያ", "Rewards": "ሽልማቶች", "My cover": "ሽፋኔ", "Something else": "ሌላ ነገር", "Tell us more": "ተጨማሪ ይንገሩን", "Send": "ላክ", "For a claim, use": "ለካሳ ጥያቄ", "My claims": "የእኔ የካሳ ጥያቄዎች", "to send documents and see every step.": "ይጠቀሙ — ሰነድ ለመላክና እያንዳንዱን ደረጃ ለማየት።", "My cases": "ጉዳዮቼ", "Call back": "መልሶ ጥሪ", "Open": "ክፍት", "Choose what happened.": "ምን እንደተከሰተ ይምረጡ።", "Upload the document first.": "መጀመሪያ ሰነዱን ይጫኑ።", "1 GB data added to your line": "1 GB ዳታ ወደ መስመርዎ ተጨምሯል", "Receipt saved to your phone": "ደረሰኙ በስልክዎ ተቀምጧል", "Share receipt": "ደረሰኝ ያጋሩ", "Transaction ID copied": "የግብይት መለያው ተቀድቷል", "Share code SELAM-IP24 copied.": "የማጋሪያ ኮድ SELAM-IP24 ተቀድቷል።"}, "om": {"Yours": "Kan keessan", "Up to 60% of your daily income": "Hanga 60% galii guyyaa keessanii", "900 ETB for every night in hospital": "Halkan hospitaalaa tokkoon tokkoof 900 Birrii", "Up to 120,000 ETB for injury": "Miidhaaf hanga 120,000 Birrii", "Spouse and up to 3 children": "Hiriyaa gaa’elaa fi hanga ijoollee 3", "Protected by Nyala Insurance S.C.": "Nyala Insurance S.C.n kan eegame", "Licensed insurer · payouts straight to your M-PESA wallet": "Inshuraansii hayyamame · kaffaltiin kallattiin gara korojoo M-PESA keessanii", "Daily pay up to": "Kaffaltii guyyaa hanga", "of your income": "galii keessanii", "Paid every night": "Halkan halkaniin kaffalama", "ETB per night": "Birrii halkaniif", "Pays up to": "Hanga kaffala", "ETB for injury": "Birrii miidhaaf", "Spouse + 3 children": "Hiriyaa + ijoollee 3", "people protected": "namoota eegaman", "Off work for 10 days? You get about": "Guyyaa 10 hojii dhabdan? Kan argattan gara", "3 nights in hospital? You get": "Halkan 3 hospitaala? Kan argattan", "Injured at work? Up to": "Hojii irratti miidhamtan? Hanga", "Your child in hospital?": "Mucaan keessan hospitaala jira?", "Covered too.": "Isas ni haguuga.", "Daily income while you can’t work": "Yeroo hojjechuu hin dandeenye galii guyyaa", "60% of daily earnings · up to 45 days": "Galii guyyaa 60% · hanga guyyaa 45", "Waiting period": "Yeroo eegumsaa", "Cash for each night in hospital": "Halkan hospitaalaa tokkoon tokkoof maallaqa", "900 ETB / night · up to 30 nights": "900 Birrii / halkan · hanga halkan 30", "Accidental injury, disability or death": "Miidhaa balaa, qaama miidhamuu ykn du’a", "Up to 120,000 ETB": "Hanga 120,000 Birrii", "None — covered from day one": "Hin jiru — guyyaa jalqabaa irraa haguugamtu", "Hospital & accident cover for your family": "Maatii keessaniif haguuggii hospitaalaa fi balaa", "Spouse + up to 3 children": "Hiriyaa + hanga ijoollee 3", "Good for": "Kan ta’uuf", "Payout": "Kaffaltii", "Straight to your M-PESA wallet": "Kallattiin gara korojoo M-PESA", "Join today, get 500 MB free": "Har’a makamaa, 500 MB bilisaan argadhaa", "Sent right after your first payment": "Kaffaltii jalqabaa booda battalumatti ergama", "I agree to the": "", "policy terms and exclusions": "Haala poolisii fi waan hin haguugamne", "and monthly auto-pay from my M-PESA wallet.": "fi kaffaltii ofumaan ji’aa korojoo M-PESA koo irraa nan walii gala.", "ETB": "Birrii", "free data is waiting": "daataan bilisaa isin eeggata", "is yours to claim": "fudhachuuf kan keessani", "Get covered": "Haguuggii argadhaa", "Claim now": "Amma fudhadhaa", "Maybe later": "Booda", "Streak bonus": "Badhaasa walitti fufiinsaa", "Welcome gift": "Kennaa baga nagaan dhuftan", "Get any cover today and 500 MB lands on your line after the first payment.": "Har’a haguuggii kamiyyuu fudhadhaa; kaffaltii jalqabaa booda 500 MB sarara keessanitti dabalama.", "for you and a friend who joins": "isinii fi hiriyaa makamuuf", "Invite": "Affeeraa", "1st month": "Ji’a 1ffaa", "free when you add Family cover": "Haguuggii maatii yoo dabaltan bilisa", "See Family": "Maatii ilaalaa", "every month with 3 or more covers": "ji’a ji’aan haguuggii 3 fi isaa ol waliin", "Add cover": "Haguuggii dabalaa", "Keep going": "Itti fufaa", "Bronze shield": "Gaachana naasii", "Silver shield": "Gaachana meetii", "Gold shield + 1 GB data": "Gaachana warqee + 1 GB daataa", "One-year hero + partner voucher": "Gootaa waggaa tokkoo + vaawucharii michuu", "Referral bonus": "Badhaasa affeerraa", "Welcome bundle": "Paakeejii baga nagaan dhuftan", "Data": "Daataa", "M-PESA wallet": "Korojoo M-PESA", "Today": "Har’a", "and you get 500 MB data": "fi 500 MB daataa argattu", "6-month streak!": "Walitti fufiinsa ji’a 6!", "Reach 12 months for a partner voucher": "Vaawucharii michuuf ji’a 12 ga’aa", "Streak at risk": "Walitti fufiinsi balaa irra jira", "Heads up": "Beeksisa", "Join today and get": "Har’a makamaatii argadhaa", "500 MB data": "500 MB daataa", "Your welcome bundle arrives right after your first premium.": "Paakeejiin baga nagaan dhuftanii kaffaltii jalqabaa booda battalumatti isin ga’a.", "First premium": "Kaffaltii jalqabaa", "Keep auto-pay on and it happens by itself.": "Kaffaltii ofumaan banaa godhaa, ofumaan ta’a.", "On-time payments": "Kaffaltii yeroon", "Amount:": "Hanga:", "Enter Your M-PESA PIN": "PIN M-PESA keessan galchaa", "Confirm": "Mirkaneessi", "You’re protected!": "Eegamtaniittu!", "Thank you for choosing M-PESA Income Protection": "M-PESA Eegumsa Galii filattaniif galatoomaa", "Covers": "Haguuggiiwwan", "Policy number": "Lakkoofsa poolisii", "Insurer": "Inshuraansii", "Cover starts": "Haguuggiin jalqaba", "Auto-pay": "Kaffaltii ofumaan", "Transaction Type": "Gosa daldalaa", "Insurance Premium": "Kaffaltii inshuraansii", "Transaction ID": "Eenyummaa daldalaa", "Copy ID": "Garagalchi", "Transaction Date": "Guyyaa daldalaa", "No claims yet": "Ammaaf gaaffiin hin jiru", "When something happens, start a claim and track it here.": "Wanti yoo uumame, gaaffii jalqabaatii asitti hordofaa.", "New claim": "Gaaffii haaraa", "Illness": "Dhukkuba", "Submitted": "Ergameera", "Under review": "Ilaalamaa jira", "Action needed": "Tarkaanfiin barbaachisa", "Payout on hold": "Kaffaltiin dhaabbateera", "Approved": "Mirkanaa’eera", "Paid": "Kaffalameera", "Declined": "Didameera", "Verify your identity to get paid": "Kaffaltii argachuuf eenyummaa keessan mirkaneessaa", "Your claim is approved. Link your Fayda ID and the payout is released to your wallet.": "Gaaffiin keessan mirkanaa’eera. Eenyummaa Fayda walqabsiisaa; kaffaltiin korojoo keessanitti gadhiifama.", "Claim sent": "Gaaffiin ergameera", "Insurer review": "Ilaalcha inshuraansii", "Decision": "Murtii", "Paid to M-PESA": "Gara M-PESA kaffalame", "What happened": "Maaltu uumame", "Date": "Guyyaa", "Expected benefit": "Faayidaa eegamu", "After review": "Ilaalcha booda", "Payout to": "Kaffaltiin gara", "Upload document": "Galmee olkaa’aa", "Photo or PDF · max 5 MB": "Suuraa ykn PDF · hanga 5 MB", "Send document": "Galmee ergaa", "What happened?": "Maaltu uumame?", "Select an event": "Taatee filadhaa", "When did it happen?": "Yoom uumame?", "Medical document": "Galmee yaalaa", "Approved claims are paid to your M-PESA wallet. Nyala Insurance S.C. reviews every claim.": "Gaaffiiwwan mirkanaa’an korojoo M-PESA keessanitti kaffalamu. Nyala Insurance gaaffii hunda ni ilaala.", "Submit claim": "Gaaffii galchaa", "We’ll SMS you when the insurer decides": "Yeroo inshuraansiin murteessu SMS isiniif erguna", "Claim reference": "Lakkoofsa gaaffii", "Decision within": "Murtiin keessatti", "5 working days": "Guyyaa hojii 5", "Track claim": "Gaaffii hordofaa", "Policy": "Poolisii", "Premium": "Kaffaltii", "Add another cover": "Haguuggii biraa dabalaa", "Monthly premium": "Kaffaltii ji’aa", "Upcoming": "Kan dhufu", "Missed · grace period": "Darbe · yeroo dabalataa", "No premiums yet. Once you’re covered, every Income Protection payment shows here.": "Ammaaf kaffaltiin hin jiru. Erga haguugamtanii booda kaffaltiin hundi asitti mul’ata.", "Pay": "Kaffalaa:", "Pay now": "Amma kaffalaa", "Call us · 8484": "Nuuf bilbilaa · 8484", "Free call, 24/7": "Bilbila bilisaa, 24/7", "Request a call back": "Akka deebisanii bilbilan gaafadhaa", "An agent calls you within 2 hours": "Bakka bu’aan sa’aatii 2 keessatti isinii bilbila", "Raise a complaint": "Komii dhiyeessaa", "We reply within 3 working days": "Guyyaa hojii 3 keessatti deebii kennina", "About": "Waa’ee", "My claim": "Gaaffii koo", "Payment or auto-pay": "Kaffaltii ykn kaffaltii ofumaan", "Rewards": "Badhaasa", "My cover": "Haguuggii koo", "Something else": "Kan biraa", "Tell us more": "Dabalataan nuuf himaa", "Send": "Ergi", "For a claim, use": "Gaaffii beenyaaf", "My claims": "Gaaffiiwwan koo", "to send documents and see every step.": "fayyadamaa — galmee erguu fi tarkaanfii hunda ilaaluuf.", "My cases": "Dhimmoota koo", "Call back": "Deebisanii bilbiluu", "Open": "Banaa", "Choose what happened.": "Maaltu akka uumame filadhaa.", "Upload the document first.": "Dursa galmee olkaa’aa.", "1 GB data added to your line": "1 GB daataan sarara keessanitti dabalameera", "Receipt saved to your phone": "Ragaan bilbila keessanitti olkaa’ameera", "Share receipt": "Ragaa qoodaa", "Transaction ID copied": "Eenyummaan daldalaa garagalfameera", "Share code SELAM-IP24 copied.": "Koodiin SELAM-IP24 garagalfameera."}, "ti": {"Yours": "ናትካ", "Up to 60% of your daily income": "ክሳብ 60% መዓልታዊ እቶትካ", "900 ETB for every night in hospital": "ንነፍሲ ወከፍ ለይቲ ኣብ ሆስፒታል 900 ብር", "Up to 120,000 ETB for injury": "ንጉድኣት ክሳብ 120,000 ብር", "Spouse and up to 3 children": "በዓል/ቲ ቤትን ክሳብ 3 ቆልዑን", "Protected by Nyala Insurance S.C.": "ብኒያላ ኢንሹራንስ ዝተሓለወ", "Licensed insurer · payouts straight to your M-PESA wallet": "ፍቓድ ዘለዎ መድሕን · ክፍሊት ብቐጥታ ናብ ቦርሳ M-PESA ኻ", "Daily pay up to": "መዓልታዊ ክፍሊት ክሳብ", "of your income": "ካብ እቶትካ", "Paid every night": "ኩሉ ለይቲ ይኽፈል", "ETB per night": "ብር ንለይቲ", "Pays up to": "ክሳብ ይኸፍል", "ETB for injury": "ብር ንጉድኣት", "Spouse + 3 children": "በዓል/ቲ ቤት + 3 ቆልዑ", "people protected": "ሰባት ተሓልዮም", "Off work for 10 days? You get about": "10 መዓልቲ ካብ ስራሕ ተረፍካ? እትረኽቦ ኣስታት", "3 nights in hospital? You get": "3 ለይቲ ኣብ ሆስፒታል? እትረኽቦ", "Injured at work? Up to": "ኣብ ስራሕ ተጎዲእካ? ክሳብ", "Your child in hospital?": "ውላድካ ኣብ ሆስፒታል?", "Covered too.": "ንሱ’ውን ይሽፈን።", "Daily income while you can’t work": "ክትሰርሕ ዘይትኽእለሉ ግዜ መዓልታዊ እቶት", "60% of daily earnings · up to 45 days": "60% መዓልታዊ እቶት · ክሳብ 45 መዓልቲ", "Waiting period": "ግዜ ምጽባይ", "Cash for each night in hospital": "ንነፍሲ ወከፍ ለይቲ ኣብ ሆስፒታል ገንዘብ", "900 ETB / night · up to 30 nights": "900 ብር / ለይቲ · ክሳብ 30 ለይቲ", "Accidental injury, disability or death": "ብሓደጋ ጉድኣት፣ ስንክልና ወይ ሞት", "Up to 120,000 ETB": "ክሳብ 120,000 ብር", "None — covered from day one": "የለን — ካብ ቀዳማይ መዓልቲ ትሽፈን", "Hospital & accident cover for your family": "ንስድራቤትካ ሽፋን ሆስፒታልን ሓደጋን", "Spouse + up to 3 children": "በዓል/ቲ ቤት + ክሳብ 3 ቆልዑ", "Good for": "ዝሰማማዕ ን", "Payout": "ክፍሊት", "Straight to your M-PESA wallet": "ብቐጥታ ናብ ቦርሳ M-PESA", "Join today, get 500 MB free": "ሎሚ ተጸንበር፣ 500 MB ብነጻ ርኸብ", "Sent right after your first payment": "ድሕሪ ቀዳማይ ክፍሊትካ ብቕልጡፍ ይለኣኽ", "I agree to the": "ብ", "policy terms and exclusions": "ውዕላት ፖሊሲን ዘይሽፈኑን", "and monthly auto-pay from my M-PESA wallet.": "ከምኡ’ውን ወርሓዊ ኣውቶ-ክፍሊት ካብ ቦርሳ M-PESA ይሰማማዕ እየ።", "ETB": "ብር", "free data is waiting": "ናጻ ዳታ ይጽበየካ ኣሎ", "is yours to claim": "ንምውሳድ ናትካ እዩ", "Get covered": "ሽፋን ርኸብ", "Claim now": "ሕጂ ውሰድ", "Maybe later": "ድሓር", "Streak bonus": "ሽልማት ቀጻልነት", "Welcome gift": "ህያብ እንቋዕ ብደሓን መጻእካ", "Get any cover today and 500 MB lands on your line after the first payment.": "ሎሚ ዝኾነ ሽፋን ውሰድ፤ ድሕሪ ቀዳማይ ክፍሊት 500 MB ናብ መስመርካ ይኣቱ።", "for you and a friend who joins": "ንዓኻን ንዝጽንበር ዓርክኻን", "Invite": "ዕደም", "1st month": "1ይ ወርሒ", "free when you add Family cover": "ሽፋን ስድራቤት ምስ ወሰኽካ ብነጻ", "See Family": "ስድራቤት ርአ", "every month with 3 or more covers": "ኩሉ ወርሒ ምስ 3 ወይ ልዕሊኡ ሽፋናት", "Add cover": "ሽፋን ወስኽ", "Keep going": "ቀጽል", "Bronze shield": "ናይ ነሓስ ዋልታ", "Silver shield": "ናይ ብሩር ዋልታ", "Gold shield + 1 GB data": "ናይ ወርቂ ዋልታ + 1 GB ዳታ", "One-year hero + partner voucher": "ጅግና ሓደ ዓመት + ቫውቸር መሻርኽቲ", "Referral bonus": "ሽልማት ዕድመ", "Welcome bundle": "ጥቕሊ እንቋዕ ብደሓን መጻእካ", "Data": "ዳታ", "M-PESA wallet": "ቦርሳ M-PESA", "Today": "ሎሚ", "and you get 500 MB data": "ከምኡ’ውን 500 MB ዳታ ትረክብ", "6-month streak!": "6 ወርሒ ብቐጻሊ!", "Reach 12 months for a partner voucher": "ንቫውቸር መሻርኽቲ 12 ወርሒ በጽሕ", "Streak at risk": "ቀጻልነት ኣብ ሓደጋ", "Heads up": "ኣስተውዕል", "Join today and get": "ሎሚ ተጸንበርን ርኸብን", "500 MB data": "500 MB ዳታ", "Your welcome bundle arrives right after your first premium.": "ጥቕሊ እንቋዕ ብደሓን መጻእካ ድሕሪ ቀዳማይ ክፍሊትካ ብቕልጡፍ ይበጽሕ።", "First premium": "ቀዳማይ ክፍሊት", "Keep auto-pay on and it happens by itself.": "ኣውቶ-ክፍሊት ክፉት ግደፎ፣ ባዕሉ ይኸውን።", "On-time payments": "ብግዜኡ ዝተኸፈሉ", "Amount:": "መጠን፦", "Enter Your M-PESA PIN": "PIN M-PESA ኣእቱ", "Confirm": "ኣረጋግጽ", "You’re protected!": "ተሓሊኻ!", "Thank you for choosing M-PESA Income Protection": "M-PESA ምሕላው እቶት ስለ ዝመረጽካ የቐንየልና", "Covers": "ሽፋናት", "Policy number": "ቁጽሪ ፖሊሲ", "Insurer": "መድሕን", "Cover starts": "ሽፋን ይጅምር", "Auto-pay": "ኣውቶ-ክፍሊት", "Transaction Type": "ዓይነት ልውውጥ", "Insurance Premium": "ክፍሊት መድሕን", "Transaction ID": "መለለዪ ልውውጥ", "Copy ID": "ቅዳሕ", "Transaction Date": "ዕለት ልውውጥ", "No claims yet": "ክሳብ ሕጂ ሕቶ የለን", "When something happens, start a claim and track it here.": "ገለ ነገር ምስ ዘጋጥም ሕቶ ጀምርን ኣብዚ ተኸታተልን።", "New claim": "ሓድሽ ሕቶ", "Illness": "ሕማም", "Submitted": "ተላኢኹ", "Under review": "ኣብ ግምገማ", "Action needed": "ስጉምቲ የድሊ", "Payout on hold": "ክፍሊት ተታሒዙ", "Approved": "ጸዲቑ", "Paid": "ተኸፊሉ", "Declined": "ተነጺጉ", "Verify your identity to get paid": "ክፍሊት ንምርካብ መንነትካ ኣረጋግጽ", "Your claim is approved. Link your Fayda ID and the payout is released to your wallet.": "ሕቶኻ ጸዲቑ። ፋይዳ መንነትካ ኣራኽብ፤ ክፍሊት ናብ ቦርሳኻ ይለቀቕ።", "Claim sent": "ሕቶ ተላኢኹ", "Insurer review": "ግምገማ መድሕን", "Decision": "ውሳነ", "Paid to M-PESA": "ናብ M-PESA ተኸፊሉ", "What happened": "እንታይ ኣጋጠመ", "Date": "ዕለት", "Expected benefit": "ዝጽበ ረብሓ", "After review": "ድሕሪ ግምገማ", "Payout to": "ክፍሊት ናብ", "Upload document": "ሰነድ ጽዓን", "Photo or PDF · max 5 MB": "ስእሊ ወይ PDF · ዝለዓለ 5 MB", "Send document": "ሰነድ ስደድ", "What happened?": "እንታይ ኣጋጠመ?", "Select an event": "ፍጻመ ምረጽ", "When did it happen?": "መዓስ ኣጋጠመ?", "Medical document": "ሕክምናዊ ሰነድ", "Approved claims are paid to your M-PESA wallet. Nyala Insurance S.C. reviews every claim.": "ዝጸደቑ ሕቶታት ናብ ቦርሳ M-PESA ኻ ይኽፈሉ። ኒያላ ኢንሹራንስ ነፍሲ ወከፍ ሕቶ ይግምግም።", "Submit claim": "ሕቶ ኣቕርብ", "We’ll SMS you when the insurer decides": "መድሕን ምስ ወሰነ ብSMS ክንሕብረካ ኢና", "Claim reference": "ቁጽሪ ሕቶ", "Decision within": "ውሳነ ኣብ ውሽጢ", "5 working days": "5 መዓልቲ ስራሕ", "Track claim": "ሕቶ ተኸታተል", "Policy": "ፖሊሲ", "Premium": "ክፍሊት", "Add another cover": "ካልእ ሽፋን ወስኽ", "Monthly premium": "ወርሓዊ ክፍሊት", "Upcoming": "ዝመጽእ", "Missed · grace period": "ዝሓለፈ · ግዜ ዕድል", "No premiums yet. Once you’re covered, every Income Protection payment shows here.": "ክሳብ ሕጂ ክፍሊት የለን። ምስ ተሸፈንካ ነፍሲ ወከፍ ክፍሊት ኣብዚ ይርአ።", "Pay": "ክፈል፦", "Pay now": "ሕጂ ክፈል", "Call us · 8484": "ደውሉልና · 8484", "Free call, 24/7": "ናጻ ጻውዒት፣ 24/7", "Request a call back": "ክድወለልካ ሕተት", "An agent calls you within 2 hours": "ወኪል ኣብ ውሽጢ 2 ሰዓት ይድውለልካ", "Raise a complaint": "ጥርዓን ኣቕርብ", "We reply within 3 working days": "ኣብ ውሽጢ 3 መዓልቲ ስራሕ ንምልስ", "About": "ብዛዕባ", "My claim": "ሕቶይ", "Payment or auto-pay": "ክፍሊት ወይ ኣውቶ-ክፍሊት", "Rewards": "ሽልማታት", "My cover": "ሽፋነይ", "Something else": "ካልእ ነገር", "Tell us more": "ተወሳኺ ንገረና", "Send": "ስደድ", "For a claim, use": "ንሕቶ ካሕሳ", "My claims": "ሕቶታተይ ካሕሳ", "to send documents and see every step.": "ተጠቐም — ሰነዳት ንምልኣኽን ነፍሲ ወከፍ ደረጃ ንምርኣይን።", "My cases": "ጉዳያተይ", "Call back": "ምድዋል", "Open": "ክፉት", "Choose what happened.": "እንታይ ከም ዘጋጠመ ምረጽ።", "Upload the document first.": "መጀመርታ ሰነድ ጽዓን።", "1 GB data added to your line": "1 GB ዳታ ናብ መስመርካ ተወሲኹ", "Receipt saved to your phone": "ደረሰኝ ኣብ ስልክኻ ተዓቂቡ", "Share receipt": "ደረሰኝ ኣካፍል", "Transaction ID copied": "መለለዪ ልውውጥ ተቐዲሑ", "Share code SELAM-IP24 copied.": "ኮድ SELAM-IP24 ተቐዲሑ።"}};
+  const RX = [["^Protect me now · (.+)$", {"am": "አሁን ይጠበቁ · $1", "om": "Amma of eegadhu · $1", "ti": "ሕጂ ተሓለው · $1"}], ["^(.+) ›$", {"am": "$1 ›", "om": "$1 ›", "ti": "$1 ›"}], ["^(\\d+) months protected in a row\\. Thank you for staying covered\\.$", {"am": "$1 ወራት በተከታታይ ተጠብቀዋል። ሽፋንዎን ስለቀጠሉ እናመሰግናለን።", "om": "Ji’oota $1 walitti aansuun eegamtaniittu. Haguuggii itti fuftaniif galatoomaa.", "ti": "$1 ኣዋርሕ ብቐጻሊ ተሓሊኻ። ሽፋንካ ስለ ዝቐጸልካ የቐንየልና።"}], ["^(\\d+) days$", {"am": "$1 ቀናት", "om": "Guyyaa $1", "ti": "$1 መዓልቲ"}], ["^to your (.+)$", {"am": "ወደ $1 ለመድረስ", "om": "gara $1 tti", "ti": "ናብ $1"}], ["^(\\d+) received$", {"am": "$1 ተቀብለዋል", "om": "$1 argattan", "ti": "$1 ተቐቢልካ"}], ["^(\\d+) more on-time payments?$", {"am": "$1 ተጨማሪ በሰዓቱ ክፍያ", "om": "Kaffaltii yeroon $1 dabalataa", "ti": "$1 ተወሳኺ ብግዜኡ ክፍሊት"}], ["^Income Protection · (\\d+) covers?$", {"am": "የገቢ ጥበቃ · $1 ሽፋን", "om": "Eegumsa Galii · haguuggii $1", "ti": "ምሕላው እቶት · $1 ሽፋን"}], ["^Send your discharge summary by (.+)$", {"am": "የመውጫ ማጠቃለያዎን እስከ $1 ይላኩ", "om": "Cuunfaa ba’umsaa $1 dura ergaa", "ti": "ጽማቝ ምውጻእ ክሳብ $1 ስደድ"}], ["^Nyala Insurance S\\.C\\. needs your discharge summary$", {"am": "ኒያላ ኢንሹራንስ የመውጫ ማጠቃለያዎን ይፈልጋል", "om": "Nyala Insurance cuunfaa ba’umsaa keessan barbaada", "ti": "ኒያላ ኢንሹራንስ ጽማቝ ምውጻእካ ይደሊ"}], ["^Send it by (.+) so we can decide your claim\\.$", {"am": "ጥያቄዎን ለመወሰን እስከ $1 ይላኩ።", "om": "Akka gaaffii keessan murteessinuuf $1 dura ergaa.", "ti": "ሕቶኻ ክንውስን ክሳብ $1 ስደድ።"}], ["^(.+) claim$", {"am": "የ$1 ጥያቄ", "om": "Gaaffii $1", "ti": "ሕቶ $1"}], ["^Due (.+)$", {"am": "የሚከፈልበት $1", "om": "Guyyaa kaffaltii $1", "ti": "ዝኽፈለሉ $1"}], ["^(\\d+) · all on time$", {"am": "$1 · ሁሉም በሰዓቱ", "om": "$1 · hundi yeroon", "ti": "$1 · ኩሉ ብግዜኡ"}], ["^(.+) ETB by (.+)$", {"am": "$1 ብር እስከ $2", "om": "$1 Birrii $2 dura", "ti": "$1 ብር ክሳብ $2"}], ["^to keep your (\\d+)-month streak$", {"am": "የ$1-ወር ተከታታይነትዎን ለማቆየት", "om": "walitti fufiinsa ji’a $1 eeguuf", "ti": "ቀጻልነት $1 ወርሒ ንምዕቃብ"}], ["^Monthly · next (.+)$", {"am": "ወርሃዊ · ቀጣይ $1", "om": "Ji’aan · itti aanu $1", "ti": "ወርሓዊ · ዝቕጽል $1"}], ["^Sent to Nyala Insurance S\\.C\\.\\. We’ll SMS you the decision\\.$", {"am": "ወደ ኒያላ ኢንሹራንስ ተልኳል። ውሳኔውን በኤስኤምኤስ እናሳውቅዎታለን።", "om": "Nyala Insurance’tti ergameera. Murtii SMS’n isiniif erguna.", "ti": "ናብ ኒያላ ኢንሹራንስ ተላኢኹ። ውሳነ ብSMS ክንሕብረካ ኢና።"}], ["^We’ll call you within 2 hours · (.+)$", {"am": "በ2 ሰዓት ውስጥ እንደውልልዎታለን · $1", "om": "Sa’aatii 2 keessatti isinii bilbilla · $1", "ti": "ኣብ ውሽጢ 2 ሰዓት ክንድውለልካ ኢና · $1"}], ["^Complaint sent · (.+)$", {"am": "ቅሬታው ተልኳል · $1", "om": "Komiin ergameera · $1", "ti": "ጥርዓን ተላኢኹ · $1"}], ["^(.+) ETB / month$", {"am": "$1 ብር / በወር", "om": "$1 Birrii / ji’aan", "ti": "$1 ብር / ንወርሒ"}]].map(x => [new RegExp(x[0]), x[1]]);
+  const MON_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function trx(str) {
+    if (state.lang === 'en' || !PH[state.lang]) return str;
+    const D = PH[state.lang];
+    if (Object.prototype.hasOwnProperty.call(D, str)) return D[str];
+    const c = COVERS.filter(x => x.name === str)[0]; if (c) return cName(c);
+    for (const r of RX) { const m = str.match(r[0]); if (m) return r[1][state.lang].replace(/\$(\d)/g, (_, i) => trx(m[i])); }
+    let out = str.replace(/(\d[\d,.]*)\s?ETB\b/g, '$1 ' + D.ETB)
+      .replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/g, x => mLabel(MON12[MON_FULL.indexOf(x)]))
+      .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, x => mLabel(x));
+    return out;
+  }
+  function localize(root) {
+    if (!root || state.lang === 'en') return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode.closest('.lang3, .lang-dd, .lang-menu, script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes = []; let n; while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(n => { const raw = n.nodeValue, t = raw.trim(); if (!t || !/[A-Za-z]/.test(t)) return; const o = trx(t); if (o !== t) n.nodeValue = raw.replace(t, o); });
+    root.querySelectorAll('[placeholder]').forEach(e => { e.placeholder = trx(e.placeholder); });
+  }
   function t(k, v) { let s = (T[state.lang] || T.en)[k] || T.en[k] || k; if (v) Object.keys(v).forEach(x => { s = s.replace('{' + x + '}', v[x]); }); return s; }
   function setLang(l) { state.lang = l; write('ipmLang', l); document.documentElement.lang = l; render(); }
 
@@ -1229,6 +1293,8 @@
     gift: '<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8S9.5 3 7 4.5 8.5 8 12 8zM12 8s2.5-5 5-3.5S15.5 8 12 8z"/></svg>',
     chart: '<svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg>',
     lock: '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>',
+    help: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>',
+    chat: '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
     info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v5M12 8h.01"/></svg>',
     chev: '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
     bolt: '<svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>',
@@ -1259,12 +1325,12 @@
   }
   const priceOf = p => state.invited ? Math.round(p.premium * 0.9) : p.premium;   // association members: 10% off
   let tt;
-  function toast(m) { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('show'), 2400); }
+  function toast(m) { $('toast').textContent = trx(m); $('toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('show'), 2400); }
   function go(s) { if ($('sheetLayer')) closeCover(); state.back = state.screen; state.screen = s; render(); $('screen').scrollTop = 0; }
 
   function goBack() {
     const home = state.member ? 'dashboard' : 'home';
-    const map = { covers: home, cover: 'covers', payAuth: 'cover', done: 'dashboard', claim: 'dashboard', claimSent: 'dashboard', policy: 'dashboard', rewards: home, tracker: home, history: 'dashboard' };
+    const map = { covers: home, cover: 'covers', payAuth: 'cover', done: 'dashboard', claims: 'dashboard', claim: 'claims', claimSent: 'claims', claimView: 'claims', help: 'dashboard', policy: 'dashboard', rewards: home, tracker: home, history: 'dashboard' };
     if (state.screen === 'home' || state.screen === 'dashboard') { location.href = '../More Services.html'; return; }
     if (state.screen === 'payAuth' && state.busy) return;
     state.screen = map[state.screen] || home; render(); $('screen').scrollTop = 0;
@@ -1280,7 +1346,7 @@
     return '<div class="hero"><div class="hero-track" id="heroTrack" onscroll="onHeroScroll()">' +
       SLIDES.map((s, i) => '<section class="hero-slide"><img src="' + s.img + '" alt=""' + (i ? ' loading="lazy"' : '') + '><div class="hero-shade"></div>' +
         '<div class="hero-card"><span class="hc-ic">' + icon(s.ic) + '</span><small>' + esc(t(s.ct)) + '</small><b>' + esc(t(s.cv)) + '</b></div>' +
-        '<div class="hero-copy">' + (i === 0 ? '<span class="hero-kicker">' + esc(t('home.kicker')) + '</span>' : '') + '<h1>' + esc(t(s.h)) + '</h1><p>' + esc(t(s.p)) + '</p></div></section>').join('') +
+        '<div class="hero-copy">' + (i === 0 ? '<span class="hero-kicker">' + esc(t('home.kicker')) + '</span>' : '') + '<h1>' + esc(t(s.h)).replace(/\n/g, '<br>') + '</h1><p>' + esc(t(s.p)) + '</p></div></section>').join('') +
       '</div></div>';
   }
   function homeFooter() {
@@ -1397,7 +1463,7 @@
         '<div class="rc-head"><h2>You’re protected!</h2><p>Thank you for choosing M-PESA Income Protection</p></div>' +
         '<span class="rc-dash"></span><span class="rc-notch l"></span><span class="rc-notch r"></span>' +
         '<div class="rc-rows">' +
-          row('Covers', esc(p.list.map(c => c.name).join(', '))) +
+          row('Covers', esc(p.list.map(c => cName(c)).join(', '))) +
           row('Policy number', state.policyNo) +
           row('Insurer', INSURER) +
           row('Cover starts', 'Today') +
@@ -1415,7 +1481,7 @@
   function nextDue() { return state.payments.length > 4 || (!member && state.payments.length) ? '15 Jan 2027' : '15 Dec 2026'; }
   function dashboardScreen() {
     const p = pkgOf();
-    const qa = [['file', 'q.claim', "go('claim')"], ['shield', 'q.policy', "go('policy')"], ['gift', 'q.rewards', "go('rewards')"], ['chart', 'q.tracker', "go('tracker')"]];
+    const qa = [['file', 'q.claim', "go('claims')"], ['shield', 'q.policy', "go('policy')"], ['gift', 'q.rewards', "go('rewards')"], ['chart', 'q.tracker', "go('tracker')"]];
     return '<div class="policy-hero-card"><div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>' + esc(t('d.ip')) + '</b><small>' + state.policyNo + '</small></div></div></div>' +
         '<div class="ph-mid"><div><small>' + esc(t('d.prem')) + '</small><strong>' + money(priceOf(p)) + ' <em>' + esc(t('u.ETB')) + '</em></strong></div><span class="ph-pill">' + esc(t(state.grace ? 'd.grace' : 'd.active')) + '</span></div>' +
         '</div>' +
@@ -1474,11 +1540,71 @@
   function setUpload(name) { state.claimFile = name; $('upField').innerHTML = uploadBox(); }
   function sendClaim() {
     if (!$('cType').value) { toast('Choose what happened.'); return; }
-    state.claimRef = 'IP-CLM-' + (408220 + Math.floor(Math.random() * 90)); state.claimFile = ''; go('claimSent');
+    state.claimRef = 'IP-CLM-' + (408220 + Math.floor(Math.random() * 90)); state.claimFile = '';
+    state.claims.unshift({ ref: state.claimRef, type: $('cType').value, date: $('cDate').value ? new Date($('cDate').value).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Today', sent: 'Today', status: 'sent', benefit: null });
+    go('claimSent');
   }
   function claimSentScreen() {
     return '<div class="receipt-hero"><div class="receipt-check">' + icon('check') + '</div><h2>Claim sent</h2><p>We’ll SMS you when the insurer decides</p></div>' +
       '<div class="card receipt-details"><div class="plan-row"><span>Claim reference</span><strong>' + state.claimRef + '</strong></div><div class="plan-row"><span>Decision within</span><strong>5 working days</strong></div><div class="plan-row"><span>Payout to</span><strong>M-PESA wallet</strong></div></div>';
+  }
+
+  /* ── Claim tracking ── */
+  const CL_STEPS = [['sent', 'Claim sent'], ['review', 'Insurer review'], ['decision', 'Decision'], ['paid', 'Paid to M-PESA']];
+  const CL_STATUS = {
+    sent: ['Submitted', 'info', 0], review: ['Under review', 'info', 1], info: ['Action needed', 'warn', 1],
+    hold: ['Payout on hold', 'warn', 2], approved: ['Approved', 'ok', 2], paid: ['Paid', 'ok', 3], declined: ['Declined', 'bad', 2]
+  };
+  function claimCard(c) {
+    const st = CL_STATUS[c.status], pct = Math.round((st[2] + 1) / CL_STEPS.length * 100);
+    return '<button type="button" class="ct-card" onclick="state.claimId=\'' + c.ref + '\';go(\'claimView\')">' +
+      '<span class="ct-top"><span class="cv-ic">' + icon('file') + '</span><span class="ct-mid"><b>' + esc(c.type) + '</b><small>' + esc(c.ref) + ' · ' + esc(c.sent) + '</small></span>' +
+      '<span class="ct-pill ' + st[1] + '">' + esc(st[0]) + '</span></span>' +
+      '<span class="cv-bar"><i style="width:' + pct + '%"></i></span>' +
+      (c.status === 'info' ? '<span class="ct-need">' + icon('info') + 'Send your ' + esc(c.need.toLowerCase()) + ' by ' + esc(c.due) + '</span>' : '') + '</button>';
+  }
+  function claimsScreen() {
+    if (!state.claims.length) return '<div class="ct-empty">' + icon('file') + '<b>No claims yet</b><small>When something happens, start a claim and track it here.</small></div>';
+    return '<div class="ct-list">' + state.claims.map(claimCard).join('') + '</div>';
+  }
+  function claimViewScreen() {
+    const c = state.claims.filter(x => x.ref === state.claimId)[0] || state.claims[0];
+    if (!c) return claimsScreen();
+    const st = CL_STATUS[c.status], at = st[2];
+    const steps = CL_STEPS.map((x, i) => '<div class="ct-step' + (i < at || c.status === 'paid' ? ' done' : i === at ? ' now' : '') + '"><span class="ct-dot">' + (i < at || c.status === 'paid' ? icon('check') : '') + '</span><b>' + esc(x[1]) + '</b>' +
+      (i === 0 ? '<small>' + esc(c.sent) + '</small>' : i === at && c.status !== 'paid' ? '<small>' + esc(st[0]) + '</small>' : '') + '</div>').join('');
+    const row = (k, v) => '<div class="plan-row"><span>' + k + '</span><strong>' + v + '</strong></div>';
+    return '<div class="ct-head"><span class="ct-pill ' + st[1] + '">' + esc(st[0]) + '</span><h2>' + esc(c.type) + ' claim</h2><p>' + esc(c.ref) + '</p></div>' +
+      (c.status === 'info' ? '<div class="ct-action"><b>' + icon('info') + INSURER + ' needs your ' + esc(c.need.toLowerCase()) + '</b><small>Send it by ' + esc(c.due) + ' so we can decide your claim.</small>' +
+        '<div id="upField">' + uploadBox() + '</div></div>' : '') +
+      (c.status === 'hold' ? '<div class="ct-action"><b>' + icon('info') + 'Verify your identity to get paid</b><small>Your claim is approved. Link your Fayda ID and the payout is released to your wallet.</small></div>' : '') +
+      '<div class="card ct-steps">' + steps + '</div>' +
+      '<div class="card">' + row('What happened', esc(c.type)) + row('Date', esc(c.date)) + row('Expected benefit', c.benefit ? money(c.benefit) + ' ETB' : 'After review') + row('Payout to', 'M-PESA wallet') + '</div>';
+  }
+  function sendDocs() {
+    const c = state.claims.filter(x => x.ref === state.claimId)[0] || state.claims[0];
+    if (!state.claimFile) { toast('Upload the document first.'); return; }
+    c.status = 'review'; state.claimFile = ''; render(); toast('Sent to ' + INSURER + '. We’ll SMS you the decision.');
+  }
+
+  /* ── Help & support ── */
+  function helpScreen() {
+    const row = (ic, h, sub, act) => '<button type="button" class="cl-row" onclick="' + act + '"><span class="cl-ic">' + icon(ic) + '</span><span class="cl-mid"><b>' + h + '</b><small>' + sub + '</small></span><span class="cl-go">›</span></button>';
+    return '<div class="cl-list">' +
+        row('phone', 'Call us · 8484', 'Free call, 24/7', "location.href='tel:8484'") +
+        row('clock', 'Request a call back', 'An agent calls you within 2 hours', "openCase('Call back')") +
+        row('chat', 'Raise a complaint', 'We reply within 3 working days', "go('help');state.helpForm=true;render()") +
+      '</div>' +
+      (state.helpForm ? '<div class="card"><div class="field"><label for="hTopic">About</label><select id="hTopic"><option>My claim</option><option>Payment or auto-pay</option><option>Rewards</option><option>My cover</option><option>Something else</option></select></div>' +
+        '<div class="field"><label for="hMsg">Tell us more</label><textarea id="hMsg" rows="3" placeholder="What happened?"></textarea></div>' +
+        '<button type="button" class="primary-btn" onclick="openCase($(\'hTopic\').value)">Send</button></div>' : '') +
+      (state.cases.length ? '<div class="rw-sec"><b>My cases</b></div><div class="tx-block"><div class="tx-list">' + state.cases.map(x => '<div class="tx-card"><span class="tx-logo">' + icon('chat') + '</span><span class="tx-name"><b>' + esc(x.topic) + '</b><small>' + esc(x.ref) + '</small></span><span class="tx-right"><span class="pill-soft warn">Open</span><small>Today</small></span></div>').join('') + '</div></div>' : '') +
+      '<div class="notice">' + icon('info') + '<span>For a claim, use <b>My claims</b> to send documents and see every step.</span></div>';
+  }
+  function openCase(topic) {
+    const ref = 'IP-SUP-' + (51200 + Math.floor(Math.random() * 700));
+    state.cases.unshift({ ref: ref, topic: topic }); state.helpForm = false; render();
+    toast(topic === 'Call back' ? 'We’ll call you within 2 hours · ' + ref : 'Complaint sent · ' + ref);
   }
 
   /* ── 8. Policy ── */
@@ -1562,6 +1688,7 @@
       '<strong class="rp-big">' + r.big + '</strong><b class="rp-title">' + esc(r.title) + '</b><p>' + esc(r.sub) + '</p>' +
       '<button type="button" class="rp-cta" onclick="' + r.act + '">' + esc(r.cta) + '</button>' +
       '<button type="button" class="rp-skip" onclick="closePop(true)">Maybe later</button></div>';
+    localize($('sheetLayer'));
     setTimeout(() => $('sheetLayer').classList.add('show'), 30);
   }
   function closePop(skip) { if (skip) state.rwSkipped = true; closeCover(); }
@@ -1612,7 +1739,7 @@
   }
 
   /* ── Render ── */
-  const SCREENS = { home: homeScreen, covers: coversScreen, cover: coverScreen, payAuth: payAuthScreen, done: doneScreen, dashboard: dashboardScreen, claim: claimScreen, claimSent: claimSentScreen, policy: policyScreen, rewards: rewardsScreen, tracker: trackerScreen, history: historyScreen };
+  const SCREENS = { home: homeScreen, covers: coversScreen, cover: coverScreen, payAuth: payAuthScreen, done: doneScreen, dashboard: dashboardScreen, claim: claimScreen, claimSent: claimSentScreen, policy: policyScreen, rewards: rewardsScreen, tracker: trackerScreen, history: historyScreen, claims: claimsScreen, claimView: claimViewScreen, help: helpScreen };
   function footer() {
     const p = pkgOf();
     return ({
@@ -1622,12 +1749,14 @@
       done: '<div class="rc-actions">' + [['shield', t('title.dashboard'), 'dashboard'], ['file', t('q.policy'), 'policy'], ['gift', t('q.rewards'), 'rewards']]
         .map(a => '<button type="button" onclick="go(\'' + a[2] + '\')"><span>' + icon(a[0]) + '</span>' + esc(a[1]) + '</button>').join('') + '</div>',
       claim: '<div class="notice foot-note">' + icon('info') + '<span>Approved claims are paid to your M-PESA wallet. ' + INSURER + ' reviews every claim.</span></div><button type="button" class="primary-btn" onclick="sendClaim()">Submit claim</button>',
-      claimSent: '<button type="button" class="primary-btn" onclick="go(\'dashboard\')">' + esc(t('title.dashboard')) + '</button>'
+      claimSent: '<button type="button" class="primary-btn" onclick="state.claimId=state.claimRef;go(\'claimView\')">Track claim</button>',
+      claims: '<button type="button" class="primary-btn" onclick="go(\'claim\')">New claim</button>',
+      claimView: (() => { const c = state.claims.filter(x => x.ref === state.claimId)[0] || state.claims[0]; return c && c.status === 'info' ? '<button type="button" class="primary-btn" onclick="sendDocs()">Send document</button>' : ''; })()
     })[state.screen] || '';
   }
   function render() {
     if (!SCREENS[state.screen]) state.screen = 'home';
-    if (!state.member && ['dashboard', 'claim', 'claimSent', 'policy', 'done', 'history'].indexOf(state.screen) > -1) state.screen = 'home';
+    if (!state.member && ['dashboard', 'claims', 'claim', 'claimSent', 'claimView', 'policy', 'done', 'history'].indexOf(state.screen) > -1) state.screen = 'home';
     const home = state.screen === 'home';
     $('phoneFrame').classList.toggle('ip-hero', home);
     const lang3 = '<span class="lang3" role="group" aria-label="Language">' + [['am', 'አማ'], ['en', 'EN'], ['om', 'ORO'], ['ti', 'ትግ']].map(l => '<button type="button" class="' + (state.lang === l[0] ? 'on' : '') + '" onclick="setLang(\'' + l[0] + '\')">' + l[1] + '</button>').join('') + '</span>';
@@ -1639,11 +1768,12 @@
     $('headerRight').innerHTML = state.screen === 'done'
       ? '<button class="icon-btn" onclick="toast(\'Share receipt\')" aria-label="Share">' + icon('share') + '</button><button class="icon-btn" onclick="toast(\'Receipt saved to your phone\')" aria-label="Download">' + icon('download') + '</button>'
       : (home ? lang3 : langDd) + (state.screen === 'dashboard'
-      ? '<button class="icon-btn" onclick="go(\'history\')" aria-label="Payment history">' + icon('history') + '</button>'
+      ? '<button class="icon-btn" onclick="go(\'help\')" aria-label="Help">' + icon('help') + '</button><button class="icon-btn" onclick="go(\'history\')" aria-label="Payment history">' + icon('history') + '</button>'
       : '');
     $('screen').innerHTML = SCREENS[state.screen]();
     const f = footer();
     $('bottomArea').innerHTML = f; $('bottomArea').style.display = f ? '' : 'none';
+    localize($('phoneFrame'));
     if (home) startHero();
     if (state.screen === 'rewards') { setTimeout(rewardPop, 350); const sl = $('rwSlider'); if (sl) sl.addEventListener('scroll', onRwSlide); }
     if (state.screen === 'done' && window.renderQR) { const l = state.payments[state.payments.length - 1]; renderQR($('rcQr'), JSON.stringify({ type: 'IP_PREMIUM', ref: l.ref, policy: state.policyNo, amount: l.amount }), 240); }

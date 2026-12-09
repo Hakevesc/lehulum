@@ -11,7 +11,10 @@
   const CLOSED = ['Paid', 'Declined'];
   const DECIDED = ['Approved', 'Paid', 'Declined'];
   const COVER_BLOCK = ['Grace period', 'Lapsed', 'Cancelled'];
-  const STATUS_TABS = ['Submitted', 'Under review', 'Info requested', 'On hold', 'Approved', 'Paid', 'Declined'];
+  /* Statuses the member sees in the app's My claims list, plus the two hold states */
+  const KYC_HOLD = 'Payout on hold · KYC';
+  const STATUS_TABS = ['Submitted', 'Under review', 'Info requested', 'On hold', KYC_HOLD, 'Approved', 'Paid', 'Declined'];
+  const MEMBER_APP = '../Manage Income Protection/index.html?member=1&screen=claims';
   const DECLINE_REASONS = [
     'Waiting period not served',
     'Pre-existing condition excluded',
@@ -42,6 +45,25 @@
   }
   function isClosed(c) {
     return CLOSED.indexOf(c.status) >= 0;
+  }
+  /* No-KYC app customers: the KYC review that gates this claim's payout */
+  function kycFor(c) {
+    return (D.kycReviews || []).find(function (k) { return k.id === c.kycId || k.claimRef === c.id; }) || null;
+  }
+  function kycHeld(c) {
+    return c.status === KYC_HOLD;
+  }
+  function kycLink(k) {
+    return k ? '<a class="link mono" href="#/kyc/' + esc(k.id) + '">' + esc(k.id) + '</a>' : '—';
+  }
+  function kycHoldCallout(c) {
+    const k = kycFor(c);
+    return ui.callout(
+      esc(c.memberName) + ' bought cover in the M-PESA app without a KYC step. The claim can be assessed, but no money is paid until the insurer verifies their identity' +
+      (k ? ' in KYC review ' + kycLink(k) + ' (currently ' + esc(k.status.toLowerCase()) + ')' : '') +
+      '. Verifying releases the claim; rejecting declines it and refunds the premium.',
+      { tone: 'warn', icon: 'lock', title: 'Payout on hold · KYC not verified' }
+    ) + (k ? '<div class="btn-row" style="margin-top:10px">' + ui.btn('Open KYC review', { variant: 'soft', size: 'sm', icon: 'shield', data: { go: 'kyc', id: k.id } }) + '</div>' : '');
   }
   function coverIssue(c) {
     const pol = policyFor(c);
@@ -112,7 +134,7 @@
       const blocked = !!coverIssue(c);
       rows += '<tr class="clickable" data-go="claims" data-id="' + esc(c.id) + '">' +
         '<td>' + ui.cellMain('<span class="mono">' + esc(c.id) + '</span>', esc(c.insurerRef)) + '</td>' +
-        '<td>' + ui.cellMain(esc(c.memberName), esc('Policy ' + c.policyId + (pol ? ' · ' + pol.status : '')), { avatar: c.memberName, avatarCls: blocked ? 'amber' : '' }) + '</td>' +
+        '<td>' + ui.cellMain(esc(c.memberName), esc('Policy ' + c.policyId + (pol ? ' · ' + pol.status : (kycFor(c) ? ' · KYC ' + kycFor(c).status.toLowerCase() : ''))), { avatar: c.memberName, avatarCls: blocked || kycHeld(c) ? 'amber' : '' }) + '</td>' +
         '<td>' + ui.badge(c.type, c.type === 'Accident' ? 'warn' : 'info') + '</td>' +
         '<td class="nowrap">' + esc(fmt.date(c.incident)) + '</td>' +
         '<td class="nowrap"><span class="small muted">' + esc(fmt.date(c.reported)) + '</span></td>' +
@@ -125,6 +147,7 @@
       rows = '<tr><td colspan="8">' + ui.empty('No claims match these filters', 'Clear the search or switch tab to see the full register.') + '</td></tr>';
     }
 
+    const held = D.claims.filter(kycHeld);
     const slaNote = stalls.length
       ? 'Claim ' + esc(stalls[0].id) + ' is past the 5-day insurer decision SLA. Open the claim to escalate or record a decision.'
       : 'All open claims are inside the 5-day insurer decision service level.';
@@ -164,7 +187,11 @@
           '<tbody>' + rows + '</tbody>' +
         '</table></div>' +
         '<div style="padding:0 14px 6px">' + ui.pager({ total: filtered.length, page: page, per: PER_PAGE, key: FILTER_KEY }) + '</div>' +
-        '<div class="card-foot">' + ui.callout(slaNote, { tone: 'warn', icon: 'clock', title: 'Service level' }) + '</div>' +
+        '<div class="card-foot">' + ui.callout(slaNote, { tone: 'warn', icon: 'clock', title: 'Service level' }) +
+          (held.length ? '<div style="margin-top:10px">' + ui.callout(held.length + ' claim' + (held.length === 1 ? '' : 's') + ' from customers who bought in the no-KYC app ' + (held.length === 1 ? 'has its' : 'have their') + ' payout held until the insurer verifies their KYC: ' +
+            held.map(function (c) { const k = kycFor(c); return '<b class="mono">' + esc(c.id) + '</b>' + (k ? ' → ' + kycLink(k) : ''); }).join(', ') + '.', { tone: 'info', icon: 'lock', title: 'Payout on hold · KYC' }) + '</div>' : '') +
+          '<p class="note" style="margin-top:10px">Members track these statuses in the app under <a class="link" href="' + MEMBER_APP + '" target="_blank" rel="noopener">My claims ↗</a>.</p>' +
+        '</div>' +
       '</section>';
   }
 
@@ -216,8 +243,9 @@
     const blocked = coverIssue(c);
     const claimed = c.benefit ? fmt.etb(c.benefit, { decimals: 0 }) : '—';
     const approved = approvedAmount(c);
-    const decision = c.decisionNote || (c.status === 'Paid' ? 'Paid to member wallet' : c.status === 'Approved' ? 'Approved — awaiting payout queue' : 'Pending insurer decision');
+    const decision = c.decisionNote || (c.status === 'Paid' ? 'Paid to member wallet' : c.status === 'Approved' ? 'Approved — awaiting payout queue' : kycHeld(c) ? 'Payout held until KYC is verified' : 'Pending insurer decision');
     const showCoverIssue = blocked && DECIDED.indexOf(c.status) < 0;
+    const k = kycFor(c);
 
     return rdGrid([
       ['Claim ID', '<span class="mono">' + esc(c.id) + '</span>'],
@@ -226,10 +254,11 @@
       ['Type of loss', esc(c.type)],
       ['Date of event', esc(fmt.date(c.incident))],
       ['Date reported', esc(fmt.dateTime(c.reported))],
-      ['Policy number', '<span class="mono">' + esc(c.policyId) + '</span>' + (pol ? ' ' + ui.statusBadge(pol.status) : '')],
+      ['Policy number', '<span class="mono">' + esc(c.policyId) + '</span>' + (pol ? ' ' + ui.statusBadge(pol.status) : (k ? ' ' + ui.badge('Provisional', 'warn') : ''))],
       ['Status', ui.statusBadge(c.status)],
       ['Decision due (5-day SLA)', slaInfo(c).html],
-      ['Cover', pol ? esc(pol.packageName) + ' · sum assured ' + esc(fmt.etb(pol.sumAssured, { decimals: 0 })) : '<span class="muted">No policy linked</span>'],
+      ['Cover', pol ? esc(pol.packageName) + ' · sum assured ' + esc(fmt.etb(pol.sumAssured, { decimals: 0 })) : (k ? esc(k.covers.join(' + ')) + ' · ' + esc(fmt.etb(k.premium, { decimals: 0 })) + ' / month · bought in the app' : '<span class="muted">No policy linked</span>')],
+      k ? ['KYC review', kycLink(k) + ' ' + ui.statusBadge(k.status)] : null,
       ['Insurer reference', '<span class="mono">' + esc(c.insurerRef) + '</span>'],
       ['Assessor', esc(c.assessor)],
       ['Cause / description', esc(c.description || '—')],
@@ -237,7 +266,8 @@
     ]) +
       '<div class="rd-sec">' +
         '<div class="row" style="margin-bottom:5px"><span class="small muted">Claim progress</span><span class="spacer small" style="font-weight:700">' + (Number(c.progress) || 0) + '%</span></div>' +
-        ui.progress(c.progress, c.status === 'Paid' || c.status === 'Approved' ? 'green' : c.status === 'On hold' ? 'amber' : '') +
+        ui.progress(c.progress, c.status === 'Paid' || c.status === 'Approved' ? 'green' : c.status === 'On hold' || kycHeld(c) ? 'amber' : '') +
+        (kycHeld(c) ? '<div style="margin-top:14px">' + kycHoldCallout(c) + '</div>' : '') +
         (showCoverIssue ? '<div style="margin-top:14px">' + coverWarning(c, blocked) + '</div>' : '') +
         (c.status === 'Declined' && c.decisionNote ? '<div style="margin-top:14px">' + ui.callout(esc(c.decisionNote), { tone: 'warn', icon: 'alert', title: 'Decline reason' }) + '</div>' : '') +
       '</div>' +
@@ -247,6 +277,25 @@
   function claimantTab(c) {
     const member = memberFor(c);
     const partner = partnerFor(c);
+    const k = kycFor(c);
+    if (!member && k) {
+      /* Bought in the no-KYC app: no member record yet, identity comes from the KYC review */
+      return rdGrid([
+        ['Name', esc(c.memberName)],
+        ['Phone', '<span class="mono">' + esc(k.phone) + '</span>'],
+        ['KYC review', kycLink(k)],
+        ['KYC status', ui.statusBadge(k.status)],
+        ['Occupation', esc(k.occupation || '—')],
+        ['Covers bought', esc(k.covers.join(' + '))],
+        ['Premium paid', esc(fmt.etb(k.premium, { decimals: 0 })) + ' · <span class="mono">' + esc(k.paymentRef) + '</span>'],
+        ['Channel', esc(k.channel)],
+        ['Insurer', esc(k.insurer)]
+      ]) +
+        '<div class="rd-actions">' +
+          ui.btn('Open KYC review', { variant: 'ghost', size: 'sm', icon: 'shield', data: { go: 'kyc', id: k.id } }) +
+        '</div>' +
+        '<p class="note rd-note">This customer bought cover in the M-PESA app without a KYC step. A member record is created once the insurer verifies them.</p>';
+    }
     return rdGrid([
       ['Name', esc(c.memberName)],
       ['Phone', esc(member ? member.phone : '—')],
@@ -289,16 +338,18 @@
 
   function walletTab(c) {
     const member = memberFor(c);
+    const k = kycFor(c);
     const p = c.payout;
     return rdGrid([
       ['Payout destination', 'Member M-PESA wallet'],
-      ['Wallet number', '<span class="mono">' + esc(member ? member.phone : '—') + '</span>'],
+      ['Wallet number', '<span class="mono">' + esc(member ? member.phone : (c.phone || (k ? k.phone : '—'))) + '</span>'],
       ['Beneficiary', esc(c.memberName)],
       ['Payout amount', p ? esc(fmt.etb(p.amount, { decimals: 0 })) : (approvedAmount(c) ? esc(approvedAmount(c)) : '<span class="muted">—</span>')],
       ['Payout status', p ? ui.statusBadge(p.status) : (c.status === 'Approved' ? ui.badge('Awaiting queue', 'warn') : ui.badge('Not queued', 'neutral'))],
       ['M-PESA receipt', p && p.ref && p.ref !== '—' ? '<span class="mono">' + esc(p.ref) + '</span>' : '<span class="muted">Pending</span>'],
       ['Paid / scheduled', p ? esc(p.status === 'Paid' ? fmt.dateTime(p.date) : (p.date || 'Next cycle')) : '—'],
-      ['Wallet status', member ? (member.kyc === 'Verified' ? ui.badge('Verified wallet', 'success') : ui.statusBadge(member.kyc)) : '—']
+      ['Wallet status', member ? (member.kyc === 'Verified' ? ui.badge('Verified wallet', 'success') : ui.statusBadge(member.kyc))
+        : k ? (k.status === 'Verified' ? ui.badge('Verified wallet', 'success') : ui.badge('KYC ' + k.status.toLowerCase() + ' · payout held', 'warn') + ' ' + kycLink(k)) : '—']
     ]) +
       '<p class="note rd-note">Payouts go only to the verified M-PESA wallet registered to the member. Queue, settle and reconcile from Decision &amp; payout.</p>';
   }
@@ -325,6 +376,18 @@
       body = ui.callout(esc(c.decisionNote || 'Claim declined by the insurer.'), { tone: 'warn', icon: 'alert', title: 'Declined' }) +
         (c.rfi ? '<p class="note" style="margin-top:10px">' + esc(c.rfi) + '</p>' : '') +
         '<div class="note" style="margin-top:10px">A decline is final in this prototype. The member app surfaces the reason and the appeal route.</div>';
+    } else if (kycHeld(c)) {
+      body = kycHoldCallout(c) +
+        '<div style="margin-top:12px">' + ui.kv([
+          ['Benefit assessed', c.benefit ? esc(fmt.etb(c.benefit, { decimals: 0 })) : '—'],
+          ['Released to', c.afterKyc ? esc(c.afterKyc) + ' when KYC is verified' : 'Insurer review when KYC is verified'],
+          ['If KYC is rejected', 'Claim declined · premium refunded to M-PESA']
+        ]) + '</div>' +
+        '<div class="note" style="margin-top:10px">Approval and payout are decided after the KYC review. Decline here only for reasons unrelated to identity.</div>' +
+        '<div class="hr" style="margin:16px 0 14px"></div>' +
+        ui.field({ label: 'Decline reason', id: 'claim-decline-reason', options: [{ value: '', label: 'Select a reason' }].concat(DECLINE_REASONS) }) +
+        '<div style="margin-top:10px">' + ui.field({ label: 'Decision note', id: 'claim-decline-note', type: 'textarea', placeholder: 'Explain the decline for the member and the audit record' }) + '</div>' +
+        '<div class="btn-row" style="margin-top:12px">' + ui.btn('Decline claim', { variant: 'danger', icon: 'x', data: { act: 'claims.decline', id: c.id } }) + '</div>';
     } else {
       body = ui.field({
         label: 'Approved benefit (ETB)',
@@ -398,6 +461,14 @@
         '<div class="btn-row" style="margin-top:12px">' +
           ui.btn('Queue payout', { icon: 'swap', data: { act: 'claims.queuePayout', id: c.id } }) +
         '</div>';
+    } else if (kycHeld(c)) {
+      actions = ui.statusBadge(KYC_HOLD);
+      body = '<div class="note">Payout is held: the customer bought cover without a KYC step and has not been verified yet. It is released automatically when the KYC review is verified.</div>' +
+        '<div style="margin-top:12px">' + ui.kv([
+          ['KYC review', kycLink(kycFor(c))],
+          ['Benefit assessed', c.benefit ? esc(fmt.etb(c.benefit, { decimals: 0 })) : '<span class="muted">—</span>'],
+          ['Destination', 'Customer M-PESA wallet (after verification)']
+        ]) + '</div>';
     } else {
       body = '<div class="note">Payout actions unlock once the benefit is approved. Claims under review or declined cannot be paid.</div>' +
         '<div style="margin-top:12px">' + ui.kv([
@@ -524,6 +595,7 @@
     const member = memberFor(c);
     const st = evidenceStats(c);
     const open = !isClosed(c);
+    const kyc = kycFor(c);
     const TABS = [
       { key: 'overview', label: 'Claim overview', fn: function () { return overviewTab(c); } },
       { key: 'claimant', label: 'Claimant details', fn: function () { return claimantTab(c); } },
@@ -540,17 +612,20 @@
           '<p>' + esc(c.memberName) + ' · ' + esc(c.type) + ' claim · incident ' + esc(fmt.date(c.incident)) + ' · policy ' + esc(c.policyId) + (pol ? ' · ' + esc(pol.status) : '') + '</p>' +
         '</div>' +
         '<div class="page-actions">' +
-          ui.btn('Member profile', { variant: 'ghost', icon: 'users', data: { go: 'members', id: c.memberId } }) +
-          ui.btn('Policy record', { variant: 'ghost', icon: 'shield', data: { go: 'policies', id: c.policyId } }) +
+          (member ? ui.btn('Member profile', { variant: 'ghost', icon: 'users', data: { go: 'members', id: c.memberId } }) : '') +
+          (kyc ? ui.btn('KYC review', { variant: kycHeld(c) ? '' : 'ghost', icon: 'shield', data: { go: 'kyc', id: kyc.id } }) : '') +
+          (pol ? ui.btn('Policy record', { variant: 'ghost', icon: 'shield', data: { go: 'policies', id: c.policyId } }) : '') +
         '</div>' +
       '</div>' +
 
       ui.record({
         key: DETAIL_TAB, fallback: 'overview', tabs: TABS, status: c.status,
-        tools: [{ icon: 'external', title: 'Open policy record', data: { go: 'policies', id: c.policyId } }],
+        tools: pol ? [{ icon: 'external', title: 'Open policy record', data: { go: 'policies', id: c.policyId } }]
+          : kyc ? [{ icon: 'external', title: 'Open KYC review', data: { go: 'kyc', id: kyc.id } }] : [],
         more: [
-          { label: 'Member profile', icon: 'users', data: { go: 'members', id: c.memberId } },
-          { label: 'Policy record', icon: 'shield', data: { go: 'policies', id: c.policyId } },
+          member ? { label: 'Member profile', icon: 'users', data: { go: 'members', id: c.memberId } } : null,
+          kyc ? { label: 'KYC review', icon: 'shield', data: { go: 'kyc', id: kyc.id } } : null,
+          pol ? { label: 'Policy record', icon: 'shield', data: { go: 'policies', id: c.policyId } } : null,
           open && c.rfi ? { label: 'Send RFI reminder', icon: 'refresh', data: { act: 'claims.rfi.remind', id: c.id } } : null,
           c.status === 'Approved' && !c.payout ? { label: 'Queue payout', icon: 'swap', data: { act: 'claims.queuePayout', id: c.id } } : null,
           c.payout && c.payout.status === 'Queued' ? { label: 'Mark payout paid', icon: 'wallet', data: { act: 'claims.payoutForm', id: c.id } } : null,
@@ -560,14 +635,17 @@
           name: c.memberName, person: true, id: c.id, status: c.status,
           photo: member && member.photo ? member.photo : null,
           facts: [
-            { icon: 'user', label: 'Member ID', value: '<span class="mono">' + esc(c.memberId) + '</span>' },
+            member || !kyc
+              ? { icon: 'user', label: 'Member ID', value: '<span class="mono">' + esc(c.memberId || '—') + '</span>' }
+              : { icon: 'user', label: 'KYC review', value: kycLink(kyc) + ' ' + ui.statusBadge(kyc.status) },
             { icon: 'file', label: 'Claim type', value: esc(c.type) },
             { icon: 'wallet', label: 'Benefit', value: c.benefit ? esc(fmt.etb(c.benefit, { decimals: 0 })) : '—' },
             { icon: 'shield', label: 'Policy', value: '<span class="mono">' + esc(c.policyId) + '</span>' }
           ],
           buttons: [
             { label: 'Decision &amp; payout', icon: 'checkCircle', tab: 'decision' },
-            member ? { label: 'Open member', icon: 'users', data: { go: 'members', id: c.memberId } } : null
+            member ? { label: 'Open member', icon: 'users', data: { go: 'members', id: c.memberId } } : null,
+            !member && kyc ? { label: 'Open KYC review', icon: 'shield', data: { go: 'kyc', id: kyc.id } } : null
           ].filter(Boolean)
         }
       });
@@ -652,6 +730,7 @@
     const c = findClaim(d.id);
     if (!c) return;
     if (DECIDED.indexOf(c.status) >= 0) { P.toast('This claim already has a decision', 'err'); return; }
+    if (kycHeld(c)) { P.toast('Payout held — verify the customer\'s KYC first', 'err'); return; }
 
     const pol = policyFor(c);
     const blocked = pol && COVER_BLOCK.indexOf(pol.status) >= 0;

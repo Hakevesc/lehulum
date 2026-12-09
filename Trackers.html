@@ -215,7 +215,7 @@
         <button class="icon-btn" onclick="goBack()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
         <span class="header-title" id="headerTitle">Expense Tracker</span>
         <div class="hdr-actions">
-          <button class="icon-btn" onclick="location.href='Manage Income Protection/index.html?member=1&amp;screen=policy'" aria-label="Customer support" title="Customer support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.9 4.9 4.2 4.2m5.8 5.8 4.2 4.2m0-14.2-4.2 4.2m-5.8 5.8-4.2 4.2"/></svg></button>
+          <button class="icon-btn" onclick="location.href='Manage Income Protection/index.html?member=1&amp;screen=help'" aria-label="Customer support" title="Customer support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.9 4.9 4.2 4.2m5.8 5.8 4.2 4.2m0-14.2-4.2 4.2m-5.8 5.8-4.2 4.2"/></svg></button>
           <button class="icon-btn" onclick="setView('reminders')" aria-label="Reminders"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
         </div>
       </div>
@@ -255,13 +255,13 @@
     },
     expenses: [
       { id: 1, title: 'Amhara Bureau of Revenue', cat: 'Bills & Tax', date: '03 Dec 2026', amount: 1159.09, status: 'overdue', href: 'Bill Payment_Amhara Revenue Bureau.html' },
-      { id: 2, title: 'Income Protection Premium', cat: 'Protection', date: '15 Dec 2026', amount: 150.00, status: 'due', href: 'Manage Income Protection/index.html?member=1&screen=history' },
+      { id: 2, title: 'Income Protection Premium', cat: 'Protection', date: '15 Dec 2026', amount: 210.00, status: 'due', href: 'Manage Income Protection/index.html?member=1&screen=history' },
       { id: 3, title: 'EEU Electric Bill', cat: 'Utilities', date: '28 Nov 2026', amount: 420.00, status: 'paid' },
       { id: 4, title: 'Addis Water Utility', cat: 'Utilities', date: '22 Nov 2026', amount: 185.00, status: 'paid' },
       { id: 5, title: 'Emergency Fund Auto-Save', cat: 'Savings', date: '01 Dec 2026', amount: 500.00, status: 'paid' }
     ],
     schedules: [
-      { id: 's1', title: 'Income Protection Premium', freq: 'Monthly · 15th', amount: 150.00, on: true, mandate: 'MP-MAN-4471', nextRun: '15 Dec 2026', lastRun: '15 Nov 2026', lastStatus: 'Paid', linkedPolicy: 'IP-2026-8410' },
+      { id: 's1', title: 'Income Protection Premium', freq: 'Monthly · 15th', amount: 210.00, on: true, mandate: 'MP-MAN-4471', nextRun: '15 Dec 2026', lastRun: '15 Nov 2026', lastStatus: 'Paid', linkedPolicy: 'IP-2026-8410' },
       { id: 's2', title: 'EEU Postpaid Electric', freq: 'Monthly · 20th', amount: 420.00, on: true, mandate: 'MP-MAN-2208', nextRun: '20 Dec 2026', lastRun: '20 Nov 2026', lastStatus: 'Paid' },
       { id: 's3', title: 'Emergency Fund Auto-Save', freq: 'Monthly · 1st', amount: 500.00, on: true, mandate: 'MP-MAN-3011', nextRun: '01 Jan 2027', lastRun: '01 Dec 2026', lastStatus: 'Paid' },
       { id: 's4', title: 'Addis Water Utility', freq: 'Monthly · 22nd', amount: 185.00, on: true, mandate: null, nextRun: '22 Dec 2026', lastRun: '22 Nov 2026', lastStatus: 'Failed', failReason: 'Insufficient M-PESA balance' }
@@ -272,8 +272,8 @@
     ],
     reminders: [
       { id: 'r1', cat: 'Bills', title: 'Tax bill overdue', body: 'Amhara Bureau of Revenue · 1,159.09 ETB due 03 Dec.', time: 'Today', unread: true, action: 'Pay', href: 'Bill Payment_Amhara Revenue Bureau.html' },
-      { id: 'r2', cat: 'Payments', title: 'Premium debits on 15 Dec', body: 'Income Protection 150.00 ETB will be collected by your authorised mandate.', time: 'In 11 days', unread: true, action: 'View', href: 'Manage Income Protection/index.html?member=1&screen=policy' },
-      { id: 'r3', cat: 'Claims', title: 'Claim update · action needed', body: 'Claim IP-CLM-408219 is under review. The insurer requested your discharge summary.', time: 'Yesterday', unread: true, action: 'Track', href: 'Manage Income Protection/index.html?member=1&screen=claim' },
+      { id: 'r2', cat: 'Payments', title: 'Premium debits on 15 Dec', body: 'Income Protection 210.00 ETB will be collected by your authorised mandate.', time: 'In 11 days', unread: true, action: 'View', href: 'Manage Income Protection/index.html?member=1&screen=history' },
+      { id: 'r3', cat: 'Claims', title: 'Claim update · action needed', body: 'Claim IP-CLM-408219 is under review. The insurer requested your discharge summary.', time: 'Yesterday', unread: true, action: 'Track', href: 'Manage Income Protection/index.html?member=1&screen=claimView' },
       { id: 'r4', cat: 'Cover', title: 'Cover remains active', body: 'Your Income Protection policy IP-2026-8410 renewed on 12 Nov 2026.', time: '22 Nov', unread: false, action: 'Open', href: 'Manage Income Protection/index.html?member=1&screen=policy' },
       { id: 'r5', cat: 'Rewards', title: 'Consistency reward on track', body: '4 of 6 on-time contributions. Two more unlock 100 voice minutes.', time: '20 Nov', unread: false, action: 'View', href: 'Manage Income Protection/index.html?member=1&screen=rewards' },
       { id: 'r6', cat: 'Payments', title: 'Payment confirmed', body: 'EEU Electric Bill (420.00 ETB) paid from M-PESA.', time: '28 Nov', unread: false }
@@ -457,7 +457,7 @@
   function goalsScreen() {
     const c = state.claim;
     return quickNav() +
-      '<div class="sec-row"><b>Claim Progress</b><button type="button" onclick="location.href=\'Manage Income Protection/index.html?member=1&amp;screen=claim\'">Open claim</button></div>' +
+      '<div class="sec-row"><b>Claim Progress</b><button type="button" onclick="location.href=\'Manage Income Protection/index.html?member=1&amp;screen=claimView\'">Open claim</button></div>' +
       '<div class="card">' +
         '<div class="tx-row" style="padding-top:0">' +
           '<span class="tx-ic ' + (c.status === 'Paid' ? 'ok' : 'warn') + '">' + IC.bill + '</span>' +
@@ -471,8 +471,8 @@
         '</div>' +
         '<div class="notice" style="margin-top:2px">' + IC.bell + '<span>' + c.rfi + '</span></div>' +
         '<div class="row" style="gap:8px;margin-top:10px">' +
-          '<button type="button" class="mini-pay" style="flex:1;height:38px;border-radius:10px;font-size:12px" onclick="location.href=\'Manage Income Protection/index.html?member=1&amp;screen=claim\'">View claim detail</button>' +
-          '<button type="button" class="chip-btn" style="flex:1;height:38px;border-radius:10px" onclick="location.href=\'Manage Income Protection/index.html?member=1&amp;screen=policy\'">Get help</button>' +
+          '<button type="button" class="mini-pay" style="flex:1;height:38px;border-radius:10px;font-size:12px" onclick="location.href=\'Manage Income Protection/index.html?member=1&amp;screen=claimView\'">View claim detail</button>' +
+          '<button type="button" class="chip-btn" style="flex:1;height:38px;border-radius:10px" onclick="location.href=\'Manage Income Protection/index.html?member=1&amp;screen=help\'">Get help</button>' +
         '</div>' +
       '</div>' +
       '<div class="sec-row"><b>My Goals</b><button type="button" onclick="location.href=\'Savings.html\'">Open Savings</button></div>' +
@@ -507,7 +507,7 @@
       '<div class="card" style="padding:6px 16px 10px"><div class="pref-row"><div><b>Premium reminders</b><small>SMS + App · 3 days before debit</small></div><button type="button" class="switch on" aria-label="Premium reminders" onclick="this.classList.toggle(\'on\');toast(\'Alert preference updated\')"></button></div>' +
         '<div class="pref-row"><div><b>Claim updates</b><small>SMS + App · every status change</small></div><button type="button" class="switch on" aria-label="Claim updates" onclick="this.classList.toggle(\'on\');toast(\'Alert preference updated\')"></button></div>' +
         '<div class="pref-row"><div><b>Rewards &amp; offers</b><small>App only · no SMS</small></div><button type="button" class="switch on" aria-label="Reward alerts" onclick="this.classList.toggle(\'on\');toast(\'Alert preference updated\')"></button></div></div>' +
-      '<button type="button" class="tx-row" style="width:100%;border:1px solid var(--Border);background:#FFF;border-radius:16px;padding:12px 14px" onclick="location.href=\'Manage Income Protection/index.html?member=1&amp;screen=policy\'">' +
+      '<button type="button" class="tx-row" style="width:100%;border:1px solid var(--Border);background:#FFF;border-radius:16px;padding:12px 14px" onclick="location.href=\'Manage Income Protection/index.html?member=1&amp;screen=help\'">' +
         '<span class="tx-ic">' + IC.users + '</span><span class="tx-info"><b>Customer support</b><small>Create a case · track owner and SLA</small></span><span style="color:var(--Primary);font-size:20px;font-weight:600">›</span></button>';
   }
 

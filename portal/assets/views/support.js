@@ -5,7 +5,10 @@
 
   const STATUSES = ['Open', 'Escalated', 'Resolved'];
   const PRIORITIES = ['High', 'Medium', 'Low'];
-  const CHANNELS = ['App', 'USSD', 'Assisted'];
+  const CHANNELS = ['App · Help', 'App', 'USSD', 'Assisted'];
+  /* The app's Help page: call 8484, request a call back, or raise a complaint (case ref IP-SUP-xxxxx) */
+  const HELP_APP = '../Manage Income Protection/index.html?member=1&screen=help';
+  const fromHelp = function (c) { return c.channel === 'App · Help'; };
   const MONTHS = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
 
   /* Filter state is created once; render only reads it (P.filters merges defaults on every call). */
@@ -144,7 +147,7 @@
         '<td class="nowrap">' + ui.cellMain('<span class="mono">' + ui.esc(c.id) + '</span>', priorityBadge(c.priority)) + '</td>' +
         '<td>' + ui.cellMain(ui.esc(c.memberName), ui.esc(m ? m.phone : '—'), { avatar: c.memberName }) + '</td>' +
         '<td><b style="font-size:12.5px">' + ui.esc(c.topic) + '</b></td>' +
-        '<td>' + ui.badge(c.channel, 'neutral') + '</td>' +
+        '<td>' + ui.badge(c.channel, fromHelp(c) ? 'info' : 'neutral') + (c.kind ? '<small class="muted" style="display:block">' + ui.esc(c.kind) + '</small>' : '') + '</td>' +
         '<td class="nowrap"><span style="font-size:12px">' + fmt.dateTime(c.opened) + '</span></td>' +
         '<td><span style="font-size:12px">' + ui.esc(c.owner) + '</span></td>' +
         '<td>' + slaBadge(c.sla) + '</td>' +
@@ -364,7 +367,9 @@
           ['Topic', ui.esc(c.topic)],
           ['Status', ui.statusBadge(c.status)],
           ['Priority', priorityBadge(c.priority)],
-          ['Channel', ui.esc(c.channel)],
+          ['Channel', ui.esc(c.channel) + (fromHelp(c) ? ' <a class="link small" href="' + HELP_APP + '" target="_blank" rel="noopener">Help page ↗</a>' : '')],
+          c.kind ? ['Raised as', ui.badge(c.kind, c.kind === 'Complaint' ? 'warn' : 'info')] : null,
+          c.claimRef ? ['Claim', '<a class="link mono" href="#/claims/' + ui.esc(c.claimRef) + '">' + ui.esc(c.claimRef) + '</a>'] : null,
           ['Opened', fmt.dateTime(c.opened)],
           ['Owner', ui.esc(c.owner)],
           ['SLA status', slaBadge(c.sla)],
@@ -417,7 +422,7 @@
 
     return '' +
       '<div class="page-head">' +
-        '<div><h1>Support cases</h1><p>Case reference, ownership and SLA for every member conversation. Cases arrive from the app, USSD and partner desks; replies and decisions write to the audit trail.</p></div>' +
+        '<div><h1>Support cases</h1><p>Case reference, ownership and SLA for every member conversation. Cases arrive from the app&rsquo;s <a class="link" href="' + HELP_APP + '" target="_blank" rel="noopener">Help page ↗</a> (call 8484, call back, complaint · IP-SUP-xxxxx), USSD and partner desks; replies and decisions write to the audit trail.</p></div>' +
         '<div class="page-actions">' +
           ui.btn('New case', { icon: 'plus', data: { act: 'support.new' } }) +
         '</div>' +

@@ -135,7 +135,7 @@
     return ui.rdSec({
       title: 'Decision', sub: 'One decision updates the customer, the policy and any held claim',
       body: (k.request ? ui.callout(ui.esc(k.request) + '<br><small class="muted">Sent ' + fmt.dateTime(k.requestedAt) + '</small>', { tone: 'warn', icon: 'mail', title: 'Waiting for the customer' }) : '') +
-        (k.claimHeld ? '<div style="margin-top:10px">' + ui.callout('Claim ' + ui.esc(k.claimRef) + ' is waiting for this decision. Its payout is held until KYC is verified.', { tone: 'warn', icon: 'lock', title: 'Claim payout held' }) + '</div>' : ''),
+        (k.claimHeld ? '<div style="margin-top:10px">' + ui.callout('Claim <a class="link mono" href="#/claims/' + ui.esc(k.claimRef) + '">' + ui.esc(k.claimRef) + '</a> is waiting for this decision. Its payout is held until KYC is verified (claim status “Payout on hold · KYC”).', { tone: 'warn', icon: 'lock', title: 'Claim payout held' }) + '</div>' : ''),
       foot: '<div class="btn-row">' +
         ui.btn('Verify customer', { icon: 'check', data: { act: 'kyc.verify', id: k.id } }) +
         ui.btn('Request information', { variant: 'ghost', icon: 'mail', data: { act: 'kyc.info', id: k.id } }) +
@@ -191,8 +191,23 @@
   }
 
   /* ---------- Actions ---------- */
+  /* A KYC decision moves the held claim: verified → released to its next step, rejected → declined */
+  function settleHeldClaim(k, verified) {
+    const c = k.claimRef && D.claims.find(x => x.id === k.claimRef);
+    if (!c || c.status !== 'Payout on hold · KYC') return;
+    const when = fmt.date(D.TODAY);
+    const timeline = c.timeline.map(t => Object.assign({}, t)).concat([{
+      label: verified ? 'KYC verified (' + k.id + ') · payout hold released' : 'KYC rejected (' + k.id + ') · claim declined', date: when, done: true
+    }]);
+    const changes = verified
+      ? { status: c.afterKyc || 'Under review', progress: Math.max(Number(c.progress) || 0, c.afterKyc === 'Approved' ? 80 : 50), timeline: timeline }
+      : { status: 'Declined', progress: 100, benefit: 0, timeline: timeline, decisionNote: 'Declined: customer identity could not be verified (KYC ' + k.id + ' rejected). Premium refunded to M-PESA.' };
+    P.store.patch('claims', c.id, changes, { action: verified ? 'Released claim payout hold' : 'Declined claim after KYC rejection', silent: true });
+  }
+
   function close(k, patch, action, note) {
     P.closeModal();
+    settleHeldClaim(k, patch.status === 'Verified');
     P.store.patch('kycReviews', k.id, Object.assign({ sla: 0, decidedAt: now(), decidedBy: P.state.user.name }, patch),
       { action: action, beforeKey: 'status', afterKey: 'status', after: patch.status, note: note });
   }
@@ -262,7 +277,8 @@
   P.action('kyc.bulk.ok', function () {
     const list = all().filter(k => k.status === 'Pending review' && clean(k));
     P.closeModal();
-    list.forEach(k => P.store.patch('kycReviews', k.id, { status: 'Verified', sla: 0, decidedAt: now(), decidedBy: P.state.user.name },
+    list.forEach(k => settleHeldClaim(k, true));
+    list.forEach(k => P.store.patch('kycReviews', k.id, { status: 'Verified', claimHeld: false, sla: 0, decidedAt: now(), decidedBy: P.state.user.name },
       { action: 'Verified customer KYC (bulk)', beforeKey: 'status', afterKey: 'status', after: 'Verified', silent: true }));
     P.toast(list.length + ' customer' + (list.length === 1 ? '' : 's') + ' verified');
   });

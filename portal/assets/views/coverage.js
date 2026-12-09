@@ -6,33 +6,33 @@
   const MOBILE = '../Manage Income Protection/index.html';
 
   const FR = [
-    { id: 'FR-01', title: 'Partner / association management', mobile: 'Partner flow · Invitation code', screen: '?flow=partner&screen=invite', portal: 'partners', note: 'Partner type, unique ID, status, contacts, agreement dates and permitted channels.' },
-    { id: 'FR-02', title: 'Membership verification', mobile: 'Verify membership · success / pending / failure', screen: '?flow=partner&screen=verify', portal: 'members', note: 'Association reference lookup with a clear result state and an individual escape.' },
-    { id: 'FR-03', title: 'Individual registration', mobile: 'Your details · individual flow', screen: '?flow=individual', portal: 'members', note: 'Name, M-PESA number and occupation; same KYC rules as group members.' },
-    { id: 'FR-04', title: 'KYC and eligibility', mobile: 'Identity check · pass / fail + retry / referral', screen: '?flow=individual&screen=identity', portal: 'enrollments', note: 'Fayda and insurer eligibility with reason codes and a retry path.' },
-    { id: 'FR-05', title: 'Disclosure and consent', mobile: 'Consent & disclosures · timestamped receipt', screen: '?flow=individual&screen=disclosures', portal: 'policies', note: 'Versioned disclosure, timestamp, channel and consent receipt ID.' },
-    { id: 'FR-06', title: 'Product information', mobile: 'Package comparison + policy details', screen: '?flow=individual&screen=packages', portal: 'products', note: 'Cover, benefit limits, exclusions, waiting period, claim process, insurer identity.' },
-    { id: 'FR-07', title: 'Enrollment', mobile: 'Enrollment status · pending / confirmed / declined / failed', screen: '?flow=individual&screen=enrollStatus', portal: 'enrollments', note: 'Insurer decision drives the customer state and the activation handoff.' },
-    { id: 'FR-08', title: 'Payment collection', mobile: 'Premium payment · PIN · receipt', screen: '?flow=approved&screen=payAuth', portal: 'payments', note: 'M-PESA authorisation, transaction reference and reconciliation to the policy.' },
-    { id: 'FR-09', title: 'Coverage dashboard', mobile: 'Manage cover · next due · contribution history', screen: '?flow=approved&screen=manageCover', portal: 'policies', note: 'Authoritative insurer status, next due date and payment history.' },
-    { id: 'FR-10', title: 'Renewal / lapse', mobile: 'Grace, lapse, reinstatement and cancellation', screen: '?flow=approved&screen=manageCover', portal: 'policies', note: 'Renewal, grace, lapse, reinstatement and cancellation with notices.' },
-    { id: 'FR-11', title: 'Claims initiation', mobile: 'Claim · required evidence checklist', screen: '?flow=approved&screen=claimEvidence', portal: 'claims', note: 'Evidence requirements driven by the product configuration.' },
-    { id: 'FR-12', title: 'Claims tracking', mobile: 'Claim detail · timeline · RFI', screen: '?flow=approved&screen=claimDetail', portal: 'claims', note: 'Reference, status, information requests and decision notes.' },
-    { id: 'FR-13', title: 'Payout facilitation', mobile: 'Payout card · wallet receipt', screen: '?flow=approved&screen=claimDetail', portal: 'claims', note: 'Disbursement to the verified wallet with payout reconciliation.' },
-    { id: 'FR-14', title: 'Rewards engine', mobile: 'Rewards · six configurable categories', screen: '?flow=approved&screen=rewards', portal: 'rewards', note: 'Triggers, inventory, expiry, fulfilment and reversal.' },
-    { id: 'FR-15', title: 'Telecom bundle fulfilment', mobile: 'Reward detail · bundle delivery status', screen: '?flow=approved&screen=rewardDetail', portal: 'rewards', note: 'Approved bundle capability with delivery status and retry.' },
-    { id: 'FR-16', title: 'Goal tracking', mobile: 'Trackers · My goals + claim tracker', screen: 'Trackers.html?view=goals', portal: 'members', note: 'Goals tracked in the app; any savings sit in a separate approved product.' },
-    { id: 'FR-17', title: 'Notifications', mobile: 'Inbox · event-based alerts', screen: '?flow=approved&screen=inbox', portal: 'notifications', note: 'Event-driven SMS / app messages with delivery status.' },
-    { id: 'FR-18', title: 'Customer support', mobile: 'Support · case creation · thread', screen: '?flow=approved&screen=support', portal: 'support', note: 'Case reference, ownership, SLA and escalation route.' },
-    { id: 'FR-19', title: 'Reporting', mobile: 'Member statement (app partner pages)', screen: 'Manage Statement.html', portal: 'reports', note: 'Aggregated acquisition, enrollment, payment, claim, reward and partner reporting.' }
+    { id: 'FR-01', title: 'Partner / association management', mobile: 'Covers · association invitation code', screen: '?screen=covers', portal: 'partners', note: 'Partner type, unique ID, status, contacts, agreement dates and permitted channels.' },
+    { id: 'FR-02', title: 'Membership verification', mobile: 'Invitation code · member discount', screen: '?screen=covers', portal: 'members', note: 'Association reference lookup with a clear result state and an individual escape.' },
+    { id: 'FR-03', title: 'Individual registration', mobile: 'Pick covers · individual purchase', screen: '?screen=covers', portal: 'members', note: 'Name, M-PESA number and occupation; same KYC rules as group members.' },
+    { id: 'FR-04', title: 'KYC and eligibility', mobile: 'No KYC at purchase · insurer verifies after', screen: '?member=1&screen=policy', portal: 'kyc', note: 'The app sells cover without a KYC step; the insurer verifies identity afterwards and holds claim payouts until verified.' },
+    { id: 'FR-05', title: 'Disclosure and consent', mobile: 'Consent & PIN before payment', screen: '?pick=sick,hospital&screen=payAuth', portal: 'policies', note: 'Versioned disclosure, timestamp, channel and consent receipt ID.' },
+    { id: 'FR-06', title: 'Product information', mobile: 'Covers · what each one pays', screen: '?screen=covers', portal: 'products', note: 'Cover, benefit limits, exclusions, waiting period, claim process, insurer identity.' },
+    { id: 'FR-07', title: 'Enrollment', mobile: 'Policy · IP-2026-8410', screen: '?member=1&screen=policy', portal: 'enrollments', note: 'Insurer decision drives the customer state and the activation handoff.' },
+    { id: 'FR-08', title: 'Payment collection', mobile: 'Premium payment · PIN · receipt', screen: '?pick=sick,hospital&screen=payAuth', portal: 'payments', note: 'M-PESA authorisation, transaction reference and reconciliation to the policy.' },
+    { id: 'FR-09', title: 'Coverage dashboard', mobile: 'My protection · next due · streak', screen: '?member=1&screen=dashboard', portal: 'policies', note: 'Authoritative insurer status, next due date and payment history.' },
+    { id: 'FR-10', title: 'Renewal / lapse', mobile: 'Grace period · streak at risk', screen: '?member=1&streak=grace', portal: 'policies', note: 'Renewal, grace, lapse, reinstatement and cancellation with notices.' },
+    { id: 'FR-11', title: 'Claims initiation', mobile: 'Make a claim', screen: '?member=1&screen=claim', portal: 'claims', note: 'Evidence requirements driven by the product configuration.' },
+    { id: 'FR-12', title: 'Claims tracking', mobile: 'My claims · status · action needed', screen: '?member=1&screen=claims', portal: 'claims', note: 'Reference, status, information requests and decision notes.' },
+    { id: 'FR-13', title: 'Payout facilitation', mobile: 'My claims · payout', screen: '?member=1&screen=claims', portal: 'claims', note: 'Disbursement to the verified wallet with payout reconciliation.' },
+    { id: 'FR-14', title: 'Rewards engine', mobile: 'Rewards · streak milestones', screen: '?member=1&screen=rewards', portal: 'rewards', note: 'Triggers, inventory, expiry, fulfilment and reversal.' },
+    { id: 'FR-15', title: 'Telecom bundle fulfilment', mobile: 'Rewards · bundle status', screen: '?member=1&screen=rewards', portal: 'rewards', note: 'Approved bundle capability with delivery status and retry.' },
+    { id: 'FR-16', title: 'Goal tracking', mobile: 'Tracker · claims & goals', screen: '?member=1&screen=tracker', portal: 'members', note: 'Goals tracked in the app; any savings sit in a separate approved product.' },
+    { id: 'FR-17', title: 'Notifications', mobile: 'My protection · alerts', screen: '?member=1&screen=dashboard', portal: 'notifications', note: 'Event-driven SMS / app messages with delivery status.' },
+    { id: 'FR-18', title: 'Customer support', mobile: 'Help · call 8484, call back, complaint', screen: '?member=1&screen=help', portal: 'support', note: 'Case reference, ownership, SLA and escalation route.' },
+    { id: 'FR-19', title: 'Reporting', mobile: 'Payment history', screen: '?member=1&screen=history', portal: 'reports', note: 'Aggregated acquisition, enrollment, payment, claim, reward and partner reporting.' }
   ];
 
   const TRACKERS = [
-    { name: 'Expense & Bill Tracker', mobile: 'Trackers.html?view=expense', state: 'Full', note: 'Category bars, paid/upcoming/overdue filters, add-expense, premium as a commitment.', portal: 'payments' },
-    { name: 'Recurring Payments', mobile: 'Trackers.html?view=recurring', state: 'Built', note: 'Mandate authorisation, execution history, failed-debit retry, and a link to the policy auto-pay.', portal: 'policies' },
-    { name: 'Claim & Goal Tracker', mobile: 'Trackers.html?view=goals', state: 'Built', note: 'Live claim card driven by the claim reference, decision and payout; goals with funding through the approved savings product.', portal: 'claims' },
-    { name: 'Notifications & Reminders', mobile: 'Trackers.html?view=reminders', state: 'Built', note: 'Event-generated alerts with channel tags, filters and accurate deep links.', portal: 'notifications' },
-    { name: 'Customer Support', mobile: '?member=1&screen=policy', state: 'Built', note: 'Topic-based case creation with case reference, owner, SLA and escalation.', portal: 'support' }
+    { name: 'Expense & Bill Tracker', mobile: '../Trackers.html?view=expense', state: 'Full', note: 'Category bars, paid/upcoming/overdue filters, add-expense, premium as a commitment.', portal: 'payments' },
+    { name: 'Recurring Payments', mobile: '../Trackers.html?view=recurring', state: 'Built', note: 'Mandate authorisation, execution history, failed-debit retry, and a link to the policy auto-pay.', portal: 'policies' },
+    { name: 'Claim & Goal Tracker', mobile: MOBILE + '?member=1&screen=claims', state: 'Built', note: 'Live claim card driven by the claim reference, decision and payout; goals with funding through the approved savings product.', portal: 'claims' },
+    { name: 'Notifications & Reminders', mobile: '../Trackers.html?view=reminders', state: 'Built', note: 'Event-generated alerts with channel tags, filters and accurate deep links.', portal: 'notifications' },
+    { name: 'Customer Support', mobile: MOBILE + '?member=1&screen=help', state: 'Built', note: 'Help page: call 8484, request a call back, or raise a complaint that creates an IP-SUP case with owner, SLA and escalation.', portal: 'support' }
   ];
 
   const NFRS = [
@@ -77,7 +77,7 @@
       const st = req.mobileState || 'Built';
       return '<tr><td class="nowrap"><b>' + r.id + '</b></td>' +
         '<td><b>' + ui.esc(r.title) + '</b><div class="note" style="margin-top:2px">' + ui.esc(req.note || r.note) + '</div></td>' +
-        '<td><a class="link link-quiet" target="_blank" rel="noopener" href="' + MOBILE + r.screen + '">' + ui.esc(r.mobile) + '</a></td>' +
+        '<td><a class="link link-quiet" target="_blank" rel="noopener" href="' + (r.screen.indexOf('../') === 0 ? r.screen : MOBILE + r.screen) + '">' + ui.esc(r.mobile) + '</a></td>' +
         '<td><a class="link" href="#/' + r.portal + '">' + ui.esc(req.portal || r.portal) + '</a></td>' +
         '<td>' + badgeFor(st === 'Built' ? 'Built' : st) + '</td></tr>';
     }).join('');
@@ -129,7 +129,7 @@
       '<div class="page-head">' +
         '<div><h1>PRD coverage</h1><p>What the PRD asked for, what the mobile app now does, and which portal module services it. Opened from the sidebar so reviewers can check parity without leaving the build.</p></div>' +
         '<div class="page-actions">' +
-          ui.btn('Open member app', { variant: 'ghost', icon: 'external', attrs: 'onclick="window.open(\'' + MOBILE + '?flow=approved\',\'_blank\')"' }) +
+          ui.btn('Open member app', { variant: 'ghost', icon: 'external', attrs: 'onclick="window.open(\'' + MOBILE + '?member=1\',\'_blank\')"' }) +
           ui.btn('Open USSD channel', { variant: 'ghost', icon: 'mobile', attrs: 'onclick="window.open(\'../Income Protection USSD.html\',\'_blank\')"' }) +
         '</div>' +
       '</div>' +
@@ -141,13 +141,13 @@
       '<section class="card" style="margin-top:20px">' +
         '<div class="card-head"><div><h3>Review walkthrough</h3><small>Ten minutes, end to end</small></div></div>' +
         '<div class="card-body walk-grid">' +
-          reviewStep(1, 'Acquire through an association', 'Open the member app with <code>?flow=partner</code>, enter invitation code <code>IP-INV-7741</code> and see membership verification resolve. The same partner, its agreement and channels live in', 'partners', 'Partners & associations') +
+          reviewStep(1, 'Buy cover in the app', 'Open the <a class="link" href="' + MOBILE + '?screen=covers" target="_blank" rel="noopener">member app ↗</a>, pick Sick days and Hospital stay (210 ETB / month) and enter an association invitation code for the member discount. The covers and the partner live in', 'products', 'Products & benefits') +
           reviewStep(2, 'Capture consent', 'Choose a package, review the versioned disclosure and accept. The consent timestamp and version appear on the customer side and in', 'policies', 'Policies · consent record') +
           reviewStep(3, 'Decide the enrollment', 'Submit, then open <a class="link" href="#/enrollments">Enrollments</a> in the portal, approve the request and return to the app: the status moves from pending to confirmed.', 'enrollments', 'Enrollments') +
           reviewStep(4, 'Collect the premium', 'Pay with the M-PESA PIN pad in the app, then reconcile the transaction in', 'payments', 'Payments & reconciliation') +
-          reviewStep(5, 'Run the claim lifecycle', 'Submit a claim with its evidence checklist in the app; in the portal request information, decide, then queue and confirm the payout.', 'claims', 'Claims') +
+          reviewStep(5, 'Run the claim lifecycle', 'Open <a class="link" href="' + MOBILE + '?member=1&screen=claims" target="_blank" rel="noopener">My claims ↗</a> in the app (IP-CLM-408219 needs a discharge summary); in the portal request information, decide, then queue and confirm the payout. Claims from no-KYC customers stay on “Payout on hold · KYC” until', 'kyc', 'KYC verification') +
           reviewStep(6, 'Fulfil rewards', 'Check the six reward categories in the app, then retry or reverse a fulfilment in', 'rewards', 'Rewards & fulfilment') +
-          reviewStep(7, 'Support the member', 'Create a support case in the app and answer it from the portal with owner, SLA and escalation.', 'support', 'Support cases') +
+          reviewStep(7, 'Support the member', 'On the app&rsquo;s <a class="link" href="' + MOBILE + '?member=1&screen=help" target="_blank" rel="noopener">Help page ↗</a> call 8484, request a call back or raise a complaint (IP-SUP case), then answer it from the portal with owner, SLA and escalation.', 'support', 'Support cases') +
           reviewStep(8, 'Prove the audit', 'Every action above writes an immutable entry with actor, before and after in', 'audit', 'Audit trail') +
         '</div>' +
       '</section>';

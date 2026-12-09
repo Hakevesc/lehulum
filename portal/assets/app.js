@@ -373,7 +373,7 @@
     if (!name.trim() || !/^07\d{8}$/.test(phone)) { P.toast('Enter a name and a 10-digit number starting 07.', 'err'); return; }
     const groupId = (document.getElementById('invGroup') || {}).value;
     const group = P.data.groups.find(g => g.id === groupId) || P.data.groups[0];
-    const pkg = P.data.packages.find(x => x.id === 'PKG-ESS');
+    const pkg = P.data.packages.find(x => x.id === 'CVR-SICK');
     const id = 'MB-' + (100300 + P.data.members.length);
     P.store.add('members', {
       id, name: name.trim(), phone, groupId: group.id, groupName: group.name, partnerId: group.partnerId,
