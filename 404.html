@@ -465,19 +465,20 @@
     { group: 'Credit', label: 'Credit Score · Upload Statement', file: 'Credit Score - Upload Statement.html', icon: 'info' },
     { group: 'Credit', label: 'Credit Score · Update (Fayda not linked)', file: 'Credit Score - Upload Statement.html?fayda=0', icon: 'lock' },
 
-    // ── Manage Income Protection (no KYC) ──
-    { group: 'IP · No KYC', label: 'Promo · Explore / invitation code', file: 'Manage Income Protection/index.html', icon: 'info' },
-    { group: 'IP · No KYC', label: 'Covers (accordion)', file: 'Manage Income Protection/index.html?screen=covers', icon: 'info' },
-    { group: 'IP · No KYC', label: 'Rewards · new customer', file: 'Manage Income Protection/index.html?screen=rewards', icon: 'info' },
-    { group: 'IP · No KYC', label: 'Tracker · new customer', file: 'Manage Income Protection/index.html?screen=tracker', icon: 'info' },
-    { group: 'IP · No KYC', label: 'My protection · member', file: 'Manage Income Protection/index.html?member=1', icon: 'info' },
-    { group: 'IP · No KYC', label: 'Rewards · member', file: 'Manage Income Protection/index.html?member=1&screen=rewards', icon: 'info' },
-    { group: 'IP · No KYC', label: 'Tracker · member', file: 'Manage Income Protection/index.html?member=1&screen=tracker', icon: 'info' },
-    { group: 'IP · No KYC', label: 'Streak · on track', file: 'Manage Income Protection/index.html?member=1', icon: 'info' },
-    { group: 'IP · No KYC', label: 'Streak · at risk (grace)', file: 'Manage Income Protection/index.html?member=1&streak=grace', icon: 'info' },
-    // ── Income Protection ──
-    { group: 'IP · States', label: 'Eligibility · referred',  file: 'Income Protection.html?flow=individual&screen=identity&state=referred', icon: 'history' },
-    { group: 'IP · States', label: 'Eligibility · failed / retry',  file: 'Income Protection.html?flow=individual&screen=identity&state=failed', icon: 'history' },
+    // ── Income Protection (default flow · no KYC) ──
+    { group: 'Income Protection', label: 'Start · explore covers', file: 'Manage Income Protection/index.html', icon: 'shield' },
+    { group: 'Income Protection', label: 'Choose your cover', file: 'Manage Income Protection/index.html?screen=covers', icon: 'grid' },
+    { group: 'Income Protection', label: 'Rewards · new customer', file: 'Manage Income Protection/index.html?screen=rewards', icon: 'gift' },
+    { group: 'Income Protection', label: 'My protection · member', file: 'Manage Income Protection/index.html?member=1', icon: 'checkCircle' },
+    { group: 'Income Protection', label: 'Make a claim', file: 'Manage Income Protection/index.html?member=1&screen=claim', icon: 'file' },
+    { group: 'Income Protection', label: 'My policy', file: 'Manage Income Protection/index.html?member=1&screen=policy', icon: 'shield' },
+    { group: 'Income Protection', label: 'Payment history', file: 'Manage Income Protection/index.html?member=1&screen=history', icon: 'history' },
+    { group: 'Income Protection', label: 'Rewards · member', file: 'Manage Income Protection/index.html?member=1&screen=rewards', icon: 'gift' },
+    { group: 'Income Protection', label: 'Tracker · member', file: 'Manage Income Protection/index.html?member=1&screen=tracker', icon: 'info' },
+    { group: 'Income Protection', label: 'Streak · at risk (grace)', file: 'Manage Income Protection/index.html?member=1&streak=grace', icon: 'calendar' },
+    // ── Income Protection · full KYC flow (kept for reference) ──
+    { group: 'IP · Full flow states', label: 'Eligibility · referred',  file: 'Income Protection.html?flow=individual&screen=identity&state=referred', icon: 'history' },
+    { group: 'IP · Full flow states', label: 'Eligibility · failed / retry',  file: 'Income Protection.html?flow=individual&screen=identity&state=failed', icon: 'history' },
     { group: 'Add Money', label: 'Coming Soon', file: 'Coming Soon.html', icon: 'info' },
     { group: 'Add Money', label: 'Add Money (all options)', file: 'Add Money.html', icon: 'money' },
     { group: 'Add Money', label: 'Guide · Transfer from Bank', file: 'Add Money - Bank Guide.html', icon: 'info' },

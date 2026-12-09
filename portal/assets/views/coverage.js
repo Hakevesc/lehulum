@@ -3,7 +3,7 @@
   'use strict';
   const P = window.Portal, ui = P.ui, fmt = P.fmt, D = P.data;
 
-  const MOBILE = '../Income Protection.html';
+  const MOBILE = '../Manage Income Protection/index.html';
 
   const FR = [
     { id: 'FR-01', title: 'Partner / association management', mobile: 'Partner flow · Invitation code', screen: '?flow=partner&screen=invite', portal: 'partners', note: 'Partner type, unique ID, status, contacts, agreement dates and permitted channels.' },
@@ -32,7 +32,7 @@
     { name: 'Recurring Payments', mobile: 'Trackers.html?view=recurring', state: 'Built', note: 'Mandate authorisation, execution history, failed-debit retry, and a link to the policy auto-pay.', portal: 'policies' },
     { name: 'Claim & Goal Tracker', mobile: 'Trackers.html?view=goals', state: 'Built', note: 'Live claim card driven by the claim reference, decision and payout; goals with funding through the approved savings product.', portal: 'claims' },
     { name: 'Notifications & Reminders', mobile: 'Trackers.html?view=reminders', state: 'Built', note: 'Event-generated alerts with channel tags, filters and accurate deep links.', portal: 'notifications' },
-    { name: 'Customer Support', mobile: 'Income Protection.html?flow=approved&screen=support', state: 'Built', note: 'Topic-based case creation with case reference, owner, SLA and escalation.', portal: 'support' }
+    { name: 'Customer Support', mobile: '?member=1&screen=policy', state: 'Built', note: 'Topic-based case creation with case reference, owner, SLA and escalation.', portal: 'support' }
   ];
 
   const NFRS = [

@@ -78,7 +78,7 @@
         '<div class="brand"><span class="brand-mark"><img src="assets/logos/mpesa-icon.svg" alt=""></span><div class="brand-txt"><img class="brand-word" src="../assets/M-PESA-red-logo.svg" alt="M-PESA"><small>Income Protection Portal</small></div></div>' +
         '<nav class="nav" id="nav"></nav>' +
         '<div class="sidebar-foot"><div class="sidebar-note"><b>Partner &amp; Insurer Portal</b><br>Manage the proposition, acquisition and servicing. ' +
-          '<a class="link" href="../Income Protection.html?flow=approved" target="_blank" rel="noopener">Open member app ↗</a></div></div>' +
+          '<a class="link" href="../Manage Income Protection/index.html?member=1" target="_blank" rel="noopener">Open member app ↗</a></div></div>' +
       '</aside>' +
       '<div class="main">' +
         '<header class="topbar">' +
@@ -412,7 +412,7 @@
   });
 
   P.action('open.mobile', function () {
-    window.open('../Income Protection.html?flow=approved', '_blank', 'noopener');
+    window.open('../Manage Income Protection/index.html?member=1', '_blank', 'noopener');
   });
 
   window.PortalApp = { render: render, boot: boot, NAV: NAV, allowed: allowed };
