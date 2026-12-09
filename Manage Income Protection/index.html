@@ -75,21 +75,25 @@
   .phone-frame.ip-hero .home-indicator-wrap { position:absolute; left:0; right:0; bottom:0; z-index:21; background:transparent; }
   /* Promo first page: full-bleed sliding images, three offers in a bottom sheet */
   .promo { position:relative; flex:1; height:100%; min-height:100%; background:#1C1C21; overflow:hidden; }
-  .promo-sheet { position:absolute; left:12px; right:12px; bottom:30px; z-index:6; padding:16px 16px 12px; border-radius:22px; background:rgba(255,255,255,.96); backdrop-filter:blur(16px); box-shadow:0 18px 44px rgba(0,0,0,.28); }
-  .promo-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:8px; }
-  .promo-head b { display:block; font-size:15px; font-weight:800; letter-spacing:-.2px; color:#1C1C21; }
-  .promo-head small { display:block; margin-top:2px; max-width:205px; font-size:11.5px; line-height:1.35; color:#7C7C87; }
-  .promo-head .hero-dots { position:static; padding-top:4px; }
-  .promo-offers { display:flex; flex-direction:column; gap:8px; margin-top:2px; }
-  .promo-offer { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:11px 13px; border:1px solid #EFEFF2; border-radius:14px; background:#FFF; text-align:left; font:inherit; color:inherit; cursor:pointer; transition:border-color .15s, transform .12s; }
+  .promo-title { position:absolute; top:64px; right:12px; z-index:7; width:194px; padding:11px 13px; border-radius:16px; background:#FFF; box-shadow:0 10px 26px rgba(0,0,0,.24); }
+  .promo-title b { display:block; font-size:13px; font-weight:800; line-height:1.25; color:#1C1C21; }
+  .promo-title small { display:block; margin-top:3px; font-size:10.5px; line-height:1.35; color:#7C7C87; }
+  .promo-title .hero-dots { position:static; justify-content:flex-start; margin-top:8px; padding:0; }
+  .promo-title .hero-dots i { background:#DADAE0; }
+  .promo-title .hero-dots i.on { background:var(--Primary); }
+  .promo-cards { position:absolute; left:12px; right:12px; bottom:34px; z-index:6; display:flex; flex-direction:column; gap:8px; }
+  .promo-offer { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:11px 14px; border:0; border-radius:16px; background:#FFF; box-shadow:0 8px 22px rgba(0,0,0,.18); text-align:left; font:inherit; color:inherit; cursor:pointer; transition:transform .12s; }
   .promo-offer:active { transform:scale(.99); }
-  .promo-offer:hover { border-color:#F7C6CA; }
   .po-main b { display:block; font-size:13.5px; font-weight:700; color:#1C1C21; }
   .po-main small { display:block; margin-top:1px; font-size:11.5px; color:#7C7C87; }
   .po-price { text-align:right; white-space:nowrap; }
   .po-price b { display:block; font-size:13.5px; font-weight:800; color:#1C1C21; }
   .po-price small { display:block; font-size:10.5px; color:#8A8A94; }
-  .promo-sheet .lang-foot { margin-top:0; padding:10px 0 0; }
+  .promo-langs { margin-top:2px; }
+  .promo-langs .lang-foot { margin:0; padding:4px 0 0; }
+  .promo-langs .lang-foot button { color:rgba(255,255,255,.65); text-shadow:0 1px 6px rgba(0,0,0,.4); }
+  .promo-langs .lang-foot button.on { color:#FFF; }
+  .promo-langs .lf-sep { color:rgba(255,255,255,.4); }
   .hero { position:relative; flex:1; height:100%; min-height:100%; background:#1C1C21; }
   .hero-track { position:absolute; inset:0; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .hero-track::-webkit-scrollbar { display:none; }
@@ -1588,23 +1592,24 @@
     else state.sel = pl.covers.slice();
     state.consent = true; go('payAuth');
   }
-  /* First page: full-bleed promo images with three featured offers in a bottom sheet */
+  /* First page: full-bleed promo images with three floating offer cards, no sheet behind them */
   function coversScreen() {
     const featured = ['dailybread', 'firstcare', 'marketstall'].map(planOf);
     return '<div class="promo">' +
       '<div class="hero-track" id="heroTrack" onscroll="onHeroScroll()">' +
         SLIDES.map((s, i) => '<section class="hero-slide"><img src="' + s.img + '" alt=""' + (i ? ' loading="lazy"' : '') + '><div class="hero-shade"></div></section>').join('') +
       '</div>' +
-      '<div class="promo-sheet">' +
-        '<div class="promo-head"><div><b>' + esc(t('cv.pick')) + '</b><small>' + esc(t('cv.pickSub')) + '</small></div>' +
-          '<span class="hero-dots" id="heroDots">' + SLIDES.map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</span></div>' +
-        '<div class="promo-offers">' + featured.map(function (pl) {
-          return '<button type="button" class="promo-offer" onclick="openPlan(\'' + pl.id + '\')">' +
-            '<span class="po-main"><b>' + esc(pl.name) + '</b><small>' + esc(pl.desc) + '</small></span>' +
-            '<span class="po-price"><b>' + money(priceOf({ premium: planPrice(pl) })).replace('.00', '') + ' ETB</b><small>' + esc(t('cv.month')) + '</small></span>' +
-          '</button>';
-        }).join('') + '</div>' +
-        langFootMarkup() +
+      '<div class="promo-title">' +
+        '<b>' + esc(t('cv.pick')) + '</b><small>' + esc(t('cv.pickSub')) + '</small>' +
+        '<span class="hero-dots" id="heroDots">' + SLIDES.map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</span>' +
+      '</div>' +
+      '<div class="promo-cards">' + featured.map(function (pl) {
+        return '<button type="button" class="promo-offer" onclick="openPlan(\'' + pl.id + '\')">' +
+          '<span class="po-main"><b>' + esc(pl.name) + '</b><small>' + esc(pl.desc) + '</small></span>' +
+          '<span class="po-price"><b>' + money(priceOf({ premium: planPrice(pl) })).replace('.00', '') + ' ETB</b><small>' + esc(t('cv.month')) + '</small></span>' +
+        '</button>';
+      }).join('') +
+      '<div class="promo-langs">' + langFootMarkup() + '</div>' +
       '</div>' +
     '</div>';
   }
@@ -1992,7 +1997,7 @@
     const home = state.screen === 'home';
     $('phoneFrame').classList.toggle('ip-hero', home || state.screen === 'covers');
     const lang3 = '<span class="lang3" role="group" aria-label="Language">' + [['am', 'አማ'], ['en', 'EN'], ['om', 'ORO'], ['ti', 'ትግ']].map(l => '<button type="button" class="' + (state.lang === l[0] ? 'on' : '') + '" onclick="setLang(\'' + l[0] + '\')">' + l[1] + '</button>').join('') + '</span>';
-    $('headerTitle').innerHTML = home ? '' : state.screen === 'cover' ? esc(state.planId && planOf(state.planId) ? planOf(state.planId).name : (coverOf(state.coverId) || COVERS[0]).name) : esc(t('title.' + state.screen));
+    $('headerTitle').innerHTML = (home || state.screen === 'covers') ? '' : state.screen === 'cover' ? esc(state.planId && planOf(state.planId) ? planOf(state.planId).name : (coverOf(state.coverId) || COVERS[0]).name) : esc(t('title.' + state.screen));
     const LANGS = [['am', 'አማ', 'አማርኛ'], ['en', 'EN', 'English'], ['om', 'ORO', 'Afaan Oromoo'], ['ti', 'ትግ', 'ትግርኛ']];
     const cur = LANGS.filter(l => l[0] === state.lang)[0];
     const langDd = home ? '' : '<div class="lang-dd" id="langDd"><button type="button" class="lang-btn" onclick="event.stopPropagation();toggleLang()" aria-label="Language">' + cur[1] + icon('chev') + '</button>' +
