@@ -1286,49 +1286,6 @@ em.claim { background: #F59E0B; }
 .tabs:not(.card .tabs) button::before, .tabs:not(.card .tabs) button::after,
 .rd-pillbar .rd-tabs button::before, .rd-pillbar .rd-tabs button::after { display: block; }
 
-/* Horizontal package rows: title and description left, price and action right */
-.pkg-rows { display: flex; flex-direction: column; gap: 14px; }
-.plan-row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 26px; padding: 20px 22px; align-items: start; }
-.plan-main { min-width: 0; }
-.plan-head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-.plan-head h3 { font-size: 16px; font-weight: 700; letter-spacing: -.2px; }
-.plan-desc { margin-top: 4px; max-width: 560px; color: var(--On-Surface-Low); font-size: 12.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.plan-benefits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 22px; margin-top: 14px; }
-.plan-benefit { display: flex; gap: 8px; align-items: flex-start; }
-.plan-benefit b { display: block; font-size: 12px; font-weight: 650; line-height: 1.35; }
-.plan-benefit em { display: block; margin-top: 2px; font-style: normal; font-size: 11.5px; line-height: 1.4; color: var(--On-Surface-Low); }
-.plan-side { display: flex; flex-direction: column; align-items: flex-end; text-align: right; border-left: 1px solid var(--Border-Soft); padding-left: 26px; min-width: 0; }
-.plan-price { display: flex; align-items: baseline; gap: 6px; }
-.plan-price b { font-size: 28px; font-weight: 750; letter-spacing: -1px; line-height: 1; }
-.plan-price .cur { font-size: 12.5px; font-weight: 700; }
-.plan-price small { font-size: 11.5px; font-weight: 600; color: var(--On-Surface-Low); }
-.plan-meta { margin-top: 5px; font-size: 11.5px; line-height: 1.45; color: var(--On-Surface-Low); }
-.plan-side .btn { width: 100%; margin-top: 14px; }
-.plan-foot { display: flex; align-items: center; gap: 8px; justify-content: flex-end; width: 100%; margin-top: 8px; font-size: 11px; color: var(--On-Surface-Low); }
-.cover-addons { margin-top: 12px; }
-.cover-addon { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 18px; border: 1px dashed var(--Border); border-radius: 16px; background: #FCFCFD; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
-.cover-addon:hover { border-color: #D8D8DE; background: #FFF; }
-.co-ic { width: 36px; height: 36px; border-radius: 11px; background: var(--Primary-Light); color: var(--Primary-Dark); display: grid; place-items: center; flex-shrink: 0; }
-.co-ic svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8; fill: none; }
-.co-main { flex: 1; min-width: 0; }
-.co-main b { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; }
-.co-main small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--On-Surface-Low); }
-.co-price { text-align: right; flex-shrink: 0; }
-.co-price b { display: block; font-size: 14px; font-weight: 700; }
-.co-price small { display: block; font-size: 10.5px; color: var(--On-Surface-Low); }
-.co-cta { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-size: 12px; font-weight: 650; color: var(--Primary-Dark); }
-.co-cta svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
-@media (max-width: 980px) {
-  .plan-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .plan-side { align-items: flex-start; text-align: left; border-left: 0; border-top: 1px solid var(--Border-Soft); padding: 14px 0 0; }
-  .plan-price { justify-content: flex-start; }
-  .plan-side .btn { width: auto; min-width: 180px; }
-  .plan-foot { justify-content: flex-start; }
-  .plan-benefits { grid-template-columns: minmax(0, 1fr); }
-  .cover-addon { flex-wrap: wrap; }
-  .co-cta { width: 100%; justify-content: flex-end; }
-}
-
 /* Package cards: compact 4-up grid with 2x2 facts (no wide empty space) */
 .pkg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
 .pkg-card { display: flex; flex-direction: column; }

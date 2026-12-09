@@ -15,18 +15,6 @@
   function covers() { return all().filter(p => p.kind === 'cover'); }
   function legacy() { return all().filter(p => p.kind !== 'cover'); }
   const LEGACY_LABEL = 'Legacy · full KYC flow';
-  /* Two-word card descriptions; the full tagline stays on the package detail page. */
-  const SHORT_DESC = {
-    'CVR-SICK': 'Sick-day income',
-    'CVR-HOSP': 'Hospital cash',
-    'CVR-ACC': 'Accident cover',
-    'CVR-FAM': 'Family cover',
-    'PKG-ESS': 'Legacy cover',
-    'PKG-PLS': 'Legacy cover',
-    'PKG-FAM': 'Legacy cover',
-    'PKG-AGR': 'Legacy cover'
-  };
-  function cardDesc(p) { return SHORT_DESC[p.id] || p.tagline; }
   function legacyBadge(p) { return p.kind === 'cover' ? '' : ui.badge(LEGACY_LABEL, 'neutral'); }
   function waitText(p) { return p.waitingPeriod ? p.waitingPeriod + '-day wait' : 'No waiting period'; }
   function pkgById(id) { return D.packages.find(p => p.id === id); }
@@ -100,35 +88,27 @@
     const benefits = p.benefits || [];
     const freq = String(p.frequency || 'monthly').toLowerCase();
     const period = freq === 'monthly' ? 'month' : (freq === 'quarterly' ? 'quarter' : freq);
-    const isCover = p.kind === 'cover';
-    return '<section class="card plan-row">' +
-      '<div class="plan-main">' +
-        '<div class="plan-head"><h3>' + ui.esc(p.name) + ' <span class="badge plain no-dot">' + ui.esc(p.version) + '</span></h3>' +
-          ui.statusBadge(p.status) + (isCover ? '' : legacyBadge(p)) + '</div>' +
-        '<p class="plan-desc">' + ui.esc(cardDesc(p)) + '</p>' +
-        '<div class="plan-benefits">' + benefits.map(function (b) {
-          return '<div class="plan-benefit"><span class="pkg-check">' + P.icon('check') + '</span>' +
-            '<span><b>' + ui.esc(b.label) + '</b><em>' + ui.esc(b.value) + '</em></span></div>';
-        }).join('') + '</div>' +
-      '</div>' +
-      '<div class="plan-side">' +
-        '<div class="plan-price"><b>' + fmt.money(p.premium, { decimals: 0 }) + '</b><span class="cur">ETB</span><small>/ ' + ui.esc(period) + '</small></div>' +
-        '<div class="plan-meta">' + fmt.etb(p.sumAssured, { decimals: 0 }) + ' cover · ' + waitText(p) + ' · ' +
+    return '<section class="card pkg-card pkg-plan">' +
+      '<div class="card-head"><div><h3>' + ui.esc(p.name) + ' <span class="badge plain no-dot">' + ui.esc(p.version) + '</span></h3>' +
+        '<small>' + ui.esc(p.tagline) + '</small>' + (p.kind === 'cover' ? '' : '<div style="margin-top:6px">' + legacyBadge(p) + '</div>') + '</div>' +
+        '<div class="spacer">' + ui.statusBadge(p.status) + '</div></div>' +
+      '<div class="card-body">' +
+        '<div class="pkg-price-row"><b>' + fmt.money(p.premium, { decimals: 0 }) + '</b><span class="cur">ETB</span><small>/ ' + ui.esc(period) + '</small></div>' +
+        '<div class="pkg-meta-line">' + fmt.etb(p.sumAssured, { decimals: 0 }) + ' cover · ' + waitText(p) + ' · ' +
           (p.enrolled ? fmt.num(p.enrolled) + ' enrolled' : 'No members yet') + '</div>' +
-        ui.btn(isCover ? 'Open cover' : 'Open package', { block: true, icon: 'eye', data: { go: 'products', id: p.id } }) +
-        '<div class="plan-foot"><span>Effective ' + (p.effectiveFrom === '—' ? 'not set' : fmt.date(p.effectiveFrom)) + '</span>' +
-          '<button type="button" class="btn ghost sm icon-only" title="Edit" aria-label="Edit ' + ui.esc(p.name) + '" data-act="products.edit" data-id="' + ui.esc(p.id) + '">' + P.icon('edit') + '</button></div>' +
+        ui.btn(p.kind === 'cover' ? 'Open cover' : 'Open package', { block: true, icon: 'eye', data: { go: 'products', id: p.id } }) +
+        '<div class="pkg-includes">' +
+          '<small>What&rsquo;s included</small>' +
+          '<ul>' + benefits.map(function (b) {
+            return '<li><span class="pkg-check">' + P.icon('check') + '</span><span><b>' + ui.esc(b.label) + '</b><em>' + ui.esc(b.value) + '</em></span></li>';
+          }).join('') + '</ul>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card-foot pkg-plan-foot">' +
+        '<div class="pkg-eff"><small>Effective</small><b>' + (p.effectiveFrom === '—' ? 'Not set' : fmt.date(p.effectiveFrom)) + '</b></div>' +
+        '<button type="button" class="btn ghost sm icon-only" title="Edit" aria-label="Edit ' + ui.esc(p.name) + '" data-act="products.edit" data-id="' + ui.esc(p.id) + '">' + P.icon('edit') + '</button>' +
       '</div>' +
     '</section>';
-  }
-
-  function addonRow(p) {
-    return '<button type="button" class="cover-addon" data-go="products" data-id="' + ui.esc(p.id) + '">' +
-      '<span class="co-ic">' + P.icon('users') + '</span>' +
-      '<span class="co-main"><b>' + ui.esc(p.name) + ' <span class="badge plain no-dot">Add-on</span></b><small>' + ui.esc(cardDesc(p)) + '</small></span>' +
-      '<span class="co-price"><b>' + fmt.money(p.premium, { decimals: 0 }) + ' ETB</b><small>/ month</small></span>' +
-      '<span class="co-cta">Open cover ' + P.icon('chevron') + '</span>' +
-    '</button>';
   }
 
   /* ---------- Guardrails & disclosure summary ---------------------------- */
@@ -560,23 +540,18 @@
 
   function packagesTab() {
     const cv = covers(), lg = legacy();
-    const primary = cv.slice(0, 3);
-    const addons = cv.slice(3);
-    const lgShown = lg.filter(p => p.status !== 'Draft');
     const sel = (D.members.find(m => m.id === 'MB-100238') || {});
-    return '<div class="row" style="justify-content:space-between;margin-bottom:12px"><div><h3 style="font-size:15px">Sold in the M-PESA app</h3>' +
+    return '<div class="row" style="justify-content:space-between;margin-bottom:10px"><div><h3 style="font-size:15px">Sold in the M-PESA app</h3>' +
         '<small class="muted">Customers pick one or more covers; no KYC step at purchase — the insurer verifies identity afterwards in KYC verification.</small></div>' +
         ui.badge(cv.length + ' covers', 'brand') + '</div>' +
-      '<div class="pkg-rows">' + primary.map(packageCard).join('') + '</div>' +
-      (addons.length ? '<div class="cover-addons">' + addons.map(addonRow).join('') + '</div>' : '') +
+      '<div class="pkg-grid">' + cv.map(packageCard).join('') + '</div>' +
       '<div style="margin-top:14px">' + ui.callout('Covers combine into one plan with one monthly premium. Example: ' + ui.esc(sel.name || 'Selam Bekele') + ' holds ' +
         ui.esc(sel.packageName || 'Sick days + Hospital stay') + ' = <b>' + fmt.etb(sel.premium || 210, { decimals: 0 }) + ' / month</b> on policy ' +
         '<a class="link mono" href="#/policies/' + ui.esc(sel.policyId || 'IP-2026-8410') + '">' + ui.esc(sel.policyId || 'IP-2026-8410') + '</a>.', { tone: 'info', icon: 'layers', title: 'Combining covers' }) + '</div>' +
-      (lgShown.length ? '<div class="row" style="justify-content:space-between;margin:22px 0 12px"><div><h3 style="font-size:15px">Legacy packages</h3>' +
+      (lg.length ? '<div class="row" style="justify-content:space-between;margin:22px 0 10px"><div><h3 style="font-size:15px">Legacy packages</h3>' +
         '<small class="muted">Earlier full-KYC enrollment flow. Not sold in the app; existing members keep the cover they consented to.</small></div>' +
         ui.badge(LEGACY_LABEL, 'neutral') + '</div>' +
-        '<div class="pkg-rows">' + lgShown.map(packageCard).join('') + '</div>' +
-        (lg.length > lgShown.length ? '<div class="note" style="margin-top:8px">' + (lg.length - lgShown.length) + ' draft package not shown as an offer — configured in Version control below.</div>' : '') : '') +
+        '<div class="pkg-grid">' + lg.map(packageCard).join('') + '</div>' : '') +
       '<div class="grid side" style="margin-top:18px">' + versionCard() + disclosureSummary() + '</div>';
   }
 
