@@ -977,31 +977,18 @@
   .ct-step small { font-size:12px; color:var(--On-Surface-Low); }
   .field textarea { width:100%; padding:12px 14px; border:1px solid var(--Field-Border); border-radius:14px; background:var(--Field); font:inherit; font-size:14px; resize:none; }
   /* Covers list: red square icon, text on the right */
-  .pl-grid { flex-shrink:0; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .pl-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:10px; min-height:168px; padding:14px; border:0; border-radius:20px; background:#FFF; box-shadow:0 2px 10px rgba(15,23,42,.05); text-align:left; font:inherit; color:inherit; cursor:pointer; transition:transform .15s; }
-  .pl-card:active { transform:scale(.97); }
-  .pl-card.wide { grid-column:1 / -1; min-height:0; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; background:linear-gradient(135deg, #FE353D, #C8102E); color:#FFF; }
-  .pl-card.wide .pl-top { display:contents; }
-  .pl-card.wide .cl-ic { background:rgba(255,255,255,.2); }
-  .pl-card.wide .pl-lvl { position:absolute; top:12px; right:14px; }
-  .pl-card.wide .pl-lvl i { background:rgba(255,255,255,.35); }
-  .pl-card.wide .pl-lvl i.on { background:#FFF; }
-  .pl-card.wide .pl-txt small, .pl-card.wide .pl-price small { color:rgba(255,255,255,.82); }
-  .pl-card.wide .pl-price { margin:14px 0 0; text-align:right; }
-  .pl-card.wide .pl-price b { color:#FFF; }
-  .pl-top { width:100%; display:flex; justify-content:space-between; align-items:flex-start; }
-  .pl-lvl { display:flex; gap:3px; align-items:flex-end; }
-  .pl-lvl i { width:5px; border-radius:2px; background:#E6E6EB; }
-  .pl-lvl i:nth-child(1) { height:7px; } .pl-lvl i:nth-child(2) { height:11px; } .pl-lvl i:nth-child(3) { height:15px; }
-  .pl-lvl i.on { background:#FE353D; }
-  .pl-txt b { display:block; font-size:16px; font-weight:800; letter-spacing:-.2px; }
-  .pl-txt small { display:block; margin-top:4px; font-size:12px; line-height:1.35; color:#6B6B76; }
-  .pl-price { margin-top:auto; }
-  .pl-price b { font-size:17px; font-weight:800; color:#1C1C21; }
+  /* Plans as horizontal rows: name top-left, price top-right, short line under */
+  .pl-grid { flex-shrink:0; display:flex; flex-direction:column; gap:10px; }
+  .pl-card { position:relative; display:flex; flex-direction:column; align-items:stretch; gap:5px; min-height:0; padding:14px 16px; border:0; border-radius:18px; background:#FFF; box-shadow:0 2px 10px rgba(15,23,42,.05); text-align:left; font:inherit; color:inherit; cursor:pointer; transition:transform .15s; }
+  .pl-card:active { transform:scale(.985); }
+  .pl-row { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; width:100%; }
+  .pl-name { font-size:15px; font-weight:800; letter-spacing:-.2px; line-height:1.3; }
+  .pl-desc { font-size:12px; line-height:1.4; color:#6B6B76; }
+  .pl-price { margin:0; text-align:right; white-space:nowrap; flex-shrink:0; }
+  .pl-price b { font-size:15px; font-weight:800; color:#1C1C21; }
   .pl-price small { margin-left:4px; font-size:11px; color:#8A8A94; }
   .pl-price em { display:inline-flex; align-items:center; gap:4px; font-style:normal; font-size:12px; font-weight:700; color:#0E9F6E; }
   .pl-price em svg { width:14px; height:14px; stroke:currentColor; stroke-width:2.6; fill:none; }
-  .pl-card.wide .pl-price em { color:#FFF; }
   .pl-h { font-size:17px !important; margin-top:4px; }
   .pl-wait { font-size:13px !important; }
   .pl-tabs { flex-shrink:0; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -16px; padding:2px 16px 4px; }
@@ -1405,15 +1392,15 @@
   /* Plans: 3 levels per category, each a bundle of the covers above */
   const CATS = [['income', 'Income', 'shield'], ['health', 'Health', 'heart'], ['business', 'Business', 'store']];
   const PLANS = [
-    { id: 'firstcare', cat: 'health', lvl: 1, name: 'Hospital Cash', ic: 'bed', covers: ['hospital'], line: '900 ETB for every night in hospital' },
-    { id: 'carecircle', cat: 'health', lvl: 2, name: 'Hospital + Accident', ic: 'heart', covers: ['hospital', 'accident'], line: 'Hospital nights and injury cover' },
-    { id: 'wholehome', cat: 'health', lvl: 3, name: 'Family Health', ic: 'users', covers: ['hospital', 'accident', 'family'], line: 'You, your spouse and up to 3 children' },
-    { id: 'dailybread', cat: 'income', lvl: 1, name: 'Sick Days', ic: 'thermo', covers: ['sick'], line: 'Up to 60% of your daily income' },
-    { id: 'steadyhands', cat: 'income', lvl: 2, name: 'Sick Days + Hospital', ic: 'shield', covers: ['sick', 'hospital'], line: 'Sick days plus hospital nights' },
-    { id: 'ironshield', cat: 'income', lvl: 3, name: 'Full Income Cover', ic: 'bolt', covers: ['sick', 'hospital', 'accident'], line: 'Your income covered for illness, hospital and injury' },
-    { id: 'marketstall', cat: 'business', lvl: 1, name: 'Accident Cover', ic: 'bandage', covers: ['accident'], line: 'Injury cover while you trade' },
-    { id: 'busyshop', cat: 'business', lvl: 2, name: 'Trader Cover', ic: 'store', covers: ['sick', 'accident'], line: 'Income and injury cover for the shop owner' },
-    { id: 'tradechampion', cat: 'business', lvl: 3, name: 'Full Business Cover', ic: 'tag', covers: ['sick', 'hospital', 'accident', 'family'], line: 'Every cover, for you and your family' }
+    { id: 'firstcare', cat: 'health', lvl: 1, name: 'Hospital Cash', ic: 'bed', desc: 'Hospital cash', covers: ['hospital'], line: '900 ETB for every night in hospital' },
+    { id: 'carecircle', cat: 'health', lvl: 2, name: 'Hospital + Accident', ic: 'heart', desc: 'Hospital + injury', covers: ['hospital', 'accident'], line: 'Hospital nights and injury cover' },
+    { id: 'wholehome', cat: 'health', lvl: 3, name: 'Family Health', ic: 'users', desc: 'Family health', covers: ['hospital', 'accident', 'family'], line: 'You, your spouse and up to 3 children' },
+    { id: 'dailybread', cat: 'income', lvl: 1, name: 'Sick Days', ic: 'thermo', desc: 'Daily income', covers: ['sick'], line: 'Up to 60% of your daily income' },
+    { id: 'steadyhands', cat: 'income', lvl: 2, name: 'Sick Days + Hospital', ic: 'shield', desc: 'Sick + hospital', covers: ['sick', 'hospital'], line: 'Sick days plus hospital nights' },
+    { id: 'ironshield', cat: 'income', lvl: 3, name: 'Full Income Cover', ic: 'bolt', desc: 'Full protection', covers: ['sick', 'hospital', 'accident'], line: 'Your income covered for illness, hospital and injury' },
+    { id: 'marketstall', cat: 'business', lvl: 1, name: 'Accident Cover', ic: 'bandage', desc: 'Accident cover', covers: ['accident'], line: 'Injury cover while you trade' },
+    { id: 'busyshop', cat: 'business', lvl: 2, name: 'Trader Cover', ic: 'store', desc: 'Trader cover', covers: ['sick', 'accident'], line: 'Income and injury cover for the shop owner' },
+    { id: 'tradechampion', cat: 'business', lvl: 3, name: 'Full Business Cover', ic: 'tag', desc: 'Business cover', covers: ['sick', 'hospital', 'accident', 'family'], line: 'Every cover, for you and your family' }
   ];
   const planOf = id => PLANS.filter(x => x.id === id)[0];
   const planPrice = pl => pl.covers.reduce((a, id) => a + coverOf(id).premium, 0);
@@ -1526,10 +1513,13 @@
   }
   function planTile(pl) {
     const own = planOwned(pl);
-    return '<button type="button" class="pl-card' + (pl.lvl === 3 ? ' wide' : '') + (own ? ' own' : '') + '" onclick="openPlan(\'' + pl.id + '\')">' +
-      '<span class="pl-top"><span class="cl-ic">' + icon(pl.ic) + '</span></span>' +
-      '<span class="pl-txt"><b>' + esc(pl.name) + '</b><small>' + esc(pl.line) + '</small></span>' +
-      '<span class="pl-price">' + (own ? '<em>' + icon('check') + 'Yours</em>' : '<b>' + money(priceOf({ premium: planPrice(pl) })).replace('.00', '') + ' ETB</b><small>' + esc(t('cv.month')) + '</small>') + '</span></button>';
+    return '<button type="button" class="pl-card' + (own ? ' own' : '') + '" onclick="openPlan(\'' + pl.id + '\')">' +
+      '<span class="pl-row">' +
+        '<b class="pl-name">' + esc(pl.name) + '</b>' +
+        '<span class="pl-price">' + (own ? '<em>' + icon('check') + 'Yours</em>' : '<b>' + money(priceOf({ premium: planPrice(pl) })).replace('.00', '') + ' ETB</b><small>' + esc(t('cv.month')) + '</small>') + '</span>' +
+      '</span>' +
+      '<small class="pl-desc">' + esc(pl.desc || pl.line) + '</small>' +
+    '</button>';
   }
   function openPlan(id) { state.planId = id; state.coverId = null; go('cover'); }
   function setCat(c) { state.cat = c; render(); $('screen').scrollTop = 0; }
