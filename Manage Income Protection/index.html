@@ -80,6 +80,7 @@
   .hero-slide img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 30%; }
   .hero-shade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 42%, rgba(12,12,14,.55) 62%, rgba(12,12,14,.92) 100%); }
   .hero-card { position:absolute; right:18px; top:20%; width:128px; padding:12px 10px 11px; border-radius:16px; background:rgba(255,255,255,.82); backdrop-filter:blur(10px); box-shadow:0 10px 28px rgba(0,0,0,.25); text-align:center; }
+  .hero-card.left { right:auto; left:18px; }
   .hero-card .hc-ic { width:34px; height:34px; margin:0 auto 7px; border-radius:50%; background:var(--Primary); display:flex; align-items:center; justify-content:center; }
   .hero-card .hc-ic svg { width:18px; height:18px; stroke:#FFF; stroke-width:2.4; fill:none; }
   .hero-card small { display:block; font-size:11px; color:#3A3A42; }
@@ -784,6 +785,28 @@
   .nd-tile .nd-copy small { margin-top:2px; font-weight:600; color:rgba(28,28,33,.7); }
   .nd-own { top:10px; right:10px; }
   .nd-layer { position:absolute; inset:0; z-index:60; pointer-events:none; }
+  /* Story ad (same pattern as the Lehulum home banner story) */
+  .story { position:absolute; inset:0; z-index:80; overflow:hidden; background:#000; border-radius:inherit; opacity:0; visibility:hidden; transform:scale(.96); transition:opacity .22s ease, transform .22s ease, visibility .22s; }
+  .story.show { opacity:1; visibility:visible; transform:none; }
+  .story-slide { position:absolute; inset:0; }
+  .story-slide img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 30%; animation:storyZoom 6s ease-out both; }
+  .story-slide::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 45%, rgba(0,0,0,.82) 100%); }
+  .story-txt { position:absolute; left:22px; right:22px; bottom:118px; z-index:1; color:#FFF; text-align:center; animation:storyIn .45s ease; }
+  .story-txt small { display:inline-block; padding:5px 10px; border-radius:999px; background:#FE353D; font-size:10px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; }
+  .story-txt h2 { margin:12px 0 0; font-size:30px; font-weight:800; line-height:1.08; letter-spacing:-.6px; }
+  .story-txt p { margin:10px auto 0; max-width:290px; font-size:14px; line-height:1.45; color:rgba(255,255,255,.88); }
+  @keyframes storyIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+  @keyframes storyZoom { from { transform:scale(1.08); } to { transform:scale(1); } }
+  .story-bars { position:absolute; top:18px; left:16px; right:16px; z-index:3; display:flex; gap:5px; pointer-events:none; }
+  .story-bars span { flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,.35); overflow:hidden; }
+  .story-bars span i { display:block; height:100%; width:0; background:#FFF; }
+  .story-x { position:absolute; top:32px; right:14px; z-index:4; width:38px; height:38px; border:0; border-radius:50%; background:rgba(0,0,0,.35); backdrop-filter:blur(6px); display:grid; place-items:center; cursor:pointer; }
+  .story-x svg { width:18px; height:18px; stroke:#FFF; stroke-width:2.4; fill:none; stroke-linecap:round; }
+  .story-tap { position:absolute; top:80px; bottom:110px; border:0; background:none; z-index:2; cursor:pointer; }
+  .story-tap.prev { left:0; width:33%; }
+  .story-tap.next { right:0; width:67%; }
+  .story-cta { position:absolute; left:20px; right:20px; bottom:40px; z-index:4; height:54px; border:0; border-radius:27px; background:#FE353D; color:#FFF; font:inherit; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 10px 24px rgba(254,53,61,.35); }
+  .story-cta:active { transform:scale(.98); }
   .nd-layer:empty { display:none; }
   .nd-scrim { position:absolute; inset:0; background:rgba(28,28,33,.42); opacity:0; transition:opacity .2s; pointer-events:auto; }
   .nd-sheet { position:absolute; left:0; right:0; bottom:0; max-height:88%; overflow-y:auto; padding:8px 16px 20px; border-radius:26px 26px 0 0; background:#FFF; transform:translateY(100%); transition:transform .28s cubic-bezier(.2,.9,.3,1); pointer-events:auto; display:flex; flex-direction:column; gap:12px; }
@@ -1124,6 +1147,14 @@
     <div class="home-indicator-wrap"><div class="home-indicator"></div></div>
   </div>
   <div id="sheetLayer" class="nd-layer"></div>
+  <div class="story" id="story" aria-hidden="true">
+    <div class="story-bars" id="storyBars"></div>
+    <button class="story-x" onclick="closeStory()" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <div class="story-slide" id="storySlide"></div>
+    <button class="story-tap prev" onclick="storyStep(-1)" aria-label="Previous"></button>
+    <button class="story-tap next" onclick="storyStep(1)" aria-label="Next"></button>
+    <button class="story-cta" id="storyCta" onclick="storyGo()"></button>
+  </div>
   <div class="toast" id="toast" role="status"></div>
 </div>
 
@@ -1162,7 +1193,7 @@
   const member = params.get('member') === '1';
   const state = {
     lang: ['en', 'am', 'om', 'ti'].indexOf(read('ipmLang', 'en')) > -1 ? read('ipmLang', 'en') : 'en',
-    screen: params.get('screen') || (member ? 'dashboard' : 'home'),
+    screen: params.get('screen') || (member ? 'dashboard' : 'covers'),
     member: member,
     sel: member ? ['sick', 'hospital'] : (params.get('pick') ? params.get('pick').split(',') : []),
     aud: 'all',
@@ -1329,9 +1360,9 @@
   function go(s) { if ($('sheetLayer')) closeCover(); state.back = state.screen; state.screen = s; render(); $('screen').scrollTop = 0; }
 
   function goBack() {
-    const home = state.member ? 'dashboard' : 'home';
+    const home = state.member ? 'dashboard' : 'covers';
     const map = { covers: home, cover: 'covers', payAuth: 'cover', done: 'dashboard', claims: 'dashboard', claim: 'claims', claimSent: 'claims', claimView: 'claims', help: 'dashboard', policy: 'dashboard', rewards: home, tracker: home, history: 'dashboard' };
-    if (state.screen === 'home' || state.screen === 'dashboard') { location.href = '../More Services.html'; return; }
+    if (state.screen === 'home' || state.screen === 'dashboard' || (state.screen === 'covers' && !state.member)) { location.href = '../More Services.html'; return; }
     if (state.screen === 'payAuth' && state.busy) return;
     state.screen = map[state.screen] || home; render(); $('screen').scrollTop = 0;
   }
@@ -1345,7 +1376,7 @@
   function homeScreen() {
     return '<div class="hero"><div class="hero-track" id="heroTrack" onscroll="onHeroScroll()">' +
       SLIDES.map((s, i) => '<section class="hero-slide"><img src="' + s.img + '" alt=""' + (i ? ' loading="lazy"' : '') + '><div class="hero-shade"></div>' +
-        '<div class="hero-card"><span class="hc-ic">' + icon(s.ic) + '</span><small>' + esc(t(s.ct)) + '</small><b>' + esc(t(s.cv)) + '</b></div>' +
+        '<div class="hero-card' + (i === 0 ? ' left' : '') + '"><span class="hc-ic">' + icon(s.ic) + '</span><small>' + esc(t(s.ct)) + '</small><b>' + esc(t(s.cv)) + '</b></div>' +
         '<div class="hero-copy">' + (i === 0 ? '<span class="hero-kicker">' + esc(t('home.kicker')) + '</span>' : '') + '<h1>' + esc(t(s.h)).replace(/\n/g, '<br>') + '</h1><p>' + esc(t(s.p)) + '</p></div></section>').join('') +
       '</div></div>';
   }
@@ -1361,6 +1392,44 @@
     if (/0000/.test(c)) { state.inviteErr = true; render(); return; }   // demo: any code with 0000 is invalid
     state.invited = true; go('covers'); toast(t('cv.invited', { org: ORG }));
   }
+  /* ── Story ad: opens when you enter Rewards ── */
+  const STORY_MS = 5000;
+  let storyAt = 0, storyT0 = 0, storyTimer = null, storyHeld = false, storyOpen = false;
+  function openStory() {
+    if (state.screen !== 'rewards') return;
+    storyOpen = true; state.storySeen = true;
+    $('storyBars').innerHTML = SLIDES.map(() => '<span><i></i></span>').join('');
+    $('storyCta').textContent = state.member ? trx('Add another cover') : t('home.explore');
+    $('story').classList.add('show'); $('story').setAttribute('aria-hidden', 'false');
+    showStory(0);
+  }
+  function showStory(i) {
+    storyAt = i; const s = SLIDES[i];
+    $('storySlide').innerHTML = '<img src="' + s.img + '" alt=""><div class="story-txt">' + (i === 0 ? '<small>' + esc(t('home.kicker')) + '</small>' : '') +
+      '<h2>' + esc(t(s.h)).replace(/\n/g, '<br>') + '</h2><p>' + esc(t(s.p)) + '</p></div>';
+    document.querySelectorAll('#storyBars span i').forEach((b, k) => { b.style.width = k < i ? '100%' : '0'; });
+    storyT0 = performance.now(); cancelAnimationFrame(storyTimer); storyTimer = requestAnimationFrame(tickStory);
+  }
+  function tickStory(now) {
+    if (!storyOpen) return;
+    if (storyHeld) { storyT0 += 16; storyTimer = requestAnimationFrame(tickStory); return; }
+    const f = Math.min(1, (now - storyT0) / STORY_MS), bar = document.querySelectorAll('#storyBars span i')[storyAt];
+    if (bar) bar.style.width = (f * 100) + '%';
+    if (f >= 1) { storyStep(1); return; }
+    storyTimer = requestAnimationFrame(tickStory);
+  }
+  function storyStep(d) { const n = storyAt + d; if (n >= SLIDES.length) { closeStory(); return; } showStory(Math.max(0, n)); }
+  function closeStory(skipPop) {
+    storyOpen = false; cancelAnimationFrame(storyTimer);
+    $('story').classList.remove('show'); $('story').setAttribute('aria-hidden', 'true');
+    if (!skipPop && state.screen === 'rewards') setTimeout(rewardPop, 300);
+  }
+  function storyGo() { closeStory(true); go('covers'); }
+  (function () {
+    const el = document.getElementById('story'); if (!el) return;
+    el.addEventListener('pointerdown', e => { if (!e.target.closest('.story-cta, .story-x')) storyHeld = true; });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(x => el.addEventListener(x, () => { storyHeld = false; }));
+  })();
   function exploreCover() { state.invited = false; go('covers'); }
   let heroTimer;
   function heroIdx() { const tr = $('heroTrack'); return tr ? Math.round(tr.scrollLeft / tr.clientWidth) : 0; }
@@ -1755,8 +1824,8 @@
     })[state.screen] || '';
   }
   function render() {
-    if (!SCREENS[state.screen]) state.screen = 'home';
-    if (!state.member && ['dashboard', 'claims', 'claim', 'claimSent', 'claimView', 'policy', 'done', 'history'].indexOf(state.screen) > -1) state.screen = 'home';
+    if (!SCREENS[state.screen] || state.screen === 'home') state.screen = state.member ? 'dashboard' : 'covers';
+    if (!state.member && ['dashboard', 'claims', 'claim', 'claimSent', 'claimView', 'policy', 'done', 'history'].indexOf(state.screen) > -1) state.screen = 'covers';
     const home = state.screen === 'home';
     $('phoneFrame').classList.toggle('ip-hero', home);
     const lang3 = '<span class="lang3" role="group" aria-label="Language">' + [['am', 'አማ'], ['en', 'EN'], ['om', 'ORO'], ['ti', 'ትግ']].map(l => '<button type="button" class="' + (state.lang === l[0] ? 'on' : '') + '" onclick="setLang(\'' + l[0] + '\')">' + l[1] + '</button>').join('') + '</span>';
@@ -1775,7 +1844,7 @@
     $('bottomArea').innerHTML = f; $('bottomArea').style.display = f ? '' : 'none';
     localize($('phoneFrame'));
     if (home) startHero();
-    if (state.screen === 'rewards') { setTimeout(rewardPop, 350); const sl = $('rwSlider'); if (sl) sl.addEventListener('scroll', onRwSlide); }
+    if (state.screen === 'rewards') { if (!state.storySeen) setTimeout(openStory, 250); else setTimeout(rewardPop, 350); const sl = $('rwSlider'); if (sl) sl.addEventListener('scroll', onRwSlide); }
     if (state.screen === 'done' && window.renderQR) { const l = state.payments[state.payments.length - 1]; renderQR($('rcQr'), JSON.stringify({ type: 'IP_PREMIUM', ref: l.ref, policy: state.policyNo, amount: l.amount }), 240); }
   }
   function toggleLang() { $('langDd').classList.toggle('open'); }
