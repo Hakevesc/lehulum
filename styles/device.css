@@ -37,6 +37,12 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  /* The real phone draws its own status bar and home line */
+  .status-bar { height: 0 !important; min-height: 0 !important; padding: 0 !important; overflow: hidden !important; }
+  .status-bar > * { display: none !important; }
+  .home-indicator, .home-bar, .home-ind { display: none !important; }
+  .home-indicator-wrap { height: 0 !important; min-height: 0 !important; padding: 0 !important; }
+
   /* Prototype-only controls */
   .test-fab, .test-popup, .figma-export-wrap { display: none !important; }
 }
