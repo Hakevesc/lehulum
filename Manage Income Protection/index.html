@@ -1527,7 +1527,7 @@
   function planTile(pl) {
     const own = planOwned(pl);
     return '<button type="button" class="pl-card' + (pl.lvl === 3 ? ' wide' : '') + (own ? ' own' : '') + '" onclick="openPlan(\'' + pl.id + '\')">' +
-      '<span class="pl-top"><span class="cl-ic">' + icon(pl.ic) + '</span><span class="pl-lvl" aria-label="Level ' + pl.lvl + ' of 3">' + [1, 2, 3].map(i => '<i class="' + (i <= pl.lvl ? 'on' : '') + '"></i>').join('') + '</span></span>' +
+      '<span class="pl-top"><span class="cl-ic">' + icon(pl.ic) + '</span></span>' +
       '<span class="pl-txt"><b>' + esc(pl.name) + '</b><small>' + esc(pl.line) + '</small></span>' +
       '<span class="pl-price">' + (own ? '<em>' + icon('check') + 'Yours</em>' : '<b>' + money(priceOf({ premium: planPrice(pl) })).replace('.00', '') + ' ETB</b><small>' + esc(t('cv.month')) + '</small>') + '</span></button>';
   }
@@ -1560,7 +1560,7 @@
   }
   function coversScreen() {
     return (state.invited ? '<div class="state-banner ok">' + icon('check') + '<div><strong>' + esc(t('cv.invited', { org: ORG })) + '</strong><span>10% off every month</span></div></div>' : '') +
-      catTabs() + '<div class="nd-intro"><h2>' + esc(t('cv.pick')) + '</h2></div>' +
+      '<div class="nd-intro"><h2>' + esc(t('cv.pick')) + '</h2></div>' + catTabs() +
       '<div class="pl-grid">' + PLANS.filter(x => x.cat === state.cat).map(planTile).join('') + '</div>' +
       '<div class="cl-foot"><img class="cl-art" src="../assets/income-protection/ip-covers-family.webp?v=2" alt=""><b>Protected by ' + esc(INSURER) + '</b><small>Licensed insurer · payouts straight to your M-PESA wallet</small></div>';
   }
