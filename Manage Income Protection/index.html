@@ -1004,10 +1004,12 @@
   .pl-card.wide .pl-price em { color:#FFF; }
   .pl-h { font-size:17px !important; margin-top:4px; }
   .pl-wait { font-size:13px !important; }
-  .pl-tabs { flex-shrink:0; height:48px; display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; padding:4px; border-radius:24px; background:#FFF; box-shadow:0 2px 10px rgba(15,23,42,.05); }
-  .pl-tabs button { border:0; border-radius:20px; background:transparent; color:var(--On-Surface-Low, #7C7C87); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; transition:background .15s, color .15s; }
-  .pl-tabs button svg { width:16px; height:16px; stroke:currentColor; stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+  .pl-tabs { flex-shrink:0; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -16px; padding:2px 16px 4px; }
+  .pl-tabs::-webkit-scrollbar { display:none; }
+  .pl-tabs button { flex-shrink:0; height:38px; padding:0 11px; border:0; border-radius:20px; background:#FFF; color:var(--On-Surface, #1C1C21); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px; white-space:nowrap; box-shadow:0 2px 8px rgba(15,23,42,.06); transition:background .15s, color .15s; }
+  .pl-tabs button svg { width:16px; height:16px; stroke:#FE353D; stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
   .pl-tabs button.on { background:#FE353D; color:#FFF; box-shadow:0 4px 12px rgba(254,53,61,.3); }
+  .pl-tabs button.on svg { stroke:#FFF; }
   .cl-list { flex-shrink:0; display:flex; flex-direction:column; gap:10px; }
   .cl-row { display:flex; align-items:center; gap:12px; width:100%; padding:14px; border:1px solid var(--Border); border-radius:20px; background:#FFF; box-shadow:0 2px 8px rgba(0,0,0,.04); text-align:left; cursor:pointer; font:inherit; color:inherit; transition:transform .12s; }
   .cl-row:active { transform:scale(.98); }
