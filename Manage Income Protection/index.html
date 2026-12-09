@@ -180,10 +180,10 @@
     transition:border-color .15s, background .15s, box-shadow .15s;
   }
   .field input:focus,.field select:focus,.field textarea:focus {
-    background:#FFF; border-color:var(--Primary); box-shadow:0 0 0 3px rgba(254,53,61,.09);
+    background-color:#FFF; border-color:var(--Primary); box-shadow:0 0 0 3px rgba(254,53,61,.09);
   }
   .field input::placeholder,.field textarea::placeholder { color:#A5A5AE; font-weight:400; }
-  .field select { font-size:14px; font-weight:500; }
+  .field select { font-size:14px; font-weight:500; appearance:none; -webkit-appearance:none; padding-right:44px; cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%237C7C87%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 16px center; background-size:18px; }
   .field textarea { min-height:86px; padding:12px 16px; resize:vertical; line-height:1.45; font-size:14px; font-weight:400; }
 
   .occupation-select { position:relative; }
@@ -438,7 +438,16 @@
   .drawer-divider { height:1px; margin:4px 3px; background:var(--Border); }
 
   .claim-file { display:block; width:100%; padding:12px; border:1px dashed #D1D1D8; border-radius:12px; color:var(--On-Surface-Low); font-size:12px; background:#FAFAFB; }
-  .claim-file::file-selector-button { margin-right:8px; padding:7px 10px; border:0; border-radius:8px; background:var(--Primary-Light); color:var(--Primary); font-size:12px; font-weight:600; }
+  .up-box { display:flex; align-items:center; gap:12px; padding:12px; border:1.5px dashed #F2A5A9; border-radius:14px; background:#FFF6F6; cursor:pointer; }
+  .up-box input { display:none; }
+  .up-box.done { border-style:solid; border-color:var(--Border); background:#FFF; cursor:default; }
+  .up-ic { width:40px; height:40px; border-radius:12px; background:var(--Primary); display:grid; place-items:center; flex-shrink:0; }
+  .up-ic svg { width:20px; height:20px; stroke:#FFF; stroke-width:2; fill:none; }
+  .up-txt { flex:1; min-width:0; }
+  .up-txt b { display:block; font-size:13.5px; font-weight:600; color:var(--On-Surface); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .up-txt small { display:block; margin-top:2px; font-size:11.5px; color:var(--On-Surface-Low); }
+  .up-x { width:30px; height:30px; border:0; border-radius:50%; background:var(--Field); display:grid; place-items:center; cursor:pointer; }
+  .up-x svg { width:14px; height:14px; stroke:var(--On-Surface-Low); stroke-width:2.2; fill:none; }
   .small-link { border:0; background:none; color:var(--Primary); font-size:13px; font-weight:600; cursor:pointer; }
   .toast { position:absolute; z-index:50; left:50%; bottom:91px; max-width:calc(100% - 36px); padding:11px 15px; border-radius:11px; background:#29292E; color:#FFF; font-size:12px; line-height:1.45; text-align:center; transform:translate(-50%,12px); opacity:0; pointer-events:none; transition:opacity .2s,transform .2s; }
   .toast.show { opacity:1; transform:translate(-50%,0); }
@@ -707,6 +716,7 @@
   .header-right { align-items:center; }
   /* Home: Explore cover on top, invitation code inline below */
   .home-cta { display:flex; flex-direction:column; gap:10px; }
+  .home-cta .hero-dots { position:static; margin-bottom:6px; }
   .home-cta .primary-btn { height:50px; border-radius:999px; }
   .invite-row { display:flex; align-items:center; gap:6px; padding:5px 5px 5px 4px; border-radius:999px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.45); backdrop-filter:blur(8px); }
   .invite-row.err { border-color:#FF9CA0; }
@@ -747,7 +757,7 @@
   .nd-intro h2 { font-size:20px; font-weight:800; letter-spacing:-.3px; line-height:1.2; }
   .nd-intro p { margin-top:4px; font-size:12.5px; color:var(--On-Surface-Low); }
   .nd-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .nd-tile { position:relative; display:flex; flex-direction:column; align-items:flex-start; min-height:132px; padding:12px; border:2px solid transparent; border-radius:22px; background:var(--bg); text-align:left; overflow:hidden; cursor:pointer; transition:transform .12s, border-color .15s, box-shadow .15s; }
+  .nd-tile { position:relative; display:flex; flex-direction:column; align-items:flex-start; min-height:132px; padding:12px; border:1px solid var(--Border); border-radius:22px; background:#FFF; box-shadow:0 2px 8px rgba(0,0,0,.04); text-align:left; overflow:hidden; cursor:pointer; transition:transform .12s, border-color .15s, box-shadow .15s; }
   .nd-tile:active { transform:scale(.97); }
   .nd-name { position:relative; z-index:1; max-width:calc(100% - 34px); font-size:15.5px; font-weight:700; line-height:1.2; color:var(--On-Surface); }
   .nd-tag { position:relative; z-index:1; margin-top:5px; padding:3px 8px; border-radius:999px; background:rgba(255,255,255,.75); font-size:9.5px; font-weight:700; letter-spacing:.3px; text-transform:uppercase; color:var(--On-Surface); }
@@ -785,28 +795,22 @@
   .nd-layer.show .nd-scrim { opacity:1; }
   .nd-layer.show .nd-sheet { transform:none; }
   .nd-grip { align-self:center; width:40px; height:4px; border-radius:99px; background:#DADAE0; }
-  .nd-sh-hero { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:flex-start; min-height:170px; padding:16px; border-radius:22px; background:var(--bg); }
+  .nd-sh-hero { flex-shrink:0; position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:flex-start; min-height:170px; padding:16px; border-radius:22px; background:var(--bg); }
   .nd-sh-hero > b { font-size:19px; font-weight:800; letter-spacing:-.3px; }
   .nd-sh-hero .nd-art { right:-6px; bottom:22px; width:96px; height:96px; border-radius:28px; }
   .nd-sh-hero .nd-art svg { width:46px; height:46px; }
   .nd-sh-hero .nd-copy strong { font-size:36px; }
-  .nd-sh-body { padding:0 2px; }
+  .nd-sh-hero { background:radial-gradient(90% 120% at 100% 0%, rgba(255,255,255,.16), transparent 60%), linear-gradient(140deg, #FF4A50, #C8101A); color:#FFF; box-shadow:0 10px 24px rgba(200,16,26,.22); }
+  .nd-sh-hero > b, .nd-sh-hero .nd-copy strong { color:#FFF; }
+  .nd-sh-hero .nd-copy small { color:rgba(255,255,255,.85); }
+  .nd-sh-hero .nd-art { background:rgba(255,255,255,.2); box-shadow:inset 0 0 0 1px rgba(255,255,255,.25); }
+  .nd-sh-hero .nd-price { color:var(--Primary-Dark); }
+  .nd-sh-body { flex-shrink:0; padding:4px 16px; }
   .nd-sh-body .pk-ben:first-child { border-top:0; }
-  .nd-sheet .footer-dual { margin-top:2px; }
   .pay-consent { margin:2px 0 10px; }
   .pay-consent .term-row { font-size:12.5px; line-height:1.45; color:var(--On-Surface); }
-  /* Confirm: promotional, push to act */
-  .cf-hero { position:relative; overflow:hidden; flex-shrink:0; padding:18px; border-radius:24px; color:#FFF; background:radial-gradient(120% 90% at 100% 0%, #FF8A5C 0%, rgba(255,138,92,0) 55%), linear-gradient(160deg, #FE353D 0%, #C8101A 100%); box-shadow:0 12px 26px rgba(200,16,26,.25); }
-  .cf-hero::after { content:''; position:absolute; right:-40px; bottom:-60px; width:170px; height:170px; border-radius:50%; background:rgba(255,255,255,.08); }
-  .cf-kick { position:relative; z-index:1; display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.22); font-size:10.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; }
-  .cf-kick svg { width:12px; height:12px; stroke:#FFF; stroke-width:2.4; fill:none; }
-  .cf-hero h2 { position:relative; z-index:1; margin-top:10px; font-size:23px; font-weight:800; line-height:1.15; letter-spacing:-.4px; }
-  .cf-hero h2 em { font-style:normal; color:#FFE27A; }
-  .cf-hero p { position:relative; z-index:1; margin-top:6px; font-size:12px; color:rgba(255,255,255,.88); }
-  .cf-covers { position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
-  .cf-covers span { display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 10px 0 4px; border-radius:999px; background:#FFF; color:var(--On-Surface); font-size:11.5px; font-weight:700; }
-  .cf-covers svg { width:20px; height:20px; padding:3px; border-radius:50%; background:var(--ac); stroke:#FFF; stroke-width:2.2; fill:none; }
-  .cf-ex { display:flex; align-items:center; gap:12px; padding:14px; border-radius:18px; background:#FFF; box-shadow:0 2px 10px rgba(0,0,0,.04); }
+  /* Cover sheet: real-life example + gift */
+  .cf-ex { padding:12px 14px; border-radius:16px; background:#FFF6F6; }
   .cf-ex small { display:block; font-size:11px; font-weight:600; color:var(--On-Surface-Low); }
   .cf-ex strong { display:block; margin-top:2px; font-size:14px; font-weight:500; line-height:1.4; }
   .cf-ex strong b { color:var(--Primary); font-weight:800; }
@@ -818,16 +822,6 @@
   .cf-gift small { display:block; margin-top:2px; font-size:11.5px; color:var(--On-Surface-Low); }
   @keyframes cfWiggle { 0%, 80%, 100% { transform:rotate(0); } 85% { transform:rotate(-10deg); } 90% { transform:rotate(8deg); } 95% { transform:rotate(-4deg); } }
   @media (prefers-reduced-motion: reduce) { .cf-gift i { animation:none; } }
-  .cf-trust { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
-  .cf-trust span { display:flex; flex-direction:column; align-items:center; gap:5px; padding:10px 4px; border-radius:14px; background:#FFF; font-size:11px; font-weight:600; text-align:center; color:var(--On-Surface); }
-  .cf-trust svg { width:18px; height:18px; stroke:var(--Primary); stroke-width:2; fill:none; }
-  .cf-proof { display:flex; align-items:center; justify-content:center; gap:8px; font-size:12px; color:var(--On-Surface-Low); }
-  .cf-proof b { color:var(--On-Surface); }
-  .cf-avs { display:flex; }
-  .cf-avs i { width:24px; height:24px; margin-left:-6px; border-radius:50%; border:2px solid var(--Background); background:var(--Primary); color:#FFF; font-size:10px; font-style:normal; font-weight:700; display:grid; place-items:center; }
-  .cf-avs i:first-child { margin-left:0; }
-  .cf-avs i:nth-child(2) { background:#C41520; }
-  .cf-avs i:nth-child(3) { background:#FF7A80; }
   /* Protection streak */
   .sk-card { flex-shrink:0; padding:16px; border-radius:22px; background:#FFF; border:1px solid var(--Border); box-shadow:0 2px 10px rgba(0,0,0,.04); }
   .sk-card.at-risk { border-color:#F1E0B9; }
@@ -857,6 +851,7 @@
   .sk-hint span { flex:1; }
   .sk-hint b { font-weight:700; }
   .sk-hint.warn { background:#FFFAEF; }
+  .pay-alert { flex-shrink:0; margin-top:0; padding:12px 14px; border:1px solid #F5DDA8; border-radius:18px; box-shadow:0 2px 8px rgba(0,0,0,.04); }
   .sk-hint.warn > svg { stroke:#B7791F; }
   .sk-hint button { height:32px; padding:0 12px; border:0; border-radius:999px; background:var(--Primary); color:#FFF; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
   .sk-stats { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; flex-shrink:0; }
@@ -882,6 +877,124 @@
   .ms-track small { font-size:10.5px; color:var(--On-Surface-Low); }
   .ms-note { margin-top:12px; padding:10px 12px; border-radius:12px; background:#FFF6F6; font-size:12.5px; color:var(--On-Surface); }
   .ms-note b { color:var(--Primary); }
+  /* Payment receipt: same ticket style as the app's Confirmation Receipts */
+  .rc-card { position:relative; flex-shrink:0; display:flex; flex-direction:column; align-items:center; padding:22px 18px 0; margin-top:4px; background:#FAFAFA; border:1.5px solid #D9D9DE; border-radius:20px; }
+  .rc-check { position:relative; z-index:2; width:56px; height:56px; margin-bottom:14px; border-radius:16px; background:#E8F9EC; border:2px solid #4ADE80; display:grid; place-items:center; }
+  .rc-check svg { width:26px; height:26px; stroke:#1FC83B; stroke-width:2.5; fill:none; }
+  .rc-stamp { position:absolute; top:52%; left:50%; width:230px; height:230px; transform:translate(-50%,-50%); opacity:.5; mix-blend-mode:multiply; pointer-events:none; z-index:1; }
+  .rc-stamp img { width:100%; height:100%; object-fit:contain; }
+  .rc-head { width:100%; margin-bottom:18px; text-align:center; }
+  .rc-head h2 { font-size:20px; font-weight:700; letter-spacing:-.2px; margin-bottom:6px; color:var(--On-Surface); }
+  .rc-head p { font-size:12.5px; color:var(--On-Surface-Low); }
+  .rc-dash { width:100%; margin:0 0 16px; border-top:1.5px dashed #CFCFD6; }
+  .rc-notch { position:absolute; top:150px; z-index:3; width:14px; height:24px; background:var(--Background, #F5F5F5); border:1.5px solid #D9D9DE; }
+  .rc-notch.l { left:-1.5px; border-left:0; border-radius:0 12px 12px 0; }
+  .rc-notch.r { right:-1.5px; border-right:0; border-radius:12px 0 0 12px; }
+  .rc-rows { position:relative; z-index:2; width:100%; display:flex; flex-direction:column; gap:13px; margin-bottom:18px; }
+  .rc-row { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .rc-row span { flex-shrink:0; max-width:150px; font-size:12px; color:var(--On-Surface-Low); }
+  .rc-row strong { flex:1; text-align:right; font-size:13px; font-weight:500; color:var(--On-Surface); overflow-wrap:break-word; }
+  .rc-copy { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+  .rc-copy button { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border:0; border-radius:6px; background:transparent; color:var(--Primary); font-family:Switzer, sans-serif; font-size:11px; font-weight:500; cursor:pointer; }
+  .rc-copy button svg { width:14px; height:14px; stroke:var(--Primary); stroke-width:2; fill:none; }
+  .rc-amt { position:relative; z-index:2; width:100%; padding:16px 0 18px; border-top:1px solid #E8E8EC; text-align:center; }
+  .rc-name { margin-bottom:6px; font-size:16px; font-weight:600; letter-spacing:.2px; color:var(--On-Surface); }
+  .rc-val { display:flex; align-items:center; justify-content:center; gap:10px; color:var(--Primary); }
+  .rc-val b { font-size:38px; font-weight:700; letter-spacing:-.5px; line-height:1; }
+  .rc-val span { padding-left:10px; border-left:2px solid var(--Primary); font-size:16px; font-weight:500; line-height:1.1; }
+  .rc-card { margin-bottom:52px; }
+  .rc-amt { padding-bottom:0; }
+  .rc-val { margin-bottom:18px; }
+  .rc-qr { display:inline-block; padding:6px; margin-bottom:-46px; border:3px solid var(--Primary); border-radius:14px; background:#FFF; position:relative; z-index:2; }
+  .rc-qr img { display:block; width:76px; height:76px; }
+  .rc-actions { display:flex; justify-content:space-around; }
+  .rc-actions button { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; padding:4px 0; border:0; background:transparent; font-family:Switzer, sans-serif; font-size:11px; font-weight:500; color:var(--On-Surface); cursor:pointer; }
+  .rc-actions span { width:46px; height:46px; border-radius:13px; border:1.5px solid var(--Primary); display:grid; place-items:center; }
+  .rc-actions button:active span { background:var(--Primary-Light); }
+  .rc-actions svg { width:22px; height:22px; stroke:var(--Primary); stroke-width:2; fill:none; }
+  .bottom-area:has(.rc-actions) { border-top:0; }
+  .rw-plus { color:#0A8F4E; }
+  /* Payment history month headers */
+  .hm-head { flex-shrink:0; display:flex; align-items:baseline; justify-content:space-between; padding:6px 4px 0; }
+  .hm-head b { font-size:14px; font-weight:700; color:var(--On-Surface); }
+  .hm-head small { font-size:12px; color:var(--On-Surface-Low); }
+  /* Covers list: red square icon, text on the right */
+  .cl-list { flex-shrink:0; display:flex; flex-direction:column; gap:10px; }
+  .cl-row { display:flex; align-items:center; gap:12px; width:100%; padding:14px; border:1px solid var(--Border); border-radius:20px; background:#FFF; box-shadow:0 2px 8px rgba(0,0,0,.04); text-align:left; cursor:pointer; font:inherit; color:inherit; transition:transform .12s; }
+  .cl-row:active { transform:scale(.98); }
+  .cl-ic { width:46px; height:46px; border-radius:14px; background:var(--Primary); display:grid; place-items:center; flex-shrink:0; }
+  .cl-ic svg { width:22px; height:22px; stroke:#FFF; stroke-width:2; fill:none; }
+  .cl-mid { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .cl-mid b { font-size:15px; font-weight:700; color:var(--On-Surface); }
+  .cl-mid small { font-size:12px; line-height:1.35; color:var(--On-Surface-Low); }
+  .cl-end { display:flex; flex-direction:column; align-items:flex-end; gap:2px; flex-shrink:0; }
+  .cl-end b { font-size:14px; font-weight:700; color:var(--On-Surface); white-space:nowrap; }
+  .cl-end small { font-size:11px; color:var(--On-Surface-Low); }
+  .cl-end em { display:inline-flex; align-items:center; gap:3px; padding:3px 9px; border-radius:999px; background:#E7F7EE; color:#0A8F4E; font-size:11px; font-weight:700; font-style:normal; }
+  .cl-end em svg { width:11px; height:11px; stroke:#0A8F4E; stroke-width:3; fill:none; }
+  .cl-go { font-size:20px; color:var(--On-Surface-Low); }
+  .cl-foot { flex-shrink:0; margin-top:auto; padding:0 0 4px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:3px; }
+  .cl-art { position:relative; z-index:0; width:calc(100% + 40px); max-width:none; height:auto; margin:-10px -20px -12px; }
+  .cl-foot b { position:relative; font-size:13px; font-weight:700; color:var(--On-Surface-Low); }
+  .cl-foot small { position:relative; font-size:11.5px; color:var(--On-Surface-Low); opacity:.7; }
+  .foot-note { margin-bottom:12px; }
+  /* My covers: one card, usage bars */
+  .cv-box { flex-shrink:0; padding:6px 14px 8px; border-radius:22px; background:#FFF; border:1px solid var(--Border); box-shadow:0 2px 10px rgba(0,0,0,.04); }
+  .cv-box-head { display:flex; align-items:center; justify-content:space-between; padding:8px 0 4px; }
+  .cv-box-head b { font-size:15px; font-weight:700; }
+  .cv-box-head b span { margin-left:4px; padding:1px 8px; border-radius:999px; background:var(--Field); font-size:11.5px; color:var(--On-Surface-Low); }
+  .cv-box-head button { height:28px; padding:0 12px; border:1px dashed #E9A9AD; border-radius:999px; background:#FFF6F6; color:var(--Primary); font-size:12px; font-weight:700; cursor:pointer; }
+  .cv-line { display:flex; align-items:center; gap:12px; width:100%; padding:11px 0; border:0; border-top:1px solid #F2F2F5; background:transparent; text-align:left; cursor:pointer; }
+  .cv-box-head + .cv-line { border-top:0; }
+  .cv-ic { width:38px; height:38px; border-radius:12px; background:var(--Primary); display:grid; place-items:center; flex-shrink:0; }
+  .cv-ic svg { width:19px; height:19px; stroke:#FFF; stroke-width:2; fill:none; }
+  .cv-mid { flex:1; min-width:0; }
+  .cv-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .cv-top b { font-size:13.5px; font-weight:600; color:var(--On-Surface); }
+  .cv-top small { font-size:11px; color:var(--On-Surface-Low); white-space:nowrap; }
+  .cv-bar { display:block; height:6px; margin-top:7px; border-radius:99px; background:#F1F1F4; overflow:hidden; }
+  .cv-bar i { display:block; height:100%; min-width:6px; border-radius:99px; background:linear-gradient(90deg, #FE353D, #FF7A80); }
+  /* Compact streak (tappable) */
+  .sk-tap { display:block; width:100%; text-align:left; cursor:pointer; font:inherit; color:inherit; }
+  .sk-tap:active { transform:scale(.99); }
+  .sk-go { margin-left:auto; font-size:22px; color:var(--On-Surface-Low); }
+  /* Rewards: big sliding promos + pop-out */
+  .rw-head { flex-shrink:0; padding:2px 2px 0; }
+  .rw-head small { font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--Primary); }
+  .rw-head h2 { margin-top:4px; font-size:24px; font-weight:800; line-height:1.15; letter-spacing:-.5px; }
+  .rw-slider { flex-shrink:0; display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; margin:0 -16px; padding:2px 16px 6px; }
+  .rw-slider::-webkit-scrollbar { display:none; }
+  .rw-slide { position:relative; overflow:hidden; flex:0 0 82%; scroll-snap-align:center; min-height:190px; padding:18px; border-radius:24px; display:flex; flex-direction:column; align-items:flex-start; color:#FFF; background:linear-gradient(150deg, #FF4A50, #C8101A); box-shadow:0 10px 22px rgba(200,16,26,.22); }
+  .rw-slide.dark { background:linear-gradient(150deg, #2B2B33, #121216); box-shadow:0 10px 22px rgba(0,0,0,.18); }
+  .rw-slide.soft { background:linear-gradient(150deg, #FFE1E3, #FFC4C8); color:var(--On-Surface); box-shadow:0 8px 18px rgba(254,53,61,.12); }
+  .rw-slide.gold { background:linear-gradient(150deg, #FFC94D, #F08A00); }
+  .rw-slide::after { content:''; position:absolute; right:-50px; top:-50px; width:170px; height:170px; border-radius:50%; background:rgba(255,255,255,.12); }
+  .rw-sl-gift { position:absolute; right:16px; top:16px; width:44px; height:44px; border-radius:14px; background:rgba(255,255,255,.22); display:grid; place-items:center; transform:rotate(10deg); }
+  .rw-slide.soft .rw-sl-gift { background:#FFF; }
+  .rw-sl-gift svg { width:22px; height:22px; stroke:currentColor; stroke-width:2; fill:none; }
+  .rw-slide strong { position:relative; z-index:1; margin-top:auto; font-size:44px; font-weight:800; letter-spacing:-1.5px; line-height:1; }
+  .rw-slide p { position:relative; z-index:1; margin-top:6px; max-width:200px; font-size:13px; line-height:1.4; opacity:.92; }
+  .rw-slide button { position:relative; z-index:1; margin-top:14px; height:36px; padding:0 16px; border:0; border-radius:999px; background:#FFF; color:var(--Primary-Dark); font-size:12.5px; font-weight:700; cursor:pointer; }
+  .rw-slide.soft button { background:var(--Primary); color:#FFF; }
+  .rw-slide.gold button { color:#9A5A00; }
+  .rw-dots { display:flex; justify-content:center; gap:5px; margin-top:-4px; }
+  .rw-dots i { width:6px; height:6px; border-radius:3px; background:#DADAE0; transition:width .2s, background .2s; }
+  .rw-dots i.on { width:18px; background:var(--Primary); }
+  .rp-pop { position:absolute; left:22px; right:22px; top:50%; overflow:hidden; padding:30px 22px 18px; border-radius:30px; text-align:center; color:#FFF; background:radial-gradient(120% 80% at 50% 0%, #FF6A5C 0%, rgba(255,106,92,0) 60%), linear-gradient(170deg, #FE353D, #B70F18); box-shadow:0 24px 60px rgba(120,8,14,.45); pointer-events:auto; transform:translateY(-50%) scale(.6); opacity:0; transition:transform .45s cubic-bezier(.2,1.5,.4,1), opacity .2s; }
+  .nd-layer.show .rp-pop { transform:translateY(-50%) scale(1); opacity:1; }
+  .rp-burst { position:absolute; left:50%; top:96px; width:300px; height:300px; margin:-150px 0 0 -150px; border-radius:50%; background:repeating-conic-gradient(rgba(255,255,255,.1) 0 10deg, transparent 10deg 20deg); animation:rpSpin 14s linear infinite; }
+  @keyframes rpSpin { to { transform:rotate(360deg); } }
+  .rp-c { position:absolute; width:10px; height:16px; border-radius:3px; background:#FFE27A; animation:rpFall 2.4s ease-in-out infinite; }
+  .rp-c.c1 { left:14%; top:18%; } .rp-c.c2 { right:16%; top:12%; background:#FFF; animation-delay:.4s; } .rp-c.c3 { left:24%; top:46%; background:#FFB0B4; animation-delay:.8s; } .rp-c.c4 { right:22%; top:40%; animation-delay:1.2s; }
+  @keyframes rpFall { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(10px) rotate(160deg); } }
+  .rp-kick { position:relative; display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:999px; background:rgba(255,255,255,.2); font-size:11px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; }
+  .rp-kick svg { width:13px; height:13px; stroke:#FFF; stroke-width:2.2; fill:none; }
+  .rp-big { position:relative; display:block; margin-top:14px; font-size:76px; font-weight:800; letter-spacing:-3px; line-height:.95; text-shadow:0 6px 22px rgba(0,0,0,.25); animation:rpPop .7s .15s backwards cubic-bezier(.2,1.6,.4,1); }
+  @keyframes rpPop { from { transform:scale(.3); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .rp-title { position:relative; display:block; margin-top:6px; font-size:20px; font-weight:800; }
+  .rp-pop p { position:relative; margin:8px auto 0; max-width:240px; font-size:13px; line-height:1.45; color:rgba(255,255,255,.88); }
+  .rp-cta { position:relative; width:100%; height:50px; margin-top:20px; border:0; border-radius:999px; background:#FFF; color:var(--Primary-Dark); font-size:15px; font-weight:800; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,.15); }
+  .rp-skip { position:relative; width:100%; height:40px; margin-top:6px; border:0; background:transparent; color:rgba(255,255,255,.85); font-size:13px; font-weight:600; cursor:pointer; }
   /* Rewards: promotional full page */
   .rw-hero { position:relative; overflow:hidden; flex-shrink:0; padding:22px 18px 18px; border-radius:24px; color:#FFF; background:radial-gradient(120% 90% at 100% 0%, #FF8A5C 0%, rgba(255,138,92,0) 55%), linear-gradient(160deg, #FE353D 0%, #C8101A 100%); box-shadow:0 12px 26px rgba(200,16,26,.25); }
   .rw-hero::after { content:''; position:absolute; right:-40px; bottom:-60px; width:170px; height:170px; border-radius:50%; background:rgba(255,255,255,.08); }
@@ -979,9 +1092,11 @@
   <div class="toast" id="toast" role="status"></div>
 </div>
 
+<script src="../assets/qrcode.min.js"></script>
+<script src="../assets/qr.js"></script>
 <script>
   /* Manage Income Protection — no registration, no KYC.
-     Promo → Explore cover (all packages, accordion) or invitation code inline → confirm → M-PESA PIN → My protection.
+     Promo → Explore cover (all packages, accordion) or invitation code inline → cover sheet (details + consent) → M-PESA PIN → My protection.
      Rewards and Tracker work for new visitors and for members (?member=1). */
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
@@ -992,37 +1107,29 @@
   const COVERS = [
     { id: 'sick', name: 'Sick days', pre: 'Daily pay up to', big: '60%', post: 'of your income', premium: 120, cover: 30000, bg: '#FFF0F1', ac: '#FE353D', ic: 'thermo', aud: ['drivers', 'traders', 'workers'], tag: 'Popular',
       lines: [['Daily income while you can’t work', '60% of daily earnings · up to 45 days'], ['Waiting period', '7 days']] },
-    { id: 'emergency', name: 'Emergency cash', pre: 'In your wallet in', big: '24h', post: 'up to 10,000 ETB', premium: 60, cover: 10000, bg: '#FFDCDE', ac: '#E0262D', ic: 'bolt', aud: ['drivers', 'traders', 'workers', 'family'],
-      lines: [['Fast cash after a covered emergency', 'Up to 10,000 ETB · paid within 24 hours'], ['Waiting period', '14 days']] },
-    { id: 'hospital', name: 'Hospital stay', pre: 'Paid every night', big: '900', post: 'ETB per night', premium: 90, cover: 27000, bg: '#FFDCDE', ac: '#FF5A61', ic: 'bed', aud: ['traders', 'workers', 'family'],
+    { id: 'hospital', name: 'Hospital stay', pre: 'Paid every night', big: '900', post: 'ETB per night', premium: 90, cover: 27000, bg: '#FFDCDE', ac: '#FE353D', ic: 'bed', aud: ['traders', 'workers', 'family'],
       lines: [['Cash for each night in hospital', '900 ETB / night · up to 30 nights'], ['Waiting period', '14 days']] },
-    { id: 'accident', name: 'Accident', pre: 'Pays up to', big: '120K', post: 'ETB for injury', premium: 75, cover: 120000, bg: '#FFF0F1', ac: '#C41520', ic: 'bandage', aud: ['drivers', 'workers'],
+    { id: 'accident', name: 'Accident', pre: 'Pays up to', big: '120K', post: 'ETB for injury', premium: 75, cover: 120000, bg: '#FFF0F1', ac: '#FE353D', ic: 'bandage', aud: ['drivers', 'workers'],
       lines: [['Accidental injury, disability or death', 'Up to 120,000 ETB'], ['Waiting period', 'None — covered from day one']] },
-    { id: 'road', name: 'On the road', pre: 'Bajaj, taxi & moto', big: '50K', post: 'ETB road accident', premium: 50, cover: 50000, bg: '#FFF0F1', ac: '#F0443A', ic: 'car', aud: ['drivers'],
-      lines: [['Road accident while working', 'Up to 50,000 ETB + 7 days income'], ['Waiting period', 'None']] },
-    { id: 'family', name: 'Family', pre: 'Spouse + 3 children', big: '+4', post: 'people protected', premium: 200, cover: 100000, bg: '#FFDCDE', ac: '#D81B3C', ic: 'users', aud: ['family'],
-      lines: [['Hospital & accident cover for your family', 'Spouse + up to 3 children'], ['Waiting period', '14 days']] },
-    { id: 'baby', name: 'New baby', pre: 'Maternity gift', big: '5K', post: 'ETB when baby arrives', premium: 45, cover: 5000, bg: '#FFDCDE', ac: '#FF7A80', ic: 'heart', aud: ['family'],
-      lines: [['Cash when your baby is born', '5,000 ETB once'], ['Waiting period', '9 months']] },
-    { id: 'doctor', name: 'Doctor on call', pre: 'Talk to a doctor', big: '24/7', post: 'by phone, any time', premium: 30, cover: 0, bg: '#FFF0F1', ac: '#A41016', ic: 'phone', aud: ['drivers', 'traders', 'workers', 'family'],
-      lines: [['Phone consultations with a doctor', 'Unlimited · 24 hours a day'], ['Waiting period', 'None']] }
+    { id: 'family', name: 'Family', pre: 'Spouse + 3 children', big: '+4', post: 'people protected', premium: 200, cover: 100000, bg: '#FFDCDE', ac: '#FE353D', ic: 'users', aud: ['family'],
+      lines: [['Hospital & accident cover for your family', 'Spouse + up to 3 children'], ['Waiting period', '14 days']] }
   ];
   const AUDIENCES = [['all', 'For you'], ['drivers', 'Drivers'], ['traders', 'Traders'], ['workers', 'Workers'], ['family', 'Family']];
   const ORG = 'Addis Ride-Hailing Drivers Association';
   const INSURER = 'Nyala Insurance S.C.';
   const SEED_PAYMENTS = [
-    { date: '15 Aug 2026', m: 'Aug', amount: 150, ref: 'Q691305' },
-    { date: '15 Sep 2026', m: 'Sep', amount: 150, ref: 'Q704912' },
-    { date: '15 Oct 2026', m: 'Oct', amount: 150, ref: 'Q718440' },
-    { date: '15 Nov 2026', m: 'Nov', amount: 150, ref: 'Q732118' }
+    { date: '15 Aug 2026', m: 'Aug', amount: 210, ref: 'Q691305' },
+    { date: '15 Sep 2026', m: 'Sep', amount: 210, ref: 'Q704912' },
+    { date: '15 Oct 2026', m: 'Oct', amount: 210, ref: 'Q718440' },
+    { date: '15 Nov 2026', m: 'Nov', amount: 210, ref: 'Q732118' }
   ];
 
   const member = params.get('member') === '1';
   const state = {
-    lang: ['en', 'am', 'om'].indexOf(read('ipmLang', 'en')) > -1 ? read('ipmLang', 'en') : 'en',
+    lang: ['en', 'am', 'om', 'ti'].indexOf(read('ipmLang', 'en')) > -1 ? read('ipmLang', 'en') : 'en',
     screen: params.get('screen') || (member ? 'dashboard' : 'home'),
     member: member,
-    sel: member ? ['sick', 'doctor'] : (params.get('pick') ? params.get('pick').split(',') : []),
+    sel: member ? ['sick', 'hospital'] : (params.get('pick') ? params.get('pick').split(',') : []),
     aud: 'all',
     grace: params.get('streak') === 'grace',
     invite: '', inviteErr: false, invited: false,
@@ -1043,8 +1150,8 @@
       'home.s3h': 'Claims paid to your wallet', 'home.s3p': 'Approved claims land in your M-PESA within days. No paperwork queues.',
       'home.c1t': 'You are covered', 'home.c1v': 'Illness & injury', 'home.c2t': 'Premium paid', 'home.c2v': 'ETB 150', 'home.c3t': 'Claim paid', 'home.c3v': 'ETB 4,200',
       'home.explore': 'Explore cover', 'home.invite': 'Have an invitation code?', 'home.go': 'Continue', 'home.inviteErr': 'This code isn’t valid. Check it and try again.',
-      'title.covers': 'Choose your cover', 'title.confirm': 'Confirm & pay', 'title.payAuth': 'M-PESA PIN', 'title.done': 'Payment', 'title.dashboard': 'My protection',
-      'title.rewards': 'Rewards', 'title.tracker': 'Tracker', 'title.claim': 'Make a claim', 'title.claimSent': 'Claim sent', 'title.policy': 'My policy',
+      'title.covers': 'Choose your cover', 'title.confirm': 'Confirm & pay', 'title.payAuth': 'M-PESA PIN', 'title.done': 'Confirmation Receipt', 'title.dashboard': 'My protection',
+      'title.rewards': 'Rewards', 'title.tracker': 'Tracker', 'title.history': 'Payment history', 'title.claim': 'Make a claim', 'title.claimSent': 'Claim sent', 'title.policy': 'My policy',
       'cv.month': '/ month', 'cv.sum': 'Sum assured', 'cv.more': 'See what’s covered', 'cv.less': 'Hide details', 'cv.choose': 'Choose {pkg}',
       'cv.waiting': 'Waiting period', 'cv.who': 'Who’s covered', 'cv.days': '{n} days', 'cv.invited': 'Invited by {org}', 'cv.hook': 'Join this month and get 500 MB data',
       'q.claim': 'Claim', 'q.policy': 'Policy', 'q.rewards': 'Rewards', 'q.tracker': 'Tracker',
@@ -1061,8 +1168,8 @@
       'home.s3h': 'ካሳ ወደ ቦርሳዎ ይከፈላል', 'home.s3p': 'የጸደቀ ካሳ በጥቂት ቀናት ውስጥ ወደ M-PESA ሂሳብዎ ይገባል።',
       'home.c1t': 'ሽፋን አለዎት', 'home.c1v': 'ህመም እና ጉዳት', 'home.c2t': 'ክፍያ ተፈጽሟል', 'home.c2v': '150 ብር', 'home.c3t': 'ካሳ ተከፍሏል', 'home.c3v': '4,200 ብር',
       'home.explore': 'ሽፋኑን ይመልከቱ', 'home.invite': 'የግብዣ ኮድ አለዎት?', 'home.go': 'ይቀጥሉ', 'home.inviteErr': 'ይህ ኮድ ትክክል አይደለም። ያረጋግጡና እንደገና ይሞክሩ።',
-      'title.covers': 'ሽፋን ይምረጡ', 'title.confirm': 'ያረጋግጡ እና ይክፈሉ', 'title.payAuth': 'የM-PESA ፒን', 'title.done': 'ክፍያ', 'title.dashboard': 'የእኔ ጥበቃ',
-      'title.rewards': 'ሽልማቶች', 'title.tracker': 'መከታተያ', 'title.claim': 'የካሳ ጥያቄ', 'title.claimSent': 'ጥያቄው ተልኳል', 'title.policy': 'የእኔ ፖሊሲ',
+      'title.covers': 'ሽፋን ይምረጡ', 'title.confirm': 'ያረጋግጡ እና ይክፈሉ', 'title.payAuth': 'የM-PESA ፒን', 'title.done': 'የክፍያ ደረሰኝ', 'title.dashboard': 'የእኔ ጥበቃ',
+      'title.rewards': 'ሽልማቶች', 'title.tracker': 'መከታተያ', 'title.history': 'የክፍያ ታሪክ', 'title.claim': 'የካሳ ጥያቄ', 'title.claimSent': 'ጥያቄው ተልኳል', 'title.policy': 'የእኔ ፖሊሲ',
       'cv.month': '/ በወር', 'cv.sum': 'የመድን መጠን', 'cv.more': 'ሽፋኑን ይመልከቱ', 'cv.less': 'ዝርዝሩን ይደብቁ', 'cv.choose': '{pkg} ይምረጡ',
       'cv.waiting': 'የመቆያ ጊዜ', 'cv.who': 'የሚሸፈኑ', 'cv.days': '{n} ቀናት', 'cv.invited': 'በ{org} የተጋበዙ', 'cv.hook': 'በዚህ ወር ይቀላቀሉ እና 500 MB ዳታ ያግኙ',
       'q.claim': 'ካሳ', 'q.policy': 'ፖሊሲ', 'q.rewards': 'ሽልማቶች', 'q.tracker': 'መከታተያ',
@@ -1079,14 +1186,32 @@
       'home.s3h': 'Beenyaan gara waaleetii keetti', 'home.s3p': 'Beenyaan mirkanaa’e guyyoota muraasa keessatti M-PESA kee seena.',
       'home.c1t': 'Haguugamteetta', 'home.c1v': 'Dhukkuba fi miidhaa', 'home.c2t': 'Kaffaltii raawwatame', 'home.c2v': 'Qarshii 150', 'home.c3t': 'Beenyaa kaffalame', 'home.c3v': 'Qarshii 4,200',
       'home.explore': 'Haguuggii ilaali', 'home.invite': 'Koodii affeerraa qabdaa?', 'home.go': 'Itti fufi', 'home.inviteErr': 'Koodiin kun sirrii miti. Mirkaneessiitii irra deebi’ii yaali.',
-      'title.covers': 'Haguuggii filadhu', 'title.confirm': 'Mirkaneessi fi kaffali', 'title.payAuth': 'PIN M-PESA', 'title.done': 'Kaffaltii', 'title.dashboard': 'Eegumsa koo',
-      'title.rewards': 'Badhaasa', 'title.tracker': 'Hordoffii', 'title.claim': 'Gaaffii beenyaa', 'title.claimSent': 'Gaaffiin ergameera', 'title.policy': 'Poolisii koo',
+      'title.covers': 'Haguuggii filadhu', 'title.confirm': 'Mirkaneessi fi kaffali', 'title.payAuth': 'PIN M-PESA', 'title.done': 'Ragaa kaffaltii', 'title.dashboard': 'Eegumsa koo',
+      'title.rewards': 'Badhaasa', 'title.tracker': 'Hordoffii', 'title.history': 'Seenaa kaffaltii', 'title.claim': 'Gaaffii beenyaa', 'title.claimSent': 'Gaaffiin ergameera', 'title.policy': 'Poolisii koo',
       'cv.month': '/ ji’aan', 'cv.sum': 'Hanga beenyaa', 'cv.more': 'Waan haguugamu ilaali', 'cv.less': 'Dhoksi', 'cv.choose': '{pkg} filadhu',
       'cv.waiting': 'Yeroo eeggannoo', 'cv.who': 'Kan haguugamu', 'cv.days': 'Guyyaa {n}', 'cv.invited': 'Kan {org} affeere', 'cv.hook': 'Ji’a kana makamii 500 MB daataa argadhu',
       'q.claim': 'Beenyaa', 'q.policy': 'Poolisii', 'q.rewards': 'Badhaasa', 'q.tracker': 'Hordoffii',
       'rw.kick': 'Badhaasa', 'rw.h': 'Galii kee eegadhu, badhaafami', 'rw.p': 'Kaffaltiin yeroon kaffalamu hundi badhaasa itti aanutti si dhiheessa.',
       'rw.mine': 'Badhaasa koo', 'rw.next': 'Badhaasa itti aanu', 'rw.more': 'Dabalataan argadhu',
       'tk.spent': 'Eegumsaaf kan bahe · 2026', 'tk.next': 'Kaffaltii itti aanu', 'tk.count': 'Kaffaltiiwwan', 'tk.history': 'Seenaa kaffaltii'
+    },
+    ti: {
+      'cv.pick': 'እንታይ ክትሕሉ ትደሊ?', 'cv.pickSub': 'እንታይ ከም ዝኸፍል ንምርኣይ ሽፋን ጠውቑ።', 'cv.cancel': 'ሰርዝ', 'cv.have': 'ኣለኩም', 'cv.cont': 'ቀጽል', 'cv.none': 'እንተወሓደ ሓደ ሽፋን ምረጹ',
+      'aud.all': 'ንዓኹም', 'aud.drivers': 'መራሕቲ መካይን', 'aud.traders': 'ነጋዶ', 'aud.workers': 'ሰራሕተኛታት', 'aud.family': 'ስድራቤት',
+      'home.kicker': 'M-PESA ውሕስነት እቶት',
+      'home.h1': 'እቶትኩም መዓልታዊ ሕለዉ', 'home.sub': 'ሕማም ወይ ማህሰይቲ ካብ ስራሕ ምስ ዝኽልክለኩም ገንዘባዊ ደገፍ — ብቐጥታ ኣብ M-PESA ዝመሓደር።',
+      'home.s2h': 'ሽፋን ካብ 150 ብር ኣብ ወርሒ', 'home.s2p': 'ክፍሊት ብቐጥታ ካብ M-PESA ቦርሳኹም ይኽፈል። ኣብ ዝደለኹምዎ እዋን ከተቋርጹ ወይ ከሐድሱ ትኽእሉ።',
+      'home.s3h': 'ካሕሳ ናብ ቦርሳኹም ይኽፈል', 'home.s3p': 'ዝጸደቐ ካሕሳ ኣብ ውሑዳት መዓልታት ናብ M-PESA ይኣቱ።',
+      'home.c1t': 'ሽፋን ኣለኩም', 'home.c1v': 'ሕማምን ማህሰይትን', 'home.c2t': 'ክፍሊት ተፈጺሙ', 'home.c2v': '150 ብር', 'home.c3t': 'ካሕሳ ተኸፊሉ', 'home.c3v': '4,200 ብር',
+      'home.explore': 'ሽፋን ርኣዩ', 'home.invite': 'ናይ ዕድመ ኮድ ኣለኩም?', 'home.go': 'ቀጽል', 'home.inviteErr': 'እዚ ኮድ ቅኑዕ ኣይኮነን። ኣረጋግጹ እሞ ደጊምኩም ፈትኑ።',
+      'title.covers': 'ሽፋን ምረጹ', 'title.confirm': 'ኣረጋግጹን ክፈሉን', 'title.payAuth': 'M-PESA ፒን', 'title.done': 'ደረሰኝ ክፍሊት', 'title.dashboard': 'ናተይ ውሕስነት',
+      'title.rewards': 'ሽልማታት', 'title.tracker': 'መከታተሊ', 'title.history': 'ታሪኽ ክፍሊት', 'title.claim': 'ሕቶ ካሕሳ', 'title.claimSent': 'ሕቶ ተላኢኹ', 'title.policy': 'ናተይ ፖሊሲ',
+      'cv.month': '/ ኣብ ወርሒ', 'cv.sum': 'መጠን ውሕስነት', 'cv.more': 'ሽፋን ርኣዩ', 'cv.less': 'ዝርዝር ሕብኡ', 'cv.choose': '{pkg} ምረጹ',
+      'cv.waiting': 'ግዜ ምጽባይ', 'cv.who': 'ዝሽፈኑ', 'cv.days': '{n} መዓልታት', 'cv.invited': 'ብ{org} ዝተዓደሙ', 'cv.hook': 'ኣብዚ ወርሒ ተጸንበሩ እሞ 500 MB ዳታ ርኸቡ',
+      'q.claim': 'ካሕሳ', 'q.policy': 'ፖሊሲ', 'q.rewards': 'ሽልማታት', 'q.tracker': 'መከታተሊ',
+      'rw.kick': 'ሽልማታት', 'rw.h': 'እቶትኩም ሕለዉ፣ ተሸለሙ', 'rw.p': 'ኣብ ግዚኡ ዝኽፈል ነፍሲ ወከፍ ክፍሊት ናብ ዝቕጽል ህያብኩም የቐርበኩም።',
+      'rw.mine': 'ናተይ ሽልማታት', 'rw.next': 'ዝቕጽል ሽልማት', 'rw.more': 'ተወሳኺ ርኸቡ',
+      'tk.spent': 'ንውሕስነት ዝወጽአ · 2026', 'tk.next': 'ዝቕጽል ክፍሊት', 'tk.count': 'ዝተፈጸሙ ክፍሊታት', 'tk.history': 'ታሪኽ ክፍሊት'
     }
   };
   function t(k, v) { let s = (T[state.lang] || T.en)[k] || T.en[k] || k; if (v) Object.keys(v).forEach(x => { s = s.replace('{' + x + '}', v[x]); }); return s; }
@@ -1106,7 +1231,11 @@
     chev: '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
     bolt: '<svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>',
     share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
+    copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+    download: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
     up: '<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+    history: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
+    x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     refresh: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></svg>',
     thermo: '<svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/><path d="M11.5 8v8"/></svg>',
     bed: '<svg viewBox="0 0 24 24"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20"/><path d="M6 8v9"/><circle cx="8.5" cy="5.5" r="0"/></svg>',
@@ -1133,7 +1262,7 @@
 
   function goBack() {
     const home = state.member ? 'dashboard' : 'home';
-    const map = { covers: home, confirm: 'covers', payAuth: 'confirm', done: 'dashboard', claim: 'dashboard', claimSent: 'dashboard', policy: 'dashboard', rewards: home, tracker: home };
+    const map = { covers: home, cover: 'covers', payAuth: 'cover', done: 'dashboard', claim: 'dashboard', claimSent: 'dashboard', policy: 'dashboard', rewards: home, tracker: home, history: 'dashboard' };
     if (state.screen === 'home' || state.screen === 'dashboard') { location.href = '../More Services.html'; return; }
     if (state.screen === 'payAuth' && state.busy) return;
     state.screen = map[state.screen] || home; render(); $('screen').scrollTop = 0;
@@ -1150,10 +1279,10 @@
       SLIDES.map((s, i) => '<section class="hero-slide"><img src="' + s.img + '" alt=""' + (i ? ' loading="lazy"' : '') + '><div class="hero-shade"></div>' +
         '<div class="hero-card"><span class="hc-ic">' + icon(s.ic) + '</span><small>' + esc(t(s.ct)) + '</small><b>' + esc(t(s.cv)) + '</b></div>' +
         '<div class="hero-copy">' + (i === 0 ? '<span class="hero-kicker">' + esc(t('home.kicker')) + '</span>' : '') + '<h1>' + esc(t(s.h)) + '</h1><p>' + esc(t(s.p)) + '</p></div></section>').join('') +
-      '</div><div class="hero-dots" id="heroDots">' + SLIDES.map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</div></div>';
+      '</div></div>';
   }
   function homeFooter() {
-    return '<div class="home-cta">' +
+    return '<div class="home-cta"><div class="hero-dots" id="heroDots">' + SLIDES.map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</div>' +
       '<button type="button" class="primary-btn" onclick="exploreCover()">' + esc(t('home.explore')) + '</button>' +
 '</div>';
   }
@@ -1172,7 +1301,15 @@
   function startHero() { clearInterval(heroTimer); heroTimer = setInterval(() => { if (state.screen !== 'home' || !$('heroTrack')) { clearInterval(heroTimer); return; } heroTo((heroIdx() + 1) % SLIDES.length); }, 4500); }
 
   /* ── 2. Covers: need-based tiles (2 columns), filtered by who you are, pick as many as you need ── */
+  const SHORT = { sick: 'Up to 60% of your daily income', hospital: '900 ETB for every night in hospital', accident: 'Up to 120,000 ETB for injury', family: 'Spouse and up to 3 children' };
   function coverTile(c) {
+    const own = state.member && state.sel.indexOf(c.id) > -1;
+    return '<button type="button" class="cl-row" onclick="openCover(\'' + c.id + '\')"><span class="cl-ic">' + icon(c.ic) + '</span>' +
+      '<span class="cl-mid"><b>' + esc(c.name) + '</b><small>' + esc(SHORT[c.id] || c.post) + '</small></span>' +
+      '<span class="cl-end">' + (own ? '<em>' + icon('check') + 'Yours</em>' : '<b>' + priceOf(c) + ' ETB</b><small>' + esc(t('cv.month')) + '</small>') + '</span>' +
+      '<span class="cl-go">›</span></button>';
+  }
+  function coverTileOld(c) {
     const own = state.member && state.sel.indexOf(c.id) > -1;
     return '<button type="button" class="nd-tile" style="--bg:' + c.bg + ';--ac:' + c.ac + '" onclick="openCover(\'' + c.id + '\')">' +
       (own ? '<span class="nd-own">' + icon('check') + 'Yours</span>' : '') +
@@ -1182,37 +1319,40 @@
     '</button>';
   }
   function coversScreen() {
-    const list = COVERS.filter(c => state.aud === 'all' || c.aud.indexOf(state.aud) > -1);
     return (state.invited ? '<div class="state-banner ok">' + icon('check') + '<div><strong>' + esc(t('cv.invited', { org: ORG })) + '</strong><span>10% off every month</span></div></div>' : '') +
-      '<div class="nd-intro"><h2>' + esc(t('cv.pick')) + '</h2><p>' + esc(t('cv.pickSub')) + '</p></div>' +
-      '<div class="chips">' + AUDIENCES.map(a => '<button type="button" class="chip' + (state.aud === a[0] ? ' selected' : '') + '" onclick="state.aud=\'' + a[0] + '\';render()">' + esc(t('aud.' + a[0]) || a[1]) + '</button>').join('') + '</div>' +
-      '<div class="nd-grid">' + list.map(coverTile).join('') + '</div>';
+      '<div class="nd-intro"><h2>' + esc(t('cv.pick')) + '</h2></div>' +
+      '<div class="cl-list">' + COVERS.map(coverTile).join('') + '</div>' +
+      '<div class="cl-foot"><img class="cl-art" src="../assets/income-protection/ip-covers-family.webp?v=2" alt=""><b>Protected by ' + esc(INSURER) + '</b><small>Licensed insurer · payouts straight to your M-PESA wallet</small></div>';
   }
-  /* Details: bottom sheet with Cancel / Continue */
-  function openCover(id) {
-    const c = coverOf(id), own = state.member && state.sel.indexOf(id) > -1;
-    $('sheetLayer').innerHTML = '<div class="nd-scrim" onclick="closeCover()"></div>' +
-      '<div class="nd-sheet" role="dialog" aria-label="' + esc(c.name) + '"><span class="nd-grip"></span>' +
-        '<div class="nd-sh-hero" style="--bg:' + c.bg + ';--ac:' + c.ac + '"><span class="nd-art">' + icon(c.ic) + '</span>' +
-          '<b>' + esc(c.name) + '</b><span class="nd-copy"><small>' + esc(c.pre) + '</small><strong>' + esc(c.big) + '</strong><small>' + esc(c.post) + '</small></span>' +
-          '<span class="nd-price">' + priceOf(c) + ' ETB<em>' + esc(t('cv.month')) + '</em></span></div>' +
-        '<div class="nd-sh-body">' + c.lines.map(b => '<div class="pk-ben"><span>' + esc(b[0]) + '</span><strong>' + esc(b[1]) + '</strong></div>').join('') +
-          '<div class="pk-ben"><span>Good for</span><strong>' + c.aud.map(a => esc(t('aud.' + a))).join(' · ') + '</strong></div>' +
-          '<div class="pk-ben"><span>Payout</span><strong>Straight to your M-PESA wallet</strong></div></div>' +
-        '<div class="footer-dual"><button type="button" class="ghost-solid" onclick="closeCover()">' + esc(t('cv.cancel')) + '</button>' +
-          '<button type="button" class="primary-btn" onclick="choose(\'' + id + '\')"' + (own ? ' disabled' : '') + '>' + esc(own ? t('cv.have') : t('cv.cont')) + '</button></div>' +
-      '</div>';
-    requestAnimationFrame(() => $('sheetLayer').classList.add('show'));
+  /* Cover page: details + consent + pay on one full page (no separate confirm page) */
+  function openCover(id) { state.coverId = id; go('cover'); }
+  function coverOwned(c) { return state.member && state.sel.indexOf(c.id) > -1; }
+  function coverScreen() {
+    const c = coverOf(state.coverId) || COVERS[0], own = coverOwned(c);
+    return '<div class="nd-sh-hero" style="--bg:' + c.bg + ';--ac:' + c.ac + '"><span class="nd-art">' + icon(c.ic) + '</span>' +
+        '<b>' + esc(c.name) + '</b><span class="nd-copy"><small>' + esc(c.pre) + '</small><strong>' + esc(c.big) + '</strong><small>' + esc(c.post) + '</small></span>' +
+        '<span class="nd-price">' + priceOf(c) + ' ETB<em>' + esc(t('cv.month')) + '</em></span></div>' +
+      (own ? '' : '<div class="cf-ex"><strong>' + (EXAMPLE[c.id] || esc(c.lines[0][1])) + '</strong></div>') +
+      '<div class="card nd-sh-body">' + c.lines.map(b => '<div class="pk-ben"><span>' + esc(b[0]) + '</span><strong>' + esc(b[1]) + '</strong></div>').join('') +
+        '<div class="pk-ben"><span>Good for</span><strong>' + c.aud.map(a => esc(t('aud.' + a))).join(' · ') + '</strong></div>' +
+        '<div class="pk-ben"><span>Payout</span><strong>Straight to your M-PESA wallet</strong></div></div>' +
+      (own || state.member ? '' : '<button type="button" class="cf-gift" onclick="go(\'rewards\')"><i>' + icon('gift') + '</i><span><strong>Join today, get 500 MB free</strong><small>Sent right after your first payment</small></span>›</button>');
+  }
+  function coverFooter() {
+    const c = coverOf(state.coverId) || COVERS[0];
+    if (coverOwned(c)) return '<button type="button" class="primary-btn" disabled>' + esc(t('cv.have')) + '</button>';
+    return '<div class="pay-consent"><label class="term-row"><input type="checkbox" onchange="$(\'coverPay\').disabled=!this.checked"><span>I agree to the <button type="button" class="inline-link" onclick="event.preventDefault();toast(\'Policy terms and exclusions by ' + INSURER + '.\')">policy terms and exclusions</button> and monthly auto-pay from my M-PESA wallet.</span></label></div>' +
+      '<button type="button" class="primary-btn" id="coverPay" onclick="choose(\'' + c.id + '\')" disabled>Protect me now · ' + money(priceOf(c)) + ' ETB</button>';
   }
   function closeCover() { $('sheetLayer').classList.remove('show'); $('sheetLayer').innerHTML = ''; }
   function choose(id) {
     closeCover();
     if (state.member) { if (state.sel.indexOf(id) < 0) state.sel.push(id); }   // members add to what they have
     else state.sel = [id];
-    state.consent = false; go('confirm');
+    state.consent = true;
+    go('payAuth');
   }
 
-  /* ── 3. Confirm (one screen: summary + consent) ── */
   /* What a cover means in real life — used to make the decision concrete */
   const EXAMPLE = {
     sick: 'Off work for 10 days? You get about <b>3,600 ETB</b>.',
@@ -1224,18 +1364,6 @@
     baby: 'Baby arrives? <b>5,000 ETB</b> straight to your wallet.',
     doctor: 'Feeling unwell at night? <b>Call a doctor</b> for free.'
   };
-  function confirmScreen() {
-    const p = pkgOf(), perDay = Math.max(1, Math.round(priceOf(p) / 30));
-    return '<div class="cf-hero"><span class="cf-kick">' + icon('bolt') + 'One step away</span>' +
-        '<h2>Only <em>' + perDay + ' ETB a day</em> keeps your income safe</h2>' +
-        '<p>' + money(priceOf(p)) + ' ETB / month · auto-pay from M-PESA · cancel any time</p>' +
-        '<div class="cf-covers">' + p.list.map(c => '<span style="--ac:' + c.ac + '">' + icon(c.ic) + esc(c.name) + '</span>').join('') + '</div></div>' +
-      p.list.map(c => '<div class="cf-ex"><span class="nd-dot" style="--ac:' + c.ac + '">' + icon(c.ic) + '</span><span><small>' + esc(c.name) + ' · ' + priceOf(c) + ' ETB / month</small><strong>' + (EXAMPLE[c.id] || esc(c.lines[0][1])) + '</strong></span></div>').join('') +
-      (state.member ? '' : '<button type="button" class="cf-gift" onclick="go(\'rewards\')"><i>' + icon('gift') + '</i><span><strong>Join today, get 500 MB free</strong><small>Sent right after your first payment</small></span>›</button>') +
-      '<div class="cf-trust"><span>' + icon('check') + 'Starts today</span><span>' + icon('wallet') + 'Paid to M-PESA</span><span>' + icon('shield') + 'Nyala Insurance</span></div>' +
-      '<div class="cf-proof"><span class="cf-avs"><i>A</i><i>T</i><i>M</i></span><span><b>12,400</b> drivers and traders joined this month</span></div>';
-  }
-
   /* ── 4. M-PESA PIN ── */
   function payAuthScreen() {
     const p = pkgOf();
@@ -1262,45 +1390,91 @@
   /* ── 5. Done ── */
   function doneScreen() {
     const p = pkgOf(), last = state.payments[state.payments.length - 1];
-    return '<div class="receipt-hero"><div class="receipt-check">' + icon('check') + '</div><h2>You’re protected!</h2><p>' + esc(p.list.map(c => c.name).join(' · ')) + ' — active from today</p>' +
-        '<div class="receipt-amt">' + money(last.amount) + '<small>ETB</small></div><span class="pill-soft ok">Auto-pay active</span></div>' +
-      '<div class="card receipt-details"><div class="plan-row"><span>Policy</span><strong>' + state.policyNo + '</strong></div>' +
-        '<div class="plan-row"><span>M-PESA transaction ID</span><strong>' + last.ref + '</strong></div>' +
-        '<div class="plan-row"><span>Covers</span><strong>' + p.list.length + '</strong></div>' +
-        '<div class="plan-row"><span>Next premium</span><strong>15 Jan 2027</strong></div></div>' +
-      '<button type="button" class="hook-strip" onclick="go(\'rewards\')">' + icon('gift') + '<span>Your 500 MB welcome bundle is on its way</span>›</button>';
+    const now = new Date(), when = now.toLocaleDateString('en-GB') + ' at ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const row = (k, v) => '<div class="rc-row"><span>' + k + '</span><strong>' + v + '</strong></div>';
+    return '<div class="rc-card"><div class="rc-check">' + icon('check') + '</div>' +
+        '<div class="rc-stamp"><img src="../assets/M-PESA-official_stamp.png" alt=""></div>' +
+        '<div class="rc-head"><h2>You’re protected!</h2><p>Thank you for choosing M-PESA Income Protection</p></div>' +
+        '<span class="rc-dash"></span><span class="rc-notch l"></span><span class="rc-notch r"></span>' +
+        '<div class="rc-rows">' +
+          row('Covers', esc(p.list.map(c => c.name).join(', '))) +
+          row('Policy number', state.policyNo) +
+          row('Insurer', INSURER) +
+          row('Cover starts', 'Today') +
+          row('Auto-pay', 'Monthly · next 15 Jan 2027') +
+          row('Transaction Type', 'Insurance Premium') +
+          '<div class="rc-row"><span>Transaction ID</span><strong class="rc-copy"><button type="button" onclick="toast(\'Transaction ID copied\')">Copy ID ' + icon('copy') + '</button>' + last.ref + '</strong></div>' +
+          row('Transaction Date', when) +
+        '</div>' +
+        '<div class="rc-amt"><div class="rc-name">' + INSURER + '</div><div class="rc-val"><b>-' + money(last.amount) + '</b><span>ETB</span></div>' +
+          '<div class="qr-wrapper rc-qr"><img id="rcQr" alt="Transaction QR Code"></div></div>' +
+      '</div>';
   }
 
   /* ── 6. My protection ── */
   function nextDue() { return state.payments.length > 4 || (!member && state.payments.length) ? '15 Jan 2027' : '15 Dec 2026'; }
   function dashboardScreen() {
     const p = pkgOf();
-    const days = Math.max(0, Math.ceil((new Date(nextDue()) - new Date()) / 86400000));
-    const pct = Math.max(6, Math.min(100, Math.round(((30 - Math.min(30, days)) / 30) * 100)));
     const qa = [['file', 'q.claim', "go('claim')"], ['shield', 'q.policy', "go('policy')"], ['gift', 'q.rewards', "go('rewards')"], ['chart', 'q.tracker', "go('tracker')"]];
-    return '<div class="policy-hero-card"><div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>' + esc(p.name) + ' · Policy ' + state.policyNo + '</small></div></div><span class="ph-pill">' + (state.grace ? 'Grace period' : 'Active') + '</span></div>' +
-        '<div class="ph-mid"><div><small>Monthly premium</small><strong>' + money(priceOf(p)) + ' <em>ETB</em></strong></div>' + (state.grace ? '<span class="ph-autopay off">' + icon('clock') + 'Payment missed</span>' : '<span class="ph-autopay">' + icon('check') + 'Auto-pay active</span>') + '</div>' +
-        (state.grace ? '<div class="ph-cycle"><span>15 Dec payment didn’t go through</span><b>Grace ends 22 Dec</b></div><div class="ph-track"><i style="width:60%"></i></div></div>'
-          : '<div class="ph-cycle"><span>Next due ' + nextDue().replace(/ 20\d\d$/, '') + '</span><b>' + days + ' days left</b></div><div class="ph-track"><i style="width:' + pct + '%"></i></div></div>') +
-      '<div class="nd-mine">' + p.list.map(c => '<span style="--bg:' + c.bg + ';--ac:' + c.ac + '">' + icon(c.ic) + esc(c.name) + '</span>').join('') + '<button type="button" onclick="go(\'covers\')">+ Add</button></div>' +
+    return '<div class="policy-hero-card"><div class="ph-top"><div class="ph-brand"><span class="ph-ic">' + icon('shield') + '</span><div><b>Income Protection</b><small>' + state.policyNo + '</small></div></div></div>' +
+        '<div class="ph-mid"><div><small>Monthly premium</small><strong>' + money(priceOf(p)) + ' <em>ETB</em></strong></div><span class="ph-pill">' + (state.grace ? 'Grace period' : 'Active') + '</span></div>' +
+        '</div>' +
+      graceAlert() +
       '<div class="quick-grid">' + qa.map(q => '<button type="button" class="q-tile" onclick="' + q[2] + '"><i>' + icon(q[0]) + '</i><span>' + esc(t(q[1])) + '</span></button>').join('') + '</div>' +
-      streakCard() +
-      payHistory(state.payments.slice().reverse().slice(0, 4), 'Payment history', "go('tracker')");
+      coversCard(p) +
+      streakCard(true);
+  }
+  /* What each cover allows, and how much of it this member has used (demo numbers) */
+  const LIMITS = { sick: [45, 'days'], emergency: [1, 'payout this year'], hospital: [30, 'nights'], accident: [120000, 'ETB'], road: [50000, 'ETB'], family: [4, 'people covered'], baby: [1, 'payout'], doctor: [10, 'calls this month'] };
+  const USED = { sick: 3, hospital: 2, family: 4 };
+  function coversCard(p) {
+    return '<div class="cv-box"><div class="cv-box-head"><b>My covers <span>' + p.list.length + '</span></b><button type="button" onclick="go(\'covers\')">+ Add</button></div>' +
+      p.list.map(c => {
+        const L = LIMITS[c.id] || [1, ''], u = USED[c.id] || 0, pct = Math.min(100, Math.round(u / L[0] * 100));
+        const fmtN = n => L[1] === 'ETB' ? whole(n) : n;
+        return '<button type="button" class="cv-line" onclick="openCover(\'' + c.id + '\')"><span class="cv-ic">' + icon(c.ic) + '</span>' +
+          '<span class="cv-mid"><span class="cv-top"><b>' + esc(c.name) + '</b><small>' + fmtN(u) + ' of ' + fmtN(L[0]) + ' ' + esc(L[1]) + '</small></span>' +
+          '<span class="cv-bar"><i style="width:' + pct + '%"></i></span></span></button>';
+      }).join('') + '</div>';
+  }
+  /* Payment history grouped by month */
+  function historyScreen() {
+    const FULL = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
+    const list = [{ date: state.grace ? '22 Dec 2026' : nextDue(), amount: priceOf(pkgOf()), upcoming: true, ref: state.grace ? 'Missed · grace period' : 'Auto-pay' }].concat(state.payments.slice().reverse());
+    const groups = [];
+    list.forEach(x => {
+      const parts = String(x.date).split(' '), key = (FULL[parts[1]] || parts[1]) + ' ' + (parts[2] || '');
+      const g = groups[groups.length - 1];
+      if (g && g.key === key) g.items.push(x); else groups.push({ key: key, items: [x] });
+    });
+    return groups.map(g => {
+      const paid = g.items.filter(x => !x.upcoming).reduce((n, x) => n + Number(x.amount), 0);
+      return '<div class="hm-head"><b>' + esc(g.key) + '</b><small>' + (paid ? '-' + money(paid) + ' ETB' : 'Upcoming') + '</small></div>' + payHistory(g.items, '');
+    }).join('');
   }
   function payHistory(list, title, all) {
-    return '<div class="tx-block"><div class="tx-head"><b>' + esc(title) + '</b>' + (all ? '<button type="button" class="tx-all" onclick="' + all + '">See all</button>' : '') + '</div>' +
+    return '<div class="tx-block">' + (title ? '<div class="tx-head"><b>' + esc(title) + '</b>' + (all ? '<button type="button" class="tx-all" onclick="' + all + '">See all</button>' : '') + '</div>' : '') +
       '<div class="tx-list">' + list.map(x => '<div class="tx-card"><span class="tx-logo">' + icon('shield') + '</span><span class="tx-name"><b>Monthly premium</b><small>' + esc(x.ref || 'Auto-pay') + '</small></span>' +
         '<span class="tx-right"><b>' + (x.upcoming ? '' : '-') + money(x.amount) + '</b>' + (x.upcoming ? '<span class="pill-soft warn">Due ' + esc(x.date.replace(/ 20\d\d$/, '')) + '</span>' : '<small>' + esc(x.date.replace(/ 20\d\d$/, '')) + '</small>') + '</span></div>').join('') + '</div></div>';
   }
 
   /* ── 7. Claim (short) ── */
   function claimScreen() {
-    return '<div class="card"><div class="field"><label for="cType">What happened?</label><select id="cType" onchange="render()"><option value="">Select an event</option><option>Illness</option><option>Accident</option><option>Hospital stay</option></select></div>' +
+    return '<div class="card"><div class="field"><label for="cType">What happened?</label><select id="cType"><option value="">Select an event</option><option>Illness</option><option>Accident</option><option>Hospital stay</option></select></div>' +
       '<div class="field"><label for="cDate">When did it happen?</label><input id="cDate" type="date"></div>' +
-      '<div class="field"><label for="cFile">Medical document</label><input class="claim-file" id="cFile" type="file" accept="image/*,.pdf"></div></div>' +
-      '<div class="notice">' + icon('info') + '<span>Approved claims are paid to your M-PESA wallet. ' + INSURER + ' reviews every claim.</span></div>';
+      '<div class="field"><label>Medical document</label><div id="upField">' + uploadBox() + '</div></div></div>';
   }
-  function sendClaim() { if (!$('cType').value) { toast('Choose what happened.'); return; } state.claimRef = 'IP-CLM-' + (408220 + Math.floor(Math.random() * 90)); go('claimSent'); }
+  // Upload tile: swaps in place so the other answers on the form are kept
+  function uploadBox() {
+    return state.claimFile
+      ? '<div class="up-box done"><span class="up-ic">' + icon('file') + '</span><span class="up-txt"><b>' + esc(state.claimFile) + '</b><small>Ready to send</small></span><button type="button" class="up-x" onclick="setUpload(\'\')" aria-label="Remove">' + icon('x') + '</button></div>'
+      : '<label class="up-box"><input type="file" accept="image/*,.pdf" onchange="if(this.files[0])setUpload(this.files[0].name)"><span class="up-ic">' + icon('up') + '</span><span class="up-txt"><b>Upload document</b><small>Photo or PDF · max 5 MB</small></span></label>';
+  }
+  function setUpload(name) { state.claimFile = name; $('upField').innerHTML = uploadBox(); }
+  function sendClaim() {
+    if (!$('cType').value) { toast('Choose what happened.'); return; }
+    state.claimRef = 'IP-CLM-' + (408220 + Math.floor(Math.random() * 90)); state.claimFile = ''; go('claimSent');
+  }
   function claimSentScreen() {
     return '<div class="receipt-hero"><div class="receipt-check">' + icon('check') + '</div><h2>Claim sent</h2><p>We’ll SMS you when the insurer decides</p></div>' +
       '<div class="card receipt-details"><div class="plan-row"><span>Claim reference</span><strong>' + state.claimRef + '</strong></div><div class="plan-row"><span>Decision within</span><strong>5 working days</strong></div><div class="plan-row"><span>Payout to</span><strong>M-PESA wallet</strong></div></div>';
@@ -1330,7 +1504,11 @@
       '<div class="ms-track">' + MILESTONES.map(m => '<div class="' + (d >= m[0] ? 'on' : next && next[0] === m[0] ? 'next' : '') + '"><i>' + (d >= m[0] ? icon('check') : '') + '</i><b>' + m[0] + '</b><small>days</small></div>').join('') + '</div>' +
       (next ? '<p class="ms-note"><b>' + (next[0] - d) + ' days</b> to your ' + esc(next[1]) + '</p>' : '<p class="ms-note">All milestones reached. Thank you for staying protected.</p>') + '</div>';
   }
-  function streakCard() {
+  function graceAlert() {
+    if (!state.grace) return '';
+    return '<div class="sk-hint warn pay-alert">' + icon('clock') + '<span>Pay <b>' + money(priceOf(pkgOf())) + ' ETB by 22 Dec</b> to keep your ' + state.payments.length + '-month streak</span><button type="button" onclick="go(\'payAuth\')">Pay now</button></div>';
+  }
+  function streakCard(compact) {
     const paid = state.payments, n = paid.length, due = nextDue().split(' ')[1];
     const di = MONTHS.indexOf(due), win = MONTHS.slice(Math.max(0, di - 4), di + 2);
     const paidM = paid.map(x => x.m);
@@ -1342,17 +1520,16 @@
       return '<span class="sk-d"></span>';
     };
     const hint = state.grace
-      ? ['warn', icon('clock'), 'Pay <b>' + money(priceOf(pkgOf())) + ' ETB by 22 Dec</b> to keep your ' + n + '-month streak', '<button type="button" onclick="go(\'payAuth\')">Pay now</button>']
+      ? null   // missed-payment alert sits on its own card on the dashboard (graceAlert)
       : n < 6
         ? ['', icon('gift'), '<b>' + (6 - n) + ' more on-time payment' + (6 - n > 1 ? 's' : '') + '</b> and you get 500 MB data', '']
         : ['', icon('gift'), '<b>6-month streak!</b> Reach 12 months for a partner voucher', ''];
-    return '<div class="sk-card' + (state.grace ? ' at-risk' : '') + '">' +
+    return (compact ? '<button type="button" class="sk-card sk-tap' + (state.grace ? ' at-risk' : '') + '" onclick="go(\'rewards\')">' : '<div class="sk-card' + (state.grace ? ' at-risk' : '') + '">') +
       '<div class="sk-top"><span class="sk-flame">' + icon('flame') + '</span><strong>' + n + '</strong><span>month' + (n === 1 ? '' : 's') + ' protected<small>' + protectedDays() + ' days covered</small></span>' +
-        (state.grace ? '<em class="sk-risk">Streak at risk</em>' : '<em>' + icon('check') + 'Auto-pay on</em>') + '</div>' +
+        (compact ? '<span class="sk-go">›</span>' : state.grace ? '<em class="sk-risk">Streak at risk</em>' : '') + '</div>' +
       '<div class="sk-row">' + win.map(m => '<div>' + dot(m) + '<small' + (m === due ? ' class="now"' : '') + '>' + m + '</small></div>').join('') + '</div>' +
-      '<div class="sk-hint ' + hint[0] + '">' + hint[1] + '<span>' + hint[2] + '</span>' + hint[3] + '</div>' +
-    '</div>' +
-    '<div class="sk-stats"><div><b>' + n + '</b><small>On-time</small></div><div><b>' + whole(total) + '</b><small>ETB paid</small></div><div><b>' + rewards + '</b><small>Rewards</small></div></div>';
+      (hint && !compact ? '<div class="sk-hint ' + hint[0] + '">' + hint[1] + '<span>' + hint[2] + '</span>' + hint[3] + '</div>' : '') +
+    (compact ? '</button>' : '</div>');
   }
 
   /* ── 9. Rewards: what I have · what's next (heads-up) · how to earn more ── */
@@ -1369,23 +1546,53 @@
       '<div class="rw-steps-lbl"><span>' + esc(r.lbl) + '</span><span>' + r.done + ' / ' + r.of + '</span></div>' +
       (r.cta ? '<button type="button" class="primary-btn" onclick="' + r.cta[1] + '">' + esc(r.cta[0]) + '</button>' : '') + '</div>';
   }
+  /* Reward ready to claim right now (shown as a pop-out when the page opens) */
+  function claimable() {
+    if (!state.member) return { big: '500 MB', title: 'free data is waiting', sub: 'Get any cover today and 500 MB lands on your line after the first payment.', cta: 'Get covered', act: "closePop();exploreCover()" };
+    if (state.rwClaimed || state.payments.length < 4) return null;
+    return { big: '1 GB', title: 'is yours to claim', sub: state.payments.length + ' months protected in a row. Thank you for staying covered.', cta: 'Claim now', act: 'claimReward()' };
+  }
+  function rewardPop() {
+    const r = claimable();
+    if (!r || state.rwSkipped || state.screen !== 'rewards') return;
+    $('sheetLayer').innerHTML = '<div class="nd-scrim" onclick="closePop(true)"></div><div class="rp-pop" role="dialog" aria-label="Reward">' +
+      '<span class="rp-burst"></span><span class="rp-c c1"></span><span class="rp-c c2"></span><span class="rp-c c3"></span><span class="rp-c c4"></span>' +
+      '<span class="rp-kick">' + icon('gift') + (state.member ? 'Streak bonus' : 'Welcome gift') + '</span>' +
+      '<strong class="rp-big">' + r.big + '</strong><b class="rp-title">' + esc(r.title) + '</b><p>' + esc(r.sub) + '</p>' +
+      '<button type="button" class="rp-cta" onclick="' + r.act + '">' + esc(r.cta) + '</button>' +
+      '<button type="button" class="rp-skip" onclick="closePop(true)">Maybe later</button></div>';
+    setTimeout(() => $('sheetLayer').classList.add('show'), 30);
+  }
+  function closePop(skip) { if (skip) state.rwSkipped = true; closeCover(); }
+  function claimReward() {
+    closePop();
+    state.rwClaimed = true; state.rwSkipped = true; render(); toast('1 GB data added to your line');
+  }
   function rewardsScreen() {
-    const got = state.member ? [['500 MB data', 'Welcome bundle', 'Received ' + (state.payments[0] || {}).date.replace(/ 20\d\d$/, '')]].concat(state.payments.length >= 4 ? [['50 ETB airtime', 'Referral · Abebe joined', 'Received 02 Nov']] : []) : [];
-    const hooks = state.member
-      ? [['share', 'Invite a friend', 'You both get 50 ETB airtime when they join', 'Share', "toast('Share code SELAM-IP24 copied.')"],
-         ['users', 'Cover your family', 'Add Family and the first month is free', 'View', "state.aud='family';go('covers')"],
-         ['up', 'Add a third cover', 'Three or more covers earn 200 MB every month', 'View', "go('covers')"]].filter(h => !(state.sel.indexOf('family') > -1 && h[1] === 'Cover your family') && !(state.sel.length > 2 && h[1] === 'Add a third cover'))
-      : [['gift', 'First premium bonus', 'Get 500 MB data right after your first payment', 'View', "exploreCover()"],
-         ['users', 'Protect your family', 'Your first month is free on Family cover', 'View', "state.aud='family';go('covers')"],
-         ['refresh', 'Stay 6 months', 'Six on-time premiums unlock 500 MB data', 'View', "go('covers')"]];
-    return '<div class="rw-hero photo"><img class="rw-photo" src="../assets/income-protection/ip-rewards.webp" alt="Trader smiling at her phone with a gift"><span class="rw-wash"></span><small>' + esc(t('rw.kick')) + '</small><h2>' + esc(t('rw.h')) + '</h2><p>' + esc(t('rw.p')) + '</p>' +
-        '<div class="rw-stats"><div><b>' + got.length + '</b><span>Rewards received</span></div><div><b>' + (state.member ? '1' : '3') + '</b><span>Waiting for you</span></div></div></div>' +
-      '<div class="rw-sec"><b>' + esc(t('rw.mine')) + '</b><span>' + got.length + ' received</span></div>' +
-      (got.length ? '<div class="rw-got">' + got.map(g => '<div class="rw-gc"><i>' + icon('check') + '</i><b>' + esc(g[0]) + '</b><small>' + esc(g[1]) + '</small><small>' + esc(g[2]) + '</small></div>').join('') + '</div>'
-        : '<div class="rw-empty">No rewards yet. Your first one arrives with your first premium.</div>') +
-      '<div class="rw-sec"><b>' + esc(t('rw.next')) + '</b></div>' + (state.member ? streakCard() + milestoneCard() : nextReward(false)) +
-      '<div class="rw-sec"><b>' + esc(t('rw.more')) + '</b></div>' +
-      hooks.map(h => '<button type="button" class="rw-hook" onclick="' + h[4] + '"><i>' + icon(h[0]) + '</i><span><strong>' + esc(h[1]) + '</strong><small>' + esc(h[2]) + '</small></span><em>' + esc(h[3]) + '</em></button>').join('');
+    const r = claimable(), n = state.payments.length, d = protectedDays();
+    const nextMs = MILESTONES.filter(m => m[0] > d)[0];
+    const slides = [].concat(
+      r ? [['hot', r.big, r.title, r.cta, state.member ? 'claimReward()' : 'exploreCover()']] : [],
+      state.member ? [['dark', '+50 ETB', 'for you and a friend who joins', 'Invite', "toast('Share code SELAM-IP24 copied.')"]] : [],
+      state.sel.indexOf('family') < 0 ? [['soft', '1st month', 'free when you add Family cover', 'See Family', "openCover('family')"]] : [],
+      state.member && nextMs ? [['gold', (nextMs[0] - d) + ' days', 'to your ' + nextMs[1], 'Keep going', "toast('Keep auto-pay on and it happens by itself.')"]] : [],
+      state.sel.length < 3 ? [['dark', '200 MB', 'every month with 3 or more covers', 'Add cover', "go('covers')"]] : []
+    );
+    const got = state.member ? (state.rwClaimed ? [['1 GB', 'Streak bonus', 'Today', 'Data']] : []).concat(n >= 4 ? [['50 ETB', 'Referral bonus', '02 Nov', 'M-PESA wallet']] : []).concat([['500 MB', 'Welcome bundle', '15 Aug', 'Data']]) : [];
+    return '<div class="rw-head"><small>' + esc(t('rw.kick')) + '</small><h2>' + esc(t('rw.h')) + '</h2></div>' +
+      '<div class="rw-slider" id="rwSlider">' + slides.map(x =>
+        '<div class="rw-slide ' + x[0] + '"><span class="rw-sl-gift">' + icon('gift') + '</span><strong>' + esc(x[1]) + '</strong><p>' + esc(x[2]) + '</p>' +
+        '<button type="button" onclick="' + x[4] + '">' + esc(x[3]) + ' ›</button></div>').join('') + '</div>' +
+      '<div class="rw-dots">' + slides.map((_, k) => '<i class="' + (k ? '' : 'on') + '"></i>').join('') + '</div>' +
+      (state.member ? '<div class="rw-sec"><b>' + esc(t('rw.next')) + '</b></div>' + streakCard(false) : nextReward(false)) +
+      (got.length ? '<div class="rw-sec"><b>' + esc(t('rw.mine')) + '</b><span>' + got.length + ' received</span></div>' +
+        '<div class="tx-block"><div class="tx-list">' + got.map(g => '<div class="tx-card"><span class="tx-logo">' + icon('gift') + '</span><span class="tx-name"><b>' + esc(g[1]) + '</b><small>' + esc(g[3]) + '</small></span>' +
+          '<span class="tx-right"><b class="rw-plus">+' + esc(g[0]) + '</b><small>' + esc(g[2]) + '</small></span></div>').join('') + '</div></div>' : '');
+  }
+  function onRwSlide() {
+    const el = $('rwSlider'); if (!el) return;
+    const k = Math.round(el.scrollLeft / (el.firstChild.offsetWidth + 10));
+    document.querySelectorAll('.rw-dots i').forEach((d, i) => d.classList.toggle('on', i === k));
   }
 
   /* ── 10. Tracker: Income Protection spending only ── */
@@ -1404,38 +1611,41 @@
   }
 
   /* ── Render ── */
-  const SCREENS = { home: homeScreen, covers: coversScreen, confirm: confirmScreen, payAuth: payAuthScreen, done: doneScreen, dashboard: dashboardScreen, claim: claimScreen, claimSent: claimSentScreen, policy: policyScreen, rewards: rewardsScreen, tracker: trackerScreen };
+  const SCREENS = { home: homeScreen, covers: coversScreen, cover: coverScreen, payAuth: payAuthScreen, done: doneScreen, dashboard: dashboardScreen, claim: claimScreen, claimSent: claimSentScreen, policy: policyScreen, rewards: rewardsScreen, tracker: trackerScreen, history: historyScreen };
   function footer() {
     const p = pkgOf();
     return ({
       home: homeFooter(),
-      confirm: '<div class="pay-consent"><label class="term-row"><input type="checkbox"' + (state.consent ? ' checked' : '') + ' onchange="state.consent=this.checked;render()"><span>I agree to the <button type="button" class="inline-link" onclick="event.preventDefault();toast(\'Policy terms and exclusions by ' + INSURER + '.\')">policy terms and exclusions</button> and monthly auto-pay from my M-PESA wallet.</span></label></div>' +
-        '<button type="button" class="primary-btn" onclick="go(\'payAuth\')"' + (state.consent ? '' : ' disabled') + '>Protect me now · ' + money(priceOf(p)) + ' ETB</button>',
+      cover: coverFooter(),
       payAuth: state.busy ? '' : '<button type="button" class="primary-btn" onclick="pay()"' + (state.pin.length === 4 ? '' : ' disabled') + '>Confirm</button>',
-      done: '<button type="button" class="primary-btn" onclick="go(\'dashboard\')">' + esc(t('title.dashboard')) + '</button>',
-      claim: '<button type="button" class="primary-btn" onclick="sendClaim()">Submit claim</button>',
+      done: '<div class="rc-actions">' + [['shield', t('title.dashboard'), 'dashboard'], ['file', t('q.policy'), 'policy'], ['gift', t('q.rewards'), 'rewards']]
+        .map(a => '<button type="button" onclick="go(\'' + a[2] + '\')"><span>' + icon(a[0]) + '</span>' + esc(a[1]) + '</button>').join('') + '</div>',
+      claim: '<div class="notice foot-note">' + icon('info') + '<span>Approved claims are paid to your M-PESA wallet. ' + INSURER + ' reviews every claim.</span></div><button type="button" class="primary-btn" onclick="sendClaim()">Submit claim</button>',
       claimSent: '<button type="button" class="primary-btn" onclick="go(\'dashboard\')">' + esc(t('title.dashboard')) + '</button>'
     })[state.screen] || '';
   }
   function render() {
     if (!SCREENS[state.screen]) state.screen = 'home';
-    if (!state.member && ['dashboard', 'claim', 'claimSent', 'policy', 'done'].indexOf(state.screen) > -1) state.screen = 'home';
+    if (!state.member && ['dashboard', 'claim', 'claimSent', 'policy', 'done', 'history'].indexOf(state.screen) > -1) state.screen = 'home';
     const home = state.screen === 'home';
     $('phoneFrame').classList.toggle('ip-hero', home);
-    $('headerTitle').innerHTML = home
-      ? '<span class="lang3" role="group" aria-label="Language">' + [['am', 'አማ'], ['en', 'EN'], ['om', 'ORO']].map(l => '<button type="button" class="' + (state.lang === l[0] ? 'on' : '') + '" onclick="setLang(\'' + l[0] + '\')">' + l[1] + '</button>').join('') + '</span>'
-      : esc(t('title.' + state.screen));
-    const LANGS = [['am', 'አማ', 'አማርኛ'], ['en', 'EN', 'English'], ['om', 'ORO', 'Afaan Oromoo']];
+    const lang3 = '<span class="lang3" role="group" aria-label="Language">' + [['am', 'አማ'], ['en', 'EN'], ['om', 'ORO'], ['ti', 'ትግ']].map(l => '<button type="button" class="' + (state.lang === l[0] ? 'on' : '') + '" onclick="setLang(\'' + l[0] + '\')">' + l[1] + '</button>').join('') + '</span>';
+    $('headerTitle').innerHTML = home ? '' : state.screen === 'cover' ? esc((coverOf(state.coverId) || COVERS[0]).name) : esc(t('title.' + state.screen));
+    const LANGS = [['am', 'አማ', 'አማርኛ'], ['en', 'EN', 'English'], ['om', 'ORO', 'Afaan Oromoo'], ['ti', 'ትግ', 'ትግርኛ']];
     const cur = LANGS.filter(l => l[0] === state.lang)[0];
     const langDd = home ? '' : '<div class="lang-dd" id="langDd"><button type="button" class="lang-btn" onclick="event.stopPropagation();toggleLang()" aria-label="Language">' + cur[1] + icon('chev') + '</button>' +
       '<div class="lang-menu">' + LANGS.map(l => '<button type="button" class="' + (l[0] === state.lang ? 'on' : '') + '" onclick="setLang(\'' + l[0] + '\')">' + l[2] + (l[0] === state.lang ? icon('check') : '') + '</button>').join('') + '</div></div>';
-    $('headerRight').innerHTML = langDd + ((home || state.screen === 'dashboard')
-      ? '<button class="icon-btn" onclick="go(\'rewards\')" aria-label="Rewards">' + icon('gift') + '</button><button class="icon-btn" onclick="go(\'tracker\')" aria-label="Tracker">' + icon('chart') + '</button>'
+    $('headerRight').innerHTML = state.screen === 'done'
+      ? '<button class="icon-btn" onclick="toast(\'Share receipt\')" aria-label="Share">' + icon('share') + '</button><button class="icon-btn" onclick="toast(\'Receipt saved to your phone\')" aria-label="Download">' + icon('download') + '</button>'
+      : (home ? lang3 : langDd) + (state.screen === 'dashboard'
+      ? '<button class="icon-btn" onclick="go(\'history\')" aria-label="Payment history">' + icon('history') + '</button>'
       : '');
     $('screen').innerHTML = SCREENS[state.screen]();
     const f = footer();
     $('bottomArea').innerHTML = f; $('bottomArea').style.display = f ? '' : 'none';
     if (home) startHero();
+    if (state.screen === 'rewards') { setTimeout(rewardPop, 350); const sl = $('rwSlider'); if (sl) sl.addEventListener('scroll', onRwSlide); }
+    if (state.screen === 'done' && window.renderQR) { const l = state.payments[state.payments.length - 1]; renderQR($('rcQr'), JSON.stringify({ type: 'IP_PREMIUM', ref: l.ref, policy: state.policyNo, amount: l.amount }), 240); }
   }
   function toggleLang() { $('langDd').classList.toggle('open'); }
   document.addEventListener('click', () => { const d = $('langDd'); if (d) d.classList.remove('open'); });

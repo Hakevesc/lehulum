@@ -811,6 +811,89 @@
     activeRate: Math.round((policies.filter(p => p.status === 'Active').length / policies.length) * 100)
   };
 
+  /* ---- Insurer KYC reviews ----------------------------------------------
+     The M-PESA Income Protection app sells cover with no KYC step: the customer
+     picks a cover, consents and pays with their M-PESA PIN. Identity is then
+     verified here by the insurer, using the customer's M-PESA registration
+     (already KYC'd by Safaricom), the Fayda national ID record and screening.
+     Cover is provisional until verified; claim payouts are held until then. */
+  const K = (id, name, phone, extra) => Object.assign({ id, name, phone, channel: 'App · no KYC', insurer: 'Nyala Insurance S.C.' }, extra);
+  const kycReviews = [
+    K('KYC-5101', 'Abebe Kebede', '0911223344', {
+      status: 'Pending review', risk: 'Low', sla: 22, owner: 'Underwriting · Yonas G.', submitted: '2026-12-03 18:42',
+      covers: ['Sick days'], premium: 120, policyId: 'IP-2026-8502', paymentRef: 'Q748201', occupation: 'Bajaj driver',
+      mpesa: { name: 'ABEBE KEBEDE ALEMU', idType: 'Fayda ID', idNo: '•••• •••• 4471', dob: '1991-04-12', registered: '2019-06-02', tier: 'Full KYC' },
+      fayda: { name: 'Abebe Kebede Alemu', dob: '1991-04-12', gender: 'Male', region: 'Addis Ababa · Bole', photo: true },
+      checks: { mpesa: 'Pass', fayda: 'Match', sanctions: 'Clear', duplicate: 'None', age: 'Eligible' },
+      docs: [], claimHeld: false
+    }),
+    K('KYC-5102', 'Tigist Haile', '0912556677', {
+      status: 'Pending review', risk: 'Medium', sla: 6, owner: 'Underwriting · Yonas G.', submitted: '2026-12-03 09:15',
+      covers: ['Hospital stay', 'Doctor on call'], premium: 120, policyId: 'IP-2026-8498', paymentRef: 'Q747930', occupation: 'Textile vendor',
+      mpesa: { name: 'TIGIST HAILE', idType: 'Kebele ID', idNo: '•••• 2280', dob: '1988-09-30', registered: '2021-02-17', tier: 'Basic' },
+      fayda: { name: 'Tigist Haile Mariam', dob: '1988-09-03', gender: 'Female', region: 'Addis Ababa · Merkato', photo: true },
+      checks: { mpesa: 'Pass', fayda: 'Partial match', sanctions: 'Clear', duplicate: 'None', age: 'Eligible' },
+      flags: ['Date of birth differs (30 Sep vs 03 Sep)', 'M-PESA registered on Kebele ID, not Fayda'],
+      docs: [], claimHeld: false
+    }),
+    K('KYC-5103', 'Dawit Mengistu', '0913778899', {
+      status: 'Pending review', risk: 'High', sla: 2, owner: 'Underwriting · Hanna T.', submitted: '2026-12-02 21:07',
+      covers: ['Accident', 'On the road'], premium: 125, policyId: 'IP-2026-8495', paymentRef: 'Q747512', occupation: 'Delivery rider',
+      mpesa: { name: 'DAWIT MENGISTU', idType: 'Fayda ID', idNo: '•••• •••• 9032', dob: '1999-01-22', registered: '2024-11-30', tier: 'Full KYC' },
+      fayda: { name: 'Dawit Mengistu Bekele', dob: '1999-01-22', gender: 'Male', region: 'Oromia · Adama', photo: true },
+      checks: { mpesa: 'Pass', fayda: 'Match', sanctions: 'Clear', duplicate: 'Possible', age: 'Eligible' },
+      flags: ['Same Fayda ID linked to policy IP-2026-8331 on another number', 'Claim submitted 2 days after cover started'],
+      docs: [], claimHeld: true, claimRef: 'IP-CLM-408231'
+    }),
+    K('KYC-5104', 'Meron Alemayehu', '0914001122', {
+      status: 'Info requested', risk: 'Medium', sla: 30, owner: 'Underwriting · Hanna T.', submitted: '2026-12-01 14:30',
+      covers: ['New baby'], premium: 45, policyId: 'IP-2026-8489', paymentRef: 'Q746810', occupation: 'Hair stylist',
+      mpesa: { name: 'MERON ALEMAYEHU', idType: 'Passport', idNo: '•••• 5519', dob: '1995-06-18', registered: '2020-08-09', tier: 'Full KYC' },
+      fayda: null,
+      checks: { mpesa: 'Pass', fayda: 'No record', sanctions: 'Clear', duplicate: 'None', age: 'Eligible' },
+      flags: ['No Fayda record found for this customer'],
+      docs: [{ name: 'Fayda ID or Kebele ID photo', status: 'Requested' }],
+      request: 'Send a photo of your Fayda ID or Kebele ID in the M-PESA app.', requestedAt: '2026-12-02 10:05', claimHeld: false
+    }),
+    K('KYC-5105', 'Kedir Mohammed', '0915334455', {
+      status: 'Info requested', risk: 'Low', sla: 12, owner: 'Underwriting · Yonas G.', submitted: '2026-11-30 11:48',
+      covers: ['Sick days', 'Family'], premium: 320, policyId: 'IP-2026-8484', paymentRef: 'Q745902', occupation: 'Construction laborer',
+      mpesa: { name: 'KEDIR MOHAMMED', idType: 'Fayda ID', idNo: '•••• •••• 1185', dob: '1985-12-01', registered: '2018-03-14', tier: 'Full KYC' },
+      fayda: { name: 'Kedir Mohammed Ali', dob: '1985-12-01', gender: 'Male', region: 'Dire Dawa', photo: true },
+      checks: { mpesa: 'Pass', fayda: 'Match', sanctions: 'Clear', duplicate: 'None', age: 'Eligible' },
+      flags: ['Family cover: dependants need names and birth years'],
+      docs: [{ name: 'Dependant details (spouse + up to 3 children)', status: 'Received' }],
+      request: 'Add the names and birth years of the family members you want covered.', requestedAt: '2026-12-01 09:12', claimHeld: false
+    }),
+    K('KYC-5106', 'Selamawit Tesfaye', '0916887766', {
+      status: 'Verified', risk: 'Low', sla: 0, owner: 'Auto-verified', submitted: '2026-11-29 08:20',
+      covers: ['Sick days'], premium: 120, policyId: 'IP-2026-8478', paymentRef: 'Q745110', occupation: 'Food vendor',
+      mpesa: { name: 'SELAMAWIT TESFAYE', idType: 'Fayda ID', idNo: '•••• •••• 6620', dob: '1993-02-27', registered: '2020-01-05', tier: 'Full KYC' },
+      fayda: { name: 'Selamawit Tesfaye Gebre', dob: '1993-02-27', gender: 'Female', region: 'Amhara · Bahir Dar', photo: true },
+      checks: { mpesa: 'Pass', fayda: 'Match', sanctions: 'Clear', duplicate: 'None', age: 'Eligible' },
+      decidedAt: '2026-11-29 08:21', decidedBy: 'Auto-verify rule', docs: [], claimHeld: false
+    }),
+    K('KYC-5107', 'Bereket Assefa', '0917445566', {
+      status: 'Verified', risk: 'Low', sla: 0, owner: 'Underwriting · Yonas G.', submitted: '2026-11-28 16:02',
+      covers: ['Emergency cash'], premium: 60, policyId: 'IP-2026-8470', paymentRef: 'Q744383', occupation: 'Security guard',
+      mpesa: { name: 'BEREKET ASSEFA', idType: 'Kebele ID', idNo: '•••• 7712', dob: '1990-10-10', registered: '2017-05-22', tier: 'Basic' },
+      fayda: { name: 'Bereket Assefa Wolde', dob: '1990-10-10', gender: 'Male', region: 'Addis Ababa · Kolfe', photo: true },
+      checks: { mpesa: 'Pass', fayda: 'Match', sanctions: 'Clear', duplicate: 'None', age: 'Eligible' },
+      decidedAt: '2026-11-29 10:40', decidedBy: 'Yonas Girma', docs: [{ name: 'Kebele ID photo', status: 'Accepted' }], claimHeld: false
+    }),
+    K('KYC-5108', 'Girma Wolde', '0918112233', {
+      status: 'Rejected', risk: 'High', sla: 0, owner: 'Underwriting · Hanna T.', submitted: '2026-11-27 13:55',
+      covers: ['Accident'], premium: 75, policyId: 'IP-2026-8466', paymentRef: 'Q743960', occupation: 'Taxi driver',
+      mpesa: { name: 'GIRMA WOLDE', idType: 'Fayda ID', idNo: '•••• •••• 3304', dob: '1958-07-14', registered: '2016-09-01', tier: 'Full KYC' },
+      fayda: { name: 'Girma Wolde Tadesse', dob: '1958-07-14', gender: 'Male', region: 'SNNP · Hawassa', photo: true },
+      checks: { mpesa: 'Pass', fayda: 'Match', sanctions: 'Clear', duplicate: 'None', age: 'Over age limit' },
+      flags: ['Age 68: above the 65-year limit for Accident cover'],
+      decidedAt: '2026-11-28 09:30', decidedBy: 'Hanna Tesfaye', reason: 'Age or occupation outside eligibility',
+      refund: '75 ETB refunded to M-PESA · Q744001', docs: [], claimHeld: false
+    })
+  ];
+  kycReviews.forEach(k => { k.photo = null; });
+
   /* ---- Pictures: a portrait for every person, a round logo for every partner ----
      People photos are sample portraits (assets/people/m01–m16 men, f01–f16 women);
      partner logos are round marks (assets/logos/<partner id>.svg). Both can be
@@ -830,6 +913,7 @@
     return (PHOTOS[name] = 'assets/people/' + (female ? 'f' : 'm') + String(n).padStart(2, '0') + '.webp');
   }
   members.forEach(m => { m.photo = photoFor(m.name); });
+  kycReviews.forEach(k => { k.photo = photoFor(k.name); });
   // Customer groups: generated round logos (assets/groups/g01–g16), matched by group
   const GROUP_LOGO = { 'GRP-201': 1, 'GRP-202': 2, 'GRP-203': 3, 'GRP-204': 4, 'GRP-205': 5, 'GRP-206': 6, 'GRP-207': 7,
     'GRP-208': 8, 'GRP-209': 9, 'GRP-210': 10, 'GRP-211': 11, 'GRP-212': 12, 'GRP-213': 13, 'GRP-214': 14 };
@@ -843,7 +927,7 @@
     TODAY,
     insurer: { name: 'Nyala Insurance S.C.', code: 'NYL', product: 'M-PESA Income Protection', productCode: 'IP-2026' },
     partners, groups, packages, members, enrollments, policies, payments, claims,
-    rewards, rewardRules, cases, notifications, consents, audit, users, roles,
+    rewards, rewardRules, cases, notifications, consents, audit, users, roles, kycReviews,
     requirements, reportSeries, totals
   };
 })();

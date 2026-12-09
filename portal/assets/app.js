@@ -20,6 +20,7 @@
     { group: 'Proposition', items: [{ key: 'products', label: 'Products & benefits', icon: 'layers' }] },
     {
       group: 'Servicing', items: [
+        { key: 'kyc', label: 'KYC verification', icon: 'eye', count: 'kyc' },
         { key: 'enrollments', label: 'Enrollments', icon: 'clipboard', count: 'enrollments' },
         { key: 'policies', label: 'Policies & cover', icon: 'shield' },
         { key: 'payments', label: 'Payments & recon', icon: 'wallet', count: 'payments' },
@@ -44,11 +45,11 @@
 
   const ROLE_ACCESS = {
     'Insurer Admin': '*',
-    'Underwriting': ['dashboard', 'enrollments', 'claims', 'policies', 'members'],
+    'Underwriting': ['dashboard', 'kyc', 'enrollments', 'claims', 'policies', 'members'],
     'Finance': ['dashboard', 'payments', 'policies', 'reports', 'audit'],
     'M-PESA Partnerships': ['dashboard', 'partners', 'groups', 'members', 'reports', 'audit'],
     'Partner Manager': ['dashboard', 'partners', 'groups', 'members', 'enrollments', 'policies', 'payments', 'rewards', 'reports', 'support'],
-    'Support': ['dashboard', 'members', 'policies', 'claims', 'support', 'notifications']
+    'Support': ['dashboard', 'kyc', 'members', 'policies', 'claims', 'support', 'notifications']
   };
 
   function allowed(key) {
@@ -60,6 +61,7 @@
   function counts() {
     const d = P.data;
     return {
+      kyc: d.kycReviews.filter(k => k.status === 'Pending review' || k.status === 'Info requested').length,
       enrollments: d.enrollments.filter(e => e.status === 'Pending review' || e.status === 'Info requested').length,
       payments: d.payments.filter(p => p.status === 'Unmatched' || p.status === 'Reversed').length,
       claims: d.claims.filter(c => ['Submitted', 'Under review', 'Info requested', 'On hold'].includes(c.status)).length,
