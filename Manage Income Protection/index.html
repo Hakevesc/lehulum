@@ -2038,7 +2038,7 @@
       '<div class="lang-menu">' + LANGS.map(l => '<button type="button" class="' + (l[0] === state.lang ? 'on' : '') + '" onclick="setLang(\'' + l[0] + '\')">' + l[2] + (l[0] === state.lang ? icon('check') : '') + '</button>').join('') + '</div></div>';
     $('headerRight').innerHTML = state.screen === 'done'
       ? '<button class="icon-btn" onclick="toast(\'Share receipt\')" aria-label="Share">' + icon('share') + '</button><button class="icon-btn" onclick="toast(\'Receipt saved to your phone\')" aria-label="Download">' + icon('download') + '</button>'
-      : (home ? lang3 : '') + (state.screen === 'dashboard'
+      : (home ? lang3 : langDd) + (state.screen === 'dashboard'
       ? '<button class="icon-btn" onclick="go(\'help\')" aria-label="Help">' + icon('help') + '</button><button class="icon-btn" onclick="go(\'history\')" aria-label="Payment history">' + icon('history') + '</button>'
       : '');
     const langFooter = '<div class="lang-foot" role="group" aria-label="Language">' + LANGS.map(function (l, i) {
@@ -2046,7 +2046,6 @@
         '<button type="button" class="' + (l[0] === state.lang ? 'on' : '') + '" onclick="setLang(\'' + l[0] + '\')">' + l[2] + '</button>';
     }).join('') + '</div>';
     $('screen').innerHTML = SCREENS[state.screen]();
-    if (!home) $('screen').insertAdjacentHTML('beforeend', langFooter);
     const f = footer();
     $('bottomArea').innerHTML = f; $('bottomArea').style.display = f ? '' : 'none';
     localize($('phoneFrame'));
