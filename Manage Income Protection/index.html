@@ -91,6 +91,7 @@
   .promo-overlay b { display:block; max-width:190px; font-size:22px; font-weight:800; line-height:1.1; letter-spacing:-.4px; }
   .promo-overlay small { display:block; max-width:200px; margin-top:6px; font-size:12.5px; line-height:1.3; color:rgba(255,255,255,.9); }
   .promo-hero .hero-dots.promo-dots { position:absolute; top:auto; left:auto; right:10px; bottom:7px; z-index:6; justify-content:flex-end; }
+  .promo-overlay .hero-dots.promo-dots { position:static; top:auto; left:auto; right:auto; bottom:auto; justify-content:flex-start; margin-top:10px; }
   .promo-grid { position:static; margin-top:auto; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .promo-card { display:flex; flex-direction:column; align-items:stretch; min-height:0; aspect-ratio:1 / 1; padding:12px 13px; border:1px solid #EFEFF2; border-radius:18px; background:#FFF; box-shadow:0 8px 20px rgba(0,0,0,.15); text-align:left; font:inherit; color:inherit; cursor:pointer; transition:transform .12s; }
   .promo-card:active { transform:scale(.99); }
@@ -1626,8 +1627,8 @@
         '<div class="hero-track" id="heroTrack" onscroll="onHeroScroll()">' +
           SLIDES.map((s, i) => '<section class="hero-slide"><img src="' + s.img + '" alt=""' + (i ? ' loading="lazy"' : '') + '><div class="hero-shade"></div></section>').join('') +
         '</div>' +
-        '<div class="promo-overlay"><b>' + esc(t('cv.pick')) + '</b><small>' + esc(t('cv.pickSub')) + '</small></div>' +
-        '<span class="hero-dots promo-dots" id="heroDots">' + SLIDES.map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</span>' +
+        '<div class="promo-overlay"><b>' + esc(t('cv.pick')) + '</b><small>' + esc(t('cv.pickSub')) + '</small>' +
+          '<span class="hero-dots promo-dots" id="heroDots">' + SLIDES.map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</span></div>' +
       '</div>' +
       '<div class="promo-grid">' +
         featured.map(function (pl) {
