@@ -77,10 +77,10 @@
   /* Promo landing: brand headline, rounded image card, cards in the lower half */
   .phone-frame.ip-promo .top-header { display:none; }
   .phone-frame.ip-promo .scroll { padding:0; background:#F5F5F5; }
-  .promo-page { flex:1; min-height:100%; display:flex; flex-direction:column; gap:14px; padding:24px 14px 8px; background:#F5F5F5; }
+  .promo-page { flex:1; min-height:100%; display:flex; flex-direction:column; gap:14px; padding:0 14px 8px; background:#F5F5F5; }
   .promo-heading { margin:0; font-size:26px; font-weight:800; line-height:1.08; letter-spacing:-.7px; color:#111; }
   .promo-top { display:flex; justify-content:flex-end; }
-  .promo-lang { position:relative; flex-shrink:0; }
+  .promo-lang { position:absolute; top:12px; right:12px; z-index:7; flex-shrink:0; }
   .promo-lang select { -webkit-appearance:none; appearance:none; height:32px; padding:0 28px 0 12px; border:1px solid #E4E4EA; border-radius:999px; background:#FFF; font:inherit; font-size:11.5px; font-weight:700; color:#1C1C21; cursor:pointer; }
   .promo-lang::after { content:''; position:absolute; right:11px; top:12px; width:6px; height:6px; border-right:1.6px solid #7C7C87; border-bottom:1.6px solid #7C7C87; transform:rotate(45deg); pointer-events:none; }
   .promo-hero { position:relative; flex:none; height:280px; border-radius:22px; overflow:hidden; background:#1C1C21; }
@@ -1620,12 +1620,10 @@
     const pcIcon = { dailybread: 'briefcase', firstcare: 'building', marketstall: 'shield' };
     const selected = state.promoPlan || 'marketstall';
     return '<div class="promo-page">' +
-      '<div class="promo-top">' +
+      '<div class="promo-hero">' +
         '<label class="promo-lang"><select aria-label="Language" onchange="setLang(this.value)">' +
           LANGS.map(l => '<option value="' + l[0] + '"' + (state.lang === l[0] ? ' selected' : '') + '>' + l[1] + '</option>').join('') +
         '</select></label>' +
-      '</div>' +
-      '<div class="promo-hero">' +
         '<div class="hero-track" id="heroTrack" onscroll="onHeroScroll()">' +
           SLIDES.map((s, i) => '<section class="hero-slide"><img src="' + s.img + '" alt=""' + (i ? ' loading="lazy"' : '') + '><div class="hero-shade"></div></section>').join('') +
         '</div>' +
