@@ -17,7 +17,7 @@
   button,input,select,textarea { font:inherit; }
   button { -webkit-tap-highlight-color:transparent; }
 
-  .phone-frame { width:360px; height:780px; background:var(--Background); border-radius:30px; overflow:hidden; position:relative; box-shadow:0 20px 60px rgba(0,0,0,.15); display:flex; flex-direction:column; }
+  .phone-frame { width:360px; height:100dvh; max-height:100dvh; background:var(--Background); border-radius:30px; overflow:hidden; position:relative; box-shadow:0 20px 60px rgba(0,0,0,.15); display:flex; flex-direction:column; }
   .app-content { height:100%; min-height:0; display:flex; flex-direction:column; position:relative; }
 
   /* Status Bar */
@@ -83,7 +83,7 @@
   .promo-lang { position:absolute; top:12px; right:12px; z-index:7; flex-shrink:0; }
   .promo-lang select { -webkit-appearance:none; appearance:none; height:32px; padding:0 28px 0 12px; border:1px solid #E4E4EA; border-radius:999px; background:#FFF; font:inherit; font-size:11.5px; font-weight:700; color:#1C1C21; cursor:pointer; }
   .promo-lang::after { content:''; position:absolute; right:11px; top:12px; width:6px; height:6px; border-right:1.6px solid #7C7C87; border-bottom:1.6px solid #7C7C87; transform:rotate(45deg); pointer-events:none; }
-  .promo-hero { position:relative; flex:none; height:280px; border-radius:22px; overflow:hidden; background:#1C1C21; }
+  .promo-hero { position:relative; flex:none; height:380px; border-radius:22px; overflow:hidden; background:#1C1C21; }
   .promo-hero .hero-track { position:absolute; inset:0; }
   .promo-overlay { position:absolute; left:18px; right:18px; top:28px; z-index:5; color:#FFF; text-shadow:0 2px 12px rgba(0,0,0,.4); }
   .promo-overlay b { display:block; max-width:210px; font-size:22px; font-weight:800; line-height:1.15; letter-spacing:-.2px; }

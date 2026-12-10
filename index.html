@@ -778,7 +778,7 @@
     document.getElementById('pageIframe').src = file;
     document.getElementById('pageTitle').textContent = label || file;
     document.getElementById('pagePath').textContent = file;
-    document.body.classList.toggle('immersive', /^Manage Income Protection\//.test(file));
+    document.body.classList.toggle('immersive', /Income Protection/.test(file));
     closeSidebar();
   }
 
@@ -806,6 +806,9 @@
     } catch(e) {}
   }
   pageIframe.addEventListener('load', injectBodyBg);
+  pageIframe.addEventListener('load', () => {
+    document.body.classList.toggle('immersive', /Income Protection/.test(pageIframe.src));
+  });
   injectBodyBg();
 
   // ============================================================
