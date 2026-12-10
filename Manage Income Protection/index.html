@@ -1620,6 +1620,7 @@
     const pcIcon = { dailybread: 'briefcase', firstcare: 'building', marketstall: 'shield' };
     const selected = state.promoPlan || 'marketstall';
     return '<div class="promo-page">' +
+      '<h1 class="promo-heading">Insurance<br>for a brighter tomorrow</h1>' +
       '<div class="promo-hero">' +
         '<label class="promo-lang"><select aria-label="Language" onchange="setLang(this.value)">' +
           LANGS.map(l => '<option value="' + l[0] + '"' + (state.lang === l[0] ? ' selected' : '') + '>' + l[1] + '</option>').join('') +
@@ -1627,7 +1628,7 @@
         '<div class="hero-track" id="heroTrack" onscroll="onHeroScroll()">' +
           SLIDES.map((s, i) => '<section class="hero-slide"><img src="' + s.img + '" alt=""' + (i ? ' loading="lazy"' : '') + '><div class="hero-shade"></div></section>').join('') +
         '</div>' +
-        '<div class="promo-overlay"><b>' + esc(t('cv.pick')) + '</b><small>' + esc(t('cv.pickSub')) + '</small>' +
+        '<div class="promo-overlay"><b>' + esc(t('cv.pick')) + '</b>' +
           '<span class="hero-dots promo-dots" id="heroDots">' + SLIDES.map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</span></div>' +
       '</div>' +
       '<div class="promo-grid">' +
