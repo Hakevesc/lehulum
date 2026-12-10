@@ -74,28 +74,43 @@
   .phone-frame.ip-hero .footer-dual > button { width:100%; height:50px; border-radius:999px; }
   .phone-frame.ip-hero .home-indicator-wrap { position:absolute; left:0; right:0; bottom:0; z-index:21; background:transparent; }
   /* Promo first page: full-bleed sliding images, three offers in a bottom sheet */
-  .promo { position:relative; flex:1; height:100%; min-height:100%; background:#1C1C21; overflow:hidden; }
-  .promo-title { position:absolute; top:64px; left:16px; z-index:7; width:244px; color:#FFF; text-shadow:0 2px 10px rgba(0,0,0,.4); }
-  .promo-title b { display:block; font-size:26px; font-weight:800; line-height:1.15; letter-spacing:-.4px; }
-  .promo-title small { display:block; margin-top:6px; font-size:13px; line-height:1.35; color:rgba(255,255,255,.82); }
-  .promo-title .hero-dots { position:static; justify-content:flex-start; margin-top:10px; padding:0; }
-  .promo-title .hero-dots i { background:rgba(255,255,255,.5); }
-  .promo-title .hero-dots i.on { background:#FFF; }
-  .promo-grid { position:absolute; left:12px; right:12px; bottom:54px; z-index:6; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .promo-card { display:flex; flex-direction:column; justify-content:space-between; gap:10px; min-height:128px; padding:14px 15px; border:1px solid #FFD3D6; border-radius:18px; background:radial-gradient(155px 115px at 100% 0%, #FFDDE0 0%, rgba(255,221,224,0) 70%), #FFF; box-shadow:0 8px 22px rgba(0,0,0,.16); text-align:left; font:inherit; color:inherit; cursor:pointer; transition:transform .12s; }
+  /* Promo landing: brand headline, rounded image card, cards in the lower half */
+  .phone-frame.ip-promo .top-header { display:none; }
+  .phone-frame.ip-promo .scroll { padding:0; background:#F5F5F5; }
+  .promo-page { flex:1; min-height:100%; display:flex; flex-direction:column; gap:14px; padding:24px 14px 8px; background:#F5F5F5; }
+  .promo-heading { margin:0; font-size:26px; font-weight:800; line-height:1.08; letter-spacing:-.7px; color:#111; }
+  .promo-top { position:relative; }
+  .promo-lang { position:absolute; top:0; right:0; flex-shrink:0; }
+  .promo-lang select { -webkit-appearance:none; appearance:none; height:32px; padding:0 28px 0 12px; border:1px solid #E4E4EA; border-radius:999px; background:#FFF; font:inherit; font-size:11.5px; font-weight:700; color:#1C1C21; cursor:pointer; }
+  .promo-lang::after { content:''; position:absolute; right:11px; top:12px; width:6px; height:6px; border-right:1.6px solid #7C7C87; border-bottom:1.6px solid #7C7C87; transform:rotate(45deg); pointer-events:none; }
+  .promo-hero { position:relative; flex:1; min-height:420px; border-radius:22px; overflow:hidden; background:#1C1C21; }
+  .promo-hero .hero-track { position:absolute; inset:0; }
+  .promo-overlay { position:absolute; left:18px; right:18px; top:34px; z-index:5; color:#FFF; text-shadow:0 2px 12px rgba(0,0,0,.4); }
+  .promo-overlay b { display:block; max-width:210px; font-size:22px; font-weight:800; line-height:1.15; letter-spacing:-.2px; }
+  .promo-overlay small { display:block; margin-top:7px; font-size:11.5px; color:rgba(255,255,255,.86); }
+  .promo-overlay .hero-dots { position:static; justify-content:flex-start; margin-top:12px; }
+  .promo-grid { position:absolute; left:12px; right:12px; bottom:12px; z-index:6; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .promo-card { display:flex; flex-direction:column; align-items:stretch; min-height:150px; padding:12px 13px; border:1px solid #EFEFF2; border-radius:18px; background:#FFF; box-shadow:0 8px 20px rgba(0,0,0,.15); text-align:left; font:inherit; color:inherit; cursor:pointer; transition:transform .12s; }
   .promo-card:active { transform:scale(.99); }
   .promo-card:nth-child(3) { grid-column:2; grid-row:1; }
   .promo-card:nth-child(1) { grid-column:1; grid-row:2; }
   .promo-card:nth-child(2) { grid-column:2; grid-row:2; }
-  .pc-top b { display:block; font-size:15px; font-weight:700; line-height:1.3; color:#1C1C21; }
-  .pc-top small { display:block; margin-top:3px; font-size:12px; line-height:1.35; color:#7C7C87; }
-  .pc-price b { display:block; font-size:16px; font-weight:800; color:#1C1C21; }
-  .pc-price small { display:block; font-size:11px; color:#8A8A94; }
-  .promo-langs { position:absolute; left:0; right:0; bottom:18px; z-index:7; }
-  .promo-langs .lang-foot { margin:0; padding:0; }
-  .promo-langs .lang-foot button { color:rgba(255,255,255,.65); text-shadow:0 1px 6px rgba(0,0,0,.4); }
-  .promo-langs .lang-foot button.on { color:#FFF; }
-  .promo-langs .lf-sep { color:rgba(255,255,255,.4); }
+  .promo-card.featured { border:1.5px solid var(--Primary); background:radial-gradient(140px 110px at 100% 0%, #FFE0E3 0%, rgba(255,224,227,0) 72%), #FFF; }
+  .pc-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .pc-ic { width:26px; height:26px; border-radius:8px; display:grid; place-items:center; background:#F3F3F6; color:#6E6E78; }
+  .pc-ic svg { width:15px; height:15px; stroke:currentColor; stroke-width:1.9; fill:none; }
+  .promo-card.featured .pc-ic { background:var(--Primary); color:#FFF; }
+  .pc-radio { width:16px; height:16px; border-radius:50%; border:2px solid var(--Primary); position:relative; }
+  .pc-radio::after { content:''; position:absolute; inset:3px; border-radius:50%; background:var(--Primary); }
+  .pc-name { display:block; font-size:14px; font-weight:800; line-height:1.2; color:#1C1C21; }
+  .pc-desc { display:block; margin-top:2px; font-size:11px; line-height:1.35; color:#7C7C87; }
+  .pc-price { display:block; margin-top:auto; padding-top:10px; }
+  .pc-price b { display:block; font-size:14px; font-weight:800; color:#1C1C21; }
+  .pc-price small { display:block; font-size:10px; color:#8A8A94; }
+  .promo-page .lang-foot { margin:0; padding:2px 0 0; }
+  .promo-continue { flex-shrink:0; width:100%; height:52px; border:0; border-radius:14px; background:var(--Primary); color:#FFF; font-size:15px; font-weight:800; cursor:pointer; box-shadow:0 10px 24px rgba(254,53,61,.28); }
+  .promo-continue:active { transform:scale(.99); }
+  .promo-note { display:block; margin-top:-8px; text-align:center; font-size:11.5px; color:#8A8A94; }
   .hero { position:relative; flex:1; height:100%; min-height:100%; background:#1C1C21; }
   .hero-track { position:absolute; inset:0; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .hero-track::-webkit-scrollbar { display:none; }
@@ -1270,7 +1285,7 @@
     payments: member ? SEED_PAYMENTS.slice() : [],
     policyNo: 'IP-2026-8410',
     claims: member ? [{ ref: 'IP-CLM-408219', type: 'Illness', date: '26 Nov 2026', sent: '27 Nov 2026', status: 'info', benefit: 4200, need: 'Discharge summary', due: '06 Dec' }] : [],
-    claimId: null, cases: [], cat: 'income', planId: null,
+    claimId: null, cases: [], cat: 'income', planId: null, promoPlan: 'marketstall',
     claimRef: '', back: null
   };
 
@@ -1428,7 +1443,9 @@
     flame: '<svg viewBox="0 0 24 24"><path d="M12 2.5c.6 3.2 4.8 5.4 4.8 10.3a4.8 4.8 0 0 1-9.6 0c0-2.4 1.3-3.9 2.4-4.9.1 1.7.9 2.9 2.1 3.2-.5-2.9-.2-5.9.3-8.6z"/></svg>',
     clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     store: '<svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg>',
-    tag: '<svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>'
+    tag: '<svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+    briefcase: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/></svg>',
+    building: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M8 7h.01M12 7h.01M16 7h.01M8 11h.01M12 11h.01M16 11h.01M8 15h.01M16 15h.01"/></svg>'
   }[n] || '');
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = n => Number(n || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -1594,24 +1611,40 @@
     else state.sel = pl.covers.slice();
     state.consent = true; go('payAuth');
   }
-  /* First page: full-bleed promo images, two vertical offer cards below, one top-right */
+  /* First page: brand headline over a rounded image card, cards in the lower half */
   function coversScreen() {
     const featured = ['dailybread', 'firstcare', 'marketstall'].map(planOf);
-    return '<div class="promo">' +
-      '<div class="hero-track" id="heroTrack" onscroll="onHeroScroll()">' +
-        SLIDES.map((s, i) => '<section class="hero-slide"><img src="' + s.img + '" alt=""' + (i ? ' loading="lazy"' : '') + '><div class="hero-shade"></div></section>').join('') +
+    const pcIcon = { dailybread: 'briefcase', firstcare: 'building', marketstall: 'shield' };
+    const selected = state.promoPlan || 'marketstall';
+    return '<div class="promo-page">' +
+      '<div class="promo-top">' +
+        '<h1 class="promo-heading">Insurance<br>for a brighter tomorrow</h1>' +
+        '<label class="promo-lang"><select aria-label="Language" onchange="setLang(this.value)">' +
+          LANGS.map(l => '<option value="' + l[0] + '"' + (state.lang === l[0] ? ' selected' : '') + '>' + l[1] + '</option>').join('') +
+        '</select></label>' +
       '</div>' +
-      '<div class="promo-title"><b>' + esc(t('cv.pick')) + '</b><small>' + esc(t('cv.pickSub')) + '</small>' +
-        '<span class="hero-dots" id="heroDots">' + SLIDES.map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</span></div>' +
-      '<div class="promo-grid">' + featured.map(function (pl) {
-        return '<button type="button" class="promo-card" onclick="openPlan(\'' + pl.id + '\')">' +
-          '<span class="pc-top"><b>' + esc(pl.name) + '</b><small>' + esc(pl.desc) + '</small></span>' +
-          '<span class="pc-price"><b>' + money(priceOf({ premium: planPrice(pl) })).replace('.00', '') + ' ETB</b><small>' + esc(t('cv.month')) + '</small></span>' +
-        '</button>';
-      }).join('') + '</div>' +
-      '<div class="promo-langs">' + langFootMarkup() + '</div>' +
+      '<div class="promo-hero">' +
+        '<div class="hero-track" id="heroTrack" onscroll="onHeroScroll()">' +
+          SLIDES.map((s, i) => '<section class="hero-slide"><img src="' + s.img + '" alt=""' + (i ? ' loading="lazy"' : '') + '><div class="hero-shade"></div></section>').join('') +
+        '</div>' +
+        '<div class="promo-overlay"><b>' + esc(t('cv.pick')) + '</b><small>Choose a cover to see what it pays.</small>' +
+          '<span class="hero-dots" id="heroDots">' + SLIDES.map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</span></div>' +
+        '<div class="promo-grid">' + featured.map(function (pl) {
+          const on = pl.id === selected;
+          return '<button type="button" class="promo-card' + (on ? ' featured' : '') + '" onclick="selectPromo(\'' + pl.id + '\')">' +
+            '<span class="pc-top"><i class="pc-ic">' + icon(pcIcon[pl.id] || pl.ic) + '</i>' + (on ? '<i class="pc-radio"></i>' : '') + '</span>' +
+            '<b class="pc-name">' + esc(pl.name) + '</b>' +
+            '<small class="pc-desc">' + esc(pl.desc) + '</small>' +
+            '<span class="pc-price"><b>' + money(priceOf({ premium: planPrice(pl) })).replace('.00', '') + ' ETB</b><small>' + esc(t('cv.month')) + '</small></span>' +
+          '</button>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<button type="button" class="promo-continue" onclick="promoContinue()">Continue</button>' +
+      '<small class="promo-note">You can change your cover later</small>' +
     '</div>';
   }
+  function selectPromo(id) { state.promoPlan = id; render(); }
+  function promoContinue() { openPlan(state.promoPlan || 'marketstall'); }
   /* Cover page: details + consent + pay on one full page (no separate confirm page) */
   function openCover(id) { state.coverId = id; state.planId = null; go('cover'); }
   function coverOwned(c) { return state.member && state.sel.indexOf(c.id) > -1; }
@@ -1994,7 +2027,8 @@
     if (!SCREENS[state.screen] || state.screen === 'home') state.screen = state.member ? 'dashboard' : 'covers';
     if (!state.member && ['dashboard', 'claims', 'claim', 'claimSent', 'claimView', 'policy', 'done', 'history'].indexOf(state.screen) > -1) state.screen = 'covers';
     const home = state.screen === 'home';
-    $('phoneFrame').classList.toggle('ip-hero', home || state.screen === 'covers');
+    $('phoneFrame').classList.toggle('ip-hero', home);
+    $('phoneFrame').classList.toggle('ip-promo', state.screen === 'covers');
     const lang3 = '<span class="lang3" role="group" aria-label="Language">' + [['am', 'አማ'], ['en', 'EN'], ['om', 'ORO'], ['ti', 'ትግ']].map(l => '<button type="button" class="' + (state.lang === l[0] ? 'on' : '') + '" onclick="setLang(\'' + l[0] + '\')">' + l[1] + '</button>').join('') + '</span>';
     $('headerTitle').innerHTML = (home || state.screen === 'covers') ? '' : state.screen === 'cover' ? esc(state.planId && planOf(state.planId) ? planOf(state.planId).name : (coverOf(state.coverId) || COVERS[0]).name) : esc(t('title.' + state.screen));
     const LANGS = [['am', 'አማ', 'አማርኛ'], ['en', 'EN', 'English'], ['om', 'ORO', 'Afaan Oromoo'], ['ti', 'ትግ', 'ትግርኛ']];
