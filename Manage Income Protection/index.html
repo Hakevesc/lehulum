@@ -90,11 +90,14 @@
   .promo-overlay small { display:block; margin-top:7px; font-size:11.5px; color:rgba(255,255,255,.86); }
   .promo-hero .hero-dots.promo-dots { position:absolute; top:auto; left:0; right:0; bottom:12px; z-index:6; justify-content:center; }
   .promo-grid { position:static; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .promo-lead { grid-column:1; grid-row:1; align-self:center; padding:2px 4px; }
+  .promo-lead b { display:block; font-size:20px; font-weight:800; line-height:1.15; letter-spacing:-.4px; color:#111; }
+  .promo-lead small { display:block; margin-top:6px; font-size:11.5px; line-height:1.4; color:#7C7C87; }
   .promo-card { display:flex; flex-direction:column; align-items:stretch; min-height:150px; padding:12px 13px; border:1px solid #EFEFF2; border-radius:18px; background:#FFF; box-shadow:0 8px 20px rgba(0,0,0,.15); text-align:left; font:inherit; color:inherit; cursor:pointer; transition:transform .12s; }
   .promo-card:active { transform:scale(.99); }
-  .promo-card:nth-child(3) { grid-column:2; grid-row:1; }
-  .promo-card:nth-child(1) { grid-column:1; grid-row:2; }
-  .promo-card:nth-child(2) { grid-column:2; grid-row:2; }
+  .promo-card:nth-child(4) { grid-column:2; grid-row:1; }
+  .promo-card:nth-child(2) { grid-column:1; grid-row:2; }
+  .promo-card:nth-child(3) { grid-column:2; grid-row:2; }
   .promo-card.featured { border:1.5px solid var(--Primary); background:radial-gradient(140px 110px at 100% 0%, #FFE0E3 0%, rgba(255,224,227,0) 72%), #FFF; }
   .pc-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
   .pc-ic { width:26px; height:26px; border-radius:8px; display:grid; place-items:center; background:#F3F3F6; color:#6E6E78; }
@@ -1627,10 +1630,11 @@
         '<div class="hero-track" id="heroTrack" onscroll="onHeroScroll()">' +
           SLIDES.map((s, i) => '<section class="hero-slide"><img src="' + s.img + '" alt=""' + (i ? ' loading="lazy"' : '') + '><div class="hero-shade"></div></section>').join('') +
         '</div>' +
-        '<div class="promo-overlay"><b>' + esc(t('cv.pick')) + '</b><small>Choose a cover to see what it pays.</small></div>' +
         '<span class="hero-dots promo-dots" id="heroDots">' + SLIDES.map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</span>' +
       '</div>' +
-      '<div class="promo-grid">' + featured.map(function (pl) {
+      '<div class="promo-grid">' +
+        '<div class="promo-lead"><b>' + esc(t('cv.pick')) + '</b><small>Choose a cover to see what it pays.</small></div>' +
+        featured.map(function (pl) {
         const on = pl.id === selected;
         return '<button type="button" class="promo-card' + (on ? ' featured' : '') + '" onclick="selectPromo(\'' + pl.id + '\')">' +
           '<span class="pc-top"><i class="pc-ic">' + icon(pcIcon[pl.id] || pl.ic) + '</i>' + (on ? '<i class="pc-radio"></i>' : '') + '</span>' +
