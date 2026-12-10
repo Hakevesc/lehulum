@@ -2032,7 +2032,7 @@
     $('phoneFrame').classList.toggle('ip-hero', home);
     $('phoneFrame').classList.toggle('ip-promo', state.screen === 'covers');
     const lang3 = '<span class="lang3" role="group" aria-label="Language">' + [['am', 'አማ'], ['en', 'EN'], ['om', 'ORO'], ['ti', 'ትግ']].map(l => '<button type="button" class="' + (state.lang === l[0] ? 'on' : '') + '" onclick="setLang(\'' + l[0] + '\')">' + l[1] + '</button>').join('') + '</span>';
-    $('headerTitle').innerHTML = (home || state.screen === 'covers') ? '' : state.screen === 'cover' ? esc(state.planId && planOf(state.planId) ? planOf(state.planId).name : (coverOf(state.coverId) || COVERS[0]).name) : esc(t('title.' + state.screen));
+    $('headerTitle').innerHTML = home ? '' : state.screen === 'covers' ? esc(t('d.ip')) : state.screen === 'cover' ? esc(state.planId && planOf(state.planId) ? planOf(state.planId).name : (coverOf(state.coverId) || COVERS[0]).name) : esc(t('title.' + state.screen));
     const LANGS = [['am', 'አማ', 'አማርኛ'], ['en', 'EN', 'English'], ['om', 'ORO', 'Afaan Oromoo'], ['ti', 'ትግ', 'ትግርኛ']];
     const cur = LANGS.filter(l => l[0] === state.lang)[0];
     const langDd = home ? '' : '<div class="lang-dd" id="langDd"><button type="button" class="lang-btn" onclick="event.stopPropagation();toggleLang()" aria-label="Language">' + cur[1] + icon('chev') + '</button>' +
