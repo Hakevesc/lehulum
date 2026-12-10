@@ -75,10 +75,10 @@
   .phone-frame.ip-hero .home-indicator-wrap { position:absolute; left:0; right:0; bottom:0; z-index:21; background:transparent; }
   /* Promo first page: full-bleed sliding images, three offers in a bottom sheet */
   /* Promo landing: brand headline, rounded image card, cards in the lower half */
-  .phone-frame.ip-promo .top-header { display:none; }
+  .phone-frame.ip-promo .top-header { display:block; }
   .phone-frame.ip-promo .scroll { padding:0; background:#F5F5F5; }
   .promo-page { flex:1; min-height:100%; display:flex; flex-direction:column; gap:12px; padding:14px 14px 8px; background:#F5F5F5; }
-  .promo-heading { margin:0; font-size:26px; font-weight:800; line-height:1.08; letter-spacing:-.7px; color:#111; }
+  .promo-heading { margin:0; max-width:250px; font-size:26px; font-weight:800; line-height:1.08; letter-spacing:-.7px; color:#111; }
   .promo-top { display:flex; justify-content:flex-end; }
   .promo-lang { position:absolute; top:6px; right:8px; z-index:7; flex-shrink:0; }
   .promo-lang select { -webkit-appearance:none; appearance:none; height:32px; padding:0 28px 0 12px; border:1px solid #E4E4EA; border-radius:999px; background:#FFF; font:inherit; font-size:11.5px; font-weight:700; color:#1C1C21; cursor:pointer; }
@@ -2039,7 +2039,7 @@
       '<div class="lang-menu">' + LANGS.map(l => '<button type="button" class="' + (l[0] === state.lang ? 'on' : '') + '" onclick="setLang(\'' + l[0] + '\')">' + l[2] + (l[0] === state.lang ? icon('check') : '') + '</button>').join('') + '</div></div>';
     $('headerRight').innerHTML = state.screen === 'done'
       ? '<button class="icon-btn" onclick="toast(\'Share receipt\')" aria-label="Share">' + icon('share') + '</button><button class="icon-btn" onclick="toast(\'Receipt saved to your phone\')" aria-label="Download">' + icon('download') + '</button>'
-      : (home ? lang3 : langDd) + (state.screen === 'dashboard'
+      : (home ? lang3 : (state.screen === 'covers' ? '' : langDd)) + (state.screen === 'dashboard'
       ? '<button class="icon-btn" onclick="go(\'help\')" aria-label="Help">' + icon('help') + '</button><button class="icon-btn" onclick="go(\'history\')" aria-label="Payment history">' + icon('history') + '</button>'
       : '');
     const langFooter = '<div class="lang-foot" role="group" aria-label="Language">' + LANGS.map(function (l, i) {
