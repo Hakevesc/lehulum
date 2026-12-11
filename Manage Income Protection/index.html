@@ -74,46 +74,42 @@
   .phone-frame.ip-hero .footer-dual > button { width:100%; height:50px; border-radius:999px; }
   .phone-frame.ip-hero .home-indicator-wrap { position:absolute; left:0; right:0; bottom:0; z-index:21; background:transparent; }
   /* Promo first page: full-bleed sliding images, three offers in a bottom sheet */
-  /* Promo landing: brand headline, rounded image card, cards in the lower half */
+  /* Promo landing: image, cover categories, and rewards entry */
   .phone-frame.ip-promo .top-header { display:block; }
   .phone-frame.ip-promo .scroll { padding:0; background:#F5F5F5; }
-  .promo-page { flex:1; min-height:100%; display:flex; flex-direction:column; gap:12px; padding:14px 14px 8px; background:#F5F5F5; }
-  .promo-heading { margin:0; max-width:250px; font-size:26px; font-weight:800; line-height:1.08; letter-spacing:-.7px; color:#111; }
+  .promo-page { flex:1; min-height:100%; display:flex; flex-direction:column; gap:12px; padding:6px 14px 24px; background:#F5F5F5; }
   .promo-top { display:flex; justify-content:flex-end; }
-  .promo-lang { position:absolute; top:6px; right:8px; z-index:7; flex-shrink:0; }
-  .promo-lang select { -webkit-appearance:none; appearance:none; height:32px; padding:0 28px 0 12px; border:1px solid #E4E4EA; border-radius:999px; background:#FFF; font:inherit; font-size:11.5px; font-weight:700; color:#1C1C21; cursor:pointer; }
-  .promo-lang::after { content:''; position:absolute; right:11px; top:12px; width:6px; height:6px; border-right:1.6px solid #7C7C87; border-bottom:1.6px solid #7C7C87; transform:rotate(45deg); pointer-events:none; }
-  .promo-hero { position:relative; flex:none; height:220px; border-radius:16px; overflow:hidden; background:#1C1C21; }
+  .promo-langs { align-self:flex-end; display:flex; gap:4px; margin-bottom:-4px; }
+  .promo-langs button { min-width:40px; height:30px; padding:0 10px; border:1px solid rgba(255,255,255,.65); border-radius:999px; background:rgba(255,255,255,.56); color:#1C1C21; font-size:11px; font-weight:800; white-space:nowrap; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); cursor:pointer; }
+  .promo-langs button.on { border-color:rgba(255,255,255,.72); background:rgba(254,53,61,.82); color:#FFF; }
+  .promo-hero { position:relative; flex:none; height:190px; border-radius:16px; overflow:hidden; background:#1C1C21; }
   .promo-hero .hero-track { position:absolute; inset:0; }
   .promo-hero .hero-slide img { object-position:center 8%; transform:scale(1.25); transform-origin:left center; }
   .promo-hero .hero-shade { background:linear-gradient(0deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,0) 52%),linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 72%); }
-  .promo-overlay { position:absolute; left:14px; top:auto; bottom:12px; z-index:5; width:66%; max-width:214px; color:#FFF; text-shadow:0 2px 12px rgba(0,0,0,.55); }
-  .promo-overlay b { display:block; max-width:190px; font-size:22px; font-weight:800; line-height:1.1; letter-spacing:-.4px; }
-  .promo-overlay small { display:block; max-width:200px; margin-top:6px; font-size:12.5px; line-height:1.3; color:rgba(255,255,255,.9); }
-  .promo-hero .hero-dots.promo-dots { position:absolute; top:auto; left:auto; right:10px; bottom:7px; z-index:6; justify-content:flex-end; }
-  .promo-overlay .hero-dots.promo-dots { position:static; top:auto; left:auto; right:auto; bottom:auto; justify-content:flex-start; margin-top:10px; }
-  .promo-grid { position:static; margin-top:auto; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .promo-card { display:flex; flex-direction:column; align-items:stretch; min-height:0; aspect-ratio:1 / 1; padding:12px 13px; border:1px solid #EFEFF2; border-radius:18px; background:#FFF; box-shadow:0 8px 20px rgba(0,0,0,.15); text-align:left; font:inherit; color:inherit; cursor:pointer; transition:transform .12s; }
-  .promo-card:active { transform:scale(.99); }
-  .promo-card.featured { border:1.5px solid var(--Primary); background:radial-gradient(140px 110px at 100% 0%, #FFE0E3 0%, rgba(255,224,227,0) 72%), #FFF; }
-  .promo-card:nth-child(1) { grid-column:1; grid-row:2; }
-  .promo-card:nth-child(2) { grid-column:2; grid-row:2; }
-  .promo-card:nth-child(3) { grid-column:2; grid-row:1; }
-  .pc-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-  .pc-ic { width:26px; height:26px; border-radius:8px; display:grid; place-items:center; background:#F3F3F6; color:#6E6E78; }
-  .pc-ic svg { width:15px; height:15px; stroke:currentColor; stroke-width:1.9; fill:none; }
-  .promo-card.featured .pc-ic { background:var(--Primary); color:#FFF; }
-  .pc-radio { width:16px; height:16px; border-radius:50%; border:2px solid var(--Primary); position:relative; }
-  .pc-radio::after { content:''; position:absolute; inset:3px; border-radius:50%; background:var(--Primary); }
-  .pc-name { display:block; font-size:14px; font-weight:800; line-height:1.2; color:#1C1C21; }
-  .pc-desc { display:block; margin-top:2px; font-size:11px; line-height:1.35; color:#7C7C87; }
-  .pc-price { display:block; margin-top:auto; padding-top:10px; }
-  .pc-price b { display:block; font-size:14px; font-weight:800; color:#1C1C21; }
-  .pc-price small { display:block; font-size:10px; color:#8A8A94; }
+  .promo-hero .hero-dots.promo-dots { position:absolute; top:auto; left:10px; right:auto; bottom:7px; z-index:6; justify-content:flex-start; }
+  .promo-offer-section { flex-shrink:0; margin-top:auto; }
+  .promo-offer-title { margin:0 2px 10px; font-size:17px; font-weight:800; line-height:1.2; color:#1C1C21; }
+  .promo-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .promo-category { display:flex; flex-direction:column; align-items:stretch; min-height:146px; padding:13px; border:1px solid #EFEFF2; border-radius:18px; background:#FFF; box-shadow:0 8px 20px rgba(0,0,0,.12); text-align:left; font:inherit; color:inherit; cursor:pointer; transition:transform .12s; }
+  .promo-category:active { transform:scale(.99); }
+  .promo-category .pc-top { display:flex; align-items:center; justify-content:space-between; }
+  .promo-category .pc-ic { width:34px; height:34px; border-radius:11px; display:grid; place-items:center; background:#FFF1F2; color:var(--Primary); }
+  .promo-category .pc-ic svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.9; fill:none; }
+  .promo-category .pc-arrow { color:var(--Primary); font-size:24px; line-height:1; }
+  .promo-category .pc-name { display:block; margin-top:12px; font-size:14px; font-weight:800; line-height:1.2; color:#1C1C21; }
+  .promo-category .pc-desc { display:block; margin-top:2px; font-size:11px; line-height:1.3; color:#7C7C87; }
+  .promo-category .pc-price { display:block; margin-top:auto; padding-top:9px; }
+  .promo-category .pc-price b { display:block; font-size:14px; font-weight:800; color:#1C1C21; }
+  .promo-category .pc-price small { display:block; font-size:10px; color:#8A8A94; }
+  .promo-reward-section { flex-shrink:0; }
+  .promo-reward-title { margin:0 2px 8px; font-size:14px; font-weight:800; color:#1C1C21; }
+  .promo-reward-slider { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; margin:0 -14px; padding:2px 14px 6px; }
+  .promo-reward-slider::-webkit-scrollbar { display:none; }
+  .promo-reward-slider .rw-slide { flex:0 0 86%; min-height:156px; padding:15px; border-radius:20px; scroll-snap-align:center; }
+  .promo-reward-slider .rw-slide strong { font-size:36px; }
+  .promo-reward-slider .rw-slide p { margin-top:5px; font-size:12px; }
+  .promo-reward-slider .rw-slide button { margin-top:10px; height:32px; }
   .promo-page .lang-foot { margin:0; padding:2px 0 0; }
-  .promo-continue { flex-shrink:0; width:100%; height:52px; border:0; border-radius:14px; background:var(--Primary); color:#FFF; font-size:15px; font-weight:800; cursor:pointer; box-shadow:0 10px 24px rgba(254,53,61,.28); }
-  .promo-continue:active { transform:scale(.99); }
-  .promo-note { display:block; margin-top:-8px; text-align:center; font-size:11.5px; color:#8A8A94; }
   .hero { position:relative; flex:1; height:100%; min-height:100%; background:#1C1C21; }
   .hero-track { position:absolute; inset:0; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .hero-track::-webkit-scrollbar { display:none; }
@@ -1093,6 +1089,7 @@
   .rw-slide.dark { background:linear-gradient(150deg, #2B2B33, #121216); box-shadow:0 10px 22px rgba(0,0,0,.18); }
   .rw-slide.soft { background:linear-gradient(150deg, #FFE1E3, #FFC4C8); color:var(--On-Surface); box-shadow:0 8px 18px rgba(254,53,61,.12); }
   .rw-slide.gold { background:linear-gradient(150deg, #FFC94D, #F08A00); }
+  .promo-reward-slider .rw-slide, .promo-reward-slider .rw-slide.dark, .promo-reward-slider .rw-slide.soft, .promo-reward-slider .rw-slide.gold { box-shadow:none; }
   .rw-slide::after { content:''; position:absolute; right:-50px; top:-50px; width:170px; height:170px; border-radius:50%; background:rgba(255,255,255,.12); }
   .rw-sl-gift { position:absolute; right:16px; top:16px; width:44px; height:44px; border-radius:14px; background:rgba(255,255,255,.22); display:grid; place-items:center; transform:rotate(10deg); }
   .rw-slide.soft .rw-sl-gift { background:#FFF; }
@@ -1288,7 +1285,7 @@
     payments: member ? SEED_PAYMENTS.slice() : [],
     policyNo: 'IP-2026-8410',
     claims: member ? [{ ref: 'IP-CLM-408219', type: 'Illness', date: '26 Nov 2026', sent: '27 Nov 2026', status: 'info', benefit: 4200, need: 'Discharge summary', due: '06 Dec' }] : [],
-    claimId: null, cases: [], cat: 'income', planId: null, promoPlan: 'marketstall',
+    claimId: null, cases: [], cat: 'income', planId: null,
     claimRef: '', back: null
   };
 
@@ -1483,7 +1480,7 @@
 
   function goBack() {
     const home = state.member ? 'dashboard' : 'covers';
-    const map = { covers: home, cover: 'covers', payAuth: 'cover', done: 'dashboard', claims: 'dashboard', claim: 'claims', claimSent: 'claims', claimView: 'claims', help: 'dashboard', policy: 'dashboard', rewards: home, tracker: home, history: 'dashboard' };
+    const map = { covers: home, plans: 'covers', cover: 'plans', payAuth: 'cover', done: 'dashboard', claims: 'dashboard', claim: 'claims', claimSent: 'claims', claimView: 'claims', help: 'dashboard', policy: 'dashboard', rewards: home, tracker: home, history: 'dashboard' };
     if (state.screen === 'home' || state.screen === 'dashboard' || (state.screen === 'covers' && !state.member)) { location.href = '../More Services.html'; return; }
     if (state.screen === 'payAuth' && state.busy) return;
     state.screen = map[state.screen] || home; render(); $('screen').scrollTop = 0;
@@ -1614,39 +1611,34 @@
     else state.sel = pl.covers.slice();
     state.consent = true; go('payAuth');
   }
-  /* First page: brand headline over a rounded image card, cards in the lower half */
+  /* First page: cover categories and a direct route into reward promotions */
   function coversScreen() {
-    const featured = ['dailybread', 'firstcare', 'marketstall'].map(planOf);
-    const pcIcon = { dailybread: 'briefcase', firstcare: 'building', marketstall: 'shield' };
-    const selected = state.promoPlan || 'marketstall';
     return '<div class="promo-page">' +
-      '<h1 class="promo-heading">' + esc(t('cv.pick')) + '</h1>' +
+      '<div class="promo-langs" role="group" aria-label="Language">' +
+      [['en', 'English'], ['am', 'አማርኛ'], ['om', 'Afaan Oromoo'], ['ti', 'ትግርኛ']].map(l => '<button type="button" class="' + (state.lang === l[0] ? 'on' : '') + '" aria-pressed="' + (state.lang === l[0]) + '" onclick="setLang(\'' + l[0] + '\')">' + l[1] + '</button>').join('') +
+      '</div>' +
       '<div class="promo-hero">' +
-        '<label class="promo-lang"><select aria-label="Language" onchange="setLang(this.value)">' +
-          LANGS.map(l => '<option value="' + l[0] + '"' + (state.lang === l[0] ? ' selected' : '') + '>' + l[1] + '</option>').join('') +
-        '</select></label>' +
         '<div class="hero-track" id="heroTrack" onscroll="onHeroScroll()">' +
           SLIDES.map((s, i) => '<section class="hero-slide"><img src="' + s.img + '" alt=""' + (i ? ' loading="lazy"' : '') + '><div class="hero-shade"></div></section>').join('') +
         '</div>' +
-        '<div class="promo-overlay">' +
-          '<span class="hero-dots promo-dots" id="heroDots">' + SLIDES.map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</span></div>' +
+        '<span class="hero-dots promo-dots" id="heroDots">' + SLIDES.map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</span>' +
       '</div>' +
-      '<div class="promo-grid">' +
-        featured.map(function (pl) {
-        const on = pl.id === selected;
-        return '<button type="button" class="promo-card' + (on ? ' featured' : '') + '" onclick="selectPromo(\'' + pl.id + '\')">' +
-          '<span class="pc-top"><i class="pc-ic">' + icon(pcIcon[pl.id] || pl.ic) + '</i>' + (on ? '<i class="pc-radio"></i>' : '') + '</span>' +
-          '<b class="pc-name">' + esc(pl.name) + '</b>' +
-          '<small class="pc-desc">' + esc(pl.desc) + '</small>' +
-          '<span class="pc-price"><b>' + money(priceOf({ premium: planPrice(pl) })).replace('.00', '') + ' ETB</b><small>' + esc(t('cv.month')) + '</small></span>' +
-        '</button>';
-      }).join('') + '</div>' +
-      '<button type="button" class="promo-continue" onclick="promoContinue()">Continue</button>' +
-      '<small class="promo-note">You can change your cover later</small>' +
+      promoRewardSlider() +
+      '<section class="promo-offer-section"><h2 class="promo-offer-title">' + esc(t('cv.pick')) + '</h2><div class="promo-grid">' +
+        [['health', 'Health cover', 'heart', 'firstcare'], ['income', 'Income cover', 'briefcase', 'dailybread']].map(function (category) {
+          const pl = planOf(category[3]);
+          return '<button type="button" class="promo-category" onclick="browseCategory(\'' + category[0] + '\')">' +
+            '<span class="pc-top"><i class="pc-ic">' + icon(category[2]) + '</i><span class="pc-arrow" aria-hidden="true">›</span></span>' +
+            '<b class="pc-name">' + category[1] + '</b><small class="pc-desc">' + esc(pl.desc) + '</small>' +
+            '<span class="pc-price"><b>' + money(priceOf({ premium: planPrice(pl) })).replace('.00', '') + ' ETB</b><small>' + esc(t('cv.month')) + '</small></span></button>';
+        }).join('') + '</div></section>' +
     '</div>';
   }
-  function selectPromo(id) { state.promoPlan = id; render(); $('screen').scrollTop = 0; }
-  function promoContinue() { openPlan(state.promoPlan || 'marketstall'); }
+  function browseCategory(category) { state.cat = category; go('plans'); }
+  function plansScreen() {
+    return catTabs() +
+      '<div class="pl-grid">' + PLANS.filter(pl => pl.cat === state.cat).map(planTile).join('') + '</div>';
+  }
   /* Cover page: details + consent + pay on one full page (no separate confirm page) */
   function openCover(id) { state.coverId = id; state.planId = null; go('cover'); }
   function coverOwned(c) { return state.member && state.sel.indexOf(c.id) > -1; }
@@ -1967,16 +1959,28 @@
     closePop();
     state.rwClaimed = true; state.rwSkipped = true; render(); toast('1 GB data added to your line');
   }
-  function rewardsScreen() {
-    const r = claimable(), n = state.payments.length, d = protectedDays();
+  function rewardSlides() {
+    const r = claimable(), d = protectedDays();
     const nextMs = MILESTONES.filter(m => m[0] > d)[0];
-    const slides = [].concat(
+    return [].concat(
       r ? [['hot', r.big, r.title, r.cta, state.member ? 'claimReward()' : 'exploreCover()']] : [],
       state.member ? [['dark', '+50 ETB', 'for you and a friend who joins', 'Invite', "toast('Share code SELAM-IP24 copied.')"]] : [],
       state.sel.indexOf('family') < 0 ? [['soft', '1st month', 'free when you add Family cover', 'See Family', "openCover('family')"]] : [],
       state.member && nextMs ? [['gold', (nextMs[0] - d) + ' days', 'to your ' + nextMs[1], 'Keep going', "toast('Keep auto-pay on and it happens by itself.')"]] : [],
       state.sel.length < 3 ? [['dark', '200 MB', 'every month with 3 or more covers', 'Add cover', "go('covers')"]] : []
     );
+  }
+  function promoRewardSlider() {
+    const slides = rewardSlides();
+    return '<section class="promo-reward-section" aria-label="Rewards promotions"><h2 class="promo-reward-title">Rewards for you</h2>' +
+      '<div class="promo-reward-slider" id="homeRwSlider">' + slides.map((x, i) =>
+        '<div class="rw-slide ' + x[0] + '"><span class="rw-sl-gift">' + icon('gift') + '</span><strong>' + esc(x[1]) + '</strong><p>' + esc(x[2]) + '</p>' +
+        '<button type="button" onclick="' + (!state.member && i === 0 ? "browseCategory('income')" : x[4]) + '">' + esc(x[3]) + ' ›</button></div>').join('') + '</div>' +
+      '</section>';
+  }
+  function rewardsScreen() {
+    const n = state.payments.length;
+    const slides = rewardSlides();
     const got = state.member ? (state.rwClaimed ? [['1 GB', 'Streak bonus', 'Today', 'Data']] : []).concat(n >= 4 ? [['50 ETB', 'Referral bonus', '02 Nov', 'M-PESA wallet']] : []).concat([['500 MB', 'Welcome bundle', '15 Aug', 'Data']]) : [];
     return '<div class="rw-head"><small>' + esc(t('rw.kick')) + '</small><h2>' + esc(t('rw.h')) + '</h2></div>' +
       '<div class="rw-slider" id="rwSlider">' + slides.map(x =>
@@ -1993,7 +1997,6 @@
     const k = Math.round(el.scrollLeft / (el.firstChild.offsetWidth + 10));
     document.querySelectorAll('.rw-dots i').forEach((d, i) => d.classList.toggle('on', i === k));
   }
-
   /* ── 10. Tracker: Income Protection spending only ── */
   function trackerScreen() {
     const paid = state.payments, total = paid.reduce((a, x) => a + x.amount, 0);
@@ -2010,7 +2013,7 @@
   }
 
   /* ── Render ── */
-  const SCREENS = { home: homeScreen, covers: coversScreen, cover: coverScreen, payAuth: payAuthScreen, done: doneScreen, dashboard: dashboardScreen, claim: claimScreen, claimSent: claimSentScreen, policy: policyScreen, rewards: rewardsScreen, tracker: trackerScreen, history: historyScreen, claims: claimsScreen, claimView: claimViewScreen, help: helpScreen };
+  const SCREENS = { home: homeScreen, covers: coversScreen, plans: plansScreen, cover: coverScreen, payAuth: payAuthScreen, done: doneScreen, dashboard: dashboardScreen, claim: claimScreen, claimSent: claimSentScreen, policy: policyScreen, rewards: rewardsScreen, tracker: trackerScreen, history: historyScreen, claims: claimsScreen, claimView: claimViewScreen, help: helpScreen };
   function footer() {
     const p = pkgOf();
     return ({
@@ -2032,7 +2035,7 @@
     $('phoneFrame').classList.toggle('ip-hero', home);
     $('phoneFrame').classList.toggle('ip-promo', state.screen === 'covers');
     const lang3 = '<span class="lang3" role="group" aria-label="Language">' + [['am', 'አማ'], ['en', 'EN'], ['om', 'ORO'], ['ti', 'ትግ']].map(l => '<button type="button" class="' + (state.lang === l[0] ? 'on' : '') + '" onclick="setLang(\'' + l[0] + '\')">' + l[1] + '</button>').join('') + '</span>';
-    $('headerTitle').innerHTML = home ? '' : state.screen === 'covers' ? esc(t('d.ip')) : state.screen === 'cover' ? esc(state.planId && planOf(state.planId) ? planOf(state.planId).name : (coverOf(state.coverId) || COVERS[0]).name) : esc(t('title.' + state.screen));
+    $('headerTitle').innerHTML = home ? '' : state.screen === 'covers' ? esc(t('d.ip')) : state.screen === 'plans' ? esc(t('title.covers')) : state.screen === 'cover' ? esc(state.planId && planOf(state.planId) ? planOf(state.planId).name : (coverOf(state.coverId) || COVERS[0]).name) : esc(t('title.' + state.screen));
     const LANGS = [['am', 'አማ', 'አማርኛ'], ['en', 'EN', 'English'], ['om', 'ORO', 'Afaan Oromoo'], ['ti', 'ትግ', 'ትግርኛ']];
     const cur = LANGS.filter(l => l[0] === state.lang)[0];
     const langDd = home ? '' : '<div class="lang-dd" id="langDd"><button type="button" class="lang-btn" onclick="event.stopPropagation();toggleLang()" aria-label="Language">' + cur[1] + icon('chev') + '</button>' +
