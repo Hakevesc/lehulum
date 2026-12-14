@@ -1961,8 +1961,6 @@
       '<div class="promo-langs" role="group" aria-label="Language">' +
       [['en', 'English'], ['am', 'አማርኛ'], ['om', 'Afaan Oromoo'], ['ti', 'ትግርኛ'], ['so', 'Af-Soomaali']].map(l => '<button type="button" class="' + (state.lang === l[0] ? 'on' : '') + '" aria-pressed="' + (state.lang === l[0]) + '" onclick="setLang(\'' + l[0] + '\')">' + l[1] + '</button>').join('') +
       '</div>' +
-      typeGrid() +
-      providersSection() +
       '<div class="promo-hero">' +
         '<div class="hero-track" id="heroTrack" onscroll="onHeroScroll()">' +
           SLIDES.map((s, i) => '<section class="hero-slide"><img src="' + (s.wide || s.img) + '" alt=""' + (i ? ' loading="lazy"' : '') + '><div class="bn-fade"></div>' +
@@ -1971,6 +1969,8 @@
         '</div>' +
         '<span class="hero-dots promo-dots" id="heroDots">' + SLIDES.concat([0]).map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</span>' +
       '</div>' +
+      typeGrid() +
+      providersSection() +
       '<section class="faq-sec"><h2 class="pv-title">FAQ</h2>' + faqList() + '</section>' +
     '</div>';
   }
