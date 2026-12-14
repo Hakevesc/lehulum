@@ -424,6 +424,13 @@
         <span class="action-label">Pay Again</span>
       </button>
 
+      <button class="action-btn" onclick="splitBill()">
+        <div class="action-icon">
+          <i data-lucide="users"></i>
+        </div>
+        <span class="action-label">Split Bill</span>
+      </button>
+
       <button class="action-btn" onclick="shareReceipt()">
         <div class="action-icon">
           <i data-lucide="share-2"></i>
@@ -561,6 +568,7 @@
   // Actions
   function goHome()    { window.location.href = 'Lehulum Home.html'; }
   function payAgain()  { window.location.href = 'Pay Merchant.html'; }
+  function splitBill() { location.href = 'Split Bill.html?amount=' + encodeURIComponent(String(merchant.payAmount || '250').replace(/,/g, '')) + '&merchant=' + encodeURIComponent(merchantName) + '&ref=' + encodeURIComponent(document.getElementById('transactionId').textContent); }
 
   function shareReceipt() { openShareSheet(); }
 

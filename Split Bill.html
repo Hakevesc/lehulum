@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Split Bill — M-PESA</title>
+<link rel="stylesheet" href="styles/design-tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/component-status-bar.css">
+<link rel="stylesheet" href="styles/component-sc-card.css">
+<link rel="stylesheet" href="styles/savings.css?v=20261125d">
+<style>
+  @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
+  /* Split Bill: share a bill with friends and collect each share by M-PESA.
+     Home (what you're owed, requests to you, your splits) → New split in two
+     short steps (amount, then people + equal / custom) → Split detail (who paid,
+     remind, cancel). ?amount=&merchant=&ref= opens step 1 from a merchant receipt. */
+  .view { display: flex; flex-direction: column; gap: 12px; }
+  .view > * { flex-shrink: 0; }
+  .sb-cta { position: absolute; top: 14px; right: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: none; border-radius: 999px; background: var(--Primary); color: #FFF; font-family: Switzer, sans-serif; font-size: 12.5px; font-weight: 700; box-shadow: 0 4px 12px rgba(254,53,61,.3); cursor: pointer; }
+  .sb-cta svg { width: 14px; height: 14px; stroke: #FFF; stroke-width: 2.6; fill: none; stroke-linecap: round; }
+  .sc-card.sb-hero { min-height: 0; }
+  .sb-hero .s-stats { margin-top: 18px; }
+  .chip.wait { background: #FEF3C7; color: #B45309; }
+  .chip.part { background: #FFF1F2; color: var(--Primary); }
+  .chip.off { background: #EDEDF0; color: #55555E; }
+  .sb-split { cursor: pointer; }
+  .sb-faces { display: flex; align-items: center; gap: 8px; }
+  .sb-faces .avs .av { width: 24px; height: 24px; }
+  .sb-faces .avs .av.paid { box-shadow: 0 0 0 2px #16A34A; border-color: #FFF; }
+  .bar { height: 6px; margin-top: 8px; border-radius: 3px; background: #FFE4E5; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 3px; background: var(--Primary); transition: width .4s; }
+  .bar.done i { background: #16A34A; }
+  .req .lv-btns { display: flex; gap: 8px; margin-top: 12px; }
+  .req .lv-btns button { flex: 1; height: 42px; border-radius: 12px; border: 1.5px solid #F7C6CA; background: #FFF; color: var(--Primary); font-family: Switzer, sans-serif; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .req .lv-btns button.yes { border-color: var(--Primary); background: var(--Primary); color: #FFF; }
+  .req .lv-top .av { width: 42px; height: 42px; }
+  /* New split */
+  .steps { display: flex; gap: 6px; margin: -2px 2px 2px; }
+  .steps i { flex: 1; height: 4px; border-radius: 2px; background: #E6E6EA; }
+  .steps i.on { background: var(--Primary); }
+  .big-amt { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 22px 12px 18px; border-radius: 22px; background: radial-gradient(70% 80% at 92% 8%, #FFE9EA 0%, rgba(255,233,234,0) 70%), #FFF; box-shadow: 0 4px 16px rgba(15,23,42,.06); }
+  .big-amt input { width: 100%; min-width: 0; border: none; outline: none; background: transparent; text-align: center; font-family: Switzer, sans-serif; font-size: 36px; font-weight: 800; letter-spacing: -.8px; color: var(--On-Surface); }
+  .big-amt input::placeholder { color: #C9C9D0; }
+  .big-amt small { font-size: 15px; font-weight: 600; color: var(--On-Surface-Low); }
+  .rcpt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #FFF; box-shadow: 0 2px 12px rgba(0,0,0,.04); font-size: 12px; color: #55555E; }
+  .rcpt i { width: 32px; height: 32px; border-radius: 10px; background: #E8F9EE; display: grid; place-items: center; flex-shrink: 0; }
+  .rcpt i svg { width: 16px; height: 16px; stroke: #16A34A; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .rcpt b { display: block; font-size: 13px; font-weight: 600; color: var(--On-Surface); }
+  .what { display: flex; flex-wrap: wrap; gap: 8px; }
+  .what button { height: 34px; padding: 0 14px; border: 1px solid #E6E6EA; border-radius: 999px; background: #FFF; font-family: Switzer, sans-serif; font-size: 12.5px; font-weight: 600; color: #3A3A48; cursor: pointer; }
+  .what button.on { border-color: var(--Primary); background: #FFF1F2; color: var(--Primary); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 14px; background: #EDEDF0; }
+  .seg button { height: 38px; border: none; border-radius: 11px; background: none; font-family: Switzer, sans-serif; font-size: 13px; font-weight: 600; color: #55555E; cursor: pointer; }
+  .seg button.on { background: #FFF; color: var(--On-Surface); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+  .shares { padding: 4px 14px; }
+  .sh { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+  .sh + .sh { border-top: 1px solid #F4F4F6; }
+  .sh .inf { flex: 1; min-width: 0; }
+  .sh .inf b { display: block; font-size: 13.5px; font-weight: 600; color: var(--On-Surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sh .inf small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--On-Surface-Low); }
+  .sh .amt { font-size: 14px; font-weight: 700; color: var(--On-Surface); white-space: nowrap; }
+  .sh .amt small { font-size: 11px; font-weight: 500; color: var(--On-Surface-Low); margin-left: 3px; }
+  .sh .x { width: 26px; height: 26px; border: none; border-radius: 50%; background: #F1F1F4; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .sh .x svg { width: 11px; height: 11px; stroke: #55555E; stroke-width: 2.6; fill: none; stroke-linecap: round; }
+  .sh .cin { display: flex; align-items: center; gap: 4px; width: 104px; height: 38px; padding: 0 10px; border: 1px solid #E6E6EA; border-radius: 11px; background: #FFF; }
+  .sh .cin:focus-within { border-color: var(--Primary); }
+  .sh .cin input { width: 100%; min-width: 0; border: none; outline: none; text-align: right; font-family: Switzer, sans-serif; font-size: 14px; font-weight: 700; color: var(--On-Surface); }
+  .sh .cin small { font-size: 11px; color: var(--On-Surface-Low); }
+  .add-p { width: 100%; height: 44px; margin: 4px 0 10px; border: 1.5px dashed #F7C6CA; border-radius: 14px; background: #FFF8F8; color: var(--Primary); font-family: Switzer, sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .left { display: flex; justify-content: space-between; padding: 0 4px; font-size: 12.5px; color: #55555E; }
+  .left b { color: var(--On-Surface); }
+  .left.err b { color: var(--Primary); }
+  /* Detail */
+  .st { padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+  .st.paid { background: #E8F9EE; color: #167C2A; }
+  .st.pending { background: #FEF3C7; color: #B45309; }
+  .st.declined, .st.expired { background: #EDEDF0; color: #55555E; }
+  .st.you { background: #FFF1F2; color: var(--Primary); }
+  .rem { height: 30px; padding: 0 12px; border: 1.5px solid #F7C6CA; border-radius: 999px; background: #FFF; color: var(--Primary); font-family: Switzer, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .rem:disabled { border-color: #E6E6EA; color: #9A9AA3; cursor: default; }
+  .sb-meta { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11.5px; color: #55555E; }
+  .sb-meta b { color: var(--On-Surface); font-weight: 600; }
+  .done-ic { width: 64px; height: 64px; margin: 6px auto 10px; border-radius: 50%; background: #E8F9EE; display: grid; place-items: center; }
+  .done-ic svg { width: 30px; height: 30px; stroke: #16A34A; stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .sum-rows { margin: 4px 0 14px; padding: 12px 14px; border-radius: 16px; background: #F7F7F9; }
+  .sum-rows div { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; color: #55555E; }
+  .sum-rows b { color: var(--On-Surface); }
+  .pin { display: flex; justify-content: center; gap: 12px; margin: 6px 0 16px; }
+  .pin input { width: 48px; height: 54px; border: 1px solid #E6E6EA; border-radius: 14px; text-align: center; font-family: Switzer, sans-serif; font-size: 22px; font-weight: 700; outline: none; }
+  .pin input:focus { border-color: var(--Primary); }
+  .sh-txt { margin: -4px 4px 12px; font-size: 13px; line-height: 1.5; color: #55555E; }
+  .empty-sb { padding: 22px 16px; text-align: center; font-size: 13px; color: #7C7C87; }
+</style>
+<link rel="stylesheet" href="styles/device.css?v=2">
+</head>
+<body>
+<div class="phone-frame">
+  <div class="status-bar">
+    <span class="time">10:00</span>
+    <div class="status-icons">
+      <svg data-name="icon-wifi" viewBox="0 0 24 24" fill="none"><path d="M1 9l2 2c4.970-4.970 13.030-4.970 18 0l2-2C16.930 2.930 7.080 2.930 1 9z" fill="#1C1C21"/><path d="M5 13l2 2c2.760-2.760 7.240-2.760 10 0l2-2C15.140 9.140 8.870 9.140 5 13z" fill="#1C1C21"/><path d="M9 17l2 2c1.100-1.100 2.900-1.100 4 0l2-2c-2.210-2.210-5.790-2.210-8 0z" fill="#1C1C21"/></svg>
+      <svg data-name="icon-signal" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="4" height="12" rx="1" fill="#1C1C21"/><rect x="8" y="4" width="4" height="14" rx="1" fill="#1C1C21"/><rect x="14" y="2" width="4" height="16" rx="1" fill="#1C1C21"/><rect x="20" y="0" width="4" height="18" rx="1" fill="#1C1C21" opacity="0.3"/></svg>
+      <svg data-name="icon-battery" viewBox="0 0 28 14" fill="none"><rect x="0" y="1" width="22" height="12" rx="2.5" stroke="#1C1C21" stroke-width="1.5"/><rect x="2" y="3" width="16" height="8" rx="1" fill="#1C1C21"/><rect x="24" y="4" width="2" height="6" rx="1" fill="#1C1C21"/></svg>
+    </div>
+  </div>
+
+    <div class="app-content" id="app">
+    <div class="header-nav">
+      <button class="icon-btn" onclick="back()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <span class="header-title" id="hTitle">Split Bill</span>
+      <button class="icon-btn" id="menuBtn" onclick="openSheet('menu')" aria-label="Menu" style="visibility:hidden"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button>
+    </div>
+    <div id="view" class="view"></div>
+    <div class="bottom-bar" id="foot"></div>
+  </div>
+
+  <div class="scrim" id="scrim" onclick="closeSheets()"></div>
+  <div class="sheet" id="menu" role="dialog" aria-label="Split menu"><div class="sheet-grip"></div><div id="menuItems"></div></div>
+  <div class="sheet" id="sheet" role="dialog"><div class="sheet-grip"></div><div id="sheetBody"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="savings-store.js?v=20261202w"></script>
+<script src="savings-ui.js?v=20261125e"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const fmt = SV.fmt, av = SVUI.av, person = id => id === 'me' ? SV.ME : SV.person(id);
+  let tt;
+  function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2400); }
+  function openSheet(id) { $('scrim').classList.add('show'); $(id).classList.add('show'); }
+  function closeSheets() { $('scrim').classList.remove('show'); document.querySelectorAll('.sheet').forEach(x => x.classList.remove('show')); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); });
+  const I = {
+    plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    split: '<svg viewBox="0 0 24 24"><path d="M4 4h16v16l-3-2-2.5 2-2.5-2-2.5 2L7 18l-3 2z"/><path d="M8 9h8M8 13h5"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+    x: '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    bell: '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+    ban: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></svg>'
+  };
+  const MAX_PEOPLE = 10, EXPIRE_DAYS = 2;
+  const r2 = n => Math.round(n * 100) / 100;
+
+  /* ── Data (kept for the session) ── */
+  const seed = () => ({
+    splits: [
+      { id: 'SB-26114', title: 'Lunch at Kaldi’s', merchant: 'Kaldi’s Coffee · Bole', total: 1200, made: 'Today', left: '2 days', cancelled: false,
+        people: [{ id: 'me', amt: 300, st: 'you' }, { id: 'c1', amt: 300, st: 'paid' }, { id: 'c3', amt: 300, st: 'pending' }, { id: 'c4', amt: 300, st: 'pending' }] },
+      { id: 'SB-26098', title: 'Taxi to Bole', merchant: '', total: 450, made: 'Mon', left: '', cancelled: false,
+        people: [{ id: 'me', amt: 150, st: 'you' }, { id: 'c5', amt: 150, st: 'paid' }, { id: 'c6', amt: 150, st: 'paid' }] }
+    ],
+    incoming: [{ id: 'SB-26120', from: 'c3', title: 'Dinner at Yod Abyssinia', total: 2400, share: 600, left: '1 day' }]
+  });
+  let D = JSON.parse(sessionStorage.getItem('splitBill') || 'null') || seed();
+  const save = () => sessionStorage.setItem('splitBill', JSON.stringify(D));
+  const others = s => s.people.filter(p => p.id !== 'me');
+  const paidAmt = s => s.people.filter(p => p.st === 'paid' || p.st === 'you').reduce((a, p) => a + p.amt, 0);
+  const owedAmt = s => s.cancelled ? 0 : s.people.filter(p => p.st === 'pending').reduce((a, p) => a + p.amt, 0);
+  function status(s) {
+    if (s.cancelled) return ['off', 'Cancelled'];
+    const o = others(s), paid = o.filter(p => p.st === 'paid').length;
+    if (paid === o.length) return ['ok', 'Fully paid'];
+    if (o.some(p => p.st === 'declined')) return ['off', 'Declined'];
+    return paid ? ['part', 'Partly paid'] : ['wait', 'Pending'];
+  }
+
+  /* ── Navigation ── */
+  const q = new URLSearchParams(location.search);
+  let screen = 'home', openId = null;
+  let draft = null;   // { amount, title, rcpt, people: ids, me: bool, mode, custom: {id: amt} }
+  function newDraft(pre) { draft = Object.assign({ amount: '', title: '', rcpt: null, people: [], me: true, mode: 'equal', custom: {} }, pre || {}); go('amount'); }
+  function go(s, id) { screen = s; if (id) openId = id; paint(); $('app').scrollTop = 0; }
+  function back() {
+    if (screen === 'people') return go('amount');
+    if (screen === 'amount' || screen === 'detail') return go('home');
+    history.length > 1 ? history.back() : (location.href = 'index.html');
+  }
+
+  /* ── Screens ── */
+  function home() {
+    const owed = D.splits.reduce((a, s) => a + owedAmt(s), 0);
+    const waiting = D.splits.reduce((a, s) => a + (s.cancelled ? 0 : others(s).filter(p => p.st === 'pending').length), 0);
+    const active = D.splits.filter(s => !s.cancelled && status(s)[0] !== 'ok').length;
+    let h = `<div class="sc-card sb-hero"><button class="sb-cta" onclick="newDraft()">${I.plus}Split a bill</button>
+        <div class="s-label">You’re owed</div><div class="s-amount">${fmt(owed)}<small>ETB</small></div>
+        <div class="s-stats"><div class="s-stat"><small>Waiting on</small><b>${waiting} ${waiting === 1 ? 'person' : 'people'}</b></div>
+          <div class="s-stat"><span class="split"></span><small>Open splits</small><b>${active}</b></div>
+          <div class="s-stat"><span class="split"></span><small>Requests to you</small><b>${D.incoming.length}</b></div></div></div>`;
+    h += D.incoming.map(r => { const p = person(r.from);
+      return `<div class="card leave req"><div class="lv-top">${av(p)}<span><b>${p.name.split(' ')[0]} asked you to pay</b><small><b style="display:inline;font-size:12px">${fmt(r.share)} ETB</b> · your share of ${r.title} (${fmt(r.total)} ETB)</small></span><em class="tag">${r.left} left</em></div>
+        <div class="lv-btns"><button onclick="decline('${r.id}')">Decline</button><button class="yes" onclick="payReq('${r.id}')">Pay ${fmt(r.share).replace('.00', '')} ETB</button></div></div>`; }).join('');
+    h += `<div class="sec-head"><b>My splits</b><small>${D.splits.length}</small></div>`;
+    h += D.splits.length ? '<div class="list">' + D.splits.map(splitCard).join('') + '</div>' : '<div class="card empty-sb">No splits yet. Tap “Split a bill” to share one.</div>';
+    return h;
+  }
+  function splitCard(s) {
+    const st = status(s), paid = paidAmt(s), o = others(s), n = o.filter(p => p.st === 'paid').length;
+    return `<div class="pocket sb-split" onclick="go('detail','${s.id}')">
+      <div class="p-top"><span class="p-ic">${I.split}</span><span class="p-info"><b>${s.title}</b><small>${s.made} · split with ${o.length}</small></span><span class="chip ${st[0]}">${st[1]}</span></div>
+      <div class="p-amt"><b>${fmt(paid)}<small>ETB</small></b><span>of <b>${fmt(s.total)}</b></span></div>
+      <div class="bar${st[0] === 'ok' ? ' done' : ''}"><i style="width:${Math.round(paid / s.total * 100)}%"></i></div>
+      <div class="p-foot sb-faces"><span class="avs">${o.slice(0, 5).map(p => av(person(p.id), p.st === 'paid' ? 'paid' : '')).join('')}</span>${n} of ${o.length} paid</div></div>`;
+  }
+  function amountScreen() {
+    const chips = ['Lunch', 'Dinner', 'Coffee', 'Taxi', 'Rent', 'Gift'];
+    return `<div class="steps"><i class="on"></i><i></i></div>
+      ${draft.rcpt ? `<div class="rcpt"><i>${I.check}</i><span><b>From your payment to ${draft.rcpt.merchant}</b>Ref ${draft.rcpt.ref} · the amount is filled in</span></div>` : ''}
+      <div class="field"><span>How much is the bill?</span><label class="big-amt"><input id="amt" inputmode="decimal" placeholder="0" value="${draft.amount}" oninput="draft.amount=this.value.replace(/[^0-9.]/g,'');this.value=draft.amount;foot()"><small>ETB</small></label></div>
+      <div class="field"><span>What’s it for?</span><input class="input" id="ttl" maxlength="24" placeholder="e.g. Lunch at Kaldi’s" value="${draft.title.replace(/"/g, '&quot;')}" oninput="draft.title=this.value;markWhat();foot()">
+        <div class="what" id="what">${chips.map(c => `<button type="button" onclick="pickWhat('${c}')">${c}</button>`).join('')}</div></div>`;
+  }
+  function pickWhat(c) { draft.title = c; $('ttl').value = c; markWhat(); foot(); }
+  function markWhat() { document.querySelectorAll('#what button').forEach(b => b.classList.toggle('on', b.textContent === draft.title)); }
+  const total = () => parseFloat(draft.amount) || 0;
+  function crew() { return (draft.me ? ['me'] : []).concat(draft.people); }
+  function shares() {
+    const ids = crew(), T = total();
+    if (draft.mode === 'custom') return ids.map(id => ({ id, amt: parseFloat(draft.custom[id]) || 0 }));
+    if (!ids.length) return [];
+    const each = Math.floor(T / ids.length * 100) / 100, rest = r2(T - each * ids.length);
+    return ids.map((id, i) => ({ id, amt: r2(each + (i === 0 ? rest : 0)) }));   // any rounding cent goes to the first row
+  }
+  function peopleScreen() {
+    const sh = shares(), T = total(), sum = r2(sh.reduce((a, x) => a + x.amt, 0)), left = r2(T - sum);
+    return `<div class="steps"><i class="on"></i><i class="on"></i></div>
+      <div class="card" style="padding:12px 14px"><div class="switch-row${draft.me ? ' on' : ''}" onclick="draft.me=!draft.me;paint()"><span><b>Include me</b><small>Pay my own share too</small></span><i class="switch"></i></div></div>
+      <div class="seg"><button class="${draft.mode === 'equal' ? 'on' : ''}" onclick="setMode('equal')">Split equally</button><button class="${draft.mode === 'custom' ? 'on' : ''}" onclick="setMode('custom')">Custom amounts</button></div>
+      <div class="card shares">${crew().map((id, i) => { const p = person(id), a = sh[i] ? sh[i].amt : 0;
+        return `<div class="sh">${av(p)}<span class="inf"><b>${id === 'me' ? 'You' : p.name}</b><small>${id === 'me' ? 'Your share' : SV.fmtPhone(p.phone || id)}</small></span>
+          ${draft.mode === 'custom' ? `<label class="cin"><input inputmode="decimal" value="${draft.custom[id] || ''}" placeholder="0" oninput="draft.custom['${id}']=this.value.replace(/[^0-9.]/g,'');this.value=draft.custom['${id}'];tally()"><small>ETB</small></label>` : `<span class="amt">${fmt(a)}<small>ETB</small></span>`}
+          ${id === 'me' ? '' : `<button class="x" onclick="rmP('${id}')" aria-label="Remove">${I.x}</button>`}</div>`; }).join('')}
+        <button class="add-p" onclick="pickP()">+ Add people</button></div>
+      <div class="left${draft.mode === 'custom' && left !== 0 ? ' err' : ''}" id="left">${leftTxt(T, sum, left)}</div>`;
+  }
+  function leftTxt(T, sum, left) {
+    return draft.mode === 'custom'
+      ? `<span>Assigned <b>${fmt(sum)}</b> of ${fmt(T)} ETB</span><span>${left === 0 ? '<b style="color:#16A34A">All set</b>' : left > 0 ? `<b>${fmt(left)} left</b>` : `<b>${fmt(-left)} too much</b>`}</span>`
+      : `<span>Total <b>${fmt(T)} ETB</b></span><span>${crew().length} ${crew().length === 1 ? 'person' : 'people'}</span>`;
+  }
+  function tally() { const sh = shares(), T = total(), sum = r2(sh.reduce((a, x) => a + x.amt, 0)), left = r2(T - sum);
+    $('left').innerHTML = leftTxt(T, sum, left); $('left').classList.toggle('err', left !== 0); foot(); }
+  function setMode(m) {
+    if (m === 'custom' && draft.mode !== 'custom') shares().forEach(x => draft.custom[x.id] = x.amt ? String(x.amt) : '');
+    draft.mode = m; paint();
+  }
+  function rmP(id) { draft.people = draft.people.filter(x => x !== id); delete draft.custom[id]; paint(); }
+  function pickP() { SVUI.memberPicker({ picked: draft.people, button: 'Add', onDone: ids => { draft.people = ids.slice(0, MAX_PEOPLE); paint(); } }); }
+
+  function detail() {
+    const s = D.splits.find(x => x.id === openId) || D.splits[0], st = status(s), paid = paidAmt(s), o = others(s);
+    $('menuItems').innerHTML = s.cancelled || st[0] === 'ok' ? '' : `<button class="menu-item" onclick="closeSheets();askCancel()"><i>${I.ban}</i><b>Cancel request</b></button>`;
+    $('menuBtn').style.visibility = $('menuItems').innerHTML ? '' : 'hidden';
+    return `<div class="sc-card sb-hero"><div class="s-label">${s.title}</div><div class="s-amount">${fmt(paid)}<small>ETB collected</small></div>
+        <div class="s-row"><div><span>Total bill</span><b>${fmt(s.total)}<small>ETB</small></b></div><span class="chip ${st[0]}">${st[1]}</span></div>
+        <div class="s-bar"><i style="width:${Math.round(paid / s.total * 100)}%;${st[0] === 'ok' ? 'background:#16A34A' : ''}"></i></div>
+        <div class="sb-meta"><span>Ref <b>${s.id}</b></span><span>${s.cancelled ? 'Cancelled' : st[0] === 'ok' ? 'All paid' : s.left ? `Expires in <b>${s.left}</b>` : ''}</span></div></div>
+      ${s.merchant ? `<div class="rcpt"><i>${I.check}</i><span><b>${s.merchant}</b>Split from your merchant payment</span></div>` : ''}
+      <div class="card" style="padding:6px 14px"><div class="sec-head" style="margin:8px 0 2px"><b>People</b><small>${o.filter(p => p.st === 'paid').length} of ${o.length} paid</small></div>
+        ${s.people.map(p => { const pp = person(p.id);
+          return `<div class="sh">${av(pp)}<span class="inf"><b>${p.id === 'me' ? 'You' : pp.name}</b><small>${fmt(p.amt)} ETB</small></span>
+            ${p.st === 'pending' && !s.cancelled ? `<button class="rem" id="rem-${p.id}" onclick="remind('${p.id}')">Remind</button>` : ''}
+            <span class="st ${s.cancelled && p.st === 'pending' ? 'expired' : p.st}">${{ you: 'You', paid: 'Paid', pending: 'Pending', declined: 'Declined' }[p.st]}</span></div>`; }).join('')}</div>`;
+  }
+
+  /* ── Actions ── */
+  function send() {
+    const id = 'SB-' + (26130 + D.splits.length), sh = shares();
+    const s = { id, title: draft.title.trim(), merchant: draft.rcpt ? draft.rcpt.merchant : '', total: total(), made: 'Today', left: EXPIRE_DAYS + ' days', cancelled: false,
+      people: sh.map(x => ({ id: x.id, amt: x.amt, st: x.id === 'me' ? 'you' : 'pending' })) };
+    D.splits.unshift(s); save(); draft = null;
+    $('sheetBody').innerHTML = `<div class="done-ic">${I.check}</div><p class="sheet-title" style="text-align:center;margin-bottom:6px">Requests sent</p>
+      <p class="sh-txt" style="text-align:center">${others(s).length} ${others(s).length === 1 ? 'person was' : 'people were'} asked to pay their share of <b>${s.title}</b>. The request expires in ${EXPIRE_DAYS} days.</p>
+      <button class="btn-primary" onclick="closeSheets();go('detail','${id}')">Track payments</button>`;
+    openSheet('sheet');
+    // Demo: the first person pays a few seconds later
+    setTimeout(() => { const p = s.people.find(x => x.st === 'pending'); if (!p || s.cancelled) return; p.st = 'paid'; save(); if (screen === 'detail' || screen === 'home') paint(); toast(person(p.id).name.split(' ')[0] + ' paid ' + fmt(p.amt) + ' ETB'); }, 5000);
+  }
+  function remind(id) { const b = $('rem-' + id); if (b) { b.disabled = true; b.textContent = 'Sent'; } toast('Reminder sent to ' + person(id).name.split(' ')[0]); }
+  function remindAll() { const s = D.splits.find(x => x.id === openId); others(s).filter(p => p.st === 'pending').forEach(p => { const b = $('rem-' + p.id); if (b) { b.disabled = true; b.textContent = 'Sent'; } }); toast('Reminders sent'); }
+  function askCancel() {
+    const s = D.splits.find(x => x.id === openId);
+    $('sheetBody').innerHTML = `<p class="sheet-title">Cancel this request?</p><p class="sh-txt">People who haven’t paid won’t be asked anymore. Shares already paid stay with you.</p>
+      <button class="btn-primary" onclick="doCancel()">Cancel request</button><button class="btn-ghost" onclick="closeSheets()">Keep it</button>`;
+    openSheet('sheet');
+  }
+  function doCancel() { const s = D.splits.find(x => x.id === openId); s.cancelled = true; save(); closeSheets(); paint(); toast('Request cancelled'); }
+  function payReq(id) {
+    const r = D.incoming.find(x => x.id === id), p = person(r.from);
+    $('sheetBody').innerHTML = `<p class="sheet-title">Pay ${p.name.split(' ')[0]}</p>
+      <div class="sum-rows"><div><span>For</span><b>${r.title}</b></div><div><span>Total bill</span><b>${fmt(r.total)} ETB</b></div><div><span>Your share</span><b>${fmt(r.share)} ETB</b></div><div><span>Fee</span><b>Free</b></div></div>
+      <p class="mp-lbl" style="text-align:center">Enter your M-PESA PIN</p>
+      <div class="pin" id="pin">${[0, 1, 2, 3].map(i => `<input type="password" inputmode="numeric" maxlength="1" oninput="pinNext(this,${i})">`).join('')}</div>
+      <button class="btn-primary" id="payGo" disabled onclick="doPay('${id}')">Pay ${fmt(r.share)} ETB</button>`;
+    openSheet('sheet'); setTimeout(() => $('pin').firstChild.focus(), 300);
+  }
+  function pinNext(el, i) { el.value = el.value.replace(/\D/g, ''); const ins = [...$('pin').children]; if (el.value && ins[i + 1]) ins[i + 1].focus(); $('payGo').disabled = ins.some(x => !x.value); }
+  function doPay(id) { const r = D.incoming.find(x => x.id === id); D.incoming = D.incoming.filter(x => x.id !== id); save(); closeSheets(); paint(); toast('You paid ' + person(r.from).name.split(' ')[0] + ' ' + fmt(r.share) + ' ETB'); }
+  function decline(id) {
+    const r = D.incoming.find(x => x.id === id);
+    $('sheetBody').innerHTML = `<p class="sheet-title">Decline this request?</p><p class="sh-txt">${person(r.from).name.split(' ')[0]} will be told you won’t pay ${fmt(r.share)} ETB for ${r.title}.</p>
+      <button class="btn-primary" onclick="D.incoming=D.incoming.filter(x=>x.id!=='${id}');save();closeSheets();paint();toast('Request declined')">Decline</button><button class="btn-ghost" onclick="closeSheets()">Go back</button>`;
+    openSheet('sheet');
+  }
+
+  /* ── Render ── */
+  function foot() {
+    const f = $('foot');
+    if (screen === 'amount') { f.innerHTML = `<button class="btn-primary" ${total() > 0 && draft.title.trim() ? '' : 'disabled'} onclick="go('people')">Next</button>`; return; }
+    if (screen === 'people') {
+      const sh = shares(), ok = draft.people.length && crew().length >= 2 && r2(sh.reduce((a, x) => a + x.amt, 0)) === r2(total()) && sh.every(x => x.amt > 0);
+      f.innerHTML = `<button class="btn-primary" ${ok ? '' : 'disabled'} onclick="send()">${draft.people.length ? 'Send to ' + draft.people.length + (draft.people.length === 1 ? ' person' : ' people') : 'Add people to split with'}</button>`; return;
+    }
+    if (screen === 'detail') { const s = D.splits.find(x => x.id === openId), pend = !s.cancelled && others(s).some(p => p.st === 'pending');
+      f.innerHTML = pend ? '<button class="btn-primary" onclick="remindAll()">Remind everyone who hasn’t paid</button>' : ''; return; }
+    f.innerHTML = '';
+  }
+  function paint() {
+    $('hTitle').textContent = { home: 'Split Bill', amount: 'New split', people: 'Who’s in?', detail: 'Split details' }[screen];
+    if (screen !== 'detail') $('menuBtn').style.visibility = 'hidden';
+    $('view').innerHTML = screen === 'amount' ? amountScreen() : screen === 'people' ? peopleScreen() : screen === 'detail' ? detail() : home();
+    if (screen === 'amount') markWhat();
+    foot();
+  }
+  // Opened from a merchant receipt: Split Bill.html?amount=1200&merchant=Kaldi's%20Coffee&ref=TX123
+  if (q.get('amount')) newDraft({ amount: q.get('amount'), rcpt: { merchant: q.get('merchant') || 'the merchant', ref: q.get('ref') || '—' }, title: q.get('merchant') ? 'Bill at ' + q.get('merchant') : '' });
+  else paint();
+</script>
+<script src="figma-export.js"></script>
+</body>
+</html>

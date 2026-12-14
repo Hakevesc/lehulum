@@ -84,13 +84,14 @@
   .promo-langs button { flex-shrink:0; }
   .promo-langs button { min-width:40px; height:30px; padding:0 10px; border:1px solid rgba(255,255,255,.65); border-radius:999px; background:rgba(255,255,255,.56); color:#1C1C21; font-size:11px; font-weight:800; white-space:nowrap; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); cursor:pointer; }
   .promo-langs button.on { border-color:rgba(255,255,255,.72); background:rgba(254,53,61,.82); color:#FFF; }
-  .promo-hero { position:relative; flex:none; height:124px; border-radius:16px; overflow:hidden; background:#FFF; box-shadow:0 4px 16px rgba(15,23,42,.06); }
+  .promo-hero { position:relative; flex:none; height:82px; border-radius:16px; overflow:hidden; background:#FFF; box-shadow:0 4px 16px rgba(15,23,42,.06); }
   .promo-hero .hero-track { position:absolute; inset:0; }
   .promo-hero .hero-slide img { object-position:center 30%; }
   .promo-hero .hero-shade { background:linear-gradient(0deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,0) 52%),linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 72%); }
-  .promo-page .hero-dots.promo-dots { position:absolute; top:auto; left:auto; right:10px; bottom:9px; z-index:6; justify-content:flex-end; margin:0; }
-  .promo-page .hero-dots.promo-dots i { width:7px; height:7px; background:rgba(255,255,255,.7); box-shadow:0 1px 3px rgba(0,0,0,.25); }
-  .promo-page .hero-dots.promo-dots i.on { width:7px; background:#FE353D; }
+  .promo-page .hero-dots.promo-dots { position:absolute; top:auto; left:0; right:0; bottom:5px; z-index:6; justify-content:center; gap:4px; margin:0; pointer-events:none; }
+  .promo-page .hero-dots.promo-dots i { pointer-events:auto; }
+  .promo-page .hero-dots.promo-dots i { width:5px; height:5px; background:rgba(255,255,255,.6); box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .promo-page .hero-dots.promo-dots i.on { width:14px; background:#FFF; }
   .bn-fade { position:absolute; inset:0; background:linear-gradient(90deg, rgba(255,255,255,.97) 0%, rgba(255,255,255,.9) 34%, rgba(255,255,255,.45) 50%, rgba(255,255,255,0) 64%); }
   .bn-copy { position:absolute; left:14px; top:0; bottom:0; z-index:2; width:46%; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; }
   .bn-copy b { font-size:17px; font-weight:800; line-height:1.12; letter-spacing:-.3px; color:#14142B; }
@@ -126,6 +127,10 @@
     background:radial-gradient(120px 120px at 92% 10%, rgba(255,255,255,.22), transparent 70%), radial-gradient(90px 90px at 70% 120%, rgba(255,255,255,.14), transparent 70%), linear-gradient(120deg,#C90F18 0%,#FE353D 60%,#FF6A5C 100%); box-shadow:0 10px 22px rgba(254,53,61,.3); }
   .inv-card:active { transform:scale(.98); }
   .inv-sm { padding:12px 14px; min-height:78px; }
+  .ip-rw .inv-card { height:100%; min-height:0; border-radius:0; box-shadow:none; }
+  .hero-slide.ip-rw img.inv-gift { inset:auto; right:22px; top:-8px; width:56px; height:56px; object-fit:contain; object-position:center; }
+  .promo-hero .bn-copy b { font-size:15px; }
+  .promo-hero .bn-cta { margin-top:7px; height:26px; }
   .inv-sm .inv-txt b { font-size:15.5px; }
   .inv-side { position:relative; z-index:1; flex-shrink:0; width:118px; height:58px; }
   .inv-sm .inv-gift { position:absolute; z-index:1; right:22px; top:-8px; width:56px; height:56px; margin:0; }
@@ -1194,6 +1199,8 @@
   .mcv-chev { width:20px; height:20px; flex-shrink:0; stroke:#7C7C87; stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round; transition:transform .25s; }
   .mcv-card.open .mcv-chev { transform:rotate(180deg); }
   .mcv-body { display:none; }
+  .mcv-detail .mcv-head { cursor:default; }
+  .mcv-detail .mcv-grid { margin-bottom:2px; }
   .mcv-card.open .mcv-body { display:block; animation:mcvIn .2s ease-out; }
   @keyframes mcvIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
   .mcv-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
@@ -1843,7 +1850,7 @@
   function heroIdx() { const tr = $('heroTrack'); return tr ? Math.round(tr.scrollLeft / tr.clientWidth) : 0; }
   function onHeroScroll() { const i = heroIdx(); document.querySelectorAll('#heroDots i').forEach((d, k) => d.classList.toggle('on', k === i)); }
   function heroTo(i) { const tr = $('heroTrack'); if (tr) tr.scrollTo({ left: i * tr.clientWidth, behavior: 'smooth' }); }
-  function startHero() { clearInterval(heroTimer); heroTimer = setInterval(() => { if ((state.screen !== 'home' && state.screen !== 'covers') || !$('heroTrack')) { clearInterval(heroTimer); return; } heroTo((heroIdx() + 1) % SLIDES.length); }, 4500); }
+  function startHero() { clearInterval(heroTimer); heroTimer = setInterval(() => { if ((state.screen !== 'home' && state.screen !== 'covers') || !$('heroTrack')) { clearInterval(heroTimer); return; } heroTo((heroIdx() + 1) % $('heroTrack').children.length); }, 4500); }
 
   /* ── 2. Covers: need-based tiles (2 columns), filtered by who you are, pick as many as you need ── */
   const SHORT = { sick: 'Up to 60% of your daily income', hospital: '900 ETB for every night in hospital', accident: 'Up to 120,000 ETB for injury', family: 'Spouse and up to 3 children' };
@@ -1954,16 +1961,16 @@
       '<div class="promo-langs" role="group" aria-label="Language">' +
       [['en', 'English'], ['am', 'አማርኛ'], ['om', 'Afaan Oromoo'], ['ti', 'ትግርኛ'], ['so', 'Af-Soomaali']].map(l => '<button type="button" class="' + (state.lang === l[0] ? 'on' : '') + '" aria-pressed="' + (state.lang === l[0]) + '" onclick="setLang(\'' + l[0] + '\')">' + l[1] + '</button>').join('') +
       '</div>' +
+      typeGrid() +
+      providersSection() +
       '<div class="promo-hero">' +
         '<div class="hero-track" id="heroTrack" onscroll="onHeroScroll()">' +
           SLIDES.map((s, i) => '<section class="hero-slide"><img src="' + (s.wide || s.img) + '" alt=""' + (i ? ' loading="lazy"' : '') + '><div class="bn-fade"></div>' +
             '<div class="bn-copy"><b>' + esc(BANNER[i][0]) + '</b><button type="button" class="bn-cta" onclick="browseCategory(\'' + BANNER[i][2] + '\')">Enroll now<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></section>').join('') +
+          '<section class="hero-slide ip-rw">' + '<button type="button" class="inv-card inv-sm" onclick="browseCategory(\'all\')"><span class="inv-txt"><b>Register today,<br>get <u>500 MB</u> free</b></span><span class="inv-side"><img class="inv-gift" src="../assets/income-protection/ip-gift.webp" alt=""><span class="inv-cta">Register now<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>' + '</section>' +
         '</div>' +
-        '<span class="hero-dots promo-dots" id="heroDots">' + SLIDES.map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</span>' +
+        '<span class="hero-dots promo-dots" id="heroDots">' + SLIDES.concat([0]).map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</span>' +
       '</div>' +
-      typeGrid() +
-      providersSection() +
-      '<button type="button" class="inv-card inv-sm" onclick="browseCategory(\'all\')"><span class="inv-txt"><b>Register today,<br>get <u>500 MB</u> free</b></span><span class="inv-side"><img class="inv-gift" src="../assets/income-protection/ip-gift.webp" alt=""><span class="inv-cta">Register now<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>' +
       '<section class="faq-sec"><h2 class="pv-title">FAQ</h2>' + faqList() + '</section>' +
     '</div>';
   }
@@ -2076,6 +2083,7 @@
   function coverScreen() {
     if (state.planId && planOf(state.planId)) return planScreen();
     const c = coverOf(state.coverId) || COVERS[0], own = coverOwned(c);
+    if (own) return mcvCard(c, true);
     return '<div class="nd-sh-hero" style="--bg:' + c.bg + ';--ac:' + c.ac + '"><span class="nd-art">' + icon(c.ic) + '</span>' +
         '<b>' + esc(c.name) + '</b><span class="nd-copy"><small>' + esc(c.pre) + '</small><strong>' + esc(c.big) + '</strong><small>' + esc(c.post) + '</small></span>' +
         '<span class="nd-price">' + priceOf(c) + ' ETB<em>' + esc(t('cv.month')) + '</em></span></div>' +
@@ -2088,7 +2096,7 @@
   function coverFooter() {
     if (state.planId && planOf(state.planId)) return planFooter();
     const c = coverOf(state.coverId) || COVERS[0];
-    if (coverOwned(c)) return '<button type="button" class="primary-btn" disabled>' + esc(t('cv.have')) + '</button>';
+    if (coverOwned(c)) return '<button type="button" class="primary-btn" onclick="go(\'claim\')">Make a claim</button>';
     return '<div class="pay-consent"><label class="term-row"><input type="checkbox" onchange="$(\'coverPay\').disabled=!this.checked"><span>I agree to the <button type="button" class="inline-link" onclick="event.preventDefault();toast(\'Policy terms and exclusions by ' + INSURER + '.\')">policy terms and exclusions</button> and monthly auto-pay from my M-PESA wallet.</span></label></div>' +
       '<button type="button" class="primary-btn" id="coverPay" onclick="choose(\'' + c.id + '\')" disabled>' + esc(t('cv.cont')) + '</button>';
   }
@@ -2185,24 +2193,25 @@
     return { pct: Math.min(100, Math.round(u / L[0] * 100)), label: t('d.of', { u: fmtN(u), l: fmtN(L[0]), unit: t('u.' + UNIT[L[1]]) === 'u.' + UNIT[L[1]] ? L[1] : t('u.' + UNIT[L[1]]) }) + ' used' };
   }
   function mcvToggle(id) { state.mcvOpen = state.mcvOpen === id ? null : id; render(); }
-  function myCoversScreen() {
-    const p = pkgOf(), v = PROVIDERS.filter(x => x.full === INSURER)[0] || PROVIDERS[0];
-    return '' +
-      p.list.map(c => {
-        const u = useOf(c), wait = c.lines[1][1].replace(' — covered from day one', '');
-        return '<div class="rk-card mcv-card' + (state.mcvOpen === c.id ? ' open' : '') + '">' +
-          '<button type="button" class="mcv-head" onclick="mcvToggle(\'' + c.id + '\')"><span class="rk-logo">' + provLogo(v) + '</span><span class="rk-id"><b>' + esc(cName(c)) + '</b><small>' + esc(u.label) + '</small></span><span class="pd-own">' + esc(t(state.grace ? 'd.grace' : 'd.active')) + '</span><svg class="mcv-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' +
-          '<div class="mcv-use"><span class="cv-bar"><i style="width:' + u.pct + '%"></i></span></div>' +
-          '<div class="mcv-body"><div class="mcv-grid">' +
-            '<div><small>Benefit</small><b>' + esc(c.lines[0][1]) + '</b></div>' +
-            '<div><small>Monthly premium</small><b>' + money(priceOf(c)).replace('.00', '') + ' ETB</b></div>' +
-            '<div><small>Waiting period</small><b>' + esc(wait) + '</b></div>' +
-            '<div><small>Policy number</small><b>' + state.policyNo + '</b></div>' +
-          '</div>' +
-          '<div class="rk-foot"><button type="button" class="mcv-link" onclick="openCover(\'' + c.id + '\')">View details</button><button type="button" class="rk-go" onclick="go(\'claim\')">Make a claim<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>' +
-        '</div>';
-      }).join('');
+  function mcvCard(c, detail) {
+    const v = PROVIDERS.filter(x => x.full === INSURER)[0] || PROVIDERS[0], u = useOf(c), wait = c.lines[1][1].replace(' — covered from day one', '');
+    const open = detail || state.mcvOpen === c.id;
+    const head = '<span class="rk-logo">' + provLogo(v) + '</span><span class="rk-id"><b>' + esc(cName(c)) + '</b><small>' + esc(u.label) + '</small></span><span class="pd-own">' + esc(t(state.grace ? 'd.grace' : 'd.active')) + '</span>';
+    return '<div class="rk-card mcv-card' + (open ? ' open' : '') + (detail ? ' mcv-detail' : '') + '">' +
+      (detail ? '<div class="mcv-head">' + head + '</div>' : '<button type="button" class="mcv-head" onclick="mcvToggle(\'' + c.id + '\')">' + head + '<svg class="mcv-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>') +
+      '<div class="mcv-use"><span class="cv-bar"><i style="width:' + u.pct + '%"></i></span></div>' +
+      '<div class="mcv-body"><div class="mcv-grid">' +
+        '<div><small>Benefit</small><b>' + esc(c.lines[0][1]) + '</b></div>' +
+        '<div><small>Monthly premium</small><b>' + money(priceOf(c)).replace('.00', '') + ' ETB</b></div>' +
+        '<div><small>Waiting period</small><b>' + esc(wait) + '</b></div>' +
+        '<div><small>Expires</small><b>' + esc(nextDue()) + '</b></div>' +
+        '<div><small>Policy number</small><b>' + state.policyNo + '</b></div>' +
+        '<div><small>Payout</small><b>M-PESA wallet</b></div>' +
+      '</div>' +
+      (detail ? '' : '<div class="rk-foot"><button type="button" class="mcv-link" onclick="openCover(\'' + c.id + '\')">View details</button><button type="button" class="rk-go" onclick="go(\'claim\')">Make a claim<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>') +
+      '</div></div>';
   }
+  function myCoversScreen() { return pkgOf().list.map(c => mcvCard(c)).join(''); }
   /* What each cover allows, and how much of it this member has used (demo numbers) */
   const LIMITS = { sick: [45, 'days'], emergency: [1, 'payout this year'], hospital: [30, 'nights'], accident: [120000, 'ETB'], road: [50000, 'ETB'], family: [4, 'people covered'], baby: [1, 'payout'], doctor: [10, 'calls this month'] };
   const UNIT = { days: 'days', nights: 'nights', 'people covered': 'people', ETB: 'ETB' };
