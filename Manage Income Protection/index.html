@@ -84,7 +84,7 @@
   .promo-langs button { flex-shrink:0; }
   .promo-langs button { min-width:40px; height:30px; padding:0 10px; border:1px solid rgba(255,255,255,.65); border-radius:999px; background:rgba(255,255,255,.56); color:#1C1C21; font-size:11px; font-weight:800; white-space:nowrap; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); cursor:pointer; }
   .promo-langs button.on { border-color:rgba(255,255,255,.72); background:rgba(254,53,61,.82); color:#FFF; }
-  .promo-hero { position:relative; flex:none; height:138px; border-radius:16px; overflow:hidden; background:#FFF; box-shadow:0 4px 16px rgba(15,23,42,.06); }
+  .promo-hero { position:relative; flex:none; height:124px; border-radius:16px; overflow:hidden; background:#FFF; box-shadow:0 4px 16px rgba(15,23,42,.06); }
   .promo-hero .hero-track { position:absolute; inset:0; }
   .promo-hero .hero-slide img { object-position:center 30%; }
   .promo-hero .hero-shade { background:linear-gradient(0deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,0) 52%),linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 72%); }
@@ -133,7 +133,7 @@
   @keyframes hbSway { 0%,100% { transform:rotate(-10deg); } 50% { transform:rotate(4deg); } }
   @keyframes hbRain { 0% { transform:translateY(0); opacity:0; } 20% { opacity:1; } 60% { transform:translateY(34px); opacity:0; } 100% { transform:translateY(34px); opacity:0; } }
   @media (prefers-reduced-motion: reduce) { .hb-umb, .hb-drop { animation:none; } }
-  .promo-grid .promo-category { min-height:104px; justify-content:space-between; border:0; background:radial-gradient(70% 80% at 92% 8%, #FFE9EA 0%, rgba(255,233,234,0) 70%), #FFF; box-shadow:0 4px 16px rgba(15,23,42,.06), inset 0 0 0 1.5px #FFD3D5; }
+  .promo-grid .promo-category { min-height:78px; padding:11px 12px; justify-content:space-between; border:0; background:radial-gradient(70% 80% at 92% 8%, #FFE9EA 0%, rgba(255,233,234,0) 70%), #FFF; box-shadow:0 4px 16px rgba(15,23,42,.06), inset 0 0 0 1.5px #FFD3D5; }
   .promo-grid .promo-category .pc-name { margin-top:auto; font-size:15px; }
   .pv-section { flex-shrink:0; margin-top:2px; }
   .pv-head { display:flex; align-items:center; justify-content:space-between; margin:0 2px 10px; }
@@ -1790,7 +1790,7 @@
       '<div class="rk-chips"><span>' + icon('check') + eligLine(cs) + '</span></div>' +
       '<div class="rk-ben" style="grid-template-columns:repeat(' + Math.max(2, Math.min(cs.length, 3)) + ', minmax(0, 1fr))">' + recTiles(cs, amt, unit) + '</div>' +
       '<div class="rk-foot"><span class="rk-price">' + (own ? '<em>' + icon('check') + 'Yours</em>' : '<b>' + money(priceOf({ premium: planPrice(pl) })).replace('.00', '') + '</b><small>ETB / month</small>') + '</span>' +
-        '<button type="button" class="rk-go" onclick="openPlan(\'' + pl.id + '\')">' + (own ? 'View plan' : 'Select plan') + '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>' +
+        '<button type="button" class="rk-go" onclick="openPlan(\'' + pl.id + '\')">' + (own ? 'View plan' : 'Enroll now') + '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>' +
     '</div>';
   }
   function planTile(pl, i) {
@@ -1829,7 +1829,7 @@
     const pl = planOf(state.planId);
     if (planOwned(pl)) return '<button type="button" class="primary-btn" disabled>' + esc(t('cv.have')) + '</button>';
     return '<div class="pay-consent"><label class="term-row"><input type="checkbox" onchange="$(\'coverPay\').disabled=!this.checked"><span>I agree to the <button type="button" class="inline-link" onclick="event.preventDefault();toast(\'Policy terms and exclusions by ' + provFor(pl).full + '.\')">policy terms and exclusions</button> and monthly auto-pay from my M-PESA wallet.</span></label></div>' +
-      '<button type="button" class="primary-btn" id="coverPay" onclick="choosePlan(\'' + pl.id + '\')" disabled>Protect me now · ' + money(priceOf({ premium: planPrice(pl) })) + ' ETB</button>';
+      '<button type="button" class="primary-btn" id="coverPay" onclick="choosePlan(\'' + pl.id + '\')" disabled>' + esc(t('cv.cont')) + '</button>';
   }
   function choosePlan(id) {
     const pl = planOf(id);
@@ -1854,7 +1854,7 @@
       '<div class="promo-hero">' +
         '<div class="hero-track" id="heroTrack" onscroll="onHeroScroll()">' +
           SLIDES.map((s, i) => '<section class="hero-slide"><img src="' + (s.wide || s.img) + '" alt=""' + (i ? ' loading="lazy"' : '') + '><div class="bn-fade"></div>' +
-            '<div class="bn-copy"><b>' + esc(BANNER[i][0]) + '</b><small>' + esc(BANNER[i][1]) + '</small><button type="button" class="bn-cta" onclick="browseCategory(\'' + BANNER[i][2] + '\')">Enroll now<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></section>').join('') +
+            '<div class="bn-copy"><b>' + esc(BANNER[i][0]) + '</b><button type="button" class="bn-cta" onclick="browseCategory(\'' + BANNER[i][2] + '\')">Enroll now<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></section>').join('') +
         '</div>' +
         '<span class="hero-dots promo-dots" id="heroDots">' + SLIDES.map((_, i) => '<i class="' + (i ? '' : 'on') + '" onclick="heroTo(' + i + ')"></i>').join('') + '</span>' +
       '</div>' +
@@ -1992,7 +1992,7 @@
     const c = coverOf(state.coverId) || COVERS[0];
     if (coverOwned(c)) return '<button type="button" class="primary-btn" disabled>' + esc(t('cv.have')) + '</button>';
     return '<div class="pay-consent"><label class="term-row"><input type="checkbox" onchange="$(\'coverPay\').disabled=!this.checked"><span>I agree to the <button type="button" class="inline-link" onclick="event.preventDefault();toast(\'Policy terms and exclusions by ' + INSURER + '.\')">policy terms and exclusions</button> and monthly auto-pay from my M-PESA wallet.</span></label></div>' +
-      '<button type="button" class="primary-btn" id="coverPay" onclick="choose(\'' + c.id + '\')" disabled>Protect me now · ' + money(priceOf(c)) + ' ETB</button>';
+      '<button type="button" class="primary-btn" id="coverPay" onclick="choose(\'' + c.id + '\')" disabled>' + esc(t('cv.cont')) + '</button>';
   }
   function closeCover() { $('sheetLayer').classList.remove('show'); $('sheetLayer').innerHTML = ''; }
   function choose(id) {
