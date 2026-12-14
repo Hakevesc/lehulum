@@ -1115,6 +1115,14 @@
   .pl-price small { margin-left:4px; font-size:11px; color:#8A8A94; }
   .pl-price em { display:inline-flex; align-items:center; gap:4px; font-style:normal; font-size:12px; font-weight:700; color:#0E9F6E; }
   .pl-price em svg { width:14px; height:14px; stroke:currentColor; stroke-width:2.6; fill:none; }
+  .pl-row { align-items:center !important; }
+  .pl-logo { width:38px !important; height:38px !important; box-shadow:0 2px 6px rgba(15,23,42,.1) !important; }
+  .pl-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .pl-side { display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0; }
+  .pl-go { width:18px; height:18px; stroke:#FE353D; stroke-width:2.4; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .pl-rec { align-self:flex-start; display:inline-flex; align-items:center; gap:4px; margin-bottom:6px; padding:3px 9px; border-radius:999px; background:#FFF0F1; font-size:11px; font-weight:800; color:#FE353D; }
+  .pl-rec svg { width:12px; height:12px; stroke:currentColor; stroke-width:3; fill:none; }
+  .pl-card.rec { box-shadow:0 4px 16px rgba(15,23,42,.06), inset 0 0 0 1.5px #FFD3D5; }
   .pl-h { font-size:17px !important; margin-top:4px; }
   .pl-wait { font-size:13px !important; }
   .pl-tabs { flex-shrink:0; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -16px; padding:2px 16px 4px; }
@@ -1667,14 +1675,16 @@
       '<span class="nd-copy"><strong>' + esc(c.big) + '</strong><small>' + priceOf(c) + ' ETB ' + esc(t('cv.month')) + '</small></span>' +
     '</button>';
   }
-  function planTile(pl) {
+  function planTile(pl, i) {
     const own = planOwned(pl);
-    return '<button type="button" class="pl-card' + (own ? ' own' : '') + '" onclick="openPlan(\'' + pl.id + '\')">' +
+    return '<button type="button" class="pl-card' + (own ? ' own' : '') + (i === 0 ? ' rec' : '') + '" onclick="openPlan(\'' + pl.id + '\')">' +
+      (i === 0 ? '<span class="pl-rec">' + icon('check') + 'Recommended for you</span>' : '') +
       '<span class="pl-row">' +
-        '<b class="pl-name">' + esc(pl.name) + '</b>' +
-        '<span class="pl-price">' + (own ? '<em>' + icon('check') + 'Yours</em>' : '<b>' + money(priceOf({ premium: planPrice(pl) })).replace('.00', '') + ' ETB</b><small>' + esc(t('cv.month')) + '</small>') + '</span>' +
+        '<span class="pv-logo pl-logo">' + provLogo(provFor(pl)) + '</span>' +
+        '<span class="pl-main"><b class="pl-name">' + esc(pl.name) + '</b><small class="pl-desc">' + esc(pl.desc || pl.line) + '</small></span>' +
+        '<span class="pl-side"><span class="pl-price">' + (own ? '<em>' + icon('check') + 'Yours</em>' : '<b>' + money(priceOf({ premium: planPrice(pl) })).replace('.00', '') + ' ETB</b><small>' + esc(t('cv.month')) + '</small>') + '</span>' +
+        '<svg class="pl-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>' +
       '</span>' +
-      '<small class="pl-desc">' + esc(pl.desc || pl.line) + '</small>' +
     '</button>';
   }
   function openPlan(id) { const pp = planOf(id); if (pp) state.cat = pp.cat; state.planFrom = state.screen === 'provider' ? 'provider' : 'plans'; state.planId = id; state.coverId = null; go('cover'); }
