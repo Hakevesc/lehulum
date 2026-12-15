@@ -80,6 +80,12 @@
       ['Fayda code', NEW, "closeCover();browseCategory('all');openPlan('steadyhands');state.sel=planOf('steadyhands').covers.slice();faydaSheet('otp')", 900],
       ['Enter PIN', NEW, "closeCover();openPlan('steadyhands');state.kyc='fayda';" + PICK],
       ['Payment successful', NEW, "closeCover();openPlan('steadyhands');state.kyc='fayda';" + PICK + "pay()"] ] },
+    /* One screen per banner slide on the offer page */
+    { title: 'Offer banner slides', steps: [
+      ['Slide 1 — Protect your income', NEW, "closeCover();window.__slide=1;var t=$('heroTrack');t.style.scrollSnapType='none';t.scrollLeft=t.clientWidth*0"],
+      ['Slide 2 — Keep earning', NEW, "closeCover();window.__slide=1;var t=$('heroTrack');t.style.scrollSnapType='none';t.scrollLeft=t.clientWidth*1"],
+      ['Slide 3 — Covered from day one', NEW, "closeCover();window.__slide=1;var t=$('heroTrack');t.style.scrollSnapType='none';t.scrollLeft=t.clientWidth*2"],
+      ['Slide 4 — Register reward', NEW, "closeCover();window.__slide=1;var t=$('heroTrack');t.style.scrollSnapType='none';t.scrollLeft=t.clientWidth*3"] ] },
     { title: 'Insurance providers', steps: [
       ['Offer page', NEW, "closeCover()"],
       ['Nyala Insurance', NEW, "closeCover();openProvider('nyala')"],
@@ -131,9 +137,9 @@
         var win = frame.contentWindow, doc = win.document;
         var st = doc.createElement('style'); st.textContent = FLAT; doc.head.appendChild(st);
         setTimeout(function () {
-          try { if (win.heroTimer) win.clearInterval(win.heroTimer); win.eval(step[2] || ''); } catch (e) { console.warn('step', step[0], e); }
+          try { win.eval('try{clearInterval(heroTimer)}catch(e){}'); win.eval(step[2] || ''); } catch (e) { console.warn('step', step[0], e); }
           setTimeout(function () {
-            try { if (win.heroTimer) win.clearInterval(win.heroTimer); var t = doc.getElementById('heroTrack'); if (t) t.scrollLeft = 0; } catch (e) {}
+            try { win.eval('try{clearInterval(heroTimer)}catch(e){}'); var t = doc.getElementById('heroTrack'); if (t && !win.__slide) t.scrollLeft = 0; } catch (e) {}
             /* finish one-off animations (sheets sliding up, pop-ins) so the end state is captured */
             try { doc.getAnimations().forEach(function (an) { if (an.effect && an.effect.getTiming().iterations !== Infinity) an.finish(); }); } catch (e) {}
             setTimeout(res, 80);
@@ -163,7 +169,7 @@
   function ensureCapture(win) {
     if (win.FigmaCapture) return Promise.resolve();
     return new Promise(function (res, rej) {
-      var s = win.document.createElement('script'); s.src = '../figma-flow/figma-capture.js?v=3'; s.onload = res; s.onerror = function () { rej(new Error('Could not load figma-capture.js')); };
+      var s = win.document.createElement('script'); s.src = '../figma-flow/figma-capture.js?v=6'; s.onload = res; s.onerror = function () { rej(new Error('Could not load figma-capture.js')); };
       win.document.head.appendChild(s);
     });
   }

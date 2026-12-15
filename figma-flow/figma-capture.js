@@ -109,13 +109,19 @@
     parts.forEach(function (p) {
       var cm = /(rgba?\([^)]*\)|#[0-9a-f]{3,8}|[a-z]+)\s*([\d.]+%)?/i.exec(p);
       if (!cm) return;
-      var c = color(cm[1]) || (cm[1] === 'transparent' ? { r: 0, g: 0, b: 0, a: 0 } : null);
-      if (!c && /rgba?\([^)]*,\s*0\)/.test(cm[1])) c = { r: 0, g: 0, b: 0, a: 0 };
+      var c = color(cm[1]), borrow = false;
       if (!c) { var m2 = /rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)/.exec(cm[1]); if (m2) c = { r: m2[1] / 255, g: m2[2] / 255, b: m2[3] / 255, a: 0 }; }
+      if (!c && cm[1] === 'transparent') { c = { r: 0, g: 0, b: 0, a: 0 }; borrow = true; }
       if (!c) return;
-      stops.push({ c: c, p: cm[2] ? parseFloat(cm[2]) / 100 : null });
+      stops.push({ c: c, p: cm[2] ? parseFloat(cm[2]) / 100 : null, borrow: borrow });
     });
     if (stops.length < 2) return null;
+    /* 'transparent' = transparent black in CSS maths, but browsers fade it as the neighbour's colour: do the same */
+    stops.forEach(function (s, i) {
+      if (!s.borrow) return;
+      var nb = stops.slice(i + 1).concat(stops.slice(0, i).reverse()).filter(function (o) { return !o.borrow; })[0];
+      if (nb) s.c = { r: nb.c.r, g: nb.c.g, b: nb.c.b, a: 0 };
+    });
     stops.forEach(function (s, i) { if (s.p == null) s.p = i === 0 ? 0 : i === stops.length - 1 ? 1 : null; });
     for (var i = 1; i < stops.length - 1; i++) if (stops[i].p == null) {   /* even spacing for unset stops */
       var j = i; while (stops[j].p == null) j++;
@@ -311,11 +317,19 @@
     return { font: fontOf(st), size: px(st.fontSize), color: c, ls: st.letterSpacing === 'normal' ? 0 : px(st.letterSpacing), u: /underline/.test(st.textDecorationLine), s: /line-through/.test(st.textDecorationLine) };
   }
   /* An element whose content is text plus inline elements becomes one TEXT layer with styled runs. */
+  /* A link or button inside a sentence ("I agree to the <button>policy terms</button> and …") is
+     just styled words when it has no box of its own and holds only text: keep it in the sentence. */
+  function textLink(n, st) {
+    return /^(A|BUTTON|LABEL)$/.test(n.tagName) && /^(inline|inline-block)$/.test(st.display) && !hasBox(st) &&
+      px(st.paddingTop) + px(st.paddingBottom) + px(st.paddingLeft) + px(st.paddingRight) < 1 &&
+      !n.querySelector('svg, img, input, textarea, select, canvas') && n.textContent.trim().length > 0;
+  }
   function inlineOnly(el) {
     for (var n = el.firstChild; n; n = n.nextSibling) {
       if (n.nodeType !== 1) continue;
       var st = getComputedStyle(n);
       if (st.display === 'none') continue;
+      if (textLink(n, st)) continue;
       if (!INLINE.test(st.display) || /^(svg|img|input|textarea|select|button|canvas|br)$/i.test(n.tagName) && n.tagName !== 'BR') return false;
       if (hasBox(st)) return false;
       if (!inlineOnly(n)) return false;
@@ -453,7 +467,11 @@
     if (st.overflow !== 'visible' || st.overflowX !== 'visible' || st.overflowY !== 'visible') node.clip = true;
     var rr = radii(st, w, h); if (rr.some(Boolean)) node.r = rr;
     var sk = strokes(st); if (sk) node.stroke = sk;
-    var fx = shadows(st); if (fx.length) node.fx = fx;
+    var fx = shadows(st);
+    /* "inset 0 0 0 1px colour" is an outline drawn with a shadow: import it as a real border, not a shadow */
+    if (!node.stroke) { var ol = fx.filter(function (e) { return e.type === 'INNER_SHADOW' && !e.x && !e.y && !e.blur && e.spread > 0; })[0];
+      if (ol) { node.stroke = { color: ol.color, w: [ol.spread, ol.spread, ol.spread, ol.spread] }; fx = fx.filter(function (e) { return e !== ol; }); } }
+    if (fx.length) node.fx = fx;
     if (/blur/.test(st.backdropFilter || st.webkitBackdropFilter || '')) node.bgBlur = px(/blur\(([\d.]+)px\)/.exec(st.backdropFilter || st.webkitBackdropFilter)[1]);
     var jobs = [];
     var bgc = color(st.backgroundColor);
@@ -544,9 +562,13 @@
     function tagZ(list) { list.forEach(function (n) { if (n.z == null) n.z = z; }); return list; }
 
     if (tag === 'svg') {
-      var sn = { t: 'S', n: el.getAttribute('aria-label') || 'icon', x: r.left - rootRect.left, y: r.top - rootRect.top, w: r.width, h: r.height, asset: addSvg(svgText(el, r.width, r.height)) };
-      var so = parseFloat(st.opacity); if (so < 1) sn.o = so;
-      return Promise.resolve(tagZ([sn]));
+      /* the icon draws inside the padding box; a CSS background/border/radius on the <svg> becomes a frame behind it */
+      var pl = px(st.paddingLeft) + px(st.borderLeftWidth), pt = px(st.paddingTop) + px(st.borderTopWidth);
+      var iw = r.width - pl - px(st.paddingRight) - px(st.borderRightWidth), ih = r.height - pt - px(st.paddingBottom) - px(st.borderBottomWidth);
+      var sn = { t: 'S', n: el.getAttribute('aria-label') || 'icon', x: r.left - rootRect.left + pl, y: r.top - rootRect.top + pt, w: Math.max(0.5, iw), h: Math.max(0.5, ih), asset: addSvg(svgText(el, Math.max(0.5, iw), Math.max(0.5, ih))) };
+      var so = parseFloat(st.opacity);
+      if (!hasBox(st)) { if (so < 1) sn.o = so; return Promise.resolve(tagZ([sn])); }
+      return frameFor(el, st, r).then(function (bg) { bg.n = (el.getAttribute('aria-label') || 'icon') + ' bg'; bg.c = [sn]; return tagZ([bg]); });
     }
     if (tag === 'img') {
       return imgAsset(el, r.width, r.height).then(function (a) {
@@ -619,7 +641,7 @@
         [].slice.call(el.childNodes).forEach(function (ch) {
           var inl = ch.nodeType === 3 || ch.nodeType === 1 && (function () {
             var cs = getComputedStyle(ch);
-            return cs.display !== 'none' && INLINE.test(cs.display) && !/^(svg|img|input|textarea|select|button|canvas)$/i.test(ch.tagName) && !hasBox(cs) && inlineOnly(ch);
+            return cs.display !== 'none' && (textLink(ch, cs) || INLINE.test(cs.display) && !/^(svg|img|input|textarea|select|button|canvas)$/i.test(ch.tagName) && !hasBox(cs) && inlineOnly(ch));
           })();
           if (inl) { if (!cur) groups.push(cur = []); cur.push(ch); } else { cur = null; if (ch.nodeType === 1) groups.push(ch); }
         });
