@@ -2419,8 +2419,7 @@
       '<span class="cv-bar" style="display:block;margin-top:10px"><i style="width:' + Math.round(s.paid / s.total * 100) + '%"></i></span><p class="ap-sub">' + s.paid + ' of ' + s.total + ' payouts received · ' + money(s.each * (s.total - s.paid)) + ' ETB to come</p></div>'; }).join('');
     return '<div class="ap-sum"><div><small>Out each month</small><b>' + (a.on && !a.paused ? money(priceOf(p)) : '0.00') + ' <em>ETB</em></b></div><div><small>Coming to you</small><b>' + money(sch.reduce((x, c) => x + c.sched.each * (c.sched.total - c.sched.paid), 0)) + ' <em>ETB</em></b></div></div>' +
       '<h3 class="pl-sec plain">Paying out of your wallet</h3>' + out +
-      (ins ? '<h3 class="pl-sec plain">Paying into your wallet</h3>' + ins : '') +
-      '<div class="ky-note">' + icon('info') + '<span>We send an SMS a day before each payment. If your balance is low we try again for 15 days before cover pauses.</span></div>';
+      (ins ? '<h3 class="pl-sec plain">Paying into your wallet</h3>' + ins : '');
   }
   function editAuto() {
     const a = state.autopay;
