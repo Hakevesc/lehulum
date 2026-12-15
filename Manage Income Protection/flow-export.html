@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Income Protection — Flow Export</title>
+<style>
+  /* Flow export for Income Protection: pick a flow, check its screens, export one .zip.
+     Import it in Figma with "M-PESA Flow Import (Lehulum)" (../figma-flow/plugin/manifest.json):
+     one row per flow, every screen as editable layers, icons and images in assets/. */
+  @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Switzer,Inter,Arial,sans-serif;background:#f4f5f7;color:#16181d;min-height:100vh;display:flex;gap:28px;padding:28px}
+  aside{width:340px;flex-shrink:0;display:flex;flex-direction:column;gap:14px}
+  h1{font-size:20px;font-weight:800}
+  .lead{font-size:13px;color:#6b7280;line-height:1.5}
+  label.k{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#4b5563}
+  select{width:100%;height:46px;margin-top:6px;padding:0 12px;border:1px solid #e3e5e9;border-radius:12px;background:#fff;font:inherit;font-size:14px;font-weight:600}
+  ol{list-style:none;background:#fff;border-radius:16px;border:1px solid #eceef2;max-height:calc(100vh - 470px);overflow:auto}
+  li button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border:none;background:none;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+  li + li button{border-top:1px solid #f0f1f3}
+  li button:hover{background:#f7f8fa}
+  li button.on{background:#FFF1F2;color:#C90F18;font-weight:700}
+  li .n{width:22px;height:22px;border-radius:50%;background:#f1f2f4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  li button.on .n{background:#FE353D;color:#fff}
+  li .ok{margin-left:auto;color:#16A34A;font-weight:800}
+  .btns{display:flex;gap:10px}
+  .btn{flex:1;height:46px;border:none;border-radius:23px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+  .btn.main{background:linear-gradient(135deg,#E5141E,#FE353D);color:#fff}
+  .btn.ghost{background:#fff;border:1.5px solid #d7dbe0;color:#16181d}
+  .btn:disabled{opacity:.5;cursor:default}
+  .status{font-size:12.5px;color:#4b5563;min-height:18px}
+  .bar{height:6px;border-radius:3px;background:#e5e7eb;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#FE353D;transition:width .2s}
+  .steps{font-size:12px;color:#4b5563;line-height:1.6;background:#fff;border:1px solid #eceef2;border-radius:14px;padding:12px 14px}
+  .steps b{color:#16181d}
+  .seg{display:flex;gap:4px;margin-top:6px;background:#e9ebee;border-radius:12px;padding:4px}
+  .seg button{flex:1;height:36px;border:none;border-radius:9px;background:none;font:inherit;font-size:13px;font-weight:700;color:#4b5563;cursor:pointer}
+  .seg button.on{background:#fff;color:#16181d;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .check{position:relative;overflow:hidden;outline:2px solid #a259ff}
+  .check-tag{position:absolute;z-index:5;top:-1px;right:16px;background:#a259ff;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:0 0 8px 8px}
+  #checkHost{position:absolute;inset:0}
+  .phone{width:390px;height:844px;border:none;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.18);background:#fff;flex-shrink:0}
+</style>
+</head>
+<body>
+<aside>
+  <div><h1>Income Protection · Flow Export</h1><p class="lead">Pick a flow, check its screens, export. One <b>.zip</b> for Figma: editable layers, every icon and image in <b>assets/</b>.</p></div>
+  <div><label class="k" for="flow">Flow</label><select id="flow"></select></div>
+  <div><label class="k">Format</label>
+    <div class="seg" id="fmt"><button type="button" class="on" data-v="design">Design (editable)</button><button type="button" data-v="png">Images (PNG)</button></div></div>
+  <ol id="list"></ol>
+  <button class="btn ghost" id="checkBtn" style="flex:none;height:40px">Check design of this screen</button>
+  <div class="btns"><button class="btn ghost" id="expAll">Export all flows</button><button class="btn main" id="exp">Export this flow</button></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="status" id="status"></div>
+  <div class="steps"><b>In Figma:</b> Plugins → Development → Import plugin from manifest → <code>figma-flow/plugin/manifest.json</code>. Run <b>M-PESA Flow Import (Lehulum)</b>, drop the .zip, Import. Install <b>Switzer</b> in Figma first.</div>
+</aside>
+<iframe class="phone" id="frame" title="Screen preview"></iframe>
+<div class="phone check" id="check" hidden><div class="check-tag">Design preview</div><div id="checkHost"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var LIB = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
+  var W = 390, H = 844;
+
+  /* ---------- Flows ----------
+     A step: [label, query string for index.html, actions run in the page, wait ms].
+     Actions are JavaScript run inside the screen (it's one app with state). */
+  var NEW = '', MEMBER = 'member=1';
+  var PICK = "choosePlan('steadyhands');";
+  var FLOWS = [
+    { title: 'Explore & enrol', steps: [
+      ['Offer page', NEW, "closeCover()"],
+      ['Choose your plan', NEW, "closeCover();browseCategory('all')"],
+      ['Plan details', NEW, "closeCover();browseCategory('all');openPlan('steadyhands')"],
+      ['Plan details — key terms', NEW, "closeCover();browseCategory('all');openPlan('steadyhands');$('screen').scrollTop=9999"],
+      ['Verify with Fayda', NEW, "closeCover();browseCategory('all');openPlan('steadyhands');state.sel=planOf('steadyhands').covers.slice();faydaSheet('fan')", 900],
+      ['Fayda code', NEW, "closeCover();browseCategory('all');openPlan('steadyhands');state.sel=planOf('steadyhands').covers.slice();faydaSheet('otp')", 900],
+      ['Enter PIN', NEW, "closeCover();openPlan('steadyhands');state.kyc='fayda';" + PICK],
+      ['Payment successful', NEW, "closeCover();openPlan('steadyhands');state.kyc='fayda';" + PICK + "pay()"] ] },
+    { title: 'Insurance providers', steps: [
+      ['Offer page', NEW, "closeCover()"],
+      ['Nyala Insurance', NEW, "closeCover();openProvider('nyala')"],
+      ['Plan details', NEW, "closeCover();openProvider('nyala');openPlan('steadyhands')"] ] },
+    { title: 'My protection', steps: [
+      ['My protection', MEMBER, "closeCover()"],
+      ['My covers', MEMBER, "closeCover();go('mycovers')"],
+      ['My covers — open', MEMBER, "closeCover();go('mycovers');mcvToggle('sick')"],
+      ['Cover details', MEMBER, "closeCover();openCover('sick')"],
+      ['My policy', MEMBER, "closeCover();go('policy')"],
+      ['Recurring payments', MEMBER, "closeCover();go('autopay')"],
+      ['Tracker', MEMBER, "closeCover();go('tracker')"],
+      ['Rewards', MEMBER, "closeCover();go('rewards')"] ] },
+    { title: 'Claims', steps: [
+      ['My claims', MEMBER, "closeCover();go('claims')"],
+      ['Make a claim', MEMBER, "closeCover();go('claim')"],
+      ['Make a claim — filled', MEMBER, "closeCover();go('claim');$('cType').value='Illness';$('cDate').value='2026-12-12';setUpload('clinic-note.pdf')"],
+      ['Claim submitted', MEMBER, "closeCover();go('claim');$('cType').value='Illness';$('cDate').value='2026-12-12';setUpload('clinic-note.pdf');sendClaim()"],
+      ['Claim tracking — action needed', MEMBER, "closeCover();state.claimId='IP-CLM-408219';go('claimView')"],
+      ['Claim tracking — weekly payout', MEMBER, "closeCover();state.claimId='IP-CLM-408151';go('claimView')"] ] }
+  ];
+
+  /* Before each screen: English, Fayda not yet linked, no leftovers from the last step. */
+  function prepare() {
+    try { localStorage.setItem('ipmLang', 'en'); sessionStorage.removeItem('faydaLinked'); sessionStorage.removeItem('ipResume'); } catch (e) {}
+  }
+  /* The app is drawn as a 360px phone mock-up on a backdrop: make it a flat 390×844 screen. */
+  var FLAT = 'html,body{background:#fff!important}body{padding:0!important;margin:0!important;min-height:0!important;display:block!important}' +
+    '#phoneFrame{width:' + W + 'px!important;height:' + H + 'px!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;margin:0!important}' +
+    '#figma-export-btn,.test-fab,#fpk{display:none!important}*{scroll-behavior:auto!important}';
+
+  var frame = $('frame'), flowIdx = 0, busy = false;
+  function renderFlows() {
+    $('flow').innerHTML = FLOWS.map(function (f, i) { return '<option value="' + i + '">' + (i + 1) + '. ' + f.title + ' (' + f.steps.length + ' screens)</option>'; }).join('');
+    $('flow').value = flowIdx; renderSteps();
+  }
+  function renderSteps(done) {
+    var f = FLOWS[flowIdx];
+    $('list').innerHTML = f.steps.map(function (s, i) {
+      return '<li><button data-i="' + i + '"><span class="n">' + (i + 1) + '</span>' + s[0] + (done && done > i ? '<span class="ok">✓</span>' : '') + '</button></li>';
+    }).join('');
+    $('list').querySelectorAll('button').forEach(function (b) { b.onclick = function () { if (!busy) preview(+b.dataset.i); }; });
+  }
+  function mark(i) { $('list').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); }); }
+  function load(step) {
+    return new Promise(function (res) {
+      prepare();
+      frame.onload = function () {
+        var win = frame.contentWindow, doc = win.document;
+        var st = doc.createElement('style'); st.textContent = FLAT; doc.head.appendChild(st);
+        setTimeout(function () {
+          try { if (win.heroTimer) win.clearInterval(win.heroTimer); win.eval(step[2] || ''); } catch (e) { console.warn('step', step[0], e); }
+          setTimeout(function () {
+            try { if (win.heroTimer) win.clearInterval(win.heroTimer); var t = doc.getElementById('heroTrack'); if (t) t.scrollLeft = 0; } catch (e) {}
+            /* finish one-off animations (sheets sliding up, pop-ins) so the end state is captured */
+            try { doc.getAnimations().forEach(function (an) { if (an.effect && an.effect.getTiming().iterations !== Infinity) an.finish(); }); } catch (e) {}
+            setTimeout(res, 80);
+          }, step[3] || 700);
+        }, 500);
+      };
+      frame.src = 'index.html?' + (step[1] ? step[1] + '&' : '') + 'export=' + Date.now();
+    });
+  }
+  function preview(i) { $('check').hidden = true; mark(i); load(FLOWS[flowIdx].steps[i]); }
+  $('flow').onchange = function () { flowIdx = +this.value; renderSteps(); preview(0); };
+
+  /* ---------- Capture ---------- */
+  function root() { var d = frame.contentDocument; return d.getElementById('phoneFrame') || d.body; }
+  function ensureLib(win) {
+    if (win.htmlToImage) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = win.document.createElement('script'); s.src = LIB; s.onload = res; s.onerror = function () { rej(new Error('Could not load html-to-image')); };
+      win.document.head.appendChild(s);
+    });
+  }
+  function capturePng() {
+    var win = frame.contentWindow;
+    return ensureLib(win).then(function () { return win.document.fonts && win.document.fonts.ready; })
+      .then(function () { return win.htmlToImage.toBlob(root(), { width: W, height: H, pixelRatio: 2, cacheBust: true }); });
+  }
+  function ensureCapture(win) {
+    if (win.FigmaCapture) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = win.document.createElement('script'); s.src = '../figma-flow/figma-capture.js?v=2'; s.onload = res; s.onerror = function () { rej(new Error('Could not load figma-capture.js')); };
+      win.document.head.appendChild(s);
+    });
+  }
+  function captureDesign() { var win = frame.contentWindow; return ensureCapture(win).then(function () { return win.FigmaCapture.capture(root()); }); }
+
+  var format = 'design';
+  $('fmt').querySelectorAll('button').forEach(function (b) {
+    b.onclick = function () { if (busy) return; format = b.dataset.v; $('fmt').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+  });
+  function slug(t) { return t.replace(/[^\w]+/g, '-').replace(/^-|-$/g, ''); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* zip layout:
+       flow.json                       — flows, steps, which assets each screen uses
+       01-Explore-enrol/01-Offer-page.json (or .png)
+       assets/icons/<id>.svg           — every icon, once
+       assets/images/<id>.png          — every photo / raster, once                */
+  function exportFlows(list) {
+    if (busy) return; busy = true;
+    $('exp').disabled = $('expAll').disabled = true;
+    var mode = format, zip = new JSZip(), manifest = { product: 'Income Protection', mode: mode, exported: new Date().toISOString(), size: { w: W, h: H }, fonts: ['Switzer'], flows: [] }, saved = {};
+    var total = list.reduce(function (t, f) { return t + f.steps.length; }, 0), n = 0, chain = Promise.resolve();
+    list.forEach(function (f, fi) {
+      var folder = pad(FLOWS.indexOf(f) + 1) + '-' + slug(f.title), entry = { title: f.title, folder: folder, steps: [] };
+      manifest.flows.push(entry);
+      chain = chain.then(function () { flowIdx = FLOWS.indexOf(f); $('flow').value = flowIdx; renderSteps(); });
+      f.steps.forEach(function (s, si) {
+        chain = chain.then(function () {
+          mark(si); $('status').textContent = f.title + ' · ' + (si + 1) + '/' + f.steps.length + ' · ' + s[0];
+          return load(s);
+        }).then(mode === 'design' ? captureDesign : capturePng).then(function (out) {
+          var base = folder + '/' + pad(si + 1) + '-' + slug(s[0]);
+          if (mode === 'design') {
+            Object.keys(out.assets).forEach(function (id) {
+              if (saved[id]) return; saved[id] = 1;
+              var a = out.assets[id];
+              zip.file(a.kind === 'svg' ? 'assets/icons/' + id + '.svg' : 'assets/images/' + id + '.png', a.kind === 'svg' ? String(a.text) : new Uint8Array(a.bytes));
+            });
+            zip.file(base + '.json', JSON.stringify(out.tree));
+            entry.steps.push({ label: s[0], design: base + '.json', assets: Object.keys(out.assets), w: W, h: H });
+          } else {
+            zip.file(base + '.png', out); entry.steps.push({ label: s[0], file: base + '.png' });
+          }
+          n++; $('bar').style.width = Math.round(n / total * 100) + '%'; renderSteps(si + 1); mark(si);
+        });
+      });
+    });
+    chain.then(function () {
+      zip.file('flow.json', JSON.stringify(manifest, null, 2));
+      $('status').textContent = 'Building zip…';
+      return zip.generateAsync({ type: 'blob' });
+    }).then(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Income-Protection' + (list.length === 1 ? '-' + slug(list[0].title) : '-all-flows') + (mode === 'design' ? '-design' : '') + '.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      $('status').textContent = 'Done: ' + n + ' screens in ' + list.length + ' flow' + (list.length > 1 ? 's' : '') + '.';
+    }).catch(function (e) {
+      $('status').textContent = 'Export failed: ' + (e && e.message || e);
+    }).then(function () { busy = false; $('exp').disabled = $('expAll').disabled = false; });
+  }
+  $('exp').onclick = function () { exportFlows([FLOWS[flowIdx]]); };
+  $('expAll').onclick = function () { exportFlows(FLOWS.slice()); };
+
+  if (location.protocol === 'file:') {
+    $('exp').disabled = $('expAll').disabled = true;
+    $('status').innerHTML = '<b style="color:#c41e2a">Export needs a local server or the Vercel link</b> (the browser blocks reading screens from disk).';
+  }
+  $('checkBtn').onclick = function () {
+    if (busy) return;
+    var b = this; b.disabled = true; b.textContent = 'Capturing…';
+    captureDesign().then(function (out) {
+      frame.contentWindow.FigmaCapture.render(out, $('checkHost'));
+      $('check').hidden = false; b.textContent = 'Check design of this screen';
+    }).catch(function (e) { b.textContent = 'Check failed: ' + e.message; }).then(function () { b.disabled = false; });
+  };
+  window.__flowExport = { captureDesign: captureDesign, load: load, flows: FLOWS };
+  renderFlows(); preview(0);
+})();
+</script>
+</body>
+</html>
