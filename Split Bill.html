@@ -132,7 +132,8 @@
   .corner.br { bottom: 22px; right: 22px; border-left: 0; border-top: 0; border-radius: 0 0 10px 0; }
   .scanline { position: absolute; left: 24px; right: 24px; height: 3px; border-radius: 2px; background: #FE353D; box-shadow: 0 0 16px 4px rgba(254,53,61,.6); animation: scan 1.6s ease-in-out infinite alternate; }
   @keyframes scan { from { top: 30px; } to { top: 346px; } }
-  .cam-tip { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 12px; font-weight: 600; color: #FFF; }
+  .cam-tip { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.65); white-space: nowrap; font-size: 12px; font-weight: 600; color: #FFF; }
+  .cam-tip:empty { display: none; }
   .cam-acts { display: flex; gap: 10px; }
   .cam-acts button { flex: 1; height: 46px; border: 1px solid #E6E6EA; border-radius: 14px; background: #FFF; font-family: Switzer, sans-serif; font-size: 13px; font-weight: 600; color: var(--On-Surface); cursor: pointer; }
   /* Review */
@@ -247,6 +248,14 @@
   .later-note { display: flex; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #EEF4FF; font-size: 12px; line-height: 1.45; color: #1E3A8A; }
   .later-note svg { width: 18px; height: 18px; flex-shrink: 0; stroke: #1D4ED8; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .sh.tap { cursor: pointer; }
+  .cam .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #111; }
+  .paper.ghost { opacity: .35; }
+  .priv { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font-size: 11.5px; color: #55555E; }
+  .priv svg { width: 14px; height: 14px; stroke: #16A34A; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .match.warn { background: #FEF3C7; color: #92400E; }
+  .match.warn svg { stroke: #B45309; }
+  .it.tap, .chg.tap { cursor: pointer; }
+  .it.tap:active { background: #FAFAFB; }
 </style>
 <link rel="stylesheet" href="styles/device.css?v=2">
 </head>
@@ -366,25 +375,119 @@
       <div class="p-foot sb-faces"><span class="avs">${o.slice(0, 5).map(p => av(person(p.id), p.st === 'paid' ? 'paid' : '')).join('')}</span>${n} of ${o.length} paid</div></div>`;
   }
 
-  /* ── Scan + review ── */
-  let scanT;
+  /* ── Scan + review: real OCR on the phone (Tesseract.js, nothing uploaded) ── */
+  let scanned = null, scanState = { phase: 'idle', pct: 0, img: '', err: '' };
   function scanScreen() {
-    clearTimeout(scanT); scanT = setTimeout(() => { if (screen === 'scan') go('review'); }, 2400);
-    return `<div class="cam"><div class="paper"><h4>HABESHA RESTAURANT</h4>${RECEIPT.items.map(i => `<div><span>${i.qty} ${i.name.split(' ')[0]}</span><span>${i.qty * i.unit}</span></div>`).join('')}<hr><div><span>Service</span><span>100</span></div><div><span>VAT</span><span>100</span></div><hr><div><b>TOTAL</b><b>2,000</b></div></div>
-        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><span class="scanline"></span><p class="cam-tip">Reading your receipt…</p></div>
-      <div class="cam-acts"><button onclick="go('review')">Upload photo</button><button onclick="go('review')">Upload PDF</button></div>`;
+    const S = scanState;
+    const frame = S.img
+      ? `<div class="cam"><img class="shot" src="${S.img}" alt=""><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>${S.phase === 'read' ? '<span class="scanline"></span>' : ''}<p class="cam-tip">${S.phase === 'read' ? 'Reading your receipt… ' + S.pct + '%' : S.err || ''}</p></div>`
+      : `<div class="cam"><div class="paper ghost"><h4>YOUR RECEIPT</h4><div><span>Item</span><span>0.00</span></div><div><span>Item</span><span>0.00</span></div><div><span>Item</span><span>0.00</span></div><hr><div><b>TOTAL</b><b>0.00</b></div></div><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><p class="cam-tip">Flat, bright, and the whole receipt in the frame</p></div>`;
+    return frame +
+      `<input type="file" id="camIn" accept="image/*" capture="environment" hidden onchange="readReceipt(this.files[0])"><input type="file" id="picIn" accept="image/*" hidden onchange="readReceipt(this.files[0])">
+      <div class="cam-acts"><button onclick="$('picIn').click()">Choose photo</button><button onclick="useSample()">Try a sample</button></div>
+      <p class="priv">${I.check}Your photo is read on this phone — it isn’t uploaded.</p>`;
+  }
+  function loadOcr() {
+    if (window.Tesseract) return Promise.resolve();
+    return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; s.onload = ok; s.onerror = () => no(new Error('offline')); document.head.appendChild(s); });
+  }
+  // Shrink, grey and sharpen the photo so the reader sees clean black text
+  function prep(file) {
+    return new Promise((ok, no) => {
+      const img = new Image(); img.onload = () => {
+        const k = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+        const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+        for (let i = 0; i < p.length; i += 4) { let g = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2]; g = g > 165 ? 255 : g < 90 ? 0 : (g - 90) * 3.4; p[i] = p[i + 1] = p[i + 2] = g; }
+        x.putImageData(d, 0, 0); ok(c);
+      }; img.onerror = no; img.src = URL.createObjectURL(file);
+    });
+  }
+  async function readReceipt(file) {
+    if (!file) return;
+    scanState = { phase: 'read', pct: 0, img: URL.createObjectURL(file), err: '' }; paint();
+    try {
+      await loadOcr();
+      const canvas = await prep(file);
+      const res = await Tesseract.recognize(canvas, 'eng', { logger: m => { if (m.status === 'recognizing text') { scanState.pct = Math.round(m.progress * 100); const t = document.querySelector('.cam-tip'); if (t) t.textContent = 'Reading your receipt… ' + scanState.pct + '%'; } } });
+      scanned = parseReceipt(res.data.text);
+      if (!scanned.items.length && !scanned.total) { scanState.phase = 'fail'; scanState.err = 'Couldn’t read it — try a flatter, brighter photo'; paint(); return; }
+      scanState.phase = 'done'; go('review');
+    } catch (e) { scanState.phase = 'fail'; scanState.err = e.message === 'offline' ? 'Needs internet the first time to load the reader' : 'Couldn’t read it — try again'; paint(); }
+  }
+  function openScan() { scanState = { phase: 'idle', pct: 0, img: '', err: '' }; go('scan'); }
+  function useSample() { scanned = JSON.parse(JSON.stringify(RECEIPT)); go('review'); }
+  // Turn OCR text into shop, items, service, VAT, discount and total
+  function parseReceipt(text) {
+    const num = s => parseFloat(String(s).replace(/[Oo]/g, '0').replace(/,(?=\d{3}\b)/g, '').replace(/,/g, '.')) || 0;
+    const MONEY = /(\d{1,3}(?:[,\s]\d{3})*(?:[.,]\d{2})|\d+(?:[.,]\d{2}))\s*(?:ETB|Br|birr)?\s*$/i;
+    const SKIP = /(tin|vat\s*reg|tel|phone|fax|date|time|receipt|invoice|no\.|cashier|waiter|table|change|cash|card|paid|balance|thank|www|@|fs\s*no|mrc|ref)/i;
+    const lines = text.split(/\n/).map(l => l.replace(/[|_~*]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const out = { shop: '', date: '', items: [], service: 0, vat: 0, discount: 0, total: 0 };
+    let n = 0;
+    for (const l of lines) {
+      if (!out.date) { const d = l.match(/\b(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})\b/); if (d) out.date = d[1]; }
+      const m = l.match(MONEY);
+      if (!m) { if (!out.shop && /[a-z]{3,}/i.test(l) && !SKIP.test(l) && l.length < 40) out.shop = l.replace(/[^\w\s'&.-]/g, '').trim(); continue; }
+      const amt = num(m[1]), name = l.slice(0, m.index).replace(/[:=\-.]+$/, '').trim();
+      if (/sub\s*-?\s*total/i.test(name)) continue;
+      if (/(grand\s*)?total|amount\s*due|net\s*pay|ጠቅላላ/i.test(name)) { out.total = Math.max(out.total, amt); continue; }
+      if (/vat|tax|ቫት/i.test(name)) { out.vat += amt; continue; }
+      if (/service|svc|tip/i.test(name)) { out.service += amt; continue; }
+      if (/discount|disc/i.test(name)) { out.discount += amt; continue; }
+      if (SKIP.test(name) || !/[a-zሀ-፿]{2,}/i.test(name) || amt <= 0) continue;
+      let qty = 1, unit = amt, nm = name;
+      const q = name.match(/^(\d+)\s*[xX@*]?\s+(.+)$/) || name.match(/^(.+?)\s+(\d+)\s*[xX@*]\s*[\d.,]+$/);
+      if (q) { const a = /^\d+$/.test(q[1]) ? +q[1] : +q[2]; nm = /^\d+$/.test(q[1]) ? q[2] : q[1]; if (a > 0 && a < 50) { qty = a; unit = r2(amt / a); } }
+      nm = nm.replace(/\s+[\d.,]+$/, '').replace(/^[^a-zሀ-፿]+/i, '').trim();
+      if (nm.length < 2) continue;
+      out.items.push({ id: 'o' + (++n), emo: emoFor(nm), name: nm.charAt(0).toUpperCase() + nm.slice(1).toLowerCase(), qty, unit });
+    }
+    if (!out.shop) out.shop = 'Scanned receipt';
+    if (!out.total) out.total = r2(out.items.reduce((a, i) => a + i.qty * i.unit, 0) + out.service + out.vat - out.discount);
+    return out;
+  }
+  function emoFor(n) {
+    const M = [[/pizza/i, '🍕'], [/coke|cola|pepsi|soda|sprite|fanta|mirinda/i, '🥤'], [/coffee|macchiato|espresso|latte|buna|cappuccino/i, '☕'], [/tea|shai/i, '🍵'], [/juice|avocado|mango|smoothie/i, '🧃'], [/water|aqua/i, '💧'], [/beer|bira|habesha|walia|st\.?\s*george|meta|dashen/i, '🍺'], [/wine|tej/i, '🍷'], [/burger/i, '🍔'], [/fries|chips/i, '🍟'], [/cake|dessert|ice\s*cream|tiramisu/i, '🍰'], [/injera|tibs|shiro|kitfo|firfir|beyaynetu|wat|ful|chechebsa/i, '🍛'], [/bread|sandwich|club/i, '🥪'], [/pasta|spaghetti|lasagna/i, '🍝'], [/salad/i, '🥗'], [/fish|asa/i, '🐟'], [/chicken|doro/i, '🍗'], [/meat|steak|beef|siga/i, '🥩']];
+    const f = M.find(x => x[0].test(n)); return f ? f[1] : '🧾';
   }
   function review() {
-    const R = RECEIPT, sub = R.items.reduce((a, i) => a + i.qty * i.unit, 0);
-    return `<div class="card"><div class="rv-head"><i>${I.split}</i><span><b>${R.shop}</b><small>${R.date}</small></span></div>
-        <div style="margin-top:8px">${R.items.map(i => `<div class="it"><span class="emo">${i.emo}</span><span class="inf"><b>${i.name}</b><small>${i.qty} × ${fmt(i.unit)} ETB</small></span><span class="amt">${fmt(i.qty * i.unit)}</span></div>`).join('')}</div>
-        <div style="margin-top:6px"><div class="chg"><span>Items</span><span>${fmt(sub)}</span></div><div class="chg"><span>Service charge</span><span>${fmt(R.service)}</span></div><div class="chg"><span>VAT</span><span>${fmt(R.vat)}</span></div>
-        <div class="chg tot"><span>Total</span><span>${fmt(R.total)} ETB</span></div></div></div>
-      <div class="match">${I.check}Items and charges add up to the receipt total</div>`;
+    const R = scanned || RECEIPT, sub = R.items.reduce((a, i) => a + i.qty * i.unit, 0), calc = r2(sub + R.service + R.vat - R.discount), gap = r2(R.total - calc);
+    return `<div class="card"><div class="rv-head"><i>${I.split}</i><span><b>${R.shop}</b><small>${R.date || 'Today'} · tap a line to fix it</small></span></div>
+        <div style="margin-top:8px">${R.items.length ? R.items.map((i, k) => `<div class="it tap" onclick="editLine(${k})"><span class="emo">${i.emo}</span><span class="inf"><b>${i.name}</b><small>${i.qty} × ${fmt(i.unit)} ETB</small></span><span class="amt">${fmt(i.qty * i.unit)}</span></div>`).join('') : '<p class="sh-txt" style="margin:8px 0">No item lines found — you can still split the total.</p>'}
+          <button class="add-p" style="margin-top:8px" onclick="editLine(-1)">+ Add a line</button></div>
+        <div style="margin-top:6px"><div class="chg"><span>Items</span><span>${fmt(sub)}</span></div>${R.service ? `<div class="chg"><span>Service charge</span><span>${fmt(R.service)}</span></div>` : ''}${R.vat ? `<div class="chg"><span>VAT</span><span>${fmt(R.vat)}</span></div>` : ''}${R.discount ? `<div class="chg"><span>Discount</span><span>−${fmt(R.discount)}</span></div>` : ''}
+        <div class="chg tot tap" onclick="editTotal()"><span>Total</span><span>${fmt(R.total)} ETB</span></div></div></div>
+      ${Math.abs(gap) < 0.05 ? `<div class="match">${I.check}Items and charges add up to the receipt total</div>`
+        : `<div class="match warn">${I.clock}Lines add up to ${fmt(calc)} but the receipt says ${fmt(R.total)} — check the lines, or split the total anyway</div>`}`;
+  }
+  function editLine(k) {
+    const R = scanned || (scanned = JSON.parse(JSON.stringify(RECEIPT))), it = k >= 0 ? R.items[k] : { name: '', qty: 1, unit: '' };
+    $('sheetBody').innerHTML = `<p class="sheet-title">${k >= 0 ? 'Fix this line' : 'Add a line'}</p>
+      <div class="field"><span>Item</span><input class="input" id="eName" value="${String(it.name).replace(/"/g, '&quot;')}" placeholder="e.g. Tibs"></div>
+      <div style="display:grid;grid-template-columns:80px 1fr;gap:10px;margin-top:10px"><div class="field"><span>Qty</span><input class="input" id="eQty" inputmode="numeric" value="${it.qty}"></div><div class="field"><span>Price each (ETB)</span><input class="input" id="eUnit" inputmode="decimal" value="${it.unit}"></div></div>
+      <button class="btn-primary" style="margin-top:16px" onclick="saveLine(${k})">Save</button>${k >= 0 ? `<button class="btn-ghost" onclick="scanned.items.splice(${k},1);closeSheets();paint()">Remove line</button>` : ''}`;
+    openSheet('sheet');
+  }
+  function saveLine(k) {
+    const name = $('eName').value.trim(), qty = Math.max(1, parseInt($('eQty').value, 10) || 1), unit = parseFloat($('eUnit').value) || 0;
+    if (!name || !unit) return toast('Add a name and a price');
+    const it = { id: 'e' + Date.now(), emo: emoFor(name), name, qty, unit };
+    if (k >= 0) scanned.items[k] = Object.assign(scanned.items[k], it); else scanned.items.push(it);
+    closeSheets(); paint();
+  }
+  function editTotal() {
+    const R = scanned || (scanned = JSON.parse(JSON.stringify(RECEIPT)));
+    $('sheetBody').innerHTML = `<p class="sheet-title">Receipt total</p><div class="field"><input class="input" id="eTot" inputmode="decimal" value="${R.total}"></div>
+      <button class="btn-primary" style="margin-top:14px" onclick="scanned.total=parseFloat($('eTot').value)||scanned.total;closeSheets();paint()">Save</button>`;
+    openSheet('sheet');
   }
   function useReceipt() {
-    newDraft({ amount: String(RECEIPT.total), title: RECEIPT.shop, receipt: RECEIPT, people: ['c1', 'c4'] });
+    const R = scanned || RECEIPT;
+    newDraft({ amount: String(R.total), title: R.shop === 'Scanned receipt' ? '' : R.shop.slice(0, 24), receipt: R, people: ['c1', 'c4'] });
   }
+
 
   /* ── New split ── */
   function amountScreen() {
@@ -608,7 +711,8 @@
     const f = $('foot'), B = (txt, fn, dis) => `<button class="btn-primary" ${dis ? 'disabled' : ''} onclick="${fn}">${txt}</button>`;
     if (screen === 'amount') { const n = draft.people.length, ok = total() > 0 && draft.title.trim() && n && crew().length >= 2;
       return f.innerHTML = B(n ? 'Send to ' + n + (n === 1 ? ' person' : ' people') : 'Add people to split with', 'send()', !ok); }
-    if (screen === 'review') return f.innerHTML = B('Looks right — split it', 'useReceipt()') + '<button class="btn-ghost" onclick="toast(\'Tap any line to fix it\')">Fix something</button>';
+    if (screen === 'scan') return f.innerHTML = scanState.phase === 'read' ? '' : B('<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:#FFF;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:8px"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>' + (scanState.phase === 'fail' ? 'Take another photo' : 'Take photo'), "$('camIn').click()");
+    if (screen === 'review') return f.innerHTML = B('Looks right — split it', 'useReceipt()') + '<button class="btn-ghost" onclick="openScan()">Scan again</button>';
     if (screen === 'people') {
       const sh = shares(), ok = draft.people.length && crew().length >= 2 && !unassigned().length && r2(sh.reduce((a, x) => a + x.amt, 0)) === r2(total()) && sh.every(x => x.amt > 0);
       return f.innerHTML = B(draft.people.length ? 'Send to ' + draft.people.length + (draft.people.length === 1 ? ' person' : ' people') : 'Add people to split with', 'send()', !ok);
@@ -622,7 +726,7 @@
       return f.innerHTML = '';
     }
     if (screen === 'done') return f.innerHTML = B('Back to Split Bill', "go('home')");
-    if (screen === 'home') return f.innerHTML = `<div class="duo"><button class="duo-btn dark" onclick="go('scan')">${I.scan}Scan receipt</button><button class="duo-btn red" onclick="newDraft()">${I.pen}Enter amount</button></div>`;
+    if (screen === 'home') return f.innerHTML = `<div class="duo"><button class="duo-btn dark" onclick="openScan()">${I.scan}Scan receipt</button><button class="duo-btn red" onclick="newDraft()">${I.pen}Enter amount</button></div>`;
     f.innerHTML = '';
   }
   const TITLES = { home: 'Split Bill', amount: 'Split a bill', people: 'Who’s in?', detail: 'Split details', scan: 'Scan receipt', review: 'Check the receipt', room: 'Group room', game: 'Who’s got this?', done: 'Paid' };
