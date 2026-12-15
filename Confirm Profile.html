@@ -353,12 +353,16 @@
 
   // Go back
   function goBack() {
+    if (CP_NEXT) { history.back(); return; }
     if (confirm('Go back to previous screen?')) {
       alert('Navigating back...');
     }
   }
 
+  // ?next=<page>: opened from inside the app (e.g. Income Protection) — confirming links Fayda and returns there
+  const CP_NEXT = new URLSearchParams(location.search).get('next');
   function confirmProfile() {
+    if (CP_NEXT) { try { sessionStorage.setItem('faydaLinked', '1'); } catch (e) {} window.location.href = CP_NEXT; return; }
     window.location.href = 'Signup-Home.html';
   }
 </script>
