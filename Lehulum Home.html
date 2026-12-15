@@ -369,6 +369,17 @@
         <!-- Action items -->
         <div class="qr-fab-menu" id="qrFabMenu">
 
+          <!-- Split Bill -->
+          <div class="qr-fab-item" id="qrActionSplit" role="button" tabindex="0" aria-label="Split Bill">
+            <span class="qr-fab-label">Split Bill</span>
+            <div class="qr-fab-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 3h16v18l-3-2-2.5 2-2.5-2-2.5 2L7 19l-3 2z"/>
+                <path d="M8 8h8M8 12h5"/>
+              </svg>
+            </div>
+          </div>
+
           <!-- My QR Code -->
           <div class="qr-fab-item" id="qrActionMyQR" role="button" tabindex="0" aria-label="My QR Code">
             <span class="qr-fab-label">My QR Code</span>
@@ -895,6 +906,14 @@
 
     if (backdrop) {
       backdrop.addEventListener('click', closeMenu);
+    }
+
+    const splitEl = document.getElementById('qrActionSplit');
+    if (splitEl) {
+      splitEl.addEventListener('click', function() {
+        closeMenu();
+        window.location.href = 'Split Bill.html';
+      });
     }
 
     const myQrEl = document.getElementById('qrActionMyQR');

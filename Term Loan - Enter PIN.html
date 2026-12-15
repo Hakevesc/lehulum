@@ -193,6 +193,7 @@
   if (data.initials && !data.logo) document.getElementById('sumIcon').textContent = data.initials;
   if (data.sub && !/^sav-/.test(data.kind || '')) document.querySelector('.party-sub').innerHTML = data.sub;
   if (data.btn) document.getElementById('payBtn').textContent = data.btn;
+  if (data.header) document.getElementById('pinTitle').textContent = data.header;   // any caller can name the screen (e.g. Split Bill)
 
   let pin = '';
   const boxes = Array.from(document.querySelectorAll('.pin-box'));

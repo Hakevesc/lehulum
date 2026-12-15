@@ -91,6 +91,162 @@
   .pin input:focus { border-color: var(--Primary); }
   .sh-txt { margin: -4px 4px 12px; font-size: 13px; line-height: 1.5; color: #55555E; }
   .empty-sb { padding: 22px 16px; text-align: center; font-size: 13px; color: #7C7C87; }
+  /* ── v2: receipt scan, split by items, group room, አቦ ሰም ጣሉ, pay later ── */
+  #foot.bottom-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; padding: 10px 16px 22px; background: var(--Background, #F5F5F5); box-shadow: 0 -8px 16px -10px rgba(0,0,0,.08); }
+  .app-content.has-foot { padding-bottom: var(--foot-h, 96px); }
+  #foot.bottom-bar:empty { display: none; }
+  .duo { display: flex; gap: 10px; }
+  .duo-btn { flex: 1; min-width: 0; height: 52px; border: none; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: Switzer, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .duo-btn:active { transform: scale(.98); }
+  .duo-btn svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .duo-btn.dark { background: var(--On-Surface, #1C1C21); color: #FFF; }
+  .duo-btn.red { background: var(--Primary); color: #FFF; box-shadow: 0 4px 16px rgba(254,53,61,.25); }
+  .starts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .start { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; border: none; border-radius: 20px; background: #FFF; box-shadow: 0 2px 12px rgba(0,0,0,.04); font-family: Switzer, sans-serif; text-align: left; cursor: pointer; }
+  .start.main { background: linear-gradient(135deg, #E5141E, #FE353D); box-shadow: 0 8px 18px rgba(254,53,61,.28); }
+  .start i { width: 38px; height: 38px; border-radius: 12px; background: #FFF1F2; display: grid; place-items: center; }
+  .start.main i { background: rgba(255,255,255,.2); }
+  .start i svg { width: 20px; height: 20px; stroke: var(--Primary); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .start.main i svg { stroke: #FFF; }
+  .start b { font-size: 14px; font-weight: 700; color: var(--On-Surface); }
+  .start small { display: block; margin-top: -6px; font-size: 11.5px; color: var(--On-Surface-Low); }
+  .start.main b, .start.main small { color: #FFF; }
+  .start.main small { opacity: .85; }
+  .game-cta { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: none; border-radius: 20px; background: #1C1C21; color: #FFF; font-family: Switzer, sans-serif; text-align: left; cursor: pointer; }
+  .game-cta img { width: 40px; height: 40px; object-fit: contain; animation: mini 1.2s ease-in-out infinite; transform-origin: 50% 90%; }
+  @keyframes mini { 0%, 60%, 100% { transform: none; } 15%, 45% { transform: translateY(-5px) rotate(-8deg); } 30% { transform: translateY(1px); } }
+  .game-cta span { flex: 1; min-width: 0; }
+  .game-cta b { display: block; font-size: 14px; font-weight: 700; }
+  .game-cta small { display: block; margin-top: 2px; font-size: 11.5px; color: rgba(255,255,255,.7); }
+  .game-cta em { font-style: normal; font-size: 12px; font-weight: 700; color: #FFE16B; white-space: nowrap; }
+  /* Scan */
+  .cam { position: relative; height: 380px; border-radius: 24px; overflow: hidden; background: #2A2A31; display: grid; place-items: center; }
+  .paper { width: 190px; padding: 16px 14px; border-radius: 6px; background: #FFFDF7; box-shadow: 0 10px 30px rgba(0,0,0,.4); transform: rotate(-3deg); font-family: 'Courier New', monospace; font-size: 10.5px; color: #333; }
+  .paper h4 { margin: 0 0 6px; text-align: center; font-size: 12px; }
+  .paper div { display: flex; justify-content: space-between; line-height: 1.7; }
+  .paper hr { border: none; border-top: 1px dashed #999; margin: 6px 0; }
+  .corner { position: absolute; width: 34px; height: 34px; border: 3px solid #FFF; }
+  .corner.tl { top: 22px; left: 22px; border-right: 0; border-bottom: 0; border-radius: 10px 0 0 0; }
+  .corner.tr { top: 22px; right: 22px; border-left: 0; border-bottom: 0; border-radius: 0 10px 0 0; }
+  .corner.bl { bottom: 22px; left: 22px; border-right: 0; border-top: 0; border-radius: 0 0 0 10px; }
+  .corner.br { bottom: 22px; right: 22px; border-left: 0; border-top: 0; border-radius: 0 0 10px 0; }
+  .scanline { position: absolute; left: 24px; right: 24px; height: 3px; border-radius: 2px; background: #FE353D; box-shadow: 0 0 16px 4px rgba(254,53,61,.6); animation: scan 1.6s ease-in-out infinite alternate; }
+  @keyframes scan { from { top: 30px; } to { top: 346px; } }
+  .cam-tip { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 12px; font-weight: 600; color: #FFF; }
+  .cam-acts { display: flex; gap: 10px; }
+  .cam-acts button { flex: 1; height: 46px; border: 1px solid #E6E6EA; border-radius: 14px; background: #FFF; font-family: Switzer, sans-serif; font-size: 13px; font-weight: 600; color: var(--On-Surface); cursor: pointer; }
+  /* Review */
+  .rv-head { display: flex; align-items: center; gap: 12px; }
+  .rv-head i { width: 42px; height: 42px; border-radius: 13px; background: #FFF1F2; display: grid; place-items: center; flex-shrink: 0; }
+  .rv-head i svg { width: 21px; height: 21px; stroke: var(--Primary); stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .rv-head b { display: block; font-size: 15px; font-weight: 700; }
+  .rv-head small { font-size: 11.5px; color: var(--On-Surface-Low); }
+  .it { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+  .it + .it { border-top: 1px solid #F4F4F6; }
+  .it .emo { width: 36px; height: 36px; border-radius: 11px; background: #FFF6F6; display: grid; place-items: center; font-size: 19px; flex-shrink: 0; }
+  .it .inf { flex: 1; min-width: 0; }
+  .it .inf b { display: block; font-size: 13.5px; font-weight: 600; }
+  .it .inf small { font-size: 11.5px; color: var(--On-Surface-Low); }
+  .it .amt { font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+  .chg { display: flex; justify-content: space-between; padding: 4px 0; font-size: 12.5px; color: #55555E; }
+  .chg.tot { margin-top: 6px; padding-top: 10px; border-top: 1px solid #F1F1F4; font-size: 15px; font-weight: 800; color: var(--On-Surface); }
+  .match { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #E8F9EE; font-size: 12px; font-weight: 600; color: #167C2A; }
+  .match svg { width: 16px; height: 16px; stroke: #16A34A; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .seg.three { grid-template-columns: repeat(3, 1fr); }
+  .seg.three button { font-size: 12px; }
+  /* Split by items */
+  .ia { padding: 12px 0; }
+  .ia + .ia { border-top: 1px solid #F4F4F6; }
+  .ia .row { display: flex; align-items: center; gap: 10px; }
+  .ia .row b { flex: 1; font-size: 13.5px; font-weight: 600; }
+  .ia .row .amt { font-size: 13px; font-weight: 700; }
+  .ia .who { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-left: 46px; }
+  .ia .who button { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px 0 3px; border: 1px solid #E6E6EA; border-radius: 999px; background: #FFF; font-family: Switzer, sans-serif; font-size: 11.5px; font-weight: 600; color: #55555E; cursor: pointer; }
+  .ia .who button .av { width: 22px; height: 22px; font-size: 8px; }
+  .ia .who button.on { border-color: var(--Primary); background: #FFF1F2; color: var(--Primary); }
+  .ia.miss .row b::after { content: ' · pick someone'; font-size: 11px; font-weight: 600; color: var(--Primary); }
+  .tot-list .sh .inf small b { display: inline; font-size: inherit; color: var(--On-Surface); font-weight: 600; }
+  /* Room */
+  .qr-card { padding: 18px 16px 16px; text-align: center; }
+  .qr-box { position: relative; width: 168px; height: 168px; margin: 0 auto; padding: 10px; border-radius: 18px; background: #FFF; box-shadow: inset 0 0 0 2px #FFE1E3; }
+  .qr-box svg { width: 100%; height: 100%; }
+  .qr-card b { display: block; margin-top: 12px; font-size: 15px; font-weight: 700; }
+  .qr-card small { display: block; margin-top: 3px; font-size: 12px; color: var(--On-Surface-Low); }
+  .link-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: #F7F7F9; text-align: left; font-size: 12px; color: #55555E; }
+  .link-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .link-row button { height: 30px; padding: 0 12px; border: none; border-radius: 10px; background: #1C1C21; color: #FFF; font-family: Switzer, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .live { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #FFF1F2; color: var(--Primary); font-size: 11.5px; font-weight: 700; }
+  .live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--Primary); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .joined { display: flex; justify-content: center; gap: 14px; margin-top: 12px; }
+  .joined .p { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: #3A3A48; animation: popIn .4s cubic-bezier(.3,1.6,.5,1) both; }
+  .joined .p .av { width: 50px; height: 50px; box-shadow: 0 0 0 3px #FFF, 0 4px 12px rgba(0,0,0,.12); }
+  .joined .p.wait .av { opacity: .35; }
+  .joined .p.wait { color: #9A9AA3; }
+  @keyframes popIn { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+  .feed { margin-top: 12px; font-size: 12px; color: #55555E; text-align: center; min-height: 18px; }
+  .reacts { position: relative; display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+  .reacts button { width: 46px; height: 46px; border: none; border-radius: 50%; background: #FFF6F6; font-size: 22px; cursor: pointer; transition: transform .15s; }
+  .reacts button:active { transform: scale(1.25); }
+  .fly { position: absolute; bottom: 30px; font-size: 26px; pointer-events: none; animation: fly 1.4s ease-out forwards; }
+  @keyframes fly { to { transform: translateY(-140px) scale(1.4); opacity: 0; } }
+  /* Game */
+  .game { text-align: center; }
+  .g-top { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-radius: 999px; background: #FFF1F2; }
+  .g-top .timer { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: var(--Primary); }
+  .g-top .timer svg { width: 16px; height: 16px; stroke: var(--Primary); stroke-width: 2.2; fill: none; }
+  .g-timer { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 999px; background: #FFF; box-shadow: 0 4px 12px rgba(254,53,61,.15), inset 0 0 0 1.5px #FFD3D5; font-size: 14px; font-weight: 800; color: var(--Primary); font-variant-numeric: tabular-nums; }
+  .g-timer svg { width: 16px; height: 16px; stroke: var(--Primary); stroke-width: 2.2; fill: none; stroke-linecap: round; }
+  .g-title { margin: 10px 0 0; font-size: 30px; font-weight: 900; color: #E5141E; letter-spacing: .5px; }
+  .g-sub { margin-top: 2px; font-size: 15px; font-weight: 700; color: var(--On-Surface); }
+  .g-hint { margin-top: 2px; font-size: 12px; color: var(--On-Surface-Low); }
+  .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .pick { position: relative; padding: 16px 10px 12px; border: 2px solid transparent; border-radius: 22px; background: #FFF; box-shadow: 0 4px 16px rgba(15,23,42,.06); font-family: Switzer, sans-serif; cursor: pointer; transition: transform .15s; }
+  .pick:active { transform: scale(.97); }
+  .pick img { width: 110px; height: 62px; object-fit: contain; }
+  .bottom-bar .picks { margin-top: 0; }
+  .pick b { margin-top: 2px !important; }
+  .pick b { display: block; margin-top: 6px; font-size: 26px; font-weight: 900; color: var(--On-Surface); }
+  .pick small { display: block; font-size: 11px; color: var(--On-Surface-Low); }
+  .pick.on { border-color: var(--Primary); background: #FFF1F2; }
+  .pick.on::after { content: ''; position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--Primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat; }
+  .arena { display: grid; gap: 8px; margin-top: 18px; }
+  .seat { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .seat .hand { position: relative; width: 84px; height: 88px; margin-bottom: 4px; }
+  .seat .hand.show img { object-position: center; }
+  .seat .hand img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.15)); }
+  .seat .hand.shake img { animation: pump .42s ease-in-out infinite; transform-origin: 50% 90%; }
+  .seat .hand.show img { animation: reveal .5s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes pump { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-22px) rotate(-8deg); } }
+  @keyframes reveal { 0% { transform: scale(.4) rotate(-120deg); opacity: 0; } 100% { transform: rotate(-90deg); opacity: 1; } }
+  .seat .hand.show img { position: absolute; left: 50%; top: 50%; width: 104px; height: 104px; margin: -52px 0 0 -52px; transform: rotate(-90deg); }
+  .seat .who { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #3A3A48; }
+  .big-fist { display: grid; place-items: center; height: 170px; margin-top: 8px; }
+  .big-fist img { width: 120px; height: 150px; object-fit: contain; filter: drop-shadow(0 12px 14px rgba(0,0,0,.18)); animation: pumpSide .45s ease-in-out infinite; transform-origin: 50% 50%; }
+  @keyframes pumpSide { 0%, 100% { transform: translateY(8px) rotate(-90deg); } 50% { transform: translateY(-16px) rotate(-80deg); } }
+  .crowd { display: flex; justify-content: center; gap: 14px; margin-top: 4px; }
+  .crowd span { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .crowd .av { width: 42px; height: 42px; box-shadow: 0 0 0 2px #FFF, 0 3px 8px rgba(0,0,0,.1); }
+  .crowd b { font-size: 11.5px; font-weight: 700; color: #3A3A48; }
+  .seat .who .av { width: 36px; height: 36px; }
+  .arena { max-width: 300px; margin-left: auto; margin-right: auto; }
+  .seat .tag2 { font-size: 13px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #F1F1F4; color: #55555E; }
+  .seat.win .tag2 { background: #FFE16B; color: #7A4B00; }
+  .seat.win .hand { animation: glow 1s ease-in-out infinite alternate; border-radius: 50%; }
+  @keyframes glow { to { filter: drop-shadow(0 0 14px rgba(255,200,0,.9)); } }
+  .count { margin-top: 10px; font-size: 44px; font-weight: 900; color: #E5141E; line-height: 1; animation: beat .6s ease-out; }
+  @keyframes beat { from { transform: scale(1.8); opacity: 0; } to { transform: none; opacity: 1; } }
+  .verdict { margin-top: 14px; padding: 14px; border-radius: 20px; background: #FFF; box-shadow: 0 4px 16px rgba(15,23,42,.06); }
+  .verdict b { display: block; font-size: 18px; font-weight: 800; }
+  .verdict small { display: block; margin-top: 3px; font-size: 12.5px; color: #55555E; }
+  .crown { font-size: 34px; animation: beat .6s ease-out; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+  .confetti i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; animation: fall 2.4s linear forwards; }
+  @keyframes fall { to { transform: translateY(820px) rotate(540deg); } }
+  .st.later { background: #E0ECFF; color: #1D4ED8; }
+  .later-note { display: flex; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #EEF4FF; font-size: 12px; line-height: 1.45; color: #1E3A8A; }
+  .later-note svg { width: 18px; height: 18px; flex-shrink: 0; stroke: #1D4ED8; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .sh.tap { cursor: pointer; }
 </style>
 <link rel="stylesheet" href="styles/device.css?v=2">
 </head>
@@ -112,8 +268,8 @@
       <button class="icon-btn" id="menuBtn" onclick="openSheet('menu')" aria-label="Menu" style="visibility:hidden"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button>
     </div>
     <div id="view" class="view"></div>
-    <div class="bottom-bar" id="foot"></div>
   </div>
+  <div class="bottom-bar" id="foot"></div>
 
   <div class="scrim" id="scrim" onclick="closeSheets()"></div>
   <div class="sheet" id="menu" role="dialog" aria-label="Split menu"><div class="sheet-grip"></div><div id="menuItems"></div></div>
@@ -126,6 +282,7 @@
 <script>
   const $ = id => document.getElementById(id);
   const fmt = SV.fmt, av = SVUI.av, person = id => id === 'me' ? SV.ME : SV.person(id);
+  const first = id => id === 'me' ? 'You' : person(id).name.split(' ')[0];
   let tt;
   function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2400); }
   function openSheet(id) { $('scrim').classList.add('show'); $(id).classList.add('show'); }
@@ -134,64 +291,70 @@
   const I = {
     plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
     split: '<svg viewBox="0 0 24 24"><path d="M4 4h16v16l-3-2-2.5 2-2.5-2-2.5 2L7 18l-3 2z"/><path d="M8 9h8M8 13h5"/></svg>',
+    scan: '<svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+    pen: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
     check: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
     x: '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
-    bell: '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
-    ban: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></svg>'
+    ban: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></svg>',
+    qr: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>',
+    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    moon: '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
   };
+  const HAND = { fist: 'assets/split-bill/hand-fist.webp', abo: 'assets/split-bill/hand-abo.webp', sem: 'assets/split-bill/hand-sem.webp' };
   const MAX_PEOPLE = 10, EXPIRE_DAYS = 2;
   const r2 = n => Math.round(n * 100) / 100;
+  // What the camera "reads" off the demo receipt
+  const RECEIPT = { shop: 'Habesha Restaurant', date: '14 Dec 2026 · 8:42 PM', items: [
+      { id: 'i1', emo: '🍕', name: 'Pizza Margherita', qty: 1, unit: 800 }, { id: 'i2', emo: '🥤', name: 'Coke', qty: 2, unit: 100 },
+      { id: 'i3', emo: '🍟', name: 'French fries', qty: 1, unit: 300 }, { id: 'i4', emo: '🍰', name: 'Dessert', qty: 1, unit: 500 }],
+    service: 100, vat: 100, total: 2000 };
 
   /* ── Data (kept for the session) ── */
   const seed = () => ({
     splits: [
       { id: 'SB-26114', title: 'Lunch at Kaldi’s', merchant: 'Kaldi’s Coffee · Bole', total: 1200, made: 'Today', left: '2 days', cancelled: false,
-        people: [{ id: 'me', amt: 300, st: 'you' }, { id: 'c1', amt: 300, st: 'paid' }, { id: 'c3', amt: 300, st: 'pending' }, { id: 'c4', amt: 300, st: 'pending' }] },
+        people: [{ id: 'me', amt: 300, st: 'you' }, { id: 'c1', amt: 300, st: 'paid' }, { id: 'c3', amt: 300, st: 'pending' }, { id: 'c4', amt: 300, st: 'later' }] },
       { id: 'SB-26098', title: 'Taxi to Bole', merchant: '', total: 450, made: 'Mon', left: '', cancelled: false,
         people: [{ id: 'me', amt: 150, st: 'you' }, { id: 'c5', amt: 150, st: 'paid' }, { id: 'c6', amt: 150, st: 'paid' }] }
     ],
     incoming: [{ id: 'SB-26120', from: 'c3', title: 'Dinner at Yod Abyssinia', total: 2400, share: 600, left: '1 day' }]
   });
-  let D = JSON.parse(sessionStorage.getItem('splitBill') || 'null') || seed();
-  const save = () => sessionStorage.setItem('splitBill', JSON.stringify(D));
+  let D = JSON.parse(sessionStorage.getItem('splitBill2') || 'null') || seed();
+  const save = () => sessionStorage.setItem('splitBill2', JSON.stringify(D));
   const others = s => s.people.filter(p => p.id !== 'me');
   const paidAmt = s => s.people.filter(p => p.st === 'paid' || p.st === 'you').reduce((a, p) => a + p.amt, 0);
-  const owedAmt = s => s.cancelled ? 0 : s.people.filter(p => p.st === 'pending').reduce((a, p) => a + p.amt, 0);
+  const owedAmt = s => s.cancelled ? 0 : s.people.filter(p => p.st === 'pending' || p.st === 'later').reduce((a, p) => a + p.amt, 0);
+  const STL = { you: 'You', paid: 'Paid', pending: 'Pending', later: 'Pay later', declined: 'Declined' };
   function status(s) {
     if (s.cancelled) return ['off', 'Cancelled'];
     const o = others(s), paid = o.filter(p => p.st === 'paid').length;
     if (paid === o.length) return ['ok', 'Fully paid'];
-    if (o.some(p => p.st === 'declined')) return ['off', 'Declined'];
     return paid ? ['part', 'Partly paid'] : ['wait', 'Pending'];
   }
 
   /* ── Navigation ── */
   const q = new URLSearchParams(location.search);
-  let screen = 'home', openId = null;
-  let draft = null;   // { amount, title, rcpt, people: ids, me: bool, mode, custom: {id: amt} }
-  function newDraft(pre) { draft = Object.assign({ amount: '', title: '', rcpt: null, people: [], me: true, mode: 'equal', custom: {} }, pre || {}); go('amount'); }
+  let screen = 'home', openId = null, draft = null, game = null;
+  function newDraft(pre) { draft = Object.assign({ amount: '', title: '', rcpt: null, receipt: null, people: [], me: true, mode: 'equal', custom: {}, assign: {} }, pre || {}); go('amount'); }
   function go(s, id) { screen = s; if (id) openId = id; paint(); $('app').scrollTop = 0; }
+  const BACK = { amount: 'home', scan: 'home', review: 'scan', room: 'detail', detail: 'home', done: 'home' };
   function back() {
-    if (screen === 'people') return go('amount');
-    if (screen === 'amount' || screen === 'detail') return go('home');
+    if (screen === 'amount' && draft && draft.receipt) return go('review');
+    if (screen === 'game') { stopGame(); return go(game && game.from || 'home'); }
+    if (BACK[screen]) return go(BACK[screen]);
     history.length > 1 ? history.back() : (location.href = 'index.html');
   }
 
-  /* ── Screens ── */
+  /* ── Home ── */
   function home() {
     const owed = D.splits.reduce((a, s) => a + owedAmt(s), 0);
-    const waiting = D.splits.reduce((a, s) => a + (s.cancelled ? 0 : others(s).filter(p => p.st === 'pending').length), 0);
-    const active = D.splits.filter(s => !s.cancelled && status(s)[0] !== 'ok').length;
-    let h = `<div class="sc-card sb-hero"><button class="sb-cta" onclick="newDraft()">${I.plus}Split a bill</button>
-        <div class="s-label">You’re owed</div><div class="s-amount">${fmt(owed)}<small>ETB</small></div>
-        <div class="s-stats"><div class="s-stat"><small>Waiting on</small><b>${waiting} ${waiting === 1 ? 'person' : 'people'}</b></div>
-          <div class="s-stat"><span class="split"></span><small>Open splits</small><b>${active}</b></div>
-          <div class="s-stat"><span class="split"></span><small>Requests to you</small><b>${D.incoming.length}</b></div></div></div>`;
+    const waiting = D.splits.reduce((a, s) => a + (s.cancelled ? 0 : others(s).filter(p => p.st === 'pending' || p.st === 'later').length), 0);
+    let h = `<button class="game-cta" onclick="startGame('home')"><img src="${HAND.fist}" alt=""><span><b>Who’s got this tonight?</b><small>Play አቦ ሰም ጣሉ with friends</small></span><em>Play →</em></button>`;
     h += D.incoming.map(r => { const p = person(r.from);
-      return `<div class="card leave req"><div class="lv-top">${av(p)}<span><b>${p.name.split(' ')[0]} asked you to pay</b><small><b style="display:inline;font-size:12px">${fmt(r.share)} ETB</b> · your share of ${r.title} (${fmt(r.total)} ETB)</small></span><em class="tag">${r.left} left</em></div>
+      return `<div class="card leave req"><div class="lv-top">${av(p)}<span><b>${first(r.from)} asked you to pay</b><small><b style="display:inline;font-size:12px">${fmt(r.share)} ETB</b> · your share of ${r.title} (${fmt(r.total)} ETB)</small></span><em class="tag">${r.left} left</em></div>
         <div class="lv-btns"><button onclick="decline('${r.id}')">Decline</button><button class="yes" onclick="payReq('${r.id}')">Pay ${fmt(r.share).replace('.00', '')} ETB</button></div></div>`; }).join('');
     h += `<div class="sec-head"><b>My splits</b><small>${D.splits.length}</small></div>`;
-    h += D.splits.length ? '<div class="list">' + D.splits.map(splitCard).join('') + '</div>' : '<div class="card empty-sb">No splits yet. Tap “Split a bill” to share one.</div>';
+    h += D.splits.length ? '<div class="list">' + D.splits.map(splitCard).join('') + '</div>' : '<div class="card empty-sb">No splits yet.</div>';
     return h;
   }
   function splitCard(s) {
@@ -202,38 +365,88 @@
       <div class="bar${st[0] === 'ok' ? ' done' : ''}"><i style="width:${Math.round(paid / s.total * 100)}%"></i></div>
       <div class="p-foot sb-faces"><span class="avs">${o.slice(0, 5).map(p => av(person(p.id), p.st === 'paid' ? 'paid' : '')).join('')}</span>${n} of ${o.length} paid</div></div>`;
   }
+
+  /* ── Scan + review ── */
+  let scanT;
+  function scanScreen() {
+    clearTimeout(scanT); scanT = setTimeout(() => { if (screen === 'scan') go('review'); }, 2400);
+    return `<div class="cam"><div class="paper"><h4>HABESHA RESTAURANT</h4>${RECEIPT.items.map(i => `<div><span>${i.qty} ${i.name.split(' ')[0]}</span><span>${i.qty * i.unit}</span></div>`).join('')}<hr><div><span>Service</span><span>100</span></div><div><span>VAT</span><span>100</span></div><hr><div><b>TOTAL</b><b>2,000</b></div></div>
+        <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><span class="scanline"></span><p class="cam-tip">Reading your receipt…</p></div>
+      <div class="cam-acts"><button onclick="go('review')">Upload photo</button><button onclick="go('review')">Upload PDF</button></div>`;
+  }
+  function review() {
+    const R = RECEIPT, sub = R.items.reduce((a, i) => a + i.qty * i.unit, 0);
+    return `<div class="card"><div class="rv-head"><i>${I.split}</i><span><b>${R.shop}</b><small>${R.date}</small></span></div>
+        <div style="margin-top:8px">${R.items.map(i => `<div class="it"><span class="emo">${i.emo}</span><span class="inf"><b>${i.name}</b><small>${i.qty} × ${fmt(i.unit)} ETB</small></span><span class="amt">${fmt(i.qty * i.unit)}</span></div>`).join('')}</div>
+        <div style="margin-top:6px"><div class="chg"><span>Items</span><span>${fmt(sub)}</span></div><div class="chg"><span>Service charge</span><span>${fmt(R.service)}</span></div><div class="chg"><span>VAT</span><span>${fmt(R.vat)}</span></div>
+        <div class="chg tot"><span>Total</span><span>${fmt(R.total)} ETB</span></div></div></div>
+      <div class="match">${I.check}Items and charges add up to the receipt total</div>`;
+  }
+  function useReceipt() {
+    newDraft({ amount: String(RECEIPT.total), title: RECEIPT.shop, receipt: RECEIPT, people: ['c1', 'c4'] });
+  }
+
+  /* ── New split ── */
   function amountScreen() {
     const chips = ['Lunch', 'Dinner', 'Coffee', 'Taxi', 'Rent', 'Gift'];
-    return `<div class="steps"><i class="on"></i><i></i></div>
-      ${draft.rcpt ? `<div class="rcpt"><i>${I.check}</i><span><b>From your payment to ${draft.rcpt.merchant}</b>Ref ${draft.rcpt.ref} · the amount is filled in</span></div>` : ''}
-      <div class="field"><span>How much is the bill?</span><label class="big-amt"><input id="amt" inputmode="decimal" placeholder="0" value="${draft.amount}" oninput="draft.amount=this.value.replace(/[^0-9.]/g,'');this.value=draft.amount;foot()"><small>ETB</small></label></div>
+    return `${draft.rcpt ? `<div class="rcpt"><i>${I.check}</i><span><b>From your payment to ${draft.rcpt.merchant}</b>Ref ${draft.rcpt.ref} · the amount is filled in</span></div>` : ''}
+      ${draft.receipt ? `<div class="rcpt"><i>${I.check}</i><span><b>${draft.receipt.shop}</b>Scanned receipt · ${draft.receipt.items.length} items, service and VAT</span></div>` : ''}
+      <div class="field"><span>How much is the bill?</span><label class="big-amt"><input id="amt" inputmode="decimal" placeholder="0" value="${draft.amount}" oninput="draft.amount=this.value.replace(/[^0-9.]/g,'');this.value=draft.amount;drawShares()"><small>ETB</small></label></div>
       <div class="field"><span>What’s it for?</span><input class="input" id="ttl" maxlength="24" placeholder="e.g. Lunch at Kaldi’s" value="${draft.title.replace(/"/g, '&quot;')}" oninput="draft.title=this.value;markWhat();foot()">
-        <div class="what" id="what">${chips.map(c => `<button type="button" onclick="pickWhat('${c}')">${c}</button>`).join('')}</div></div>`;
+        <div class="what" id="what">${chips.map(c => `<button type="button" onclick="pickWhat('${c}')">${c}</button>`).join('')}</div></div>
+      <div class="field"><span>Who’s in?</span>
+        <div class="card" style="padding:12px 14px"><div class="switch-row${draft.me ? ' on' : ''}" onclick="draft.me=!draft.me;this.classList.toggle('on',draft.me);drawShares()"><span><b>Include me</b><small>Pay my own share too</small></span><i class="switch"></i></div></div>
+        <div class="card shares" id="sharesBox">${sharesHtml()}</div>
+        <div class="left" id="left"></div></div>`;
   }
+  function sharesHtml() {
+    const sh = shares();
+    return crew().map((id, i) => { const p = person(id);
+      return `<div class="sh">${av(p)}<span class="inf"><b>${id === 'me' ? 'You' : p.name}</b><small>${id === 'me' ? 'Your share' : SV.fmtPhone(p.phone || id)}</small></span><span class="amt">${fmt(sh[i] ? sh[i].amt : 0)}<small>ETB</small></span>${id === 'me' ? '' : `<button class="x" onclick="rmP('${id}')" aria-label="Remove from this bill">${I.x}</button>`}</div>`; }).join('') +
+      '<button class="add-p" onclick="pickP()">+ Add people</button>';
+  }
+  function drawShares() { const b = $('sharesBox'); if (b) b.innerHTML = sharesHtml(); const l = $('left'); if (l) l.innerHTML = `<span>Split equally</span><span>${crew().length} ${crew().length === 1 ? 'person' : 'people'} · <b>${fmt(total())} ETB</b></span>`; foot(); }
   function pickWhat(c) { draft.title = c; $('ttl').value = c; markWhat(); foot(); }
   function markWhat() { document.querySelectorAll('#what button').forEach(b => b.classList.toggle('on', b.textContent === draft.title)); }
   const total = () => parseFloat(draft.amount) || 0;
-  function crew() { return (draft.me ? ['me'] : []).concat(draft.people); }
+  const crew = () => (draft.me ? ['me'] : []).concat(draft.people);
+  const itemOwners = it => (draft.assign[it.id] || []).filter(id => crew().includes(id));
   function shares() {
     const ids = crew(), T = total();
-    if (draft.mode === 'custom') return ids.map(id => ({ id, amt: parseFloat(draft.custom[id]) || 0 }));
     if (!ids.length) return [];
+    if (false) {
+      const R = draft.receipt, sub = R.items.reduce((a, i) => a + i.qty * i.unit, 0), base = {};
+      ids.forEach(id => base[id] = 0);
+      R.items.forEach(it => { const o = itemOwners(it); o.forEach(id => base[id] += it.qty * it.unit / o.length); });
+      // Service and VAT follow each person's share of the items
+      const out = ids.map(id => ({ id, items: base[id], amt: Math.floor((base[id] + base[id] / sub * (R.service + R.vat)) * 100) / 100 }));
+      const rest = r2(T - out.reduce((a, x) => a + x.amt, 0)); if (out[0]) out[0].amt = r2(out[0].amt + rest);
+      return out;
+    }
     const each = Math.floor(T / ids.length * 100) / 100, rest = r2(T - each * ids.length);
     return ids.map((id, i) => ({ id, amt: r2(each + (i === 0 ? rest : 0)) }));   // any rounding cent goes to the first row
   }
+  const unassigned = () => draft.mode === 'items' && draft.receipt ? draft.receipt.items.filter(it => !itemOwners(it).length) : [];
   function peopleScreen() {
-    const sh = shares(), T = total(), sum = r2(sh.reduce((a, x) => a + x.amt, 0)), left = r2(T - sum);
+    const sh = shares(), T = total(), sum = r2(sh.reduce((a, x) => a + x.amt, 0)), left = r2(T - sum), modes = draft.receipt ? [['items', 'By items'], ['equal', 'Equally'], ['custom', 'Custom']] : [['equal', 'Split equally'], ['custom', 'Custom amounts']];
+    const peopleRows = crew().map((id, i) => { const p = person(id), a = sh[i] ? sh[i].amt : 0;
+      return `<div class="sh">${av(p)}<span class="inf"><b>${id === 'me' ? 'You' : p.name}</b><small>${draft.mode === 'items' && sh[i] ? `Items <b>${fmt(sh[i].items)}</b> + charges` : id === 'me' ? 'Your share' : SV.fmtPhone(p.phone || id)}</small></span>
+        ${draft.mode === 'custom' ? `<label class="cin"><input inputmode="decimal" value="${draft.custom[id] || ''}" placeholder="0" oninput="draft.custom['${id}']=this.value.replace(/[^0-9.]/g,'');this.value=draft.custom['${id}'];tally()"><small>ETB</small></label>` : `<span class="amt">${fmt(a)}<small>ETB</small></span>`}
+        ${id === 'me' ? '' : `<button class="x" onclick="rmP('${id}')" aria-label="Remove from this bill">${I.x}</button>`}</div>`; }).join('');
     return `<div class="steps"><i class="on"></i><i class="on"></i></div>
       <div class="card" style="padding:12px 14px"><div class="switch-row${draft.me ? ' on' : ''}" onclick="draft.me=!draft.me;paint()"><span><b>Include me</b><small>Pay my own share too</small></span><i class="switch"></i></div></div>
-      <div class="seg"><button class="${draft.mode === 'equal' ? 'on' : ''}" onclick="setMode('equal')">Split equally</button><button class="${draft.mode === 'custom' ? 'on' : ''}" onclick="setMode('custom')">Custom amounts</button></div>
-      <div class="card shares">${crew().map((id, i) => { const p = person(id), a = sh[i] ? sh[i].amt : 0;
-        return `<div class="sh">${av(p)}<span class="inf"><b>${id === 'me' ? 'You' : p.name}</b><small>${id === 'me' ? 'Your share' : SV.fmtPhone(p.phone || id)}</small></span>
-          ${draft.mode === 'custom' ? `<label class="cin"><input inputmode="decimal" value="${draft.custom[id] || ''}" placeholder="0" oninput="draft.custom['${id}']=this.value.replace(/[^0-9.]/g,'');this.value=draft.custom['${id}'];tally()"><small>ETB</small></label>` : `<span class="amt">${fmt(a)}<small>ETB</small></span>`}
-          ${id === 'me' ? '' : `<button class="x" onclick="rmP('${id}')" aria-label="Remove">${I.x}</button>`}</div>`; }).join('')}
-        <button class="add-p" onclick="pickP()">+ Add people</button></div>
+      <div class="seg${modes.length === 3 ? ' three' : ''}">${modes.map(m => `<button class="${draft.mode === m[0] ? 'on' : ''}" onclick="setMode('${m[0]}')">${m[1]}</button>`).join('')}</div>
+      ${draft.mode === 'items' ? `<div class="card" style="padding:4px 14px"><div class="sec-head" style="margin:10px 0 0"><b>Who had what?</b><small>Tap people</small></div>
+        ${draft.receipt.items.map(it => { const o = itemOwners(it);
+          return `<div class="ia${o.length ? '' : ' miss'}"><div class="row"><span class="emo" style="width:36px;height:36px;border-radius:11px;background:#FFF6F6;display:grid;place-items:center;font-size:19px">${it.emo}</span><b>${it.name}</b><span class="amt">${fmt(it.qty * it.unit)}</span></div>
+            <div class="who">${crew().map(id => `<button class="${o.includes(id) ? 'on' : ''}" onclick="toggleItem('${it.id}','${id}')">${av(person(id))}${first(id)}</button>`).join('')}</div></div>`; }).join('')}</div>
+        <div class="sec-head"><b>Each person pays</b><small>Service + VAT shared by item</small></div>` : ''}
+      <div class="card shares tot-list">${peopleRows}<button class="add-p" onclick="pickP()">+ Add people</button></div>
       <div class="left${draft.mode === 'custom' && left !== 0 ? ' err' : ''}" id="left">${leftTxt(T, sum, left)}</div>`;
   }
+  function toggleItem(it, id) { const a = draft.assign[it] || []; draft.assign[it] = a.includes(id) ? a.filter(x => x !== id) : a.concat(id); paint(); }
   function leftTxt(T, sum, left) {
+    if (draft.mode === 'items') { const u = unassigned().length; return `<span>Total <b>${fmt(T)} ETB</b></span><span>${u ? `<b style="color:var(--Primary)">${u} item${u > 1 ? 's' : ''} left</b>` : '<b style="color:#16A34A">All items assigned</b>'}</span>`; }
     return draft.mode === 'custom'
       ? `<span>Assigned <b>${fmt(sum)}</b> of ${fmt(T)} ETB</span><span>${left === 0 ? '<b style="color:#16A34A">All set</b>' : left > 0 ? `<b>${fmt(left)} left</b>` : `<b>${fmt(-left)} too much</b>`}</span>`
       : `<span>Total <b>${fmt(T)} ETB</b></span><span>${crew().length} ${crew().length === 1 ? 'person' : 'people'}</span>`;
@@ -244,86 +457,189 @@
     if (m === 'custom' && draft.mode !== 'custom') shares().forEach(x => draft.custom[x.id] = x.amt ? String(x.amt) : '');
     draft.mode = m; paint();
   }
-  function rmP(id) { draft.people = draft.people.filter(x => x !== id); delete draft.custom[id]; paint(); }
-  function pickP() { SVUI.memberPicker({ picked: draft.people, button: 'Add', onDone: ids => { draft.people = ids.slice(0, MAX_PEOPLE); paint(); } }); }
+  function rmP(id) { draft.people = draft.people.filter(x => x !== id); drawShares(); toast(first(id) + ' removed from this bill only'); }
+  function pickP() { SVUI.memberPicker({ picked: draft.people, button: 'Add', onDone: ids => { draft.people = ids.slice(0, MAX_PEOPLE); drawShares(); } }); }
 
+  /* ── Detail ── */
   function detail() {
     const s = D.splits.find(x => x.id === openId) || D.splits[0], st = status(s), paid = paidAmt(s), o = others(s);
-    $('menuItems').innerHTML = s.cancelled || st[0] === 'ok' ? '' : `<button class="menu-item" onclick="closeSheets();askCancel()"><i>${I.ban}</i><b>Cancel request</b></button>`;
+    openId = s.id;
+    $('menuItems').innerHTML = s.cancelled || st[0] === 'ok' ? '' : `<button class="menu-item" onclick="closeSheets();go('room')"><i>${I.qr}</i><b>Group room & QR</b></button><button class="menu-item" onclick="closeSheets();askCancel()"><i>${I.ban}</i><b>Cancel request</b></button>`;
     $('menuBtn').style.visibility = $('menuItems').innerHTML ? '' : 'hidden';
+    const later = s.people.some(p => p.st === 'later') && !s.cancelled;
     return `<div class="sc-card sb-hero"><div class="s-label">${s.title}</div><div class="s-amount">${fmt(paid)}<small>ETB collected</small></div>
         <div class="s-row"><div><span>Total bill</span><b>${fmt(s.total)}<small>ETB</small></b></div><span class="chip ${st[0]}">${st[1]}</span></div>
         <div class="s-bar"><i style="width:${Math.round(paid / s.total * 100)}%;${st[0] === 'ok' ? 'background:#16A34A' : ''}"></i></div>
         <div class="sb-meta"><span>Ref <b>${s.id}</b></span><span>${s.cancelled ? 'Cancelled' : st[0] === 'ok' ? 'All paid' : s.left ? `Expires in <b>${s.left}</b>` : ''}</span></div></div>
-      ${s.merchant ? `<div class="rcpt"><i>${I.check}</i><span><b>${s.merchant}</b>Split from your merchant payment</span></div>` : ''}
-      <div class="card" style="padding:6px 14px"><div class="sec-head" style="margin:8px 0 2px"><b>People</b><small>${o.filter(p => p.st === 'paid').length} of ${o.length} paid</small></div>
-        ${s.people.map(p => { const pp = person(p.id);
-          return `<div class="sh">${av(pp)}<span class="inf"><b>${p.id === 'me' ? 'You' : pp.name}</b><small>${fmt(p.amt)} ETB</small></span>
-            ${p.st === 'pending' && !s.cancelled ? `<button class="rem" id="rem-${p.id}" onclick="remind('${p.id}')">Remind</button>` : ''}
-            <span class="st ${s.cancelled && p.st === 'pending' ? 'expired' : p.st}">${{ you: 'You', paid: 'Paid', pending: 'Pending', declined: 'Declined' }[p.st]}</span></div>`; }).join('')}</div>`;
+      ${s.merchant ? `<div class="rcpt"><i>${I.check}</i><span><b>${s.merchant}</b>Split from your payment</span></div>` : ''}
+      <div class="card" style="padding:6px 14px"><div class="sec-head" style="margin:8px 0 2px"><b>People</b><small>${o.filter(p => p.st === 'paid').length} of ${o.length} paid · tap to manage</small></div>
+        ${s.people.map(p => { const pp = person(p.id), open = !s.cancelled && (p.st === 'pending' || p.st === 'later');
+          return `<div class="sh${open ? ' tap' : ''}" ${open ? `onclick="manage('${p.id}')"` : ''}>${av(pp)}<span class="inf"><b>${p.id === 'me' ? 'You' : pp.name}</b><small>${fmt(p.amt)} ETB${p.st === 'later' ? ' · SMS link when they’re back' : ''}</small></span>
+            <span class="st ${s.cancelled && open ? 'expired' : p.st}">${STL[p.st]}</span></div>`; }).join('')}</div>
+      ${later ? `<div class="later-note">${I.moon}<span><b>Pay later</b> keeps a share for someone whose phone is off. When it’s back they get an SMS link, see the bill and pay — you don’t have to chase them.</span></div>` : ''}`;
+  }
+  function manage(id) {
+    const s = D.splits.find(x => x.id === openId), p = s.people.find(x => x.id === id);
+    $('sheetBody').innerHTML = `<p class="sheet-title">${person(id).name} · ${fmt(p.amt)} ETB</p>
+      <button class="menu-item" onclick="closeSheets();toast('Reminder sent to ${first(id)}')"><i>${I.clock}</i><b>Send a reminder now</b></button>
+      ${p.st === 'later' ? '' : `<button class="menu-item" onclick="setLater('${id}')"><i>${I.moon}</i><b>Pay later — phone is off</b></button>`}
+      <button class="menu-item" onclick="markPaid('${id}')"><i>${I.check}</i><b>Paid me in cash</b></button>`;
+    openSheet('sheet');
+  }
+  function setLater(id) { const s = D.splits.find(x => x.id === openId); s.people.find(x => x.id === id).st = 'later'; save(); closeSheets(); paint(); toast('Share kept for ' + first(id) + ' — SMS link when they’re back'); }
+  function markPaid(id) { const s = D.splits.find(x => x.id === openId); s.people.find(x => x.id === id).st = 'paid'; save(); closeSheets(); paint(); toast(first(id) + ' marked as paid'); }
+
+  /* ── Group room ── */
+  let roomT = [];
+  function qrSvg(seed) {
+    let r = 7, cells = ''; const n = 25, rnd = () => (r = (r * 9301 + 49297 + seed) % 233280) / 233280;
+    const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" rx="1.5" fill="#1C1C21"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" rx="1" fill="#FFF"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx=".6" fill="#1C1C21"/>`;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { if ((x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16)) continue; if (rnd() > .52) cells += `<rect x="${x}" y="${y}" width="1" height="1" fill="#1C1C21"/>`; }
+    return `<svg viewBox="0 0 25 25" shape-rendering="crispEdges">${cells}${finder(0, 0)}${finder(18, 0)}${finder(0, 18)}<rect x="10" y="10" width="5" height="5" rx="1.2" fill="#FE353D"/></svg>`;
+  }
+  function room() {
+    const s = D.splits.find(x => x.id === openId) || D.splits[0], paid = paidAmt(s);
+    roomT.forEach(clearTimeout); roomT = [];
+    others(s).forEach((p, i) => roomT.push(setTimeout(() => { const el = $('rp-' + p.id); if (el && screen === 'room') { el.classList.remove('wait'); $('feed').textContent = first(p.id) + ' joined the room'; } }, 900 + i * 1100)));
+    return `<div class="card qr-card"><span class="live">Live room</span><div class="qr-box" style="margin-top:12px">${qrSvg(s.id.length * 37 + s.total)}</div>
+        <b>Friends scan to join</b><small>They see the bill and their share — ${fmt(s.total)} ETB</small>
+        <div class="link-row">${I.split.replace('<svg', '<svg style="width:16px;height:16px;stroke:#55555E;fill:none;stroke-width:2"')}<span>lehulum.app/split/${s.id.slice(3)}</span><button onclick="toast('Link copied')">Copy</button></div></div>
+      <div class="card"><div class="sec-head" style="margin:0"><b>In the room</b><small>${fmt(paid)} of ${fmt(s.total)} ETB paid</small></div>
+        <div class="joined"><span class="p">${av(SV.ME)}You</span>${others(s).map(p => `<span class="p wait" id="rp-${p.id}">${av(person(p.id))}${first(p.id)}</span>`).join('')}</div>
+        <div class="bar" style="margin-top:14px"><i style="width:${Math.round(paid / s.total * 100)}%"></i></div>
+        <p class="feed" id="feed">Waiting for friends…</p>
+        <div class="reacts" id="reacts">${['❤️', '😂', '🔥', '👏'].map(e => `<button onclick="react('${e}')">${e}</button>`).join('')}</div></div>
+      <button class="game-cta" onclick="startGame('room')"><img src="${HAND.fist}" alt=""><span><b>Who’s got this?</b><small>Settle it with አቦ ሰም ጣሉ</small></span><em>Play →</em></button>`;
+  }
+  function react(e) { const r = $('reacts'), f = document.createElement('span'); f.className = 'fly'; f.textContent = e; f.style.left = (20 + Math.random() * 60) + '%'; r.appendChild(f); setTimeout(() => f.remove(), 1400); }
+
+  /* ── አቦ ሰም ጣሉ ── */
+  // Players pick አቦ (palm up) or ሰም (back of the hand) in secret, shake on 3-2-1, then reveal together.
+  // The odd hand out is tonight's hero and gets to treat everyone. All the same hand → play again.
+  let gT = [];
+  function startGame(from) {
+    const s = D.splits.find(x => x.id === openId);
+    const players = from === 'room' && s ? s.people.map(p => p.id).slice(0, 4) : ['me', 'c1', 'c4'];
+    game = { from, players, pick: null, phase: 'pick', hands: {}, time: 15, bill: from === 'room' && s ? s.total : RECEIPT.total, title: from === 'room' && s ? s.title : RECEIPT.shop, round: 1 };
+    go('game'); tick();
+  }
+  function stopGame() { gT.forEach(clearTimeout); gT = []; clearInterval(game && game.iv); }
+  function tick() { clearInterval(game.iv); game.iv = setInterval(() => { if (screen !== 'game' || game.phase !== 'pick') return clearInterval(game.iv); game.time--; const el = $('gTime'); if (el) el.textContent = '00:' + String(Math.max(0, game.time)).padStart(2, '0'); if (game.time <= 0) { if (!game.pick) game.pick = Math.random() < .5 ? 'abo' : 'sem'; ready(); } }, 1000); }
+  function gameScreen() {
+    const g = game;
+    const seats = (show, cls) => `<div class="arena" style="grid-template-columns:repeat(${g.players.length},1fr)">${g.players.map(id => `<div class="seat ${cls(id)}"><div class="hand ${show ? 'show' : 'shake'}"><img src="${show ? HAND[g.hands[id]] : HAND.fist}" alt=""></div><span class="who">${av(person(id))}${first(id)}</span>${show ? `<span class="tag2">${g.hands[id] === 'abo' ? 'አቦ' : 'ሰም'}</span>` : ''}</div>`).join('')}</div>`;
+    const crowd = `<div class="crowd">${g.players.map(id => `<span>${av(person(id))}<b>${first(id)}</b></span>`).join('')}</div>`;
+    const fist = `<div class="big-fist"><img src="${HAND.fist}" alt=""></div>`;
+    const top = `<span class="g-timer">${I.clock}<span id="gTime">00:${String(g.time).padStart(2, '0')}</span></span><p class="g-title">አቦ ሰም ጣሉ</p>`;
+    if (g.phase === 'pick') return `<div class="game">${top}<p class="g-sub">Shake it — then pick your hand</p><p class="g-hint">Everyone picks in secret · ${g.players.length} playing for ${fmt(g.bill)} ETB</p>${fist}${crowd}<p class="g-hint" style="margin-top:12px">👇 Tap አቦ or ሰም</p></div>`;
+    if (g.phase === 'shake') return `<div class="game">${top}<p class="g-sub">Shake it…</p>${fist}${crowd}<p class="count" id="gCount">3</p></div>`;
+    const odd = oddOne();
+    return `<div class="game">${top}${seats(true, id => id === odd ? 'win' : '')}
+      <div class="verdict">${odd ? `<div class="crown">👑</div><b>${odd === 'me' ? 'You treat tonight!' : first(odd) + ' treats tonight!'}</b><small>The odd hand out is the hero of ${g.title} — ${fmt(g.bill)} ETB</small>`
+        : `<div class="crown">🤝</div><b>Same hands — go again!</b><small>Nobody stood out this round</small>`}</div></div>`;
+  }
+  function oddOne() {
+    const g = game, ab = g.players.filter(id => g.hands[id] === 'abo'), se = g.players.filter(id => g.hands[id] === 'sem');
+    return ab.length === 1 && se.length > 1 ? ab[0] : se.length === 1 && ab.length > 1 ? se[0] : g.players.length === 2 && ab.length === 1 ? ab[0] : null;
+  }
+  function ready() {
+    const g = game; clearInterval(g.iv);
+    g.hands = {}; g.players.forEach(id => g.hands[id] = id === 'me' ? g.pick : (Math.random() < .5 ? 'abo' : 'sem'));
+    g.phase = 'shake'; paint();
+    ['2', '1', 'ጣሉ!'].forEach((t, i) => gT.push(setTimeout(() => { const c = $('gCount'); if (c) { c.textContent = t; c.style.animation = 'none'; c.offsetWidth; c.style.animation = ''; } }, 700 * (i + 1))));
+    gT.push(setTimeout(() => { g.phase = 'show'; paint(); if (oddOne()) confetti(); }, 2900));
+  }
+  function choose(h) { if (game.phase !== 'pick') return; game.pick = h; ready(); }
+  function again() { stopGame(); Object.assign(game, { pick: null, phase: 'pick', hands: {}, time: 15, round: game.round + 1 }); paint(); tick(); }
+  function confetti() {
+    const box = document.createElement('div'); box.className = 'confetti';
+    box.innerHTML = Array.from({ length: 40 }, () => `<i style="left:${Math.random() * 100}%;background:${['#FE353D', '#FFE16B', '#16A34A', '#3B82F6', '#F472B6'][Math.floor(Math.random() * 5)]};animation-delay:${Math.random() * .6}s;animation-duration:${2 + Math.random()}s"></i>`).join('');
+    document.querySelector('.phone-frame').appendChild(box); setTimeout(() => box.remove(), 3400);
+  }
+  function treat() {
+    const g = game;
+    sessionStorage.setItem('splitTreat', JSON.stringify({ bill: g.bill, title: g.title, players: g.players }));
+    toPin({ kind: 'split-treat', title: 'Treat everyone', amount: g.bill, sub: '<b>Amount:</b> ' + fmt(g.bill) + ' ETB · ' + g.title, next: 'Split Bill.html?treated=1' });
+  }
+  function doneScreen() {
+    setTimeout(confetti, 100);
+    const g = game || JSON.parse(sessionStorage.getItem('splitTreat') || 'null') || { bill: RECEIPT.total, title: RECEIPT.shop, players: ['me', 'c1', 'c4'] };
+    return `<div class="card" style="text-align:center;padding:22px 16px"><div class="done-ic">${I.check}</div><p class="sheet-title" style="margin:0 0 4px">Payment complete!</p><p class="sh-txt" style="margin:0">You treated the group — thanks for the fun.</p>
+      <div class="sum-rows" style="margin-top:14px;text-align:left"><div><span>Total bill</span><b>${fmt(g.bill)} ETB</b></div><div><span>For</span><b>${g.title}</b></div><div><span>Paid by</span><b>You</b></div><div><span>Group</span><b>${g.players.length} people</b></div><div><span>Ref</span><b>MP261215${Math.floor(Math.random() * 9e5 + 1e5)}</b></div></div>
+      <div class="sb-faces" style="justify-content:center"><span class="avs">${g.players.map(id => av(person(id))).join('')}</span>Everyone got a receipt by SMS</div></div>`;
   }
 
   /* ── Actions ── */
   function send() {
     const id = 'SB-' + (26130 + D.splits.length), sh = shares();
-    const s = { id, title: draft.title.trim(), merchant: draft.rcpt ? draft.rcpt.merchant : '', total: total(), made: 'Today', left: EXPIRE_DAYS + ' days', cancelled: false,
+    const s = { id, title: draft.title.trim(), merchant: draft.rcpt ? draft.rcpt.merchant : draft.receipt ? draft.receipt.shop + ' · scanned receipt' : '', total: total(), made: 'Today', left: EXPIRE_DAYS + ' days', cancelled: false,
       people: sh.map(x => ({ id: x.id, amt: x.amt, st: x.id === 'me' ? 'you' : 'pending' })) };
-    D.splits.unshift(s); save(); draft = null;
+    D.splits.unshift(s); save(); draft = null; openId = id;
     $('sheetBody').innerHTML = `<div class="done-ic">${I.check}</div><p class="sheet-title" style="text-align:center;margin-bottom:6px">Requests sent</p>
-      <p class="sh-txt" style="text-align:center">${others(s).length} ${others(s).length === 1 ? 'person was' : 'people were'} asked to pay their share of <b>${s.title}</b>. The request expires in ${EXPIRE_DAYS} days.</p>
-      <button class="btn-primary" onclick="closeSheets();go('detail','${id}')">Track payments</button>`;
+      <p class="sh-txt" style="text-align:center">${others(s).length} ${others(s).length === 1 ? 'person was' : 'people were'} asked to pay their share of <b>${s.title}</b>. Friends nearby can scan the room QR.</p>
+      <button class="btn-primary" onclick="closeSheets();go('room','${id}')">Open group room</button><button class="btn-ghost" onclick="closeSheets();go('detail','${id}')">Track payments</button>`;
     openSheet('sheet');
-    // Demo: the first person pays a few seconds later
-    setTimeout(() => { const p = s.people.find(x => x.st === 'pending'); if (!p || s.cancelled) return; p.st = 'paid'; save(); if (screen === 'detail' || screen === 'home') paint(); toast(person(p.id).name.split(' ')[0] + ' paid ' + fmt(p.amt) + ' ETB'); }, 5000);
+    setTimeout(() => { const p = s.people.find(x => x.st === 'pending'); if (!p || s.cancelled) return; p.st = 'paid'; save(); if (screen === 'detail' || screen === 'home') paint(); toast(first(p.id) + ' paid ' + fmt(p.amt) + ' ETB'); }, 6000);
   }
-  function remind(id) { const b = $('rem-' + id); if (b) { b.disabled = true; b.textContent = 'Sent'; } toast('Reminder sent to ' + person(id).name.split(' ')[0]); }
-  function remindAll() { const s = D.splits.find(x => x.id === openId); others(s).filter(p => p.st === 'pending').forEach(p => { const b = $('rem-' + p.id); if (b) { b.disabled = true; b.textContent = 'Sent'; } }); toast('Reminders sent'); }
   function askCancel() {
-    const s = D.splits.find(x => x.id === openId);
     $('sheetBody').innerHTML = `<p class="sheet-title">Cancel this request?</p><p class="sh-txt">People who haven’t paid won’t be asked anymore. Shares already paid stay with you.</p>
       <button class="btn-primary" onclick="doCancel()">Cancel request</button><button class="btn-ghost" onclick="closeSheets()">Keep it</button>`;
     openSheet('sheet');
   }
   function doCancel() { const s = D.splits.find(x => x.id === openId); s.cancelled = true; save(); closeSheets(); paint(); toast('Request cancelled'); }
+  function remindAll() { toast('Reminders sent'); }
+  // Paying goes straight to the shared M-PESA PIN screen, which comes back here when done
+  function toPin(data) { sessionStorage.setItem('termLoanData', JSON.stringify(Object.assign({ header: 'Split Bill', btn: 'Pay', back: 'Split Bill.html' }, data))); location.href = 'Term Loan - Enter PIN.html'; }
   function payReq(id) {
     const r = D.incoming.find(x => x.id === id), p = person(r.from);
-    $('sheetBody').innerHTML = `<p class="sheet-title">Pay ${p.name.split(' ')[0]}</p>
-      <div class="sum-rows"><div><span>For</span><b>${r.title}</b></div><div><span>Total bill</span><b>${fmt(r.total)} ETB</b></div><div><span>Your share</span><b>${fmt(r.share)} ETB</b></div><div><span>Fee</span><b>Free</b></div></div>
-      <p class="mp-lbl" style="text-align:center">Enter your M-PESA PIN</p>
-      <div class="pin" id="pin">${[0, 1, 2, 3].map(i => `<input type="password" inputmode="numeric" maxlength="1" oninput="pinNext(this,${i})">`).join('')}</div>
-      <button class="btn-primary" id="payGo" disabled onclick="doPay('${id}')">Pay ${fmt(r.share)} ETB</button>`;
-    openSheet('sheet'); setTimeout(() => $('pin').firstChild.focus(), 300);
+    toPin({ kind: 'split-pay', title: 'Pay ' + p.name, amount: r.share, logo: p.avatar, sub: '<b>Amount:</b> ' + fmt(r.share) + ' ETB · your share of ' + r.title, next: 'Split Bill.html?paid=' + id });
   }
   function pinNext(el, i) { el.value = el.value.replace(/\D/g, ''); const ins = [...$('pin').children]; if (el.value && ins[i + 1]) ins[i + 1].focus(); $('payGo').disabled = ins.some(x => !x.value); }
-  function doPay(id) { const r = D.incoming.find(x => x.id === id); D.incoming = D.incoming.filter(x => x.id !== id); save(); closeSheets(); paint(); toast('You paid ' + person(r.from).name.split(' ')[0] + ' ' + fmt(r.share) + ' ETB'); }
+  function doPay(id) { const r = D.incoming.find(x => x.id === id); D.incoming = D.incoming.filter(x => x.id !== id); save(); closeSheets(); paint(); toast('You paid ' + first(r.from) + ' ' + fmt(r.share) + ' ETB'); }
   function decline(id) {
     const r = D.incoming.find(x => x.id === id);
-    $('sheetBody').innerHTML = `<p class="sheet-title">Decline this request?</p><p class="sh-txt">${person(r.from).name.split(' ')[0]} will be told you won’t pay ${fmt(r.share)} ETB for ${r.title}.</p>
+    $('sheetBody').innerHTML = `<p class="sheet-title">Decline this request?</p><p class="sh-txt">${first(r.from)} will be told you won’t pay ${fmt(r.share)} ETB for ${r.title}.</p>
       <button class="btn-primary" onclick="D.incoming=D.incoming.filter(x=>x.id!=='${id}');save();closeSheets();paint();toast('Request declined')">Decline</button><button class="btn-ghost" onclick="closeSheets()">Go back</button>`;
     openSheet('sheet');
   }
 
   /* ── Render ── */
   function foot() {
-    const f = $('foot');
-    if (screen === 'amount') { f.innerHTML = `<button class="btn-primary" ${total() > 0 && draft.title.trim() ? '' : 'disabled'} onclick="go('people')">Next</button>`; return; }
+    const f = $('foot'), B = (txt, fn, dis) => `<button class="btn-primary" ${dis ? 'disabled' : ''} onclick="${fn}">${txt}</button>`;
+    if (screen === 'amount') { const n = draft.people.length, ok = total() > 0 && draft.title.trim() && n && crew().length >= 2;
+      return f.innerHTML = B(n ? 'Send to ' + n + (n === 1 ? ' person' : ' people') : 'Add people to split with', 'send()', !ok); }
+    if (screen === 'review') return f.innerHTML = B('Looks right — split it', 'useReceipt()') + '<button class="btn-ghost" onclick="toast(\'Tap any line to fix it\')">Fix something</button>';
     if (screen === 'people') {
-      const sh = shares(), ok = draft.people.length && crew().length >= 2 && r2(sh.reduce((a, x) => a + x.amt, 0)) === r2(total()) && sh.every(x => x.amt > 0);
-      f.innerHTML = `<button class="btn-primary" ${ok ? '' : 'disabled'} onclick="send()">${draft.people.length ? 'Send to ' + draft.people.length + (draft.people.length === 1 ? ' person' : ' people') : 'Add people to split with'}</button>`; return;
+      const sh = shares(), ok = draft.people.length && crew().length >= 2 && !unassigned().length && r2(sh.reduce((a, x) => a + x.amt, 0)) === r2(total()) && sh.every(x => x.amt > 0);
+      return f.innerHTML = B(draft.people.length ? 'Send to ' + draft.people.length + (draft.people.length === 1 ? ' person' : ' people') : 'Add people to split with', 'send()', !ok);
     }
-    if (screen === 'detail') { const s = D.splits.find(x => x.id === openId), pend = !s.cancelled && others(s).some(p => p.st === 'pending');
-      f.innerHTML = pend ? '<button class="btn-primary" onclick="remindAll()">Remind everyone who hasn’t paid</button>' : ''; return; }
+    if (screen === 'detail') { const s = D.splits.find(x => x.id === openId), pend = !s.cancelled && others(s).some(p => p.st === 'pending' || p.st === 'later');
+      return f.innerHTML = pend ? B('Remind everyone who hasn’t paid', 'remindAll()') : ''; }
+    if (screen === 'room') return f.innerHTML = B('Track payments', "go('detail')");
+    if (screen === 'game') {
+      if (game.phase === 'pick') return f.innerHTML = `<div class="picks"><button class="pick" onclick="choose('abo')"><img src="${HAND.abo}" alt=""><b>አቦ</b><small>Palm up</small></button><button class="pick" onclick="choose('sem')"><img src="${HAND.sem}" alt=""><b>ሰም</b><small>Palm down</small></button></div>`;
+      if (game.phase === 'show') return f.innerHTML = oddOne() === 'me' ? B('Treat everyone · ' + fmt(game.bill) + ' ETB', 'treat()') + '<button class="btn-ghost" onclick="again()">Play again</button>' : B('Play again', 'again()') + `<button class="btn-ghost" onclick="stopGame();go(game.from)">Done</button>`;
+      return f.innerHTML = '';
+    }
+    if (screen === 'done') return f.innerHTML = B('Back to Split Bill', "go('home')");
+    if (screen === 'home') return f.innerHTML = `<div class="duo"><button class="duo-btn dark" onclick="go('scan')">${I.scan}Scan receipt</button><button class="duo-btn red" onclick="newDraft()">${I.pen}Enter amount</button></div>`;
     f.innerHTML = '';
   }
+  const TITLES = { home: 'Split Bill', amount: 'Split a bill', people: 'Who’s in?', detail: 'Split details', scan: 'Scan receipt', review: 'Check the receipt', room: 'Group room', game: 'Who’s got this?', done: 'Paid' };
+  function syncFoot() { const f = $('foot'), on = !!f.innerHTML.trim(); $('app').classList.toggle('has-foot', on); if (on) $('app').style.setProperty('--foot-h', (f.offsetHeight + 12) + 'px'); }
   function paint() {
-    $('hTitle').textContent = { home: 'Split Bill', amount: 'New split', people: 'Who’s in?', detail: 'Split details' }[screen];
+    $('hTitle').textContent = TITLES[screen];
     if (screen !== 'detail') $('menuBtn').style.visibility = 'hidden';
-    $('view').innerHTML = screen === 'amount' ? amountScreen() : screen === 'people' ? peopleScreen() : screen === 'detail' ? detail() : home();
-    if (screen === 'amount') markWhat();
-    foot();
+    const V = { amount: amountScreen, people: peopleScreen, detail, scan: scanScreen, review, room, game: gameScreen, done: doneScreen };
+    $('view').innerHTML = (V[screen] || home)();
+    if (screen === 'amount') { markWhat(); drawShares(); }
+    foot(); syncFoot();
   }
   // Opened from a merchant receipt: Split Bill.html?amount=1200&merchant=Kaldi's%20Coffee&ref=TX123
   if (q.get('amount')) newDraft({ amount: q.get('amount'), rcpt: { merchant: q.get('merchant') || 'the merchant', ref: q.get('ref') || '—' }, title: q.get('merchant') ? 'Bill at ' + q.get('merchant') : '' });
+  else if (q.get('paid')) { const r = D.incoming.find(x => x.id === q.get('paid')); if (r) { D.incoming = D.incoming.filter(x => x !== r); save(); } paint(); history.replaceState(null, '', 'Split Bill.html'); if (r) setTimeout(() => toast('You paid ' + first(r.from) + ' ' + fmt(r.share) + ' ETB'), 300); }
+  else if (q.get('treated')) { go('done'); history.replaceState(null, '', 'Split Bill.html'); }
+  else if (q.get('play')) startGame('home');
   else paint();
 </script>
 <script src="figma-export.js"></script>
