@@ -39,21 +39,40 @@
   .check{position:relative;overflow:hidden;outline:2px solid #a259ff}
   .check-tag{position:absolute;z-index:5;top:-1px;right:16px;background:#a259ff;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:0 0 8px 8px}
   #checkHost{position:absolute;inset:0}
+  .dd{position:relative;margin-top:6px}
+  .dd-btn{display:flex;align-items:center;justify-content:space-between;width:100%;height:46px;padding:0 12px 0 14px;border:1px solid #e3e5e9;border-radius:12px;background:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .dd-btn svg{width:18px;height:18px;stroke:#4b5563;stroke-width:2.2;fill:none}
+  .dd-list{position:absolute;z-index:20;left:0;right:0;top:52px;max-height:440px;overflow:auto;background:#fff;border:1px solid #e3e5e9;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.14)}
+  .dd-top{position:sticky;top:0;display:flex;gap:6px;padding:8px;background:#fff;border-bottom:1px solid #f0f1f3}
+  .dd-top button{flex:1;height:30px;border:1px solid #e3e5e9;border-radius:8px;background:#f7f8fa;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .dd-row{display:flex;align-items:center;gap:10px;padding:9px 12px}
+  .dd-row + .dd-row{border-top:1px solid #f4f5f7}
+  .dd-row input{width:18px;height:18px;accent-color:#FE353D;flex-shrink:0;cursor:pointer}
+  .dd-row .nm{flex:1;font-size:13px;font-weight:600;cursor:pointer}
+  .dd-row .nm:hover{color:#C90F18}
+  .dd-row.on .nm{color:#C90F18}
+  .dd-row small{font-size:11.5px;color:#9aa0a6}
+  .viewing{font-size:12px;color:#6b7280;margin-top:-6px}
+  .viewing b{color:#16181d}
   .phone{width:390px;height:844px;border:none;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.18);background:#fff;flex-shrink:0}
 </style>
 </head>
 <body>
 <aside>
-  <div><h1>Income Protection · Flow Export</h1><p class="lead">Pick a flow, check its screens, export. One <b>.zip</b> for Figma: editable layers, every icon and image in <b>assets/</b>.</p></div>
-  <div><label class="k" for="flow">Flow</label><select id="flow"></select></div>
+  <div><h1>Income Protection · Flow Export</h1><p class="lead">Tick the flows you want, check their screens, export. One <b>.zip</b> for Figma: editable layers, every icon and image in <b>assets/</b>.</p></div>
+  <div><label class="k">Flows</label>
+    <div class="dd" id="dd"><button type="button" class="dd-btn" id="ddBtn"><span id="ddTxt"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="dd-list" id="ddList" hidden><div class="dd-top"><button type="button" id="ddAll">Select all</button><button type="button" id="ddNone">Clear</button></div><div id="ddRows"></div></div></div></div>
+  <div class="viewing" id="viewing"></div>
   <div><label class="k">Format</label>
     <div class="seg" id="fmt"><button type="button" class="on" data-v="design">Design (editable)</button><button type="button" data-v="png">Images (PNG)</button></div></div>
   <ol id="list"></ol>
   <button class="btn ghost" id="checkBtn" style="flex:none;height:40px">Check design of this screen</button>
-  <div class="btns"><button class="btn ghost" id="expAll">Export all flows</button><button class="btn main" id="exp">Export this flow</button></div>
+  <div class="btns"><button class="btn main" id="exp">Export selected</button></div>
+  <button class="btn ghost" id="csvBtn" style="flex:none;height:40px">Export translations (CSV)</button>
   <div class="bar"><i id="bar"></i></div>
   <div class="status" id="status"></div>
-  <div class="steps"><b>In Figma:</b> Plugins → Development → Import plugin from manifest → <code>figma-flow/plugin/manifest.json</code>. Run <b>M-PESA Flow Import (Lehulum)</b>, drop the .zip, Import. Install <b>Switzer</b> in Figma first.</div>
+  <div class="steps"><b>In Figma:</b> Plugins → Development → Import plugin from manifest → <code>figma-flow/plugin/manifest.json</code>. Run <b>M-PESA Flow Import (Lehulum)</b> — the window must say <b>v3</b> — drop the .zip, Import. Install <b>Switzer</b> in Figma first.</div>
 </aside>
 <iframe class="phone" id="frame" title="Screen preview"></iframe>
 <div class="phone check" id="check" hidden><div class="check-tag">Design preview</div><div id="checkHost"></div></div>
@@ -68,60 +87,116 @@
   /* ---------- Flows ----------
      A step: [label, query string for index.html, actions run in the page, wait ms].
      Actions are JavaScript run inside the screen (it's one app with state). */
-  var NEW = '', MEMBER = 'member=1';
-  var PICK = "choosePlan('steadyhands');";
+  var NEW = '', MEMBER = 'member=1', GRACE = 'member=1&streak=grace';
+  /* helpers: a fresh screen, a banner slide, the plan page with terms ticked, the Fayda sheets */
+  function F(js) { return 'closeCover();' + (js || ''); }
+  function slide(i) { return F("window.__slide=1;var t=$('heroTrack');t.style.scrollSnapType='none';t.scrollLeft=t.clientWidth*" + i); }
+  var PLAN = "browseCategory('all');openPlan('steadyhands');";
+  var TICK = "var c=document.querySelector('#bottomArea input[type=checkbox]');if(c){c.checked=true;c.dispatchEvent(new Event('change'));}";
+  var SEL = "state.sel=planOf('steadyhands').covers.slice();INSURER=provFor(planOf('steadyhands')).full;";
+  var FAN = "faydaSheet('fan');var f=$('fanIn');f.value='1234 5678 9012';f.dispatchEvent(new Event('input'));";
+  var OTP = "faydaSheet('otp');[].forEach.call($('otp').children,function(x,i){x.value=String(i+1);x.classList.add('ok')});";
+  var PAY = "openPlan('steadyhands');state.kyc='fayda';choosePlan('steadyhands');";
+  var QUIZ = "openQuiz();";
+  var CLAIM_FILLED = "go('claim');$('cType').value='Illness';$('cDate').value='2026-12-12';setUpload('clinic-note.pdf');";
   var FLOWS = [
-    { title: 'Explore & enrol', steps: [
-      ['Offer page', NEW, "closeCover()"],
-      ['Choose your plan', NEW, "closeCover();browseCategory('all')"],
-      ['Plan details', NEW, "closeCover();browseCategory('all');openPlan('steadyhands')"],
-      ['Plan details — key terms', NEW, "closeCover();browseCategory('all');openPlan('steadyhands');$('screen').scrollTop=9999"],
-      ['Verify with Fayda', NEW, "closeCover();browseCategory('all');openPlan('steadyhands');state.sel=planOf('steadyhands').covers.slice();faydaSheet('fan')", 900],
-      ['Fayda code', NEW, "closeCover();browseCategory('all');openPlan('steadyhands');state.sel=planOf('steadyhands').covers.slice();faydaSheet('otp')", 900],
-      ['Enter PIN', NEW, "closeCover();openPlan('steadyhands');state.kyc='fayda';" + PICK],
-      ['Payment successful', NEW, "closeCover();openPlan('steadyhands');state.kyc='fayda';" + PICK + "pay()"] ] },
-    /* One screen per banner slide on the offer page */
+    { title: 'Offer page & welcome offer', steps: [
+      ['Offer page', NEW, F()],
+      ['Welcome offer pop-up', NEW, F("try{localStorage.removeItem('ipWelcomeSeen')}catch(e){};welcomePop()"), 900] ] },
     { title: 'Offer banner slides', steps: [
-      ['Slide 1 — Protect your income', NEW, "closeCover();window.__slide=1;var t=$('heroTrack');t.style.scrollSnapType='none';t.scrollLeft=t.clientWidth*0"],
-      ['Slide 2 — Keep earning', NEW, "closeCover();window.__slide=1;var t=$('heroTrack');t.style.scrollSnapType='none';t.scrollLeft=t.clientWidth*1"],
-      ['Slide 3 — Covered from day one', NEW, "closeCover();window.__slide=1;var t=$('heroTrack');t.style.scrollSnapType='none';t.scrollLeft=t.clientWidth*2"],
-      ['Slide 4 — Register reward', NEW, "closeCover();window.__slide=1;var t=$('heroTrack');t.style.scrollSnapType='none';t.scrollLeft=t.clientWidth*3"] ] },
+      ['Slide 1 — Protect your income', NEW, slide(0)], ['Slide 2 — Keep earning', NEW, slide(1)],
+      ['Slide 3 — Covered from day one', NEW, slide(2)], ['Slide 4 — Register reward', NEW, slide(3)] ] },
+    { title: 'Select cover type', steps: [
+      ['Offer page', NEW, F()], ['Income cover plans', NEW, F("browseCategory('income')")], ['Health cover plans', NEW, F("browseCategory('health')")],
+      ['Business cover plans', NEW, F("browseCategory('business')")], ['Family cover plans', NEW, F("browseCategory('family')")] ] },
+    { title: 'Choose plan & provider filter', steps: [
+      ['All plans', NEW, F("browseCategory('all')")], ['Insurance provider picker', NEW, F("browseCategory('all');openProvPick()"), 900],
+      ['Filtered — Nib Insurance', NEW, F("browseCategory('all');pickProv('nib')")] ] },
     { title: 'Insurance providers', steps: [
-      ['Offer page', NEW, "closeCover()"],
-      ['Nyala Insurance', NEW, "closeCover();openProvider('nyala')"],
-      ['Plan details', NEW, "closeCover();openProvider('nyala');openPlan('steadyhands')"] ] },
+      ['Offer page', NEW, F()], ['Nyala Insurance', NEW, F("openProvider('nyala')")], ['Nib Insurance', NEW, F("openProvider('nib')")],
+      ['Oromia Insurance', NEW, F("openProvider('oromia')")], ['Awash Insurance', NEW, F("openProvider('awash')")],
+      ['Plan details', NEW, F("openProvider('nyala');openPlan('steadyhands')")] ] },
+    { title: 'Plan details', steps: [
+      ['Income Plus', NEW, F(PLAN)], ['Income Plus — key terms', NEW, F(PLAN + "$('screen').scrollTop=9999")],
+      ['Health plan', NEW, F("browseCategory('all');openPlan('firstcare')")], ['Business plan', NEW, F("browseCategory('all');openPlan('marketstall')")],
+      ['Family plan', NEW, F("browseCategory('all');openPlan('familycare')")], ['Terms accepted', NEW, F(PLAN + "$('screen').scrollTop=9999;" + TICK)] ] },
+    { title: 'Help me choose (mascot)', steps: [
+      ['Who to protect', NEW, F(QUIZ), 900], ['Children', NEW, F(QUIZ + "quizPick('me')"), 900], ['Kind of work', NEW, F(QUIZ + "quizPick('me');quizPick('no')"), 900],
+      ['Biggest worry', NEW, F(QUIZ + "quizPick('me');quizPick('no');quizPick('driver')"), 900],
+      ['Recommended plan', NEW, F(QUIZ + "quizPick('me');quizPick('no');quizPick('driver');quizPick('sick')"), 900] ] },
+    { title: 'Fayda & enrol', steps: [
+      ['Plan details', NEW, F(PLAN)], ['Terms accepted', NEW, F(PLAN + TICK)],
+      ['Verify with Fayda', NEW, F(PLAN + SEL + "faydaSheet('fan')"), 900], ['Fayda number entered', NEW, F(PLAN + SEL + FAN), 900],
+      ['Fayda code', NEW, F(PLAN + SEL + "faydaSheet('otp')"), 900], ['Fayda code entered', NEW, F(PLAN + SEL + OTP), 900],
+      ['Confirm your profile', '../Confirm Profile.html?next=x', ''],
+      ['Enter PIN', NEW, F(PAY)], ['PIN entered', NEW, F(PAY + "state.pin='1234';render()")], ['Payment successful', NEW, F(PAY + "pay()")] ] },
+    { title: 'Single cover', steps: [
+      ['Sick days', NEW, F("openCover('sick')")], ['Hospital stay', NEW, F("openCover('hospital')")],
+      ['Accident', NEW, F("openCover('accident')")], ['Family', NEW, F("openCover('family')")] ] },
     { title: 'My protection', steps: [
-      ['My protection', MEMBER, "closeCover()"],
-      ['My covers', MEMBER, "closeCover();go('mycovers')"],
-      ['My covers — open', MEMBER, "closeCover();go('mycovers');mcvToggle('sick')"],
-      ['Cover details', MEMBER, "closeCover();openCover('sick')"],
-      ['My policy', MEMBER, "closeCover();go('policy')"],
-      ['Recurring payments', MEMBER, "closeCover();go('autopay')"],
-      ['Tracker', MEMBER, "closeCover();go('tracker')"],
-      ['Rewards', MEMBER, "closeCover();go('rewards')"] ] },
+      ['My protection', MEMBER, F()], ['Second cover card', MEMBER, F("var t=$('dshTrack');t.style.scrollSnapType='none';t.scrollLeft=t.clientWidth")],
+      ['Bottom of page', MEMBER, F("$('screen').scrollTop=9999")] ] },
+    { title: 'My covers', steps: [
+      ['My covers', MEMBER, F("go('mycovers')")], ['Sick days — open', MEMBER, F("go('mycovers');mcvToggle('sick')")],
+      ['Hospital stay — open', MEMBER, F("go('mycovers');mcvToggle('hospital')")],
+      ['Cover details — Sick days', MEMBER, F("openCover('sick')")], ['Cover details — Hospital stay', MEMBER, F("openCover('hospital')")] ] },
+    { title: 'My policy', steps: [
+      ['My policy', MEMBER, F("go('policy')")], ['My policy — insurer', MEMBER, F("go('policy');$('screen').scrollTop=9999")] ] },
+    { title: 'Auto recurring payment', steps: [
+      ['Recurring payments', MEMBER, F("go('autopay')")], ['Edit pay day', MEMBER, F("go('autopay');editAuto()"), 900],
+      ['Stop auto-pay', MEMBER, F("go('autopay');stopAuto()"), 900], ['Auto-pay off', MEMBER, F("state.autopay.on=false;go('autopay')")] ] },
+    { title: 'Tracker', steps: [
+      ['Tracker', MEMBER, F("go('tracker')")], ['Tracker — see more', MEMBER, F("state.tuAll=true;go('tracker')")],
+      ['Tracker — spending', MEMBER, F("go('tracker');$('screen').scrollTop=9999")] ] },
+    { title: 'Payment history', steps: [
+      ['Payment history', MEMBER, F("go('history')")] ] },
+    { title: 'Rewards', steps: [
+      ['Rewards', MEMBER, F("go('rewards')")], ['Reward pop-up', MEMBER, F("go('rewards');state.rwSkipped=false;rewardPop()"), 900],
+      ['Reward claimed', MEMBER, F("go('rewards');claimReward()")], ['Rewards — new customer', NEW, F("go('rewards')")] ] },
     { title: 'Claims', steps: [
-      ['My claims', MEMBER, "closeCover();go('claims')"],
-      ['Make a claim', MEMBER, "closeCover();go('claim')"],
-      ['Make a claim — filled', MEMBER, "closeCover();go('claim');$('cType').value='Illness';$('cDate').value='2026-12-12';setUpload('clinic-note.pdf')"],
-      ['Claim submitted', MEMBER, "closeCover();go('claim');$('cType').value='Illness';$('cDate').value='2026-12-12';setUpload('clinic-note.pdf');sendClaim()"],
-      ['Claim tracking — action needed', MEMBER, "closeCover();state.claimId='IP-CLM-408219';go('claimView')"],
-      ['Claim tracking — weekly payout', MEMBER, "closeCover();state.claimId='IP-CLM-408151';go('claimView')"] ] }
+      ['My claims', MEMBER, F("go('claims')")], ['Make a claim', MEMBER, F("go('claim')")], ['Make a claim — filled', MEMBER, F(CLAIM_FILLED)],
+      ['Claim submitted', MEMBER, F(CLAIM_FILLED + "sendClaim()")],
+      ['Claim tracking — action needed', MEMBER, F("state.claimId='IP-CLM-408219';go('claimView')")],
+      ['Document attached', MEMBER, F("state.claimId='IP-CLM-408219';go('claimView');setUpload('discharge-summary.pdf')")],
+      ['Document sent — under review', MEMBER, F("state.claimId='IP-CLM-408219';go('claimView');setUpload('discharge-summary.pdf');sendDocs()")],
+      ['Claim tracking — weekly payout', MEMBER, F("state.claimId='IP-CLM-408151';go('claimView')")] ] },
+    { title: 'Help & support', steps: [
+      ['Help & support', MEMBER, F("go('help')")], ['Raise a complaint', MEMBER, F("go('help');state.helpForm=true;render()")],
+      ['Complaint sent', MEMBER, F("go('help');openCase('My claim')")] ] },
+    { title: 'Grace period', steps: [
+      ['My protection — payment due', GRACE, F()], ['Tracker — grace', GRACE, F("go('tracker')")], ['My policy — grace', GRACE, F("go('policy')")] ] }
   ];
 
   /* Before each screen: English, Fayda not yet linked, no leftovers from the last step. */
   function prepare() {
-    try { localStorage.setItem('ipmLang', 'en'); sessionStorage.removeItem('faydaLinked'); sessionStorage.removeItem('ipResume'); } catch (e) {}
+    try { sessionStorage.setItem('ipmLang', 'en'); localStorage.setItem('ipWelcomeSeen', '1'); sessionStorage.removeItem('faydaLinked'); sessionStorage.removeItem('ipResume'); } catch (e) {}
   }
   /* The app is drawn as a 360px phone mock-up on a backdrop: make it a flat 390×844 screen. */
   var FLAT = 'html,body{background:#fff!important}body{padding:0!important;margin:0!important;min-height:0!important;display:block!important}' +
-    '#phoneFrame{width:' + W + 'px!important;height:' + H + 'px!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;margin:0!important}' +
+    '#phoneFrame,.phone-frame{width:' + W + 'px!important;height:' + H + 'px!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;margin:0!important}' +
     '#figma-export-btn,.test-fab,#fpk{display:none!important}*{scroll-behavior:auto!important}';
 
   var frame = $('frame'), flowIdx = 0, busy = false;
+  /* Flow picker: a dropdown with a checkbox per flow. Name = preview it; tick = include it in the export. */
+  var picked = {}; picked[0] = true;
+  function pickedList() { return FLOWS.filter(function (f, i) { return picked[i]; }); }
   function renderFlows() {
-    $('flow').innerHTML = FLOWS.map(function (f, i) { return '<option value="' + i + '">' + (i + 1) + '. ' + f.title + ' (' + f.steps.length + ' screens)</option>'; }).join('');
-    $('flow').value = flowIdx; renderSteps();
+    $('ddRows').innerHTML = FLOWS.map(function (f, i) {
+      return '<div class="dd-row' + (i === flowIdx ? ' on' : '') + '"><input type="checkbox" data-i="' + i + '"' + (picked[i] ? ' checked' : '') + '><span class="nm" data-i="' + i + '">' + (i + 1) + '. ' + f.title + '</span><small>' + f.steps.length + '</small></div>';
+    }).join('');
+    var list = pickedList(), screens = list.reduce(function (t, f) { return t + f.steps.length; }, 0);
+    $('ddTxt').textContent = list.length ? list.length + ' of ' + FLOWS.length + ' flows selected · ' + screens + ' screens' : 'Choose flows';
+    $('exp').textContent = list.length ? 'Export selected (' + list.length + ')' : 'Export selected';
+    $('exp').disabled = busy || !list.length;
+    $('viewing').innerHTML = 'Viewing: <b>' + (flowIdx + 1) + '. ' + FLOWS[flowIdx].title + '</b>';
+    $('ddRows').querySelectorAll('input').forEach(function (c) { c.onchange = function () { picked[+c.dataset.i] = c.checked; renderFlows(); }; });
+    $('ddRows').querySelectorAll('.nm').forEach(function (n) { n.onclick = function () { if (busy) return; flowIdx = +n.dataset.i; $('ddList').hidden = true; renderFlows(); renderSteps(); preview(0); }; });
+    renderSteps();
   }
+  $('ddBtn').onclick = function () { $('ddList').hidden = !$('ddList').hidden; };
+  document.addEventListener('click', function (e) { if (!e.target.closest('#dd')) $('ddList').hidden = true; });
+  $('ddAll').onclick = function () { FLOWS.forEach(function (f, i) { picked[i] = true; }); renderFlows(); };
+  $('ddNone').onclick = function () { picked = {}; renderFlows(); };
   function renderSteps(done) {
     var f = FLOWS[flowIdx];
     $('list').innerHTML = f.steps.map(function (s, i) {
@@ -146,14 +221,14 @@
           }, step[3] || 700);
         }, 500);
       };
-      frame.src = 'index.html?' + (step[1] ? step[1] + '&' : '') + 'export=' + Date.now();
+      var u = /\.html/.test(step[1] || '') ? step[1] : 'index.html?' + (step[1] ? step[1] : '');
+      frame.src = u + (/\?/.test(u) ? (/\?$/.test(u) ? '' : '&') : '?') + 'export=' + Date.now();
     });
   }
   function preview(i) { $('check').hidden = true; mark(i); load(FLOWS[flowIdx].steps[i]); }
-  $('flow').onchange = function () { flowIdx = +this.value; renderSteps(); preview(0); };
 
   /* ---------- Capture ---------- */
-  function root() { var d = frame.contentDocument; return d.getElementById('phoneFrame') || d.body; }
+  function root() { var d = frame.contentDocument; return d.getElementById('phoneFrame') || d.querySelector('.phone-frame') || d.body; }
   function ensureLib(win) {
     if (win.htmlToImage) return Promise.resolve();
     return new Promise(function (res, rej) {
@@ -189,13 +264,13 @@
        assets/images/<id>.png          — every photo / raster, once                */
   function exportFlows(list) {
     if (busy) return; busy = true;
-    $('exp').disabled = $('expAll').disabled = true;
-    var mode = format, zip = new JSZip(), manifest = { product: 'Income Protection', mode: mode, exported: new Date().toISOString(), size: { w: W, h: H }, fonts: ['Switzer'], flows: [] }, saved = {};
+    $('exp').disabled = true;
+    var mode = format, zip = new JSZip(), manifest = { product: 'Income Protection', mode: mode, needs: 3, plugin: 'M-PESA Flow Import · Lehulum v3 (figma-flow/plugin)', exported: new Date().toISOString(), size: { w: W, h: H }, fonts: ['Switzer'], flows: [] }, saved = {};
     var total = list.reduce(function (t, f) { return t + f.steps.length; }, 0), n = 0, chain = Promise.resolve();
     list.forEach(function (f, fi) {
       var folder = pad(FLOWS.indexOf(f) + 1) + '-' + slug(f.title), entry = { title: f.title, folder: folder, steps: [] };
       manifest.flows.push(entry);
-      chain = chain.then(function () { flowIdx = FLOWS.indexOf(f); $('flow').value = flowIdx; renderSteps(); });
+      chain = chain.then(function () { flowIdx = FLOWS.indexOf(f); renderFlows(); });
       f.steps.forEach(function (s, si) {
         chain = chain.then(function () {
           mark(si); $('status').textContent = f.title + ' · ' + (si + 1) + '/' + f.steps.length + ' · ' + s[0];
@@ -224,18 +299,17 @@
     }).then(function (blob) {
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'Income-Protection' + (list.length === 1 ? '-' + slug(list[0].title) : '-all-flows') + (mode === 'design' ? '-design' : '') + '.zip';
+      a.download = 'Income-Protection' + (list.length === 1 ? '-' + slug(list[0].title) : list.length === FLOWS.length ? '-all-flows' : '-' + list.length + '-flows') + (mode === 'design' ? '-design' : '') + '.zip';
       document.body.appendChild(a); a.click(); a.remove();
       $('status').textContent = 'Done: ' + n + ' screens in ' + list.length + ' flow' + (list.length > 1 ? 's' : '') + '.';
     }).catch(function (e) {
       $('status').textContent = 'Export failed: ' + (e && e.message || e);
-    }).then(function () { busy = false; $('exp').disabled = $('expAll').disabled = false; });
+    }).then(function () { busy = false; renderFlows(); });
   }
-  $('exp').onclick = function () { exportFlows([FLOWS[flowIdx]]); };
-  $('expAll').onclick = function () { exportFlows(FLOWS.slice()); };
+  $('exp').onclick = function () { exportFlows(pickedList()); };
 
   if (location.protocol === 'file:') {
-    $('exp').disabled = $('expAll').disabled = true;
+    $('exp').disabled = true;
     $('status').innerHTML = '<b style="color:#c41e2a">Export needs a local server or the Vercel link</b> (the browser blocks reading screens from disk).';
   }
   $('checkBtn').onclick = function () {
@@ -246,6 +320,45 @@
       $('check').hidden = false; b.textContent = 'Check design of this screen';
     }).catch(function (e) { b.textContent = 'Check failed: ' + e.message; }).then(function () { b.disabled = false; });
   };
+  /* Translations: every text the app translates, one row each, English first, then each language.
+     Empty cells = not translated yet. Fix it in Excel / Sheets and send it back. */
+  var LANGS = [['am', 'Amharic'], ['om', 'Afaan Oromoo'], ['ti', 'Tigrinya'], ['so', 'Af-Soomaali']];
+  function csvCell(v) { v = v == null ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function exportCsv() {
+    var b = $('csvBtn'); b.disabled = true; b.textContent = 'Building CSV…';
+    var ready = /index\.html/.test(frame.contentWindow.location.pathname) ? Promise.resolve() : load(FLOWS[0].steps[0]);
+    ready.then(function () {
+      var win = frame.contentWindow, T = win.eval('T'), PH = win.eval('PH'), RX = win.eval('RX'), rows = [], seen = {};
+      rows.push(['Type', 'Key', 'English'].concat(LANGS.map(function (l) { return l[1]; })));
+      /* 1. Labels with a key (buttons, titles, menus) */
+      Object.keys(T.en).forEach(function (k) {
+        rows.push(['Label', k, T.en[k]].concat(LANGS.map(function (l) { return (T[l[0]] || {})[k] || ''; })));
+        seen[T.en[k]] = 1;
+      });
+      /* 2. Phrases translated on screen (keyed by their English text) */
+      var phr = {};
+      LANGS.forEach(function (l) { Object.keys(PH[l[0]] || {}).forEach(function (en) { phr[en] = 1; }); });
+      Object.keys(phr).sort().forEach(function (en) {
+        if (seen[en]) return;
+        rows.push(['Phrase', '', en].concat(LANGS.map(function (l) { return (PH[l[0]] || {})[en] || ''; })));
+      });
+      /* 3. Patterns with numbers ($1 = the number or name that changes) */
+      RX.forEach(function (r) {
+        var pat = typeof r[0] === 'string' ? r[0] : r[0].source, g = 0;
+        var en = pat.replace(/^\^|\$$/g, '').replace(/\((?:[^()\\]|\\.)*\)/g, function () { return '$' + (++g); }).replace(/\\(.)/g, '$1');
+        rows.push(['Pattern', pat, en].concat(LANGS.map(function (l) { return (r[1] || {})[l[0]] || ''; })));
+      });
+      var csv = '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'Income-Protection-translations.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      var missing = rows.slice(1).reduce(function (t, r) { return t + r.slice(3).filter(function (c) { return !c; }).length; }, 0);
+      $('status').textContent = 'Translations: ' + (rows.length - 1) + ' rows · ' + missing + ' empty cells to fill.';
+    }).catch(function (e) { $('status').textContent = 'CSV failed: ' + (e && e.message || e); })
+      .then(function () { b.disabled = false; b.textContent = 'Export translations (CSV)'; });
+  }
+  $('csvBtn').onclick = exportCsv;
   window.__flowExport = { captureDesign: captureDesign, load: load, flows: FLOWS };
   renderFlows(); preview(0);
 })();

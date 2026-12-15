@@ -20,7 +20,7 @@
   .status{min-height:16px;color:#4b5563}.status.err{color:#c41e2a}
 </style>
 
-<h1>M-PESA Flow Import · Lehulum</h1>
+<h1>M-PESA Flow Import · Lehulum <span style="color:#FE353D">v3</span></h1>
 <p>Drop the <b>.zip</b> from Flow Export (or PNG screens). Each flow becomes a row: title card, then its screens in order. <b>Design</b> zips import as editable layers, with every icon and image included.</p>
 <div class="drop" id="drop"><b>Drop .zip or PNGs here</b>or click to choose<input type="file" id="file" accept=".zip,.png,image/png" multiple hidden></div>
 <div><label class="k" for="product">Product</label><input type="text" id="product" value="Income Protection"></div>
@@ -53,6 +53,7 @@
     if (mf) {
       var m = JSON.parse(await mf.async('string'));
       if (m.product) $('product').value = m.product;
+      if (m.needs && m.needs > 3) say('This zip needs plugin v' + m.needs + ' — re-import figma-flow/plugin/manifest.json from the repo.', true);
       if (m.mode === 'design') {
         if (flows.length && mode !== 'design') throw new Error('Mixing PNG and design zips: import them one at a time.');
         mode = 'design';
