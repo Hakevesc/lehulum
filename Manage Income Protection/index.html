@@ -1632,25 +1632,6 @@
   .claim-art { flex-shrink:1; min-height:0; margin-top:auto; margin-bottom:-6px; display:flex; flex-direction:column-reverse; align-items:center; gap:2px; padding-top:8px; }
   .claim-art img { width:auto; max-width:72%; max-height:150px; object-fit:contain; object-position:center bottom; }
   .claim-art b { font-size:14px; font-weight:700; color:#55555E; }
-  .tu-card { flex-shrink:0; padding:14px !important; }
-  .tu-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px; }
-  .tu-head b { font-size:15px; font-weight:800; color:#1C1C21; }
-  .tu-head small { font-size:11.5px; color:#7C7C87; }
-  .tu-row { padding:10px 0; }
-  .tu-row + .tu-row { border-top:1px solid #F4F4F6; }
-  .tu-top { display:flex; align-items:center; gap:10px; }
-  .tu-ic { width:30px; height:30px; flex-shrink:0; border-radius:10px; background:#FFF1F2; display:grid; place-items:center; }
-  .tu-ic svg { width:15px; height:15px; stroke:#FE353D; stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
-  .tu-ic.in { background:#E8F9EE; } .tu-ic.in svg { stroke:#16A34A; }
-  .tu-ic.warn { background:#FEF3C7; } .tu-ic.warn svg { stroke:#B45309; }
-  .tu-top b { flex:1; min-width:0; font-size:13.5px; font-weight:700; color:#1C1C21; }
-  .tu-top em { font-style:normal; font-size:13px; font-weight:800; color:#1C1C21; white-space:nowrap; }
-  .tu-bar { display:block; height:6px; margin:8px 0 0 40px; border-radius:3px; background:#FFE4E5; overflow:hidden; }
-  .tu-bar i { display:block; height:100%; border-radius:3px; background:#FE353D; }
-  .tu-bar.soft { background:#F1F1F4; } .tu-bar.soft i { background:#FE6B70; }
-  .tu-bar.in { background:#E8F9EE; } .tu-bar.in i { background:#16A34A; }
-  .tu-bar.warn { background:#FEF3C7; } .tu-bar.warn i { background:#F59E0B; }
-  .tu-row small { display:block; margin:5px 0 0 40px; font-size:11.5px; color:#7C7C87; }
   .cl-sum { position:relative; z-index:1; padding:16px !important; }
   .cl-sum .dsh-row { margin-top:0; }
   .ct-amt { flex-shrink:0; text-align:right; }
@@ -1660,6 +1641,45 @@
   .ct-foot small { font-size:11.5px; color:#7C7C87; text-align:right; }
   .ct-card .rk-logo { width:40px; height:40px; }
   .ip-dash .cl-wrap::before { height:62px !important; }
+  .tu-head { flex-shrink:0; display:flex; justify-content:space-between; align-items:baseline; margin:2px 2px -4px; }
+  .tu-head b { font-size:15px; font-weight:800; color:#1C1C21; }
+  .tu-head small { font-size:11.5px; color:#7C7C87; }
+  .tu-scroll { flex-shrink:0; display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding:0 16px; scrollbar-width:none; margin:0 -16px; padding:2px 16px 8px; }
+  .tu-scroll::after { content:''; flex:0 0 6px; }
+  .tu-scroll::-webkit-scrollbar { display:none; }
+  .tu-v { position:relative; overflow:hidden; flex:0 0 42%; min-height:178px; scroll-snap-align:start; display:flex; flex-direction:column; padding:14px; border-radius:22px; color:#FFF; }
+  .tu-v::after { content:''; position:absolute; right:-40px; top:-40px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,.14); }
+  .tu-v.red { background:linear-gradient(150deg,#FE353D,#C90F18); box-shadow:0 8px 18px rgba(254,53,61,.25); }
+  .tu-v.green { background:linear-gradient(150deg,#22C55E,#15803D); box-shadow:0 8px 18px rgba(22,163,74,.22); }
+  .tu-v.gold { background:linear-gradient(150deg,#FFC94D,#F08A00); box-shadow:0 8px 18px rgba(240,138,0,.22); }
+  .tu-v.dark { background:linear-gradient(150deg,#2B2B33,#121216); }
+  .tu-v.soft { background:linear-gradient(150deg,#FFE1E3,#FFC4C8); color:#1C1C21; box-shadow:0 8px 18px rgba(254,53,61,.12); }
+  .tu-v .tu-ic { position:relative; z-index:1; width:34px; height:34px; border-radius:11px; background:rgba(255,255,255,.22); display:grid; place-items:center; }
+  .tu-v.soft .tu-ic { background:#FFF; }
+  .tu-v .tu-ic svg { width:17px; height:17px; stroke:currentColor; stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .tu-v.soft .tu-ic svg { stroke:#FE353D; }
+  .tu-lbl { position:relative; z-index:1; margin-top:10px; font-size:12px; font-weight:600; opacity:.9; }
+  .tu-v strong { position:relative; z-index:1; margin-top:auto; font-size:26px; font-weight:800; letter-spacing:-.6px; line-height:1.05; }
+  .tu-v strong em { font-style:normal; margin-left:3px; font-size:12px; font-weight:700; opacity:.85; }
+  .tu-bar { position:relative; z-index:1; display:block; height:5px; margin-top:10px; border-radius:3px; background:rgba(255,255,255,.3); overflow:hidden; }
+  .tu-bar i { display:block; height:100%; border-radius:3px; background:#FFF; }
+  .tu-v.soft .tu-bar { background:rgba(254,53,61,.15); } .tu-v.soft .tu-bar i { background:#FE353D; }
+  .tu-sub { position:relative; z-index:1; margin-top:6px; font-size:11px; opacity:.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tu-v strong.txt { font-size:17px; letter-spacing:-.2px; }
+  /* Upcoming cards: white with the pink fade, colour only on the icon and bar */
+  .tu-v, .tu-v.red, .tu-v.green, .tu-v.gold, .tu-v.dark, .tu-v.soft { color:#1C1C21; background:radial-gradient(70% 80% at 92% 8%, #FFE9EA 0%, rgba(255,233,234,0) 70%), #FFF; box-shadow:0 4px 16px rgba(15,23,42,.06), inset 0 0 0 1px #FFE1E3; }
+  .tu-v::after { display:none; }
+  .tu-v .tu-ic, .tu-v.soft .tu-ic { background:#FFF1F2; }
+  .tu-v .tu-ic svg, .tu-v.soft .tu-ic svg { stroke:#FE353D; }
+  .tu-v.green .tu-ic { background:#E8F9EE; } .tu-v.green .tu-ic svg { stroke:#16A34A; }
+  .tu-v.gold .tu-ic { background:#FEF3C7; } .tu-v.gold .tu-ic svg { stroke:#B45309; }
+  .tu-lbl { color:#55555E; opacity:1; }
+  .tu-sub { color:#7C7C87; opacity:1; }
+  .tu-v strong em { color:#7C7C87; opacity:1; }
+  .tu-bar, .tu-v.soft .tu-bar { background:#FFE4E5; } .tu-bar i, .tu-v.soft .tu-bar i { background:#FE353D; }
+  .tu-v.green .tu-bar { background:#E8F9EE; } .tu-v.green .tu-bar i { background:#16A34A; }
+  .tu-v.gold .tu-bar { background:#FEF3C7; } .tu-v.gold .tu-bar i { background:#F59E0B; }
+  .tu-v.gold strong.txt { color:#B45309; }
 </style>
 <link rel="stylesheet" href="../styles/device.css?v=2">
 <link rel="stylesheet" href="../styles/component-popup.css">
@@ -2774,12 +2794,12 @@
   // Tracker top: what’s due and what’s moving, each with a progress bar
   function upcomingCard() {
     const p = pkgOf(), due = nextDue(), left = due.indexOf('Jan') > -1 ? 31 : 1, cyc = Math.round((30 - Math.min(30, left)) / 30 * 100);
-    const row = (ic, label, val, pct, sub, cls) => '<div class="tu-row"><div class="tu-top"><span class="tu-ic ' + (cls || '') + '">' + icon(ic) + '</span><b>' + esc(label) + '</b><em>' + val + '</em></div><span class="tu-bar ' + (cls || '') + '"><i style="width:' + pct + '%"></i></span><small>' + esc(sub) + '</small></div>';
-    let h = row('wallet', 'Next premium', money(priceOf(p)) + ' ETB', cyc, (state.autopay && state.autopay.on ? 'Auto-pay · ' : 'Due · ') + due + (left <= 3 ? ' · in ' + left + ' day' + (left > 1 ? 's' : '') : ''));
-    p.list.forEach(c => { const u = useOf(c); h += row(c.ic, cName(c) + ' used', u.pct + '%', Math.max(u.pct, 3), u.label, 'soft'); });
-    state.claims.filter(c => c.sched && c.sched.paid < c.sched.total).forEach(c => { const sc = c.sched; h += row('refresh', c.type + ' payout', sc.paid + '/' + sc.total, Math.round(sc.paid / sc.total * 100), 'Next ' + money(sc.each) + ' ETB · ' + sc.next, 'in'); });
-    state.claims.filter(c => !c.sched && c.status !== 'paid' && c.status !== 'declined').forEach(c => { const st = CL_STATUS[c.status]; h += row('file', c.type + ' claim', esc(st[0]), Math.round((st[2] + 1) / CL_STEPS.length * 100), c.ref, c.status === 'info' ? 'warn' : ''); });
-    return '<div class="card tu-card"><div class="tu-head"><b>Upcoming</b><small>' + esc(due) + '</small></div>' + h + '</div>';
+    const card = (cls, ic, label, val, pct, sub) => '<div class="tu-v ' + cls + '"><span class="tu-ic">' + icon(ic) + '</span><small class="tu-lbl">' + esc(label) + '</small><strong' + (/^\d/.test(val) ? '' : ' class="txt"') + '>' + val + '</strong><span class="tu-bar"><i style="width:' + pct + '%"></i></span><small class="tu-sub">' + esc(sub) + '</small></div>';
+    let h = card('red', 'wallet', 'Next premium', whole(priceOf(p)) + '<em>ETB</em>', cyc, due.replace(/ 20\d\d$/, '') + (left <= 3 ? ' · in ' + left + ' day' + (left > 1 ? 's' : '') : ''));
+    state.claims.filter(c => c.sched && c.sched.paid < c.sched.total).forEach(c => { const sc = c.sched; h += card('green', 'refresh', c.type + ' payout', sc.paid + '<em>/ ' + sc.total + '</em>', Math.round(sc.paid / sc.total * 100), 'Next ' + whole(sc.each) + ' ETB · ' + sc.next.replace(/ 20\d\d$/, '')); });
+    state.claims.filter(c => !c.sched && c.status !== 'paid' && c.status !== 'declined').forEach(c => { const st = CL_STATUS[c.status]; h += card(c.status === 'info' ? 'gold' : 'dark', 'file', c.type + ' claim', esc(st[0]), Math.round((st[2] + 1) / CL_STEPS.length * 100), c.status === 'info' ? 'Due ' + c.due : c.ref); });
+    p.list.forEach(c => { const u = useOf(c); h += card('soft', c.ic, cName(c), u.pct + '<em>%</em>', Math.max(u.pct, 3), u.label); });
+    return '<div class="tu-head"><b>Upcoming</b><small>' + esc(due) + '</small></div><div class="tu-scroll">' + h + '</div>';
   }
   function trackerScreen() {
     const paid = state.payments, total = paid.reduce((a, x) => a + x.amount, 0);
