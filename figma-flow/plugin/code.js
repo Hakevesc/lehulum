@@ -1,16 +1,18 @@
 // M-PESA Flow Import (Lehulum): places exported screens as one row per flow.
 // Design zips rebuild every screen as editable layers. Text layers are fixed-width,
 // auto-height boxes that never re-wrap; shadows are left out unless asked for.
-// Row = title card (blue, status pill, product, flow title) + steps in order.
+// Row = title card (white: red product name, black flow title) + steps in order.
 figma.showUI(__html__, { width: 380, height: 560 });
 
 var W = 390, H = 844, GAP = 48, ROW_GAP = 240;
-var BLUE = { r: 0.118, g: 0.486, b: 0.957 };   // #1E7CF4
 var WHITE = { r: 1, g: 1, b: 1 };
 
+var RED = { r: 0.996, g: 0.208, b: 0.239 };   // #FE353D
+var INK = { r: 0.11, g: 0.11, b: 0.13 };      // #1C1C21
+var CARD_FONT = { family: 'Inter', regular: 'Regular', medium: 'Medium' };
 function text(chars, size, style, color, opacity) {
   var t = figma.createText();
-  t.fontName = { family: 'Inter', style: style };
+  t.fontName = { family: CARD_FONT.family, style: style };
   t.characters = chars;
   t.fontSize = size;
   t.fills = [{ type: 'SOLID', color: color, opacity: opacity == null ? 1 : opacity }];
@@ -18,36 +20,24 @@ function text(chars, size, style, color, opacity) {
   return t;
 }
 
-function titleCard(product, title, status) {
+// Title card: white, small red product name, large black flow title, centred.
+function titleCard(product, title) {
   var f = figma.createFrame();
   f.name = product + ' — ' + title;
   f.resize(W, H);
-  f.fills = [{ type: 'SOLID', color: BLUE }];
+  f.fills = [{ type: 'SOLID', color: WHITE }];
   f.layoutMode = 'VERTICAL';
   f.primaryAxisAlignItems = 'CENTER';
   f.counterAxisAlignItems = 'CENTER';
-  f.itemSpacing = 14;
-  f.paddingLeft = f.paddingRight = 32;
-  // Keep the full 390×844: auto-layout would otherwise hug the text.
+  f.itemSpacing = 10;
+  f.paddingLeft = f.paddingRight = 40;
   f.primaryAxisSizingMode = 'FIXED';
   f.counterAxisSizingMode = 'FIXED';
   f.resize(W, H);
-
-  if (status) {
-    var pill = figma.createFrame();
-    pill.name = 'Status';
-    pill.layoutMode = 'HORIZONTAL';
-    pill.primaryAxisSizingMode = 'AUTO';
-    pill.counterAxisSizingMode = 'AUTO';
-    pill.paddingLeft = pill.paddingRight = 12;
-    pill.paddingTop = pill.paddingBottom = 5;
-    pill.cornerRadius = 20;
-    pill.fills = [{ type: 'SOLID', color: WHITE, opacity: 0.22 }];
-    pill.appendChild(text(status.toUpperCase(), 11, 'Bold', WHITE));
-    f.appendChild(pill);
-  }
-  f.appendChild(text(product.toUpperCase(), 12, 'Medium', WHITE, 0.85));
-  var t = text(title.toUpperCase(), 26, 'Bold', WHITE);
+  f.appendChild(text(product.toUpperCase(), 11, CARD_FONT.medium, RED));
+  var t = text(title.toUpperCase(), 26, CARD_FONT.regular, INK);
+  t.letterSpacing = { value: 1, unit: 'PIXELS' };
+  t.lineHeight = { value: 32, unit: 'PIXELS' };
   t.layoutAlign = 'STRETCH';
   t.textAutoResize = 'HEIGHT';
   f.appendChild(t);
@@ -94,14 +84,16 @@ figma.ui.onmessage = async function (msg) {
   try {
     OPTS.shadows = !!msg.shadows;
     if (msg.mode === 'design') await prepareDesign(msg.assets || {});
+    await prepareDesign(msg.assets || ASSETS || {});
+    CARD_FONT = FONTS.Switzer && FONTS.Switzer.Regular && FONTS.Switzer.Medium ? { family: 'Switzer', regular: 'Regular', medium: 'Medium' } : { family: 'Inter', regular: 'Regular', medium: 'Medium' };
     await Promise.all([
-      figma.loadFontAsync({ family: 'Inter', style: 'Bold' }),
-      figma.loadFontAsync({ family: 'Inter', style: 'Medium' })
+      figma.loadFontAsync({ family: CARD_FONT.family, style: CARD_FONT.regular }),
+      figma.loadFontAsync({ family: CARD_FONT.family, style: CARD_FONT.medium })
     ]);
     var x0 = startX(), y = startY(), made = [], count = 0;
     for (var r = 0; r < msg.flows.length; r++) {
       var flow = msg.flows[r], x = x0;
-      var card = titleCard(msg.product, flow.title, msg.status);
+      var card = titleCard(msg.product, flow.title);
       card.x = x; card.y = y; figma.currentPage.appendChild(card); made.push(card);
       x += W + GAP;
       for (var s = 0; s < flow.steps.length; s++) {
@@ -187,7 +179,12 @@ function paintsOf(fills) {
       if (!IMAGE_HASH[f.asset]) IMAGE_HASH[f.asset] = figma.createImage(a.bytes).hash;
       return { type: 'IMAGE', imageHash: IMAGE_HASH[f.asset], scaleMode: 'FILL' };
     }
-    return { type: f.type, gradientTransform: f.transform, gradientStops: f.stops.map(function (s) { return { position: s.position, color: s.color }; }) };
+    // A gradient on a zero-size box comes out with invalid numbers: use its colour flat instead of failing the import.
+    var stops = (f.stops || []).filter(function (s) { return s && s.color && isFinite(s.position); });
+    var ok = f.transform && f.transform.length === 2 && f.transform.every(function (row) { return row && row.length === 3 && row.every(function (v) { return typeof v === 'number' && isFinite(v); }); });
+    if (!stops.length) return null;
+    if (!ok || stops.length < 2) { var c = stops[stops.length - 1].color; return { type: 'SOLID', color: rgb(c), opacity: c.a == null ? 1 : c.a }; }
+    return { type: f.type, gradientTransform: f.transform, gradientStops: stops.map(function (s) { var c = s.color; return { position: Math.max(0, Math.min(1, s.position)), color: { r: c.r, g: c.g, b: c.b, a: c.a == null ? 1 : c.a } }; }) };
   }).filter(Boolean);
 }
 function decorate(node, n) {

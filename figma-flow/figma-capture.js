@@ -55,9 +55,10 @@
   function px(v) { return parseFloat(v) || 0; }
 
   /* ---------- gradients ---------- */
+  function finiteM(g) { return g && g.transform.every(function (r) { return r.every(function (v) { return isFinite(v); }); }) ? g : null; }
   function linearGradient(layer, w, h) {
     var m = /^(?:repeating-)?linear-gradient\((.*)\)$/.exec(layer);
-    if (!m) return null;
+    if (!m || !(w > 0) || !(h > 0)) return null;
     var parts = splitTop(m[1]), ang = 180;
     var first = parts[0];
     if (/deg|turn|rad|^to /.test(first)) {
@@ -75,11 +76,11 @@
     var rad = ang * Math.PI / 180, dx = Math.sin(rad), dy = -Math.cos(rad);
     var L = Math.abs(w * dx) + Math.abs(h * dy);
     var p0 = { x: (w / 2 - dx * L / 2) / w, y: (h / 2 - dy * L / 2) / h }, p1 = { x: (w / 2 + dx * L / 2) / w, y: (h / 2 + dy * L / 2) / h };
-    return { type: 'GRADIENT_LINEAR', stops: stops, transform: gradientMatrix(p0, p1) };
+    return finiteM({ type: 'GRADIENT_LINEAR', stops: stops, transform: gradientMatrix(p0, p1) });
   }
   function radialGradient(layer, w, h) {
     var m = /^(?:repeating-)?radial-gradient\((.*)\)$/.exec(layer);
-    if (!m) return null;
+    if (!m || !(w > 0) || !(h > 0)) return null;
     var parts = splitTop(m[1]), cx = 0.5, cy = 0.5, rx = null, ry = null;
     if (!/^(rgb|#|hsl|transparent)/.test(parts[0])) {
       var shape = parts.shift(), at = shape.split(' at '), size = at[0].trim().split(/\s+/).filter(function (t) { return !/^(circle|ellipse)$/.test(t); });
@@ -100,7 +101,8 @@
     var stops = stopsOf(parts);
     if (!stops) return null;
     /* Figma: unit circle centred at (.5,.5) with radius .5 */
-    return { type: 'GRADIENT_RADIAL', stops: stops, transform: [[1 / (2 * rx), 0, 0.5 - cx / (2 * rx)], [0, 1 / (2 * ry), 0.5 - cy / (2 * ry)]] };
+    if (!(rx > 0) || !(ry > 0)) return null;
+    return finiteM({ type: 'GRADIENT_RADIAL', stops: stops, transform: [[1 / (2 * rx), 0, 0.5 - cx / (2 * rx)], [0, 1 / (2 * ry), 0.5 - cy / (2 * ry)]] });
   }
   function stopsOf(parts) {
     var stops = [];

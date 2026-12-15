@@ -23,10 +23,7 @@
 <h1>M-PESA Flow Import · Lehulum</h1>
 <p>Drop the <b>.zip</b> from Flow Export (or PNG screens). Each flow becomes a row: title card, then its screens in order. <b>Design</b> zips import as editable layers, with every icon and image included.</p>
 <div class="drop" id="drop"><b>Drop .zip or PNGs here</b>or click to choose<input type="file" id="file" accept=".zip,.png,image/png" multiple hidden></div>
-<div class="row">
-  <div><label class="k" for="product">Product</label><input type="text" id="product" value="Income Protection"></div>
-  <div style="flex:0 0 110px"><label class="k" for="status">Status pill</label><input type="text" id="status" value="Review"></div>
-</div>
+<div><label class="k" for="product">Product</label><input type="text" id="product" value="Income Protection"></div>
 <div><label class="k">Flows</label></div>
 <div class="flows" id="flows"><div class="empty">No screens yet.</div></div>
 <label class="opt"><input type="checkbox" id="section" checked> Put each flow in a section</label>
@@ -124,7 +121,7 @@
     var pick = Array.prototype.slice.call(document.querySelectorAll('#flows input:checked')).map(function (c) { return flows[+c.dataset.i]; });
     if (!pick.length) return say('Tick at least one flow.', true);
     $('go').disabled = true; say('Placing screens…');
-    parent.postMessage({ pluginMessage: { type: 'import', shadows: $('shadows').checked, mode: mode, assets: mode === 'design' ? assets : null, product: $('product').value.trim() || 'Flows', status: $('status').value.trim(), section: $('section').checked, flows: pick } }, '*');
+    parent.postMessage({ pluginMessage: { type: 'import', shadows: $('shadows').checked, mode: mode, assets: mode === 'design' ? assets : null, product: $('product').value.trim() || 'Flows', section: $('section').checked, flows: pick } }, '*');
   };
   onmessage = function (e) {
     var m = e.data.pluginMessage; if (!m) return;
