@@ -570,3 +570,6 @@
     build();
   }
 })();
+
+/* Flow picker (two-finger long press → all flows) — loaded once from the same folder */
+(function () { var s = document.currentScript; if (!s || window.__flowPicker || document.querySelector('script[src*="flow-picker.js"]')) return; var x = document.createElement('script'); x.src = s.src.replace(/[^/]*$/, '') + 'flow-picker.js'; document.head.appendChild(x); })();
