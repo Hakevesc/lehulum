@@ -1,6 +1,6 @@
 /* ============================================================
    Flow picker — open any prototype screen from a phone.
-   Hold two fingers on the screen (~0.5 s) → a sheet lists every
+   Long-press anywhere (~0.6 s) → a sheet lists every
    flow from the App Hub sidebar (read from index.html, so it stays
    in sync). Search, tap a screen to open it. On desktop: Ctrl+K.
    Loaded by test-scenarios.js / figma-export.js; safe to include twice.
@@ -75,22 +75,33 @@
   function close() { if (box) { box.remove(); box = null; } }
   window.openFlowPicker = open;
 
-  // Two-finger long press
-  var t = null, sx = 0, sy = 0;
+  // Long press (one finger, held still ~0.6 s) anywhere except text fields
+  var t = null, sx = 0, sy = 0, fired = false;
   function cancel() { clearTimeout(t); t = null; }
   document.addEventListener('touchstart', function (e) {
-    if (e.touches.length === 2) {
-      sx = (e.touches[0].clientX + e.touches[1].clientX) / 2; sy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-      cancel(); t = setTimeout(function () { t = null; try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} open(); }, 550);
-    } else if (e.touches.length > 2) cancel();
+    cancel(); fired = false;
+    if (e.touches.length !== 1 || box) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"], #fpk')) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    t = setTimeout(function () { t = null; fired = true; open(); }, 600);
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
-    if (!t || e.touches.length !== 2) return cancel();
-    var x = (e.touches[0].clientX + e.touches[1].clientX) / 2, y = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-    if (Math.abs(x - sx) > 24 || Math.abs(y - sy) > 24) cancel();
+    if (!t) return;
+    var p = e.touches[0];
+    if (e.touches.length !== 1 || Math.abs(p.clientX - sx) > 10 || Math.abs(p.clientY - sy) > 10) cancel();
   }, { passive: true });
-  document.addEventListener('touchend', cancel, { passive: true });
+  document.addEventListener('touchend', function (e) { cancel(); if (fired) { fired = false; if (e.cancelable) e.preventDefault(); } }, { passive: false });
   document.addEventListener('touchcancel', cancel, { passive: true });
+  // No browser long-press menu (copy / save image) when the list opens
+  document.addEventListener('contextmenu', function (e) { if (fired || box) e.preventDefault(); });
+  // Mouse: hold the button ~0.6 s (desktop preview)
+  document.addEventListener('mousedown', function (e) {
+    if (e.button !== 0 || box || (e.target.closest && e.target.closest('input, textarea, select, #fpk'))) return;
+    sx = e.clientX; sy = e.clientY; cancel();
+    t = setTimeout(function () { t = null; open(); }, 700);
+  });
+  document.addEventListener('mousemove', function (e) { if (t && (Math.abs(e.clientX - sx) > 6 || Math.abs(e.clientY - sy) > 6)) cancel(); });
+  document.addEventListener('mouseup', cancel);
   // Desktop: Ctrl/Cmd + K
   document.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); box ? close() : open(); }
