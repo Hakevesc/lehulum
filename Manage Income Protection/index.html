@@ -2299,13 +2299,11 @@
   function faydaSheet(step) {
     const L = $('sheetLayer'), logo = '<img src="../assets/fayda-logo-hq.png" alt="Fayda">';
     const body = step === 'otp'
-      ? '<div class="ky-hero sm">' + logo + '<b>Enter the code</b><small>Fayda sent a 6-digit code to the phone linked to your ID (+251 9•• ••• 421)</small></div>' +
+      ? '<div class="ky-hero sm">' + logo + '<b>Enter the code</b><small>Sent to +251 9•• ••• 421</small></div>' +
         '<div class="ky-otp" id="otp">' + [0, 1, 2, 3, 4, 5].map(i => '<input inputmode="numeric" maxlength="1" oninput="fyOtp(this,' + i + ')">').join('') + '</div>' +
-        '<button type="button" class="ky-link" onclick="toast(\'New code sent\')">Didn’t get it? Send again</button>' +
-        '<button type="button" class="ky-link muted" onclick="faydaSheet(\'fan\')">Change Fayda number</button>'
-      : '<div class="ky-hero">' + logo + '<b>Verify who you are</b><small>' + esc(INSURER) + ' needs to know who it covers. It takes about a minute.</small></div>' +
-        '<div class="field"><label for="fanIn">Fayda number (FAN or FCN)</label><input id="fanIn" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000" value="' + fanFmt(state.fan || '') + '" oninput="state.fan=this.value.replace(/\\D/g,\'\').slice(0,16);this.value=fanFmt(state.fan);$(\'fanGo\').disabled=state.fan.length<12" style="text-align:center;letter-spacing:2px;font-size:19px;font-weight:700"></div>' +
-        '<p class="ky-fine">By continuing you allow Fayda to share your name, date of birth and photo with M-PESA and ' + esc(INSURER) + '.</p>' +
+        '<button type="button" class="ky-link" onclick="toast(\'New code sent\')">Send again</button>'
+      : '<div class="ky-hero sm">' + logo + '<b>Verify with Fayda</b></div>' +
+        '<div class="field"><label for="fanIn">Fayda FAN/FIN number</label><input id="fanIn" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000" value="' + fanFmt(state.fan || '') + '" oninput="state.fan=this.value.replace(/\\D/g,\'\').slice(0,16);this.value=fanFmt(state.fan);$(\'fanGo\').disabled=state.fan.length<12" style="text-align:center;letter-spacing:2px;font-size:19px;font-weight:700"></div>' +
         '<button type="button" class="primary-btn" id="fanGo"' + ((state.fan || '').length >= 12 ? '' : ' disabled') + ' onclick="faydaSheet(\'otp\')">Send code</button>';
     L.innerHTML = '<div class="nd-scrim" onclick="closeCover()"></div><div class="nd-sheet ky-sheet" role="dialog" aria-label="Verify with Fayda"><div class="nd-grip"></div>' + body + '</div>';
     localize(L); setTimeout(() => { L.classList.add('show'); const f = step === 'otp' ? $('otp').firstChild : $('fanIn'); if (f) f.focus(); }, 30);
@@ -2373,9 +2371,9 @@
   const nextPay = () => { const d = state.autopay.day; return d === 'end' ? '31 Dec 2026' : d + (+d >= 15 ? ' Dec 2026' : ' Jan 2027'); };
   function autoCard() {
     const a = state.autopay, p = pkgOf();
-    return '<button type="button" class="ap-card' + (a.on && !a.paused ? ' on' : '') + '" onclick="go(\'autopay\')"><i>' + REPEAT + '</i><span><b>Auto Recurring Payment' + (a.on ? ' · ' + money(priceOf(p)) + ' ETB monthly' : '') + '</b>' +
-      '<small>' + (!a.on ? 'Off — pay your premium yourself each month' : a.paused ? 'Paused — cover stops after the 15-day grace period' : 'Next on ' + nextPay() + ' from your M-PESA wallet') + '</small></span>' +
-      '<em class="ap-chip ' + (a.on && !a.paused ? 'ok' : 'off') + '">' + (!a.on ? 'Off' : a.paused ? 'Paused' : 'On') + '</em></button>';
+    return '<button type="button" class="ap-card' + (a.on ? ' on' : '') + '" onclick="go(\'autopay\')"><i>' + REPEAT + '</i><span><b>Auto Recurring Payment</b>' +
+      '<small>' + (a.on ? money(priceOf(p)) + ' ETB · next ' + nextPay() : 'Off') + '</small></span>' +
+      '<em class="ap-chip ' + (a.on ? 'ok' : 'off') + '">' + (a.on ? 'On' : 'Off') + '</em></button>';
   }
   function autopayScreen() {
     const a = state.autopay, p = pkgOf(), sch = state.claims.filter(c => c.sched && c.sched.paid < c.sched.total);
