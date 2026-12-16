@@ -196,6 +196,30 @@
   .sum-key { font-family: Switzer, sans-serif; font-size: 13px; font-weight: 400; color: var(--On-Surface-Low); flex-shrink: 0; }
   .sum-val { font-family: Switzer, sans-serif; font-size: 13.5px; font-weight: 700; color: var(--On-Surface); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sum-row.total .sum-val { color: var(--Primary); font-size: 15px; }
+  .sum-row.discount .sum-val { color: #16A34A; }
+
+  /* ── Voucher / Discount Code (VMS — adapted from Safaricom TZ reference) ── */
+  .voucher-box { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .voucher-select-wrap { position: relative; }
+  .voucher-field { height: 50px; background: var(--Field); border: 1px solid var(--Field-Border); border-radius: 12px; padding: 0 12px 0 14px; display: flex; align-items: center; gap: 8px; transition: border-color .2s, background .2s; }
+  .voucher-field:focus-within { border-color: var(--Primary); background: #FFF; box-shadow: 0 0 0 3px rgba(254,53,61,.08); }
+  .voucher-field input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-family: Switzer, sans-serif; font-size: 14px; font-weight: 600; color: var(--On-Surface); text-transform: uppercase; }
+  .voucher-field input::placeholder { text-transform: none; color: #A5A5AE; font-weight: 400; }
+  .voucher-drop-btn { width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--On-Surface-Low); }
+  .voucher-drop-btn:hover { background: rgba(0,0,0,.05); }
+  .voucher-drop-btn svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; fill: none; }
+  .voucher-menu { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #FFF; border: 1px solid var(--Border); border-radius: 14px; box-shadow: 0 10px 26px rgba(28,28,33,.14); padding: 6px; z-index: 30; }
+  .voucher-menu.show { display: block; }
+  .voucher-opt { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border: 0; border-radius: 10px; background: #FFF; font-family: Switzer, sans-serif; font-size: 13px; font-weight: 600; color: var(--On-Surface); cursor: pointer; text-align: left; }
+  .voucher-opt:hover, .voucher-opt.on { background: var(--Primary-Light); color: var(--Primary); }
+  .voucher-opt small { font-size: 11.5px; font-weight: 500; color: var(--On-Surface-Low); }
+  .voucher-applied { display: none; font-size: 12px; font-weight: 600; color: #16A34A; padding: 0 2px; }
+  .voucher-applied.show { display: block; }
+  .voucher-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 2px; }
+  .v-chip { padding: 10px 4px; border-radius: 12px; border: 1px solid #E4E4EA; background: #FFF; font-family: Switzer, sans-serif; font-size: 12px; font-weight: 600; color: var(--On-Surface); text-align: center; line-height: 1.25; cursor: pointer; transition: all .15s; }
+  .v-chip:hover { border-color: #F7C6CA; background: #FFF9F9; }
+  .v-chip.on { border: 1.5px solid var(--Primary); background: var(--Primary-Light); color: var(--Primary); }
+  .voucher-help { display: block; margin: 6px auto 0; border: 0; background: none; color: var(--Primary); font-family: Switzer, sans-serif; font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: center; }
 
   .sheet-btn.cancel { flex: 1; border: 1.5px solid var(--Field-Border); background: #FFF; color: var(--On-Surface-Low); font-family: Switzer, sans-serif; font-weight: 500; }
   .sheet-btn.cancel:hover { background: #FAFAFA; }
@@ -381,6 +405,7 @@
           </div>
           <div class="balance-hint"><span id="qrBalanceText"><b>Balance:</b> 12,580.00 ETB</span> <span class="od-badge" style="display:none;">Errif Overdraft Active</span></div>
           <div class="field-error msg" id="qrAmtMsg"><span class="fe-ic"><svg viewBox="0 0 24 24"><path d="M17 7 7 17M7 7l10 10"/></svg></span><span class="fe-txt"></span></div>
+          <div class="voucher-box" id="qrVoucherBox"></div>
         </div>
 
         <div class="frequent-section" id="frequentSection">
@@ -430,6 +455,7 @@
           </div>
           <div class="balance-hint"><span id="codeBalanceText"><b>Balance:</b> 12,580.00 ETB</span> <span class="od-badge" style="display:none;">Errif Overdraft Active</span></div>
           <div class="field-error msg" id="codeAmtMsg"><span class="fe-ic"><svg viewBox="0 0 24 24"><path d="M17 7 7 17M7 7l10 10"/></svg></span><span class="fe-txt"></span></div>
+          <div class="voucher-box" id="codeVoucherBox" style="display:none;"></div>
         </div>
 
         <div class="frequent-section" id="codeFrequentSection" style="flex: none; min-height: auto;">
@@ -447,6 +473,7 @@
 
     <div class="bottom-bar">
       <button class="continue-btn" id="continueBtn" onclick="continuePayment()" disabled>Continue</button>
+      <button id="askForMeBtn" onclick="askForMe()" style="display:none;width:100%;border:0;background:none;color:#FE353D;padding:8px;font:600 13px Switzer,sans-serif">Ask someone to pay</button>
     </div>
 
   </div>
@@ -469,6 +496,14 @@
       <div class="sum-row">
         <span class="sum-key">Payment Amount:</span>
         <span class="sum-val" id="cfAmount"></span>
+      </div>
+      <div class="sum-row" id="cfDiscCodeRow" style="display:none;">
+        <span class="sum-key">Discount Code:</span>
+        <span class="sum-val" id="cfDiscCode"></span>
+      </div>
+      <div class="sum-row discount" id="cfDiscAmtRow" style="display:none;">
+        <span class="sum-key">Discount Amount:</span>
+        <span class="sum-val" id="cfDiscAmt"></span>
       </div>
       <div class="sum-row">
         <span class="sum-key">Fee:</span>
@@ -508,6 +543,18 @@
         <button class="sheet-btn back" onclick="closeScan()">Back</button>
         <button class="sheet-btn pay" onclick="acceptScan()">Pay</button>
       </div>
+    </div>
+  </div>
+
+  <!-- VMS Discount Help Sheet -->
+  <div class="sheet-overlay" id="vmsHelpOverlay" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="sheet confirm-sheet">
+      <div class="sheet-grip"></div>
+      <div class="sheet-title">Voucher Management System</div>
+      <p style="font-size:13px;line-height:1.5;color:var(--On-Surface-Low);margin-bottom:14px;">
+        Businesses issue digital discount vouchers directly to your M-PESA wallet. Select an available voucher below or paste a promo code before paying to apply instant savings at checkout.
+      </p>
+      <button class="sheet-btn pay" style="width:100%" onclick="document.getElementById('vmsHelpOverlay').classList.remove('show')">Got it</button>
     </div>
   </div>
 
@@ -837,6 +884,7 @@
     $('qrWindow').classList.add('confirmed');
     $('qrStageSub').textContent = 'Tap the square to scan a different merchant.';
     $('qrAmountCard').style.display = '';
+    renderVoucherBoxes();
     $('qrAmtInput').focus();
     updateBtn();
   }
@@ -863,6 +911,7 @@
     codeMerchant = null;
     ['codeLoading', 'codeOk', 'codeBad'].forEach(id => $(id).classList.remove('show'));
     $('codeField').classList.remove('err');
+    if ($('codeVoucherBox')) $('codeVoucherBox').style.display = 'none';
   }
 
   function onCodeInput() {
@@ -889,6 +938,7 @@
         codeMerchant = m;
         $('codeOkName').textContent = m.name;
         $('codeOk').classList.add('show');
+        if ($('codeVoucherBox')) { $('codeVoucherBox').style.display = 'flex'; renderVoucherBoxes(); }
       } else {
         $('codeBad').classList.add('show');
         $('codeField').classList.add('err');
@@ -952,6 +1002,7 @@
     const el = amtInput();
     el.value = el.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
     validateAmount();
+    renderVoucherBoxes();
     updateBtn();
   }
 
@@ -974,6 +1025,8 @@
     msg.classList.toggle('show', !!state);
     amtBalanceText().style.display = state ? 'none' : '';
     if (text) msg.querySelector('.fe-txt').textContent = text;
+    const ask=document.getElementById('askForMeBtn');
+    if(ask) ask.style.display=state==='err'&&text==='Insufficient Balance'?'block':'none';
   }
 
   function validateAmount() {
@@ -995,6 +1048,7 @@
   }
 
   const activeMerchant = () => tab === 'qr' ? merchant : codeMerchant;
+  function askForMe() { const m=activeMerchant(), amount=amountValue(); if(!m||!amount)return; const q=new URLSearchParams({org:m.name,amount:String(amount),kind:'Merchant'}); location.href='Pay For Me.html?'+q.toString(); }
 
   function updateBtn() {
     const ok = !!activeMerchant() && validateAmount() !== null;
@@ -1002,16 +1056,108 @@
     $('continueBtn').disabled = !ok;
   }
 
+  /* ── Voucher Management System (VMS) ── */
+  const VOUCHERS = [
+    { code: 'WELCOME10%', label: '10% off', type: 'pct', val: 10 },
+    { code: 'SAVE600',    label: '600 ETB', type: 'flat', val: 600 },
+    { code: 'PROMO15%',   label: '15% off', type: 'pct', val: 15 },
+    { code: 'PROMO20%',   label: '20% off', type: 'pct', val: 20 },
+    { code: 'SAVE300',    label: '300 ETB', type: 'flat', val: 300 },
+    { code: 'PROMO30%',   label: '30% off', type: 'pct', val: 30 }
+  ];
+  let selectedVoucherCode = '';
+
+  function findVoucher(code) {
+    const c = String(code || '').trim().toUpperCase();
+    return VOUCHERS.find(v => v.code === c) || null;
+  }
+
+  function calcDiscount(amount) {
+    const v = findVoucher(selectedVoucherCode);
+    if (!v || !amount || amount <= 0) return { voucher: v, discount: 0 };
+    const raw = v.type === 'pct' ? (amount * v.val / 100) : v.val;
+    return { voucher: v, discount: Math.min(amount, parseFloat(raw.toFixed(2))) };
+  }
+
+  function renderVoucherBoxes() {
+    const amt = amountValue() || 0;
+    const { voucher, discount } = calcDiscount(amt);
+    const chipCodes = ['WELCOME10%', 'SAVE600', 'PROMO20%', 'SAVE300'];
+    ['qrVoucherBox', 'codeVoucherBox'].forEach(boxId => {
+      const box = $(boxId);
+      if (!box) return;
+      const menuId = boxId + 'Menu';
+      box.innerHTML =
+        '<span class="field-label" style="margin-top:2px;">Discount code</span>' +
+        '<div class="voucher-select-wrap">' +
+          '<div class="voucher-field">' +
+            '<input type="text" placeholder="Paste or select code" value="' + selectedVoucherCode + '" oninput="onVoucherInput(this.value)" autocomplete="off">' +
+            '<button type="button" class="voucher-drop-btn" aria-label="Select voucher" onclick="toggleVoucherMenu(\'' + menuId + '\')">' +
+              '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>' +
+            '</button>' +
+          '</div>' +
+          '<div class="voucher-menu" id="' + menuId + '">' +
+            VOUCHERS.filter(v => ['PROMO30%', 'PROMO15%', 'WELCOME10%', 'SAVE300'].includes(v.code)).map(v =>
+              '<button type="button" class="voucher-opt ' + (selectedVoucherCode === v.code ? 'on' : '') + '" onclick="selectVoucher(\'' + v.code + '\')">' +
+                '<span>' + v.code + '</span><small>' + v.label + '</small>' +
+              '</button>'
+            ).join('') +
+          '</div>' +
+        '</div>' +
+        '<div class="voucher-applied ' + (voucher && amt > 0 ? 'show' : '') + '">' +
+          (voucher && amt > 0 ? voucher.label + ' discount applied: Saving ' + fmt(discount) + ' ETB' : '') +
+        '</div>' +
+        '<div class="voucher-chips">' +
+          chipCodes.map(c => {
+            const v = findVoucher(c);
+            return '<button type="button" class="v-chip ' + (selectedVoucherCode === v.code ? 'on' : '') + '" onclick="selectVoucher(\'' + v.code + '\')">' + v.label + '</button>';
+          }).join('') +
+        '</div>' +
+        '<button type="button" class="voucher-help" onclick="document.getElementById(\'vmsHelpOverlay\').classList.add(\'show\')">How do I get discount?</button>';
+    });
+  }
+
+  function toggleVoucherMenu(id) {
+    const el = $(id);
+    if (el) el.classList.toggle('show');
+  }
+
+  function selectVoucher(code) {
+    selectedVoucherCode = selectedVoucherCode === code ? '' : code;
+    renderVoucherBoxes();
+  }
+
+  function onVoucherInput(val) {
+    selectedVoucherCode = String(val || '').trim().toUpperCase();
+    const amt = amountValue() || 0;
+    const { voucher, discount } = calcDiscount(amt);
+    document.querySelectorAll('.voucher-applied').forEach(el => {
+      el.classList.toggle('show', !!(voucher && amt > 0));
+      if (voucher && amt > 0) el.textContent = voucher.label + ' discount applied: Saving ' + fmt(discount) + ' ETB';
+    });
+  }
+
   /* ── Continue → confirmation sheet ── */
   function continuePayment() {
     const m = activeMerchant(), amount = validateAmount();
     if (!m || amount === null) return;
+    const { voucher, discount } = calcDiscount(amount);
+    const netAmount = Math.max(0, amount - discount);
     $('cfAvatar').textContent = m.abbr;
     $('cfName').textContent = m.name;
     $('cfCode').textContent = 'Merchant Short Code: ' + m.code;
     $('cfAmount').textContent = fmt(amount) + ' ETB';
+    if (voucher && discount > 0) {
+      $('cfDiscCodeRow').style.display = 'flex';
+      $('cfDiscAmtRow').style.display = 'flex';
+      $('cfDiscCode').textContent = voucher.code + ' (' + voucher.label + ')';
+      $('cfDiscAmt').textContent = '-' + fmt(discount) + ' ETB';
+    } else {
+      $('cfDiscCodeRow').style.display = 'none';
+      $('cfDiscAmtRow').style.display = 'none';
+    }
     $('cfFee').textContent = FEE > 0 ? fmt(FEE) + ' ETB' : 'Free';
-    $('cfTotal').textContent = fmt(amount + FEE) + ' ETB';
+    $('cfTotal').textContent = fmt(netAmount + FEE) + ' ETB';
     $('confirmOverlay').classList.add('show');
   }
 
@@ -1056,19 +1202,25 @@
       return;
     }
 
-    const funded = errifOdActive && amount > MAIN;
+    const { voucher, discount } = calcDiscount(amount);
+    const netAmount = Math.max(0, amount - discount);
+    const funded = errifOdActive && netAmount > MAIN;
     sessionStorage.setItem('merchantData', JSON.stringify({
       name: m.name,
       abbr: m.abbr,
       code: m.code,
       category: m.cat,
       sub: m.cat + ' • Merchant No. ' + m.code,
-      payAmount: amount.toFixed(2),
+      originalAmount: amount.toFixed(2),
+      discountCode: voucher ? voucher.code : '',
+      discountLabel: voucher ? voucher.label : '',
+      discountAmount: discount.toFixed(2),
+      payAmount: netAmount.toFixed(2),
       fee: FEE.toFixed(2),
-      total: (amount + FEE).toFixed(2),
+      total: (netAmount + FEE).toFixed(2),
       account: funded ? 'overdraft' : 'main',
       overdraft: funded,
-      odBreakdown: funded ? computeOdBreakdown(amount) : null
+      odBreakdown: funded ? computeOdBreakdown(netAmount) : null
     }));
     window.location.href = 'Merchant Payment_Enter PIN.html';
   }
@@ -1081,6 +1233,20 @@
     if (sessionStorage.getItem('merchantResolved') !== '1') return;
     sessionStorage.removeItem('merchantResolved');
     setMerchant(find(SCAN_RESULT));
+  })();
+
+  (function prefillRepeatPayment() {
+    if (new URLSearchParams(location.search).get('repeat') !== '1') return;
+    let repeat = null;
+    try { repeat = JSON.parse(sessionStorage.getItem('repeatMerchant') || 'null'); } catch (e) {}
+    if (!repeat || !find(repeat.code)) return;
+    switchTab('code');
+    $('codeInput').value = repeat.code;
+    onCodeInput();
+    setTimeout(() => {
+      $('codeAmtInput').value = repeat.amount;
+      onAmountInput();
+    }, 1250);
   })();
 
   /* ── Errif inline activation — identical to the Airtime flow ── */
@@ -1166,7 +1332,7 @@
   armScanner();
 </script>
 
-<script src="figma-export.js"></script>
+<script src="repeat-tx.js"></script><script src="figma-export.js"></script>
 <script src="test-scenarios-data.js"></script>
 <script src="test-scenarios.js"></script>
 </body>

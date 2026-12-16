@@ -378,6 +378,21 @@
             <span class="value" id="detDate">16/06/2026 at 10:05 AM</span>
           </div>
 
+          <div class="detail-row" id="detOriginalRow" style="display:none;">
+            <span class="label">Original Amount</span>
+            <span class="value" id="detOriginalAmt">—</span>
+          </div>
+
+          <div class="detail-row" id="detDiscountCodeRow" style="display:none;">
+            <span class="label">Discount Code</span>
+            <span class="value" id="detDiscountCode">—</span>
+          </div>
+
+          <div class="detail-row" id="detDiscountAmtRow" style="display:none;">
+            <span class="label">Discount Amount</span>
+            <span class="value" id="detDiscountAmt" style="color:#16A34A;">—</span>
+          </div>
+
           <!-- Errif overdraft breakdown — only shown when the payment was funded by Errif -->
           <div class="od-details" id="odDetails" style="display:none;">
             <div class="detail-row"><span class="label">From M-PESA Balance</span><span class="value" id="odFromMpesa">0.00 ETB</span></div>
@@ -423,6 +438,7 @@
         </div>
         <span class="action-label">Pay Again</span>
       </button>
+      <button class="action-btn" onclick="scheduleAgain()"><div class="action-icon"><i data-lucide="calendar"></i></div><span class="action-label">Schedule</span></button>
 
       <button class="action-btn" onclick="splitBill()">
         <div class="action-icon">
@@ -523,6 +539,18 @@
   document.getElementById('amtMerchantName').textContent = merchantName;
   document.getElementById('amtValue').textContent = payAmount;
 
+  // Discount / Voucher details (VMS)
+  const discAmt = parseFloat(merchant.discountAmount || '0');
+  if (merchant.discountCode && discAmt > 0) {
+    const fmtD = n => parseFloat(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    document.getElementById('detOriginalRow').style.display = '';
+    document.getElementById('detOriginalAmt').textContent = fmtD(merchant.originalAmount || payAmount) + ' ETB';
+    document.getElementById('detDiscountCodeRow').style.display = '';
+    document.getElementById('detDiscountCode').textContent = merchant.discountCode + (merchant.discountLabel ? ' (' + merchant.discountLabel + ')' : '');
+    document.getElementById('detDiscountAmtRow').style.display = '';
+    document.getElementById('detDiscountAmt').textContent = '-' + fmtD(discAmt) + ' ETB';
+  }
+
   // Date / Time
   const now = new Date();
   const dateStr = now.toLocaleDateString('en-GB').replace(/\//g, '/');
@@ -542,6 +570,8 @@
     merchant: merchantName,
     code: merchantCode,
     amount: payAmount,
+    discountCode: merchant.discountCode || undefined,
+    discountAmount: discAmt > 0 ? discAmt.toFixed(2) : undefined,
     currency: 'ETB',
     txnId
   });
@@ -567,7 +597,8 @@
 
   // Actions
   function goHome()    { window.location.href = 'Lehulum Home.html'; }
-  function payAgain()  { window.location.href = 'Pay Merchant.html'; }
+  function payAgain()  { RepeatTx.merchant({ name:merchantName, code:merchantCode, amount:payAmount, ref:document.getElementById('transactionId').textContent }); }
+  function scheduleAgain() { RepeatTx.schedule({type:'Bill',name:merchantName,account:merchantCode,amount:payAmount}); }
   function splitBill() { location.href = 'Split Bill.html?amount=' + encodeURIComponent(String(merchant.payAmount || '250').replace(/,/g, '')) + '&merchant=' + encodeURIComponent(merchantName) + '&ref=' + encodeURIComponent(document.getElementById('transactionId').textContent); }
 
   function shareReceipt() { openShareSheet(); }
@@ -610,6 +641,7 @@
   }
 </script>
 
+<script src="repeat-tx.js"></script>
 <script src="figma-export.js"></script>
 <script src="test-scenarios-data.js"></script>
 <script src="test-scenarios.js"></script>
