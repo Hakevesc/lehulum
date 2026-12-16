@@ -215,6 +215,7 @@
   .voucher-opt small { font-size: 11.5px; font-weight: 500; color: var(--On-Surface-Low); }
   .voucher-applied { display: none; font-size: 12px; font-weight: 600; color: #16A34A; padding: 0 2px; }
   .voucher-applied.err { color: #C62828; }
+  .voucher-applied.hint { color: #FE353D; }
   .voucher-applied.show { display: block; }
   .voucher-empty { padding: 11px 12px; font-size: 12.5px; color: var(--On-Surface-Low); text-align: center; }
 
@@ -1101,6 +1102,10 @@
     if (typed && !voucher) {
       return { isErr: true, text: 'Invalid promo code for this merchant' };
     }
+    if (!typed) {   // nothing picked yet: nudge the customer towards the offers
+      const n = promos.length;
+      return { isErr: false, hint: true, text: n === 1 ? 'You have an offer here · select it to save' : 'You have ' + n + ' offers here · select one to save' };
+    }
     if (voucher && amt > 0) {
       return { isErr: false, text: voucher.label + ' applied · Saving amount: ' + fmt(discount) + ' ETB' };
     }
@@ -1137,7 +1142,7 @@
             ).join('') +
           '</div>' +
         '</div>' +
-        '<div class="voucher-applied ' + (st.text ? 'show ' : '') + (st.isErr ? 'err' : '') + '">' + st.text + '</div>';
+        '<div class="voucher-applied ' + (st.text ? 'show ' : '') + (st.isErr ? 'err ' : '') + (st.hint ? 'hint' : '') + '">' + st.text + '</div>';
     });
   }
 
@@ -1157,6 +1162,7 @@
     document.querySelectorAll('.voucher-applied').forEach(el => {
       el.classList.toggle('show', !!st.text);
       el.classList.toggle('err', !!st.isErr);
+      el.classList.toggle('hint', !!st.hint);
       el.textContent = st.text;
     });
   }
