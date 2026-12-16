@@ -95,31 +95,6 @@
     .pay-btn { margin-top: 12px; }
   }
 
-  /* ── VMS Promo Celebration Pop-Up (buttonless, auto-redirects in ~2s) ── */
-  .promo-pop { position:absolute; inset:0; z-index:900; background:rgba(28,28,33,.58); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; padding:24px; overflow:hidden; }
-  .promo-pop.show { display:flex; animation:fadePop .22s ease; }
-  @keyframes fadePop { from { opacity:0; } to { opacity:1; } }
-  .promo-card {
-    position:relative; width:100%; max-width:292px; background:#FFF; border-radius:26px;
-    padding:76px 22px 26px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.28);
-    animation:cardPop .38s cubic-bezier(.22,1.4,.36,1);
-  }
-  @keyframes cardPop { from { transform:scale(.75) translateY(20px); opacity:0; } to { transform:scale(1) translateY(0); opacity:1; } }
-  .promo-gift { position:absolute; top:-58px; left:50%; transform:translateX(-50%); width:116px; height:116px; pointer-events:none; animation:giftBounce 1.2s ease-in-out infinite; }
-  @keyframes giftBounce { 0%,100%{ transform:translateX(-50%) translateY(0); } 50%{ transform:translateX(-50%) translateY(-6px); } }
-  .promo-ticket { position:absolute; top:-22px; right:10px; width:74px; transform:rotate(14deg); pointer-events:none; animation:floatSlow 1.6s ease-in-out infinite; }
-  .promo-coin { position:absolute; top:-16px; left:18px; width:40px; pointer-events:none; animation:floatSlow 1.4s ease-in-out infinite reverse; }
-  @keyframes floatSlow { 0%,100%{ transform:translateY(0) rotate(8deg); } 50%{ transform:translateY(-6px) rotate(-4deg); } }
-  .promo-card small { display:block; font-size:12px; font-weight:700; color:var(--On-Surface-Low); text-transform:uppercase; letter-spacing:.5px; }
-  .promo-card h2 { margin-top:6px; font-size:24px; font-weight:800; color:var(--Primary); letter-spacing:-.4px; }
-  .promo-card p { margin-top:8px; font-size:13.5px; line-height:1.45; color:var(--On-Surface); }
-  .promo-save-pill { display:inline-block; margin-top:12px; padding:6px 14px; border-radius:999px; background:#E8F9EE; color:#16A34A; font-size:12.5px; font-weight:700; }
-  .confetti-layer { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-  .conf { position:absolute; width:10px; height:10px; border-radius:3px; opacity:0; animation:confBurst 1.8s ease-out forwards; }
-  @keyframes confBurst {
-    0% { transform:translate(0,0) rotate(0deg) scale(.6); opacity:1; }
-    100% { transform:translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1); opacity:0; }
-  }
 </style>
 <link rel="stylesheet" href="styles/field-error.css">
 <link rel="stylesheet" href="styles/device.css?v=2">
@@ -196,19 +171,7 @@
     </div>
   </div>
 
-  <!-- VMS Animated Promo Pop-Up (buttonless, auto-redirects to receipt) -->
-  <div class="promo-pop" id="promoCelebration" role="status" aria-live="polite">
-    <div class="confetti-layer" id="confettiLayer"></div>
-    <div class="promo-card">
-      <img class="promo-coin" src="assets/vms/gold-coin.svg" alt="">
-      <img class="promo-gift" src="assets/vms/gift-box.svg" alt="">
-      <img class="promo-ticket" src="assets/vms/promo-ticket.svg" alt="">
-      <small>Congratulations!</small>
-      <h2 id="promoHeadline">15% OFF</h2>
-      <p id="promoSub">You have got a promo discount on your payment.</p>
-      <span class="promo-save-pill" id="promoSavedPill">Saved 300.00 ETB</span>
-    </div>
-  </div>
+
 </div>
 
 <script src="pin-feedback.js"></script>
@@ -294,33 +257,14 @@
         try { m = JSON.parse(sessionStorage.getItem('merchantData') || '{}'); } catch (e) {}
         const disc = parseFloat(m.discountAmount || '0');
         if (m.discountCode && disc > 0) {
-          showPromoCelebration(m.discountLabel || m.discountCode, disc);
-          setTimeout(() => { window.location.href = 'Merchant Payment Confirmation.html'; }, 2000);
+          sessionStorage.setItem('promoCelebrate', '1');   // the receipt shows the gift pop-up on arrival
+          window.location.href = 'Merchant Payment Confirmation.html';
         } else {
           window.location.href = 'Merchant Payment Confirmation.html';
         }
       });
       return;
     }
-
-  function showPromoCelebration(label, disc) {
-    const fmt2 = n => parseFloat(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    document.getElementById('promoHeadline').textContent = label.toUpperCase();
-    document.getElementById('promoSub').textContent = 'Congratulations! You got this promo discount.';
-    document.getElementById('promoSavedPill').textContent = 'Saved ' + fmt2(disc) + ' ETB';
-    const layer = document.getElementById('confettiLayer');
-    const colors = ['#FE353D', '#FFD43B', '#FF6B70', '#F59E0B', '#16A34A', '#FFFFFF'];
-    layer.innerHTML = Array.from({ length: 28 }, (_, i) => {
-      const angle = (i / 28) * Math.PI * 2;
-      const dist = 90 + (i % 5) * 32;
-      const dx = Math.round(Math.cos(angle) * dist) + 'px';
-      const dy = Math.round(Math.sin(angle) * dist - 30) + 'px';
-      const rot = (i * 47) + 'deg';
-      const col = colors[i % colors.length];
-      return '<i class="conf" style="left:50%;top:44%;background:' + col + ';--dx:' + dx + ';--dy:' + dy + ';--rot:' + rot + ';animation-delay:' + ((i % 4) * 0.05) + 's"></i>';
-    }).join('');
-    document.getElementById('promoCelebration').classList.add('show');
-  }
 
     // Wrong PIN: red stroke + shake first, then the usual error handling
     pinFeedback(false, () => {
