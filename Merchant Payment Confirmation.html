@@ -154,12 +154,12 @@
     word-break: break-all; flex: 1;
   }
   .detail-row .value.copyable {
-    display: flex; align-items: center; gap: 8px; justify-content: flex-end;
+    display: flex; align-items: center; gap: 6px; justify-content: flex-end; white-space: nowrap; word-break: normal;
   }
 
   .copy-btn {
-    display: flex; align-items: center; gap: 4px;
-    padding: 4px 8px; background: transparent; border: none;
+    display: flex; align-items: center; gap: 4px; flex-shrink: 0; white-space: nowrap;
+    padding: 4px 6px; background: transparent; border: none;
     cursor: pointer; transition: all 0.2s; border-radius: 6px;
   }
   .copy-btn:hover { background: var(--Primary-Light); }
@@ -342,6 +342,21 @@
         <!-- Transaction Details -->
         <div class="transaction-details">
 
+          <div class="detail-row" id="detDiscountAmtRow" style="display:none;">
+            <span class="label">Discount Amount</span>
+            <span class="value" id="detDiscountAmt" style="color:#16A34A;font-weight:700;">—</span>
+          </div>
+
+          <div class="detail-row" id="detDiscountCodeRow" style="display:none;">
+            <span class="label">Discount Code</span>
+            <span class="value" id="detDiscountCode">—</span>
+          </div>
+
+          <div class="detail-row" id="detOriginalRow" style="display:none;">
+            <span class="label">Original Amount</span>
+            <span class="value" id="detOriginalAmt">—</span>
+          </div>
+
           <div class="detail-row">
             <span class="label">Transaction Type</span>
             <span class="value">Merchant Payment</span>
@@ -363,6 +378,16 @@
           </div>
 
           <div class="detail-row">
+            <span class="label">Fee</span>
+            <span class="value" id="detFee">0.00 ETB</span>
+          </div>
+
+          <div class="detail-row">
+            <span class="label">VAT (15%)</span>
+            <span class="value" id="detVat">0.00 ETB</span>
+          </div>
+
+          <div class="detail-row">
             <span class="label">Transaction ID</span>
             <span class="value copyable">
               <button class="copy-btn" id="copyBtn" onclick="copyTransactionId()">
@@ -376,21 +401,6 @@
           <div class="detail-row">
             <span class="label">Date and Time</span>
             <span class="value" id="detDate">16/06/2026 at 10:05 AM</span>
-          </div>
-
-          <div class="detail-row" id="detOriginalRow" style="display:none;">
-            <span class="label">Original Amount</span>
-            <span class="value" id="detOriginalAmt">—</span>
-          </div>
-
-          <div class="detail-row" id="detDiscountCodeRow" style="display:none;">
-            <span class="label">Discount Code</span>
-            <span class="value" id="detDiscountCode">—</span>
-          </div>
-
-          <div class="detail-row" id="detDiscountAmtRow" style="display:none;">
-            <span class="label">Discount Amount</span>
-            <span class="value" id="detDiscountAmt" style="color:#16A34A;">—</span>
           </div>
 
           <!-- Errif overdraft breakdown — only shown when the payment was funded by Errif -->
@@ -551,17 +561,20 @@
     document.getElementById('detDiscountAmt').textContent = '-' + fmtD(discAmt) + ' ETB';
   }
 
-  // Date / Time
+  const feeVal = parseFloat(merchant.fee || '0');
+  const vatVal = parseFloat(merchant.vat || (feeVal * 0.15).toFixed(2));
+  document.getElementById('detFee').textContent = feeVal.toFixed(2) + ' ETB';
+  document.getElementById('detVat').textContent = vatVal.toFixed(2) + ' ETB';
+
+  // Transaction ID (10-char standard M-PESA format)
   const now = new Date();
   const dateStr = now.toLocaleDateString('en-GB').replace(/\//g, '/');
   const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   document.getElementById('detDate').textContent = `${dateStr} at ${timeStr}`;
 
-  // Transaction ID
-  const txnId = 'MP' + now.getFullYear().toString().slice(2)
-    + String(now.getMonth()+1).padStart(2,'0')
-    + String(now.getDate()).padStart(2,'0')
-    + Math.floor(Math.random()*100000000).toString().padStart(8,'0');
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let txnId = 'MP';
+  for (let i = 0; i < 8; i++) txnId += chars[Math.floor(Math.random() * chars.length)];
   document.getElementById('transactionId').textContent = txnId;
 
   // QR Code
@@ -641,7 +654,7 @@
   }
 </script>
 
-<script src="repeat-tx.js"></script>
+<script src="repeat-tx.js"></script><script>RepeatTx.receipt()</script>
 <script src="figma-export.js"></script>
 <script src="test-scenarios-data.js"></script>
 <script src="test-scenarios.js"></script>
