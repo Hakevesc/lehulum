@@ -214,12 +214,9 @@
   .voucher-opt:hover, .voucher-opt.on { background: var(--Primary-Light); color: var(--Primary); }
   .voucher-opt small { font-size: 11.5px; font-weight: 500; color: var(--On-Surface-Low); }
   .voucher-applied { display: none; font-size: 12px; font-weight: 600; color: #16A34A; padding: 0 2px; }
+  .voucher-applied.err { color: #C62828; }
   .voucher-applied.show { display: block; }
-  .voucher-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 2px; }
-  .v-chip { padding: 10px 4px; border-radius: 12px; border: 1px solid #E4E4EA; background: #FFF; font-family: Switzer, sans-serif; font-size: 12px; font-weight: 600; color: var(--On-Surface); text-align: center; line-height: 1.25; cursor: pointer; transition: all .15s; }
-  .v-chip:hover { border-color: #F7C6CA; background: #FFF9F9; }
-  .v-chip.on { border: 1.5px solid var(--Primary); background: var(--Primary-Light); color: var(--Primary); }
-  .voucher-help { display: block; margin: 6px auto 0; border: 0; background: none; color: var(--Primary); font-family: Switzer, sans-serif; font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: center; }
+  .voucher-empty { padding: 11px 12px; font-size: 12.5px; color: var(--On-Surface-Low); text-align: center; }
 
   .sheet-btn.cancel { flex: 1; border: 1.5px solid var(--Field-Border); background: #FFF; color: var(--On-Surface-Low); font-family: Switzer, sans-serif; font-weight: 500; }
   .sheet-btn.cancel:hover { background: #FAFAFA; }
@@ -909,6 +906,7 @@
 
   function resetCodeLookup() {
     codeMerchant = null;
+    selectedVoucherCode = '';
     ['codeLoading', 'codeOk', 'codeBad'].forEach(id => $(id).classList.remove('show'));
     $('codeField').classList.remove('err');
     if ($('codeVoucherBox')) $('codeVoucherBox').style.display = 'none';
@@ -1056,7 +1054,7 @@
     $('continueBtn').disabled = !ok;
   }
 
-  /* ── Voucher Management System (VMS) ── */
+  /* ── Voucher Management System (VMS) — merchant-specific promo codes ── */
   const VOUCHERS = [
     { code: 'WELCOME10%', label: '10% off', type: 'pct', val: 10 },
     { code: 'SAVE600',    label: '600 ETB', type: 'flat', val: 600 },
@@ -1065,11 +1063,24 @@
     { code: 'SAVE300',    label: '300 ETB', type: 'flat', val: 300 },
     { code: 'PROMO30%',   label: '30% off', type: 'pct', val: 30 }
   ];
+  // Only these specific test merchant codes have promo codes; others have none.
+  const MERCHANT_PROMOS = {
+    '452929':     ['PROMO15%', 'WELCOME10%', 'SAVE300'],
+    '4529292178': ['PROMO15%', 'PROMO30%', 'SAVE600'],
+    '247810':     ['PROMO20%', 'SAVE300', 'WELCOME10%']
+  };
   let selectedVoucherCode = '';
+
+  function promosForActiveMerchant() {
+    const m = activeMerchant();
+    if (!m) return [];
+    const allowed = MERCHANT_PROMOS[m.code] || [];
+    return VOUCHERS.filter(v => allowed.includes(v.code));
+  }
 
   function findVoucher(code) {
     const c = String(code || '').trim().toUpperCase();
-    return VOUCHERS.find(v => v.code === c) || null;
+    return promosForActiveMerchant().find(v => v.code === c) || null;
   }
 
   function calcDiscount(amount) {
@@ -1079,10 +1090,26 @@
     return { voucher: v, discount: Math.min(amount, parseFloat(raw.toFixed(2))) };
   }
 
-  function renderVoucherBoxes() {
+  function voucherStatus() {
+    const promos = promosForActiveMerchant();
+    const typed = String(selectedVoucherCode || '').trim().toUpperCase();
     const amt = amountValue() || 0;
     const { voucher, discount } = calcDiscount(amt);
-    const chipCodes = ['WELCOME10%', 'SAVE600', 'PROMO20%', 'SAVE300'];
+    if (typed && !voucher) {
+      return { isErr: true, text: promos.length ? 'Invalid promo code for this merchant' : 'No promo codes available for this merchant' };
+    }
+    if (!promos.length) {
+      return { isErr: false, text: '' };
+    }
+    if (voucher && amt > 0) {
+      return { isErr: false, text: voucher.label + ' discount applied: Saving ' + fmt(discount) + ' ETB' };
+    }
+    return { isErr: false, text: '' };
+  }
+
+  function renderVoucherBoxes() {
+    const promos = promosForActiveMerchant();
+    const st = voucherStatus();
     ['qrVoucherBox', 'codeVoucherBox'].forEach(boxId => {
       const box = $(boxId);
       if (!box) return;
@@ -1091,28 +1118,22 @@
         '<span class="field-label" style="margin-top:2px;">Discount code <small style="font-weight:400;color:var(--On-Surface-Low);">(optional)</small></span>' +
         '<div class="voucher-select-wrap">' +
           '<div class="voucher-field">' +
-            '<input type="text" placeholder="Paste or select code" value="' + selectedVoucherCode + '" oninput="onVoucherInput(this.value)" autocomplete="off">' +
+            '<input type="text" placeholder="' + (promos.length ? 'Paste or select promo code' : 'No promo codes for this merchant') + '" value="' + selectedVoucherCode + '" oninput="onVoucherInput(this.value)" autocomplete="off">' +
             '<button type="button" class="voucher-drop-btn" aria-label="Select voucher" onclick="toggleVoucherMenu(\'' + menuId + '\')">' +
               '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>' +
             '</button>' +
           '</div>' +
           '<div class="voucher-menu" id="' + menuId + '">' +
-            VOUCHERS.filter(v => ['PROMO30%', 'PROMO15%', 'WELCOME10%', 'SAVE300'].includes(v.code)).map(v =>
-              '<button type="button" class="voucher-opt ' + (selectedVoucherCode === v.code ? 'on' : '') + '" onclick="selectVoucher(\'' + v.code + '\')">' +
-                '<span>' + v.code + '</span><small>' + v.label + '</small>' +
-              '</button>'
-            ).join('') +
+            (promos.length
+              ? promos.map(v =>
+                  '<button type="button" class="voucher-opt ' + (selectedVoucherCode === v.code ? 'on' : '') + '" onclick="selectVoucher(\'' + v.code + '\')">' +
+                    '<span>' + v.code + '</span><small>' + v.label + '</small>' +
+                  '</button>'
+                ).join('')
+              : '<div class="voucher-empty">No promo codes available for this merchant</div>') +
           '</div>' +
         '</div>' +
-        '<div class="voucher-applied ' + (voucher && amt > 0 ? 'show' : '') + '">' +
-          (voucher && amt > 0 ? voucher.label + ' discount applied: Saving ' + fmt(discount) + ' ETB' : '') +
-        '</div>' +
-        '<div class="voucher-chips">' +
-          chipCodes.map(c => {
-            const v = findVoucher(c);
-            return '<button type="button" class="v-chip ' + (selectedVoucherCode === v.code ? 'on' : '') + '" onclick="selectVoucher(\'' + v.code + '\')">' + v.label + '</button>';
-          }).join('') +
-        '</div>';
+        '<div class="voucher-applied ' + (st.text ? 'show ' : '') + (st.isErr ? 'err' : '') + '">' + st.text + '</div>';
     });
   }
 
@@ -1128,11 +1149,11 @@
 
   function onVoucherInput(val) {
     selectedVoucherCode = String(val || '').trim().toUpperCase();
-    const amt = amountValue() || 0;
-    const { voucher, discount } = calcDiscount(amt);
+    const st = voucherStatus();
     document.querySelectorAll('.voucher-applied').forEach(el => {
-      el.classList.toggle('show', !!(voucher && amt > 0));
-      if (voucher && amt > 0) el.textContent = voucher.label + ' discount applied: Saving ' + fmt(discount) + ' ETB';
+      el.classList.toggle('show', !!st.text);
+      el.classList.toggle('err', !!st.isErr);
+      el.textContent = st.text;
     });
   }
 
