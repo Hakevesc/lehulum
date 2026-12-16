@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voucher Promo — Flow Export</title>
+<style>
+  /* Flow export for the Merchant Payment voucher promo (VMS): pick a flow, check its screens, export one .zip.
+     Import it in Figma with "M-PESA Flow Import (Lehulum)" (figma-flow/plugin/manifest.json):
+     one row per flow, every screen as editable layers, icons and images in assets/. */
+  @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Switzer,Inter,Arial,sans-serif;background:#f4f5f7;color:#16181d;min-height:100vh;display:flex;gap:28px;padding:28px}
+  aside{width:340px;flex-shrink:0;display:flex;flex-direction:column;gap:14px}
+  h1{font-size:20px;font-weight:800}
+  .lead{font-size:13px;color:#6b7280;line-height:1.5}
+  label.k{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#4b5563}
+  select{width:100%;height:46px;margin-top:6px;padding:0 12px;border:1px solid #e3e5e9;border-radius:12px;background:#fff;font:inherit;font-size:14px;font-weight:600}
+  ol{list-style:none;background:#fff;border-radius:16px;border:1px solid #eceef2;max-height:calc(100vh - 470px);overflow:auto}
+  li button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border:none;background:none;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+  li + li button{border-top:1px solid #f0f1f3}
+  li button:hover{background:#f7f8fa}
+  li button.on{background:#FFF1F2;color:#C90F18;font-weight:700}
+  li .n{width:22px;height:22px;border-radius:50%;background:#f1f2f4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  li button.on .n{background:#FE353D;color:#fff}
+  li .ok{margin-left:auto;color:#16A34A;font-weight:800}
+  .btns{display:flex;gap:10px}
+  .btn{flex:1;height:46px;border:none;border-radius:23px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+  .btn.main{background:linear-gradient(135deg,#E5141E,#FE353D);color:#fff}
+  .btn.ghost{background:#fff;border:1.5px solid #d7dbe0;color:#16181d}
+  .btn:disabled{opacity:.5;cursor:default}
+  .status{font-size:12.5px;color:#4b5563;min-height:18px}
+  .bar{height:6px;border-radius:3px;background:#e5e7eb;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#FE353D;transition:width .2s}
+  .steps{font-size:12px;color:#4b5563;line-height:1.6;background:#fff;border:1px solid #eceef2;border-radius:14px;padding:12px 14px}
+  .steps b{color:#16181d}
+  .seg{display:flex;gap:4px;margin-top:6px;background:#e9ebee;border-radius:12px;padding:4px}
+  .seg button{flex:1;height:36px;border:none;border-radius:9px;background:none;font:inherit;font-size:13px;font-weight:700;color:#4b5563;cursor:pointer}
+  .seg button.on{background:#fff;color:#16181d;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .check{position:relative;overflow:hidden;outline:2px solid #a259ff}
+  .check-tag{position:absolute;z-index:5;top:-1px;right:16px;background:#a259ff;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:0 0 8px 8px}
+  #checkHost{position:absolute;inset:0}
+  .dd{position:relative;margin-top:6px}
+  .dd-btn{display:flex;align-items:center;justify-content:space-between;width:100%;height:46px;padding:0 12px 0 14px;border:1px solid #e3e5e9;border-radius:12px;background:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .dd-btn svg{width:18px;height:18px;stroke:#4b5563;stroke-width:2.2;fill:none}
+  .dd-list{position:absolute;z-index:20;left:0;right:0;top:52px;max-height:440px;overflow:auto;background:#fff;border:1px solid #e3e5e9;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.14)}
+  .dd-top{position:sticky;top:0;display:flex;gap:6px;padding:8px;background:#fff;border-bottom:1px solid #f0f1f3}
+  .dd-top button{flex:1;height:30px;border:1px solid #e3e5e9;border-radius:8px;background:#f7f8fa;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .dd-row{display:flex;align-items:center;gap:10px;padding:9px 12px}
+  .dd-row + .dd-row{border-top:1px solid #f4f5f7}
+  .dd-row input{width:18px;height:18px;accent-color:#FE353D;flex-shrink:0;cursor:pointer}
+  .dd-row .nm{flex:1;font-size:13px;font-weight:600;cursor:pointer}
+  .dd-row .nm:hover{color:#C90F18}
+  .dd-row.on .nm{color:#C90F18}
+  .dd-row small{font-size:11.5px;color:#9aa0a6}
+  .viewing{font-size:12px;color:#6b7280;margin-top:-6px}
+  .viewing b{color:#16181d}
+  .phone{width:390px;height:844px;border:none;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.18);background:#fff;flex-shrink:0}
+</style>
+</head>
+<body>
+<aside>
+  <div><h1>Voucher Promo · Flow Export</h1><p class="lead">Tick the flows you want, check their screens, export. One <b>.zip</b> for Figma: editable layers, every icon and image in <b>assets/</b>.</p></div>
+  <div><label class="k">Flows</label>
+    <div class="dd" id="dd"><button type="button" class="dd-btn" id="ddBtn"><span id="ddTxt"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="dd-list" id="ddList" hidden><div class="dd-top"><button type="button" id="ddAll">Select all</button><button type="button" id="ddNone">Clear</button></div><div id="ddRows"></div></div></div></div>
+  <div class="viewing" id="viewing"></div>
+  <div><label class="k">Format</label>
+    <div class="seg" id="fmt"><button type="button" class="on" data-v="design">Design (editable)</button><button type="button" data-v="png">Images (PNG)</button></div></div>
+  <ol id="list"></ol>
+  <button class="btn ghost" id="checkBtn" style="flex:none;height:40px">Check design of this screen</button>
+  <div class="btns"><button class="btn main" id="exp">Export selected</button></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="status" id="status"></div>
+  <div class="steps"><b>In Figma:</b> Plugins → Development → Import plugin from manifest → <code>figma-flow/plugin/manifest.json</code>. Run <b>M-PESA Flow Import (Lehulum)</b> — the window must say <b>v4</b> — drop the .zip, Import. Install <b>Switzer</b> in Figma first.</div>
+</aside>
+<iframe class="phone" id="frame" title="Screen preview"></iframe>
+<div class="phone check" id="check" hidden><div class="check-tag">Design preview</div><div id="checkHost"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var LIB = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
+  var W = 390, H = 844;
+
+  /* ---------- Flows ----------
+     A step: [label, page, actions run in the page, wait ms, opts]
+     opts.pre  — runs here before the page loads (sets sessionStorage the page reads)
+     opts.freeze — pause animations mid-way instead of finishing them (confetti stays in the air) */
+  var PM = 'Pay Merchant.html', PIN = 'Merchant Payment_Enter PIN.html', RCPT = 'Merchant Payment Confirmation.html', HOME = 'Lehulum Home.html';
+  var STOP = "clearTimeout(scanTimer);";
+  var QR = STOP + "setMerchant(find('4529292178'));";                       // London Cafe — PROMO15%, PROMO30%, SAVE600
+  function amt(v, which) { return "$('" + (which || 'qr') + "AmtInput').value='" + v + "';onAmountInput();"; }
+  function code(c, after) { return STOP + "switchTab('code');$('codeInput').value='" + c + "';onCodeInput();" + (after ? "setTimeout(function(){" + after + "},1300);" : ''); }
+  function typed(c) { return "var i=document.querySelector('#qrVoucherBox input');i.value='" + c + "';onVoucherInput(i.value);"; }
+  function list(id) { return "toggleVoucherMenu('" + id + "');$('" + id + "').scrollIntoView({block:'center'});"; }
+  var LIST_QR = list('qrVoucherBoxMenu'), LIST_CODE = list('codeVoucherBoxMenu');
+  function pick(c) { return "selectVoucher('" + c + "');"; }
+  var CONFIRM = "continuePayment();";
+  var KEYS = "['1','2','3','4'].forEach(function(k){pressKey(k)});";
+  var POP = "PromoCelebration.show(JSON.parse(sessionStorage.getItem('merchantData')));";
+
+  /* what the PIN page and the receipt read — same fields Pay Merchant writes */
+  var MERCH = {
+    london: { name: 'London Cafe', abbr: 'LC', code: '4529292178', category: 'F&B' },
+    shoa:   { name: 'Shoa Supermarket', abbr: 'SH', code: '247810', category: 'Retail' },
+    kaldi:  { name: "Kaldi's Coffee", abbr: 'KC', code: '183920', category: 'F&B' }
+  };
+  function odSplit(amt) {
+    var mp = Math.min(amt, 30), od = Math.max(0, amt - mp), fee = od > 0 ? +Math.max(5, od * 0.05).toFixed(2) : 0, due = new Date(); due.setDate(due.getDate() + 30);
+    return { mpesaBal: mp, odBal: od, serviceFee: fee, totalAdvance: +(od + fee).toFixed(2), dailyFee: od > 0 ? +Math.max(0.10, od * 0.001).toFixed(2) : 0, penalty: od > 0 ? +Math.max(0.13, od * 0.0011).toFixed(2) : 0,
+      dueFmt: ('0' + due.getDate()).slice(-2) + '/' + ('0' + (due.getMonth() + 1)).slice(-2) + '/' + due.getFullYear() };
+  }
+  function paid(m, gross, vc, label, disc, od) {
+    return function () {
+      var net = gross - (disc || 0), d = MERCH[m];
+      sessionStorage.setItem('merchantData', JSON.stringify({
+        name: d.name, abbr: d.abbr, code: d.code, category: d.category, sub: d.category + ' • Merchant No. ' + d.code,
+        originalAmount: gross.toFixed(2), discountCode: vc || '', discountLabel: label || '', discountAmount: (disc || 0).toFixed(2),
+        payAmount: net.toFixed(2), fee: '0.00', total: net.toFixed(2), account: od ? 'overdraft' : 'main', overdraft: !!od, odBreakdown: od ? odSplit(net) : null }));
+    };
+  }
+  var LON = paid('london', 2000, 'PROMO15%', '15% off', 300), SHOA = paid('shoa', 1200, 'PROMO20%', '20% off', 240),
+      KALDI = paid('kaldi', 450), LON_OD = paid('london', 15000, 'PROMO15%', '15% off', 2250, true);
+  function pay(pre) {   // Enter PIN → PIN entered → Payment successful → Promo pop-up
+    var out = [['Enter PIN', PIN, '', 0, { pre: pre }], ['PIN entered', PIN, KEYS, 0, { pre: pre }], ['Payment successful', RCPT, '', 0, { pre: pre }]];
+    if (pre !== KALDI) out.push(['Promo pop-up', RCPT, POP, 950, { pre: pre, freeze: true }]);
+    return out;
+  }
+  var ERRIF = QR + amt('15000') + pick('PROMO15%');
+
+  var FLOWS = [
+    { title: 'Scan QR · choose a promo code', steps: [
+      ['Merchant Payment · scan QR', PM, STOP],
+      ['Merchant found', PM, STOP + "simulateScan();", 900],
+      ['Merchant confirmed', PM, QR],
+      ['Amount entered · offers hint', PM, QR + amt('2000')],
+      ['Promo codes list', PM, QR + amt('2000') + LIST_QR],
+      ['Promo code applied', PM, QR + amt('2000') + pick('PROMO15%')],
+      ['Confirm payment', PM, QR + amt('2000') + pick('PROMO15%') + CONFIRM, 900] ].concat(pay(LON)) },
+    { title: 'Short code · frequent merchant', steps: [
+      ['Merchant Payment · short code', PM, STOP + "switchTab('code');"],
+      ['Finding merchant', PM, code('247810'), 400],
+      ['Merchant found · offers hint', PM, code('247810'), 1700],
+      ['Amount entered', PM, code('247810', amt('1200', 'code')), 1800],
+      ['Promo codes list', PM, code('247810', amt('1200', 'code') + LIST_CODE), 1800],
+      ['Promo code applied', PM, code('247810', amt('1200', 'code') + pick('PROMO20%')), 1800],
+      ['Confirm payment', PM, code('247810', amt('1200', 'code') + pick('PROMO20%') + CONFIRM), 2000] ].concat(pay(SHOA)) },
+    { title: 'Paste a promo code', steps: [
+      ['Merchant confirmed', PM, QR],
+      ['Amount entered · offers hint', PM, QR + amt('2000')],
+      ['Valid code pasted', PM, QR + amt('2000') + typed('PROMO30%')],
+      ['Invalid code', PM, QR + amt('2000') + typed('PROMO99')],
+      ['Code from another merchant', PM, QR + amt('2000') + typed('PROMO20%')] ] },
+    { title: 'Merchant without promo codes', steps: [
+      ['Merchant Payment · short code', PM, STOP + "switchTab('code');"],
+      ['Merchant found · no discount field', PM, code('183920'), 1700],
+      ['Amount entered', PM, code('183920', amt('450', 'code')), 1800],
+      ['Confirm payment', PM, code('183920', amt('450', 'code') + CONFIRM), 2000] ].concat(pay(KALDI)) },
+    { title: 'Wrong PIN with a promo code', steps: [
+      ['Confirm payment', PM, code('247810', amt('1200', 'code') + pick('PROMO20%') + CONFIRM), 2000],
+      ['Enter PIN', PIN, '', 0, { pre: SHOA }],
+      ['Incorrect PIN', PIN, "['1','1','1','1'].forEach(function(k){pressKey(k)});showPinError('Incorrect PIN. 2 attempts left.');", 0, { pre: SHOA }],
+      ['PIN locked', 'PIN-Locked.html', ''],
+      ['Correct PIN · payment successful', RCPT, '', 0, { pre: SHOA }],
+      ['Promo pop-up', RCPT, POP, 950, { pre: SHOA, freeze: true }] ] },
+    { title: 'Promo code with Errif overdraft', steps: [
+      ['Amount above balance · promo applied', PM, ERRIF],
+      ['Confirm payment', PM, ERRIF + CONFIRM, 900],
+      ['Activate Errif', PM, ERRIF + CONFIRM + "confirmPayment();", 900],
+      ['Errif terms', PM, ERRIF + CONFIRM + "confirmPayment();showErrifTerms();", 900],
+      ['Activation PIN', PM, ERRIF + CONFIRM + "confirmPayment();showErrifActivationPin();['1','2','3','4'].forEach(function(k){pressActPin(k)});", 900],
+      ['Errif activated', PM, ERRIF + CONFIRM + "confirmPayment();confirmErrifActivation();", 900],
+      ['Pay with Errif Overdraft', PM, ERRIF + CONFIRM + "confirmPayment();completeErrifActivation();", 900] ].concat(pay(LON_OD)) }
+  ];
+
+  /* Every journey starts where the customer starts: Lehulum Home → Merchant Payment. */
+  FLOWS.forEach(function (flow) {
+    flow.steps.unshift(['Home', HOME, '']);
+  });
+
+  /* Before each screen: signed in, Errif not active, nothing left over from the last step. */
+  function prepare() {
+    try {
+      sessionStorage.setItem('lehulumAuth', '1');
+      ['errifOdActive', 'promoCelebrate', 'pinAttempts', 'merchantData', 'merchantResolved', 'repeatMerchant'].forEach(function (k) { sessionStorage.removeItem(k); });
+    } catch (e) {}
+  }
+  /* The pages are drawn as a phone mock-up on a backdrop: make each a flat 390×844 screen. */
+  var FLAT = 'html,body{background:#fff!important}body{padding:0!important;margin:0!important;min-height:0!important;display:block!important}' +
+    '#phoneFrame,.phone-frame{width:' + W + 'px!important;height:' + H + 'px!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;margin:0!important}' +
+    '#figma-export-btn,.test-fab,#fpk{display:none!important}*{scroll-behavior:auto!important}';
+
+  var frame = $('frame'), flowIdx = 0, busy = false;
+  /* Flow picker: a dropdown with a checkbox per flow. Name = preview it; tick = include it in the export. */
+  var picked = {}; picked[0] = true;
+  function pickedList() { return FLOWS.filter(function (f, i) { return picked[i]; }); }
+  function renderFlows() {
+    $('ddRows').innerHTML = FLOWS.map(function (f, i) {
+      return '<div class="dd-row' + (i === flowIdx ? ' on' : '') + '"><input type="checkbox" data-i="' + i + '"' + (picked[i] ? ' checked' : '') + '><span class="nm" data-i="' + i + '">' + (i + 1) + '. ' + f.title + '</span><small>' + f.steps.length + '</small></div>';
+    }).join('');
+    var list = pickedList(), screens = list.reduce(function (t, f) { return t + f.steps.length; }, 0);
+    $('ddTxt').textContent = list.length ? list.length + ' of ' + FLOWS.length + ' flows selected · ' + screens + ' screens' : 'Choose flows';
+    $('exp').textContent = list.length ? 'Export selected (' + list.length + ')' : 'Export selected';
+    $('exp').disabled = busy || !list.length;
+    $('viewing').innerHTML = 'Viewing: <b>' + (flowIdx + 1) + '. ' + FLOWS[flowIdx].title + '</b>';
+    $('ddRows').querySelectorAll('input').forEach(function (c) { c.onchange = function () { picked[+c.dataset.i] = c.checked; renderFlows(); }; });
+    $('ddRows').querySelectorAll('.nm').forEach(function (n) { n.onclick = function () { if (busy) return; flowIdx = +n.dataset.i; $('ddList').hidden = true; renderFlows(); renderSteps(); preview(0); }; });
+    renderSteps();
+  }
+  $('ddBtn').onclick = function () { $('ddList').hidden = !$('ddList').hidden; };
+  document.addEventListener('click', function (e) { if (!e.target.closest('#dd')) $('ddList').hidden = true; });
+  $('ddAll').onclick = function () { FLOWS.forEach(function (f, i) { picked[i] = true; }); renderFlows(); };
+  $('ddNone').onclick = function () { picked = {}; renderFlows(); };
+  function renderSteps(done) {
+    var f = FLOWS[flowIdx];
+    $('list').innerHTML = f.steps.map(function (s, i) {
+      return '<li><button data-i="' + i + '"><span class="n">' + (i + 1) + '</span>' + s[0] + (done && done > i ? '<span class="ok">✓</span>' : '') + '</button></li>';
+    }).join('');
+    $('list').querySelectorAll('button').forEach(function (b) { b.onclick = function () { if (!busy) preview(+b.dataset.i); }; });
+  }
+  function mark(i) { $('list').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); }); }
+  function load(step) {
+    return new Promise(function (res) {
+      prepare();
+      if (step[4] && step[4].pre) step[4].pre();
+      frame.onload = function () {
+        var win = frame.contentWindow, doc = win.document;
+        var st = doc.createElement('style'); st.textContent = FLAT; doc.head.appendChild(st);
+        setTimeout(function () {
+          try { win.eval(step[2] || ''); } catch (e) { console.warn('step', step[0], e); }
+          setTimeout(function () {
+            /* finish one-off animations (sheets sliding up, pop-ins) so the end state is captured */
+            try { doc.getAnimations().forEach(function (an) {
+              var tg = an.effect && an.effect.target, finite = an.effect && an.effect.getTiming().iterations !== Infinity;
+              /* freeze: the pop-up itself ends fully shown; only the confetti stays mid-air */
+              if (step[4] && step[4].freeze && tg && tg.classList && tg.classList.contains('conf')) { an.currentTime = 950; an.pause(); }
+              else if (finite) an.finish();
+              else if (step[4] && step[4].freeze) an.pause();
+            }); } catch (e) {}
+            setTimeout(res, 80);
+          }, step[3] || 700);
+        }, 500);
+      };
+      var u = step[1];
+      frame.src = u + (/\?/.test(u) ? (/\?$/.test(u) ? '' : '&') : '?') + 'export=' + Date.now();
+    });
+  }
+  function preview(i) { $('check').hidden = true; mark(i); load(FLOWS[flowIdx].steps[i]); }
+
+  /* ---------- Capture ---------- */
+  function root() { var d = frame.contentDocument; return d.getElementById('phoneFrame') || d.querySelector('.phone-frame') || d.body; }
+  function ensureLib(win) {
+    if (win.htmlToImage) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = win.document.createElement('script'); s.src = LIB; s.onload = res; s.onerror = function () { rej(new Error('Could not load html-to-image')); };
+      win.document.head.appendChild(s);
+    });
+  }
+  function capturePng() {
+    var win = frame.contentWindow;
+    return ensureLib(win).then(function () { return win.document.fonts && win.document.fonts.ready; })
+      .then(function () { return win.htmlToImage.toBlob(root(), { width: W, height: H, pixelRatio: 2, cacheBust: true }); });
+  }
+  function ensureCapture(win) {
+    if (win.FigmaCapture) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = win.document.createElement('script'); s.src = 'figma-flow/figma-capture.js?v=6'; s.onload = res; s.onerror = function () { rej(new Error('Could not load figma-capture.js')); };
+      win.document.head.appendChild(s);
+    });
+  }
+  function captureDesign() { var win = frame.contentWindow; return ensureCapture(win).then(function () { return win.FigmaCapture.capture(root()); }); }
+
+  var format = 'design';
+  $('fmt').querySelectorAll('button').forEach(function (b) {
+    b.onclick = function () { if (busy) return; format = b.dataset.v; $('fmt').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+  });
+  function slug(t) { return t.replace(/[^\w]+/g, '-').replace(/^-|-$/g, ''); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* zip layout:
+       flow.json                       — flows, steps, which assets each screen uses
+       01-Explore-enrol/01-Offer-page.json (or .png)
+       assets/icons/<id>.svg           — every icon, once
+       assets/images/<id>.png          — every photo / raster, once                */
+  function exportFlows(list) {
+    if (busy) return; busy = true;
+    $('exp').disabled = true;
+    var mode = format, zip = new JSZip(), manifest = { product: 'Merchant Payment · Voucher promo', mode: mode, needs: 3, plugin: 'M-PESA Flow Import · Lehulum v3 (figma-flow/plugin)', exported: new Date().toISOString(), size: { w: W, h: H }, fonts: ['Switzer'], flows: [] }, saved = {};
+    var total = list.reduce(function (t, f) { return t + f.steps.length; }, 0), n = 0, chain = Promise.resolve();
+    list.forEach(function (f, fi) {
+      var folder = pad(FLOWS.indexOf(f) + 1) + '-' + slug(f.title), entry = { title: f.title, folder: folder, steps: [] };
+      manifest.flows.push(entry);
+      chain = chain.then(function () { flowIdx = FLOWS.indexOf(f); renderFlows(); });
+      f.steps.forEach(function (s, si) {
+        chain = chain.then(function () {
+          mark(si); $('status').textContent = f.title + ' · ' + (si + 1) + '/' + f.steps.length + ' · ' + s[0];
+          return load(s);
+        }).then(mode === 'design' ? captureDesign : capturePng).then(function (out) {
+          var base = folder + '/' + pad(si + 1) + '-' + slug(s[0]);
+          if (mode === 'design') {
+            Object.keys(out.assets).forEach(function (id) {
+              if (saved[id]) return; saved[id] = 1;
+              var a = out.assets[id];
+              zip.file(a.kind === 'svg' ? 'assets/icons/' + id + '.svg' : 'assets/images/' + id + '.png', a.kind === 'svg' ? String(a.text) : new Uint8Array(a.bytes));
+            });
+            zip.file(base + '.json', JSON.stringify(out.tree));
+            entry.steps.push({ label: s[0], design: base + '.json', assets: Object.keys(out.assets), w: W, h: H });
+          } else {
+            zip.file(base + '.png', out); entry.steps.push({ label: s[0], file: base + '.png' });
+          }
+          n++; $('bar').style.width = Math.round(n / total * 100) + '%'; renderSteps(si + 1); mark(si);
+        });
+      });
+    });
+    chain.then(function () {
+      zip.file('flow.json', JSON.stringify(manifest, null, 2));
+      $('status').textContent = 'Building zip…';
+      return zip.generateAsync({ type: 'blob' });
+    }).then(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Voucher-Promo' + (list.length === 1 ? '-' + slug(list[0].title) : list.length === FLOWS.length ? '-all-flows' : '-' + list.length + '-flows') + (mode === 'design' ? '-design' : '') + '.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      $('status').textContent = 'Done: ' + n + ' screens in ' + list.length + ' flow' + (list.length > 1 ? 's' : '') + '.';
+    }).catch(function (e) {
+      $('status').textContent = 'Export failed: ' + (e && e.message || e);
+    }).then(function () { busy = false; renderFlows(); });
+  }
+  $('exp').onclick = function () { exportFlows(pickedList()); };
+
+  if (location.protocol === 'file:') {
+    $('exp').disabled = true;
+    $('status').innerHTML = '<b style="color:#c41e2a">Export needs a local server or the Vercel link</b> (the browser blocks reading screens from disk).';
+  }
+  $('checkBtn').onclick = function () {
+    if (busy) return;
+    var b = this; b.disabled = true; b.textContent = 'Capturing…';
+    captureDesign().then(function (out) {
+      frame.contentWindow.FigmaCapture.render(out, $('checkHost'));
+      $('check').hidden = false; b.textContent = 'Check design of this screen';
+    }).catch(function (e) { b.textContent = 'Check failed: ' + e.message; }).then(function () { b.disabled = false; });
+  };
+  window.__flowExport = { captureDesign: captureDesign, load: load, flows: FLOWS };
+  renderFlows(); preview(0);
+})();
+</script>
+</body>
+</html>

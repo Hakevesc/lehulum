@@ -1,0 +1,127 @@
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 12px/1.4 Inter, system-ui, sans-serif; color: var(--figma-color-text, #1C1C21); background: var(--figma-color-bg, #fff); }
+  .wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; height: 100vh; }
+  h1 { margin: 0; font-size: 14px; font-weight: 700; }
+  h1 b { color: #FE353D; }
+  label.t { display: block; font-weight: 600; margin-bottom: 4px; }
+  textarea { width: 100%; min-height: 56px; resize: vertical; padding: 8px; border: 1px solid var(--figma-color-border, #E3E3E8); border-radius: 8px; font: inherit; background: transparent; color: inherit; }
+  textarea:focus { outline: 2px solid #FE353D; border-color: transparent; }
+  .hint { color: var(--figma-color-text-secondary, #7A7A85); font-size: 11px; margin-top: 3px; }
+  .seg { display: flex; background: var(--figma-color-bg-secondary, #F3F3F6); border-radius: 8px; padding: 2px; }
+  .seg button { flex: 1; border: 0; background: transparent; padding: 6px 4px; border-radius: 6px; font: inherit; color: inherit; cursor: pointer; }
+  .seg button.on { background: var(--figma-color-bg, #fff); box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+  .chk { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+  .chk input { margin: 2px 0 0; accent-color: #FE353D; }
+  .row { display: flex; gap: 8px; }
+  .btn { flex: 1; border: 0; border-radius: 8px; padding: 9px 8px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.pri { background: #FE353D; color: #fff; }
+  .btn.sec { background: var(--figma-color-bg-secondary, #F3F3F6); color: inherit; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .status { min-height: 16px; font-weight: 600; }
+  .status.err { color: #E5141E; }
+  .list { flex: 1; overflow: auto; border: 1px solid var(--figma-color-border, #E3E3E8); border-radius: 8px; }
+  .item { display: flex; gap: 8px; align-items: center; padding: 7px 10px; border-bottom: 1px solid var(--figma-color-border, #EEE); cursor: pointer; }
+  .item:hover { background: var(--figma-color-bg-hover, #F7F7F9); }
+  .item .tx { flex: 1; min-width: 0; }
+  .item .tx b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .tx small { display: block; color: var(--figma-color-text-secondary, #7A7A85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: #E8F9EE; color: #167C2A; }
+  .pill.off { background: #FFECEC; color: #E5141E; }
+  .empty { padding: 18px; text-align: center; color: var(--figma-color-text-secondary, #7A7A85); }
+  .grip { position: fixed; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, #C8C8D0 50%, #C8C8D0 60%, transparent 60%, transparent 75%, #C8C8D0 75%, #C8C8D0 85%, transparent 85%); }
+</style>
+<div class="wrap">
+  <h1><b>Lehulum</b> · Hide Text Layers</h1>
+
+  <div>
+    <label class="t" for="q">Text to turn off</label>
+    <textarea id="q" placeholder="See all">See all</textarea>
+    <div class="hint">One text per line to turn off several at once.</div>
+  </div>
+
+  <div>
+    <label class="t" for="near">Only next to <span class="hint" style="font-weight:400">(optional)</span></label>
+    <textarea id="near" placeholder="Frequent Transactions" style="min-height:40px">Frequent Transactions</textarea>
+    <div class="hint">Turns off only the text that sits with this title, e.g. the "See all" of Frequent Transactions — not the ones next to Transactions or Favorites. Leave empty to turn off every match.</div>
+  </div>
+
+  <div>
+    <label class="t">Search in</label>
+    <div class="seg" id="scope">
+      <button data-v="selection">Selection</button>
+      <button data-v="page" class="on">This page</button>
+      <button data-v="all">All pages</button>
+    </div>
+  </div>
+
+  <div>
+    <label class="t">Match</label>
+    <div class="seg" id="mode">
+      <button data-v="exact" class="on">Exact text</button>
+      <button data-v="contains">Contains</button>
+    </div>
+  </div>
+
+  <label class="chk"><input type="checkbox" id="keep" checked><span><b>Keep space in auto layout</b><br><span class="hint">Layers inside auto layout become invisible but keep their space, so nothing moves. Untick to turn them off with the eye icon instead.</span></span></label>
+  <label class="chk"><input type="checkbox" id="cs"><span>Match case</span></label>
+
+  <div class="row">
+    <button class="btn sec" id="find">Find</button>
+    <button class="btn pri" id="hide">Turn off</button>
+    <button class="btn sec" id="show">Show back</button>
+  </div>
+
+  <div class="status" id="status"></div>
+  <div class="list" id="list"><div class="empty">Type a text and press Find or Turn off.</div></div>
+</div>
+<div class="grip" id="grip"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const seg = id => { const el = $(id); el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }; return () => el.querySelector('.on').dataset.v; };
+  const scope = seg('scope'), mode = seg('mode');
+  const lines = id => $(id).value.split('\n').map(s => s.trim()).filter(Boolean);
+  const opts = () => ({ terms: lines('q'), near: lines('near'), scope: scope(), mode: mode(), cs: $('cs').checked, keepSpace: $('keep').checked });
+  const btns = ['find', 'hide', 'show'].map($);
+  const busy = on => btns.forEach(b => b.disabled = on);
+  const status = (t, err) => { $('status').textContent = t || ''; $('status').className = 'status' + (err ? ' err' : ''); };
+  const send = (type, extra) => {
+    const o = opts();
+    if (type !== 'show' && !o.terms.length) { status('Type a text first', true); return; }
+    busy(true); parent.postMessage({ pluginMessage: Object.assign({ type }, o, extra || {}) }, '*');
+  };
+  $('find').onclick = () => send('find');
+  $('hide').onclick = () => send('hide');
+  // Show back: with text typed → only those matches; empty box → everything this plugin hid in the scope
+  $('show').onclick = () => send('show', { onlyMatches: opts().terms.length > 0 });
+  $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send('hide'); });
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  onmessage = ev => {
+    const m = ev.data.pluginMessage; if (!m) return;
+    if (m.type === 'busy') { status(m.text); return; }
+    busy(false);
+    if (m.type === 'error') { status(m.text, true); return; }
+    if (m.type === 'results') {
+      const off = m.items.filter(i => i.hidden).length;
+      status((m.note ? m.note + ' · ' : '') + m.total + ' found' + (m.total ? ' · ' + off + ' off' : ''));
+      $('list').innerHTML = m.items.length ? m.items.map(i =>
+        '<div class="item" data-id="' + i.id + '"><div class="tx"><b>' + esc(i.text) + '</b><small>' + esc(i.page) + (i.path ? ' › ' + esc(i.path) : '') + '</small></div>' +
+        '<span class="pill ' + (i.hidden ? 'off' : '') + '">' + (i.hidden ? 'Off' : 'On') + '</span></div>').join('') +
+        (m.total > m.items.length ? '<div class="empty">Showing first ' + m.items.length + '</div>' : '')
+        : '<div class="empty">No matching text layers.</div>';
+    }
+  };
+  $('list').onclick = e => { const it = e.target.closest('.item'); if (it) parent.postMessage({ pluginMessage: { type: 'goto', id: it.dataset.id } }, '*'); };
+
+  // resize grip
+  $('grip').onpointerdown = e => {
+    const sx = e.clientX, sy = e.clientY, w = innerWidth, h = innerHeight;
+    e.target.setPointerCapture(e.pointerId);
+    const mv = ev => parent.postMessage({ pluginMessage: { type: 'resize', w: Math.round(w + ev.clientX - sx), h: Math.round(h + ev.clientY - sy) } }, '*');
+    e.target.onpointermove = mv;
+    e.target.onpointerup = () => { e.target.onpointermove = null; };
+  };
+</script>

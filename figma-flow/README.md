@@ -33,3 +33,14 @@ assets/images/<id>.png                 every photo / raster once
 - Text layers are fixed-width, auto-height boxes, never narrower than the text, so lines break exactly where they do in the browser.
 - No shadows unless **Keep shadows** is ticked.
 - If a screen font isn't installed in Figma, the plugin says which one before importing.
+
+## Hide Text Layers plugin (`hide-text-plugin/`)
+
+Turns off text layers by their text (e.g. "See all") across the selection, the current page or all pages.
+
+- Install: Figma → Plugins → Development → **Import plugin from manifest…** → `figma-flow/hide-text-plugin/manifest.json`.
+- Type one text per line, pick **Selection / This page / All pages**, **Exact** or **Contains**, then **Turn off**.
+- **Only next to** (optional): e.g. `See all` + `Frequent Transactions` turns off only the "See all" that sits with that title (nearest one in its row/section, never in another screen); other "See all" layers stay on. Only text layers are changed, never frames or groups.
+- **Keep space in auto layout** (on by default): layers inside auto layout get opacity 0 so nothing reflows; other layers are turned off with the eye. Untick to always use the eye.
+- **Show back** restores only what the plugin changed (matching text if typed, otherwise everything in the scope). Ctrl+Z also undoes a run.
+- Click a result to jump to that layer.

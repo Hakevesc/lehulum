@@ -1357,8 +1357,18 @@
     document.getElementById('cfCode').textContent = 'Merchant Short Code: ' + m.code;
     document.getElementById('cfAmount').textContent = fmt(amt) + ' ETB';
     document.getElementById('cfFee').textContent = 'Free';
-    document.getElementById('cfTotal').textContent = fmt(amt) + ' ETB';
-    const od = computeOdBreakdown(amt);
+    // keep the promo discount: the total and the overdraft split use the discounted amount
+    const { voucher, discount } = calcDiscount(amt);
+    const net = Math.max(0, amt - discount);
+    const hasDisc = !!(voucher && discount > 0);
+    document.getElementById('cfDiscCodeRow').style.display = hasDisc ? 'flex' : 'none';
+    document.getElementById('cfDiscAmtRow').style.display = hasDisc ? 'flex' : 'none';
+    if (hasDisc) {
+      document.getElementById('cfDiscCode').textContent = voucher.code + ' (' + voucher.label + ')';
+      document.getElementById('cfDiscAmt').textContent = '-' + fmt(discount) + ' ETB';
+    }
+    document.getElementById('cfTotal').textContent = fmt(net) + ' ETB';
+    const od = computeOdBreakdown(net);
     document.getElementById('cfOdMpesa').textContent = fmt(od.mpesaBal) + ' ETB';
     document.getElementById('cfOdOd').textContent = fmt(od.odBal) + ' ETB';
     document.getElementById('cfOdFeeVal').textContent = fmt(od.serviceFee) + ' ETB';
