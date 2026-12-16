@@ -1095,11 +1095,11 @@
     const typed = String(selectedVoucherCode || '').trim().toUpperCase();
     const amt = amountValue() || 0;
     const { voucher, discount } = calcDiscount(amt);
-    if (typed && !voucher) {
-      return { isErr: true, text: promos.length ? 'Invalid promo code for this merchant' : 'No promo codes available for this merchant' };
-    }
     if (!promos.length) {
-      return { isErr: false, text: '' };
+      return { isErr: true, text: 'No promo codes available for this merchant' };
+    }
+    if (typed && !voucher) {
+      return { isErr: true, text: 'Invalid promo code for this merchant' };
     }
     if (voucher && amt > 0) {
       return { isErr: false, text: voucher.label + ' applied · Saving amount: ' + fmt(discount) + ' ETB' };
