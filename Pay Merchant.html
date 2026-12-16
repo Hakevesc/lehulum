@@ -209,7 +209,9 @@
   .voucher-drop-btn:hover { background: rgba(0,0,0,.05); }
   .voucher-drop-btn svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; fill: none; }
   .voucher-menu { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #FFF; border: 1px solid var(--Border); border-radius: 14px; box-shadow: 0 10px 26px rgba(28,28,33,.14); padding: 6px; z-index: 30; }
+  .voucher-menu { top: auto; bottom: calc(100% + 6px); }   /* opens above the field so it is never hidden below the fold */
   .voucher-menu.show { display: block; }
+  .voucher-field { cursor: pointer; }
   .voucher-opt { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border: 0; border-radius: 10px; background: #FFF; font-family: Switzer, sans-serif; font-size: 13px; font-weight: 600; color: var(--On-Surface); cursor: pointer; text-align: left; }
   .voucher-opt:hover, .voucher-opt.on { background: var(--Primary-Light); color: var(--Primary); }
   .voucher-opt small { font-size: 11.5px; font-weight: 500; color: var(--On-Surface-Low); }
@@ -1103,11 +1105,10 @@
       return { isErr: true, text: 'Invalid promo code for this merchant' };
     }
     if (!typed) {   // nothing picked yet: nudge the customer towards the offers
-      const n = promos.length;
-      return { isErr: false, hint: true, text: n === 1 ? 'You have an offer here · select it to save' : 'You have ' + n + ' offers here · select one to save' };
+      return { isErr: false, hint: true, text: 'Special offers available' };
     }
     if (voucher && amt > 0) {
-      return { isErr: false, text: voucher.label + ' applied · Saving amount: ' + fmt(discount) + ' ETB' };
+      return { isErr: false, text: voucher.label + ' applied · Discounted amount: ' + fmt(discount) + ' ETB' };
     }
     return { isErr: false, text: '' };
   }
@@ -1128,9 +1129,9 @@
       box.innerHTML =
         '<span class="field-label" style="margin-top:2px;">Discount code <small style="font-weight:400;color:var(--On-Surface-Low);">(optional)</small></span>' +
         '<div class="voucher-select-wrap">' +
-          '<div class="voucher-field">' +
+          '<div class="voucher-field" onclick="openVoucherMenu(\'' + menuId + '\')">' +
             '<input type="text" placeholder="Paste or select promo code" value="' + selectedVoucherCode + '" oninput="onVoucherInput(this.value)" autocomplete="off">' +
-            '<button type="button" class="voucher-drop-btn" aria-label="Select voucher" onclick="toggleVoucherMenu(\'' + menuId + '\')">' +
+            '<button type="button" class="voucher-drop-btn" aria-label="Select voucher" onclick="event.stopPropagation();toggleVoucherMenu(\'' + menuId + '\')">' +
               '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>' +
             '</button>' +
           '</div>' +
@@ -1145,6 +1146,16 @@
         '<div class="voucher-applied ' + (st.text ? 'show ' : '') + (st.isErr ? 'err ' : '') + (st.hint ? 'hint' : '') + '">' + st.text + '</div>';
     });
   }
+
+  function openVoucherMenu(id) {
+    const el = $(id);
+    if (el) el.classList.add('show');
+  }
+  // a tap outside the discount field closes the list
+  document.addEventListener('click', e => {
+    if (e.target.closest('.voucher-select-wrap')) return;
+    document.querySelectorAll('.voucher-menu.show').forEach(m => m.classList.remove('show'));
+  });
 
   function toggleVoucherMenu(id) {
     const el = $(id);
