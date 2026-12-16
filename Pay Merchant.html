@@ -1102,7 +1102,7 @@
       return { isErr: false, text: '' };
     }
     if (voucher && amt > 0) {
-      return { isErr: false, text: voucher.label + ' discount applied: Saving ' + fmt(discount) + ' ETB' };
+      return { isErr: false, text: voucher.label + ' applied · Saving amount: ' + fmt(discount) + ' ETB' };
     }
     return { isErr: false, text: '' };
   }
