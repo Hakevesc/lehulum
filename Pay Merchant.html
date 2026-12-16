@@ -1113,24 +1113,28 @@
     ['qrVoucherBox', 'codeVoucherBox'].forEach(boxId => {
       const box = $(boxId);
       if (!box) return;
+      if (!promos.length) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      box.style.display = 'flex';
       const menuId = boxId + 'Menu';
       box.innerHTML =
         '<span class="field-label" style="margin-top:2px;">Discount code <small style="font-weight:400;color:var(--On-Surface-Low);">(optional)</small></span>' +
         '<div class="voucher-select-wrap">' +
           '<div class="voucher-field">' +
-            '<input type="text" placeholder="' + (promos.length ? 'Paste or select promo code' : 'No promo codes for this merchant') + '" value="' + selectedVoucherCode + '" oninput="onVoucherInput(this.value)" autocomplete="off">' +
+            '<input type="text" placeholder="Paste or select promo code" value="' + selectedVoucherCode + '" oninput="onVoucherInput(this.value)" autocomplete="off">' +
             '<button type="button" class="voucher-drop-btn" aria-label="Select voucher" onclick="toggleVoucherMenu(\'' + menuId + '\')">' +
               '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>' +
             '</button>' +
           '</div>' +
           '<div class="voucher-menu" id="' + menuId + '">' +
-            (promos.length
-              ? promos.map(v =>
-                  '<button type="button" class="voucher-opt ' + (selectedVoucherCode === v.code ? 'on' : '') + '" onclick="selectVoucher(\'' + v.code + '\')">' +
-                    '<span>' + v.code + '</span><small>' + v.label + '</small>' +
-                  '</button>'
-                ).join('')
-              : '<div class="voucher-empty">No promo codes available for this merchant</div>') +
+            promos.map(v =>
+              '<button type="button" class="voucher-opt ' + (selectedVoucherCode === v.code ? 'on' : '') + '" onclick="selectVoucher(\'' + v.code + '\')">' +
+                '<span>' + v.code + '</span><small>' + v.label + '</small>' +
+              '</button>'
+            ).join('') +
           '</div>' +
         '</div>' +
         '<div class="voucher-applied ' + (st.text ? 'show ' : '') + (st.isErr ? 'err' : '') + '">' + st.text + '</div>';
