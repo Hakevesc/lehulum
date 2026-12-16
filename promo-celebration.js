@@ -1,6 +1,7 @@
 /* VMS promo celebration — gift pop-up with full-screen confetti.
  * Shown on the Merchant Payment receipt when the payment used a promo code
  * (Enter PIN sets sessionStorage.promoCelebrate = '1'). Tap or wait ~3 s to close.
+ * (Lives in the root, not components/: .vercelignore skips components/.)
  * Usage: PromoCelebration.show(merchantData[, onDone])                              */
 (function () {
   'use strict';
