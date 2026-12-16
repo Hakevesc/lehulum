@@ -1106,14 +1106,7 @@
         '</div>' +
         '<div class="voucher-applied ' + (voucher && amt > 0 ? 'show' : '') + '">' +
           (voucher && amt > 0 ? voucher.label + ' discount applied: Saving ' + fmt(discount) + ' ETB' : '') +
-        '</div>' +
-        '<div class="voucher-chips">' +
-          chipCodes.map(c => {
-            const v = findVoucher(c);
-            return '<button type="button" class="v-chip ' + (selectedVoucherCode === v.code ? 'on' : '') + '" onclick="selectVoucher(\'' + v.code + '\')">' + v.label + '</button>';
-          }).join('') +
-        '</div>' +
-        '<button type="button" class="voucher-help" onclick="document.getElementById(\'vmsHelpOverlay\').classList.add(\'show\')">How do I get discount?</button>';
+        '</div>';
     });
   }
 
