@@ -1088,7 +1088,7 @@
       if (!box) return;
       const menuId = boxId + 'Menu';
       box.innerHTML =
-        '<span class="field-label" style="margin-top:2px;">Discount code</span>' +
+        '<span class="field-label" style="margin-top:2px;">Discount code <small style="font-weight:400;color:var(--On-Surface-Low);">(optional)</small></span>' +
         '<div class="voucher-select-wrap">' +
           '<div class="voucher-field">' +
             '<input type="text" placeholder="Paste or select code" value="' + selectedVoucherCode + '" oninput="onVoucherInput(this.value)" autocomplete="off">' +
@@ -1106,6 +1106,12 @@
         '</div>' +
         '<div class="voucher-applied ' + (voucher && amt > 0 ? 'show' : '') + '">' +
           (voucher && amt > 0 ? voucher.label + ' discount applied: Saving ' + fmt(discount) + ' ETB' : '') +
+        '</div>' +
+        '<div class="voucher-chips">' +
+          chipCodes.map(c => {
+            const v = findVoucher(c);
+            return '<button type="button" class="v-chip ' + (selectedVoucherCode === v.code ? 'on' : '') + '" onclick="selectVoucher(\'' + v.code + '\')">' + v.label + '</button>';
+          }).join('') +
         '</div>';
     });
   }
