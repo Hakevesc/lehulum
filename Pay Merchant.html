@@ -1249,6 +1249,14 @@
     }, 1250);
   })();
 
+  (function prefillVmsDemo() {
+    if (new URLSearchParams(location.search).get('vms') !== '1') return;
+    setMerchant(find(SCAN_RESULT));
+    $('qrAmtInput').value = '2000';
+    selectedVoucherCode = 'PROMO15%';
+    onAmountInput();
+  })();
+
   /* ── Errif inline activation — identical to the Airtime flow ── */
   let actPin = '';
   let isAgreedBuy = true;
