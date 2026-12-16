@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:Inter,Arial,sans-serif;font-size:12px;color:#16181d;padding:16px;display:flex;flex-direction:column;gap:12px;height:100vh}
@@ -9,7 +10,7 @@
   label.k{display:block;font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#4b5563;margin-bottom:5px}
   input[type=text]{width:100%;height:34px;padding:0 10px;border:1px solid #d7dbe0;border-radius:8px;font:inherit}
   .row{display:flex;gap:10px}.row > div{flex:1}
-  .flows{flex:1;overflow:auto;border:1px solid #eceef2;border-radius:10px}
+  .flows{flex:1;min-height:120px;overflow:auto;border:1px solid #eceef2;border-radius:10px}
   .flows label{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer}
   .flows label + label{border-top:1px solid #f0f1f3}
   .flows small{margin-left:auto;color:#9aa0a6}
@@ -18,19 +19,28 @@
   button{height:38px;border:none;border-radius:19px;background:#1e7cf4;color:#fff;font:inherit;font-weight:700;cursor:pointer}
   button:disabled{opacity:.45;cursor:default}
   .status{min-height:16px;color:#4b5563}.status.err{color:#c41e2a}
+  #grip{position:fixed;right:2px;bottom:2px;width:18px;height:18px;cursor:nwse-resize;display:grid;place-items:center;z-index:10}
+  #grip svg{width:12px;height:12px;stroke:#9aa0a6;stroke-width:1.6;fill:none;stroke-linecap:round}
+  .flh{display:flex;align-items:center;justify-content:space-between}
+  .flh .k{margin:0}
+  .clr{height:26px;padding:0 12px;border-radius:13px;background:#fff;border:1px solid #d7dbe0;color:#c41e2a;font-size:11.5px;font-weight:700}
+  .clr:disabled{color:#9aa0a6}
+  .fla{display:flex;gap:6px}
+  .clr.sel{color:#16181d}
 </style>
 
-<h1>M-PESA Flow Import · Lehulum <span style="color:#FE353D">v3</span></h1>
+<h1>M-PESA Flow Import · Lehulum <span style="color:#FE353D">v4</span></h1>
 <p>Drop the <b>.zip</b> from Flow Export (or PNG screens). Each flow becomes a row: title card, then its screens in order. <b>Design</b> zips import as editable layers, with every icon and image included.</p>
 <div class="drop" id="drop"><b>Drop .zip or PNGs here</b>or click to choose<input type="file" id="file" accept=".zip,.png,image/png" multiple hidden></div>
 <div><label class="k" for="product">Product</label><input type="text" id="product" value="Income Protection"></div>
-<div><label class="k">Flows</label></div>
+<div class="flh"><label class="k">Flows</label><span class="fla"><button type="button" class="clr sel" id="selAll" disabled>Select all</button><button type="button" class="clr" id="clear" disabled>Clear list</button></span></div>
 <div class="flows" id="flows"><div class="empty">No screens yet.</div></div>
 <label class="opt"><input type="checkbox" id="section" checked> Put each flow in a section</label>
 <label class="opt"><input type="checkbox" id="shadows"> Keep shadows</label>
 <div class="status err" id="fontMsg"></div>
 <button id="go" disabled>Import</button>
 <div class="status" id="msg"></div>
+<div id="grip" title="Drag to resize"><svg viewBox="0 0 12 12"><path d="M11 3 3 11M11 7 7 11"/></svg></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
@@ -45,7 +55,25 @@
       return '<label><input type="checkbox" data-i="' + i + '" checked> ' + f.title + '<small>' + f.steps.length + (mode === 'design' ? ' editable' : '') + ' screens</small></label>';
     }).join('') : '<div class="empty">No screens yet.</div>';
     $('go').disabled = !flows.length;
+    $('clear').disabled = !flows.length;
+    $('selAll').disabled = !flows.length;
+    syncSel();
+    document.querySelectorAll('#flows input').forEach(function (c) { c.onchange = syncSel; });
   }
+  // One button: Select all when anything is unticked, Deselect all when everything is ticked.
+  function syncSel() {
+    var boxes = document.querySelectorAll('#flows input'), all = boxes.length && [].every.call(boxes, function (c) { return c.checked; });
+    $('selAll').textContent = all ? 'Deselect all' : 'Select all';
+  }
+  $('selAll').onclick = function () {
+    var boxes = document.querySelectorAll('#flows input'), all = [].every.call(boxes, function (c) { return c.checked; });
+    boxes.forEach(function (c) { c.checked = !all; }); syncSel();
+  };
+  // Empty the list (flows, icons, images) so the next zip starts fresh.
+  $('clear').onclick = function () {
+    flows = []; assets = {}; mode = 'png';
+    $('fontMsg').innerHTML = ''; render(); say('List cleared. Drop the next .zip.');
+  };
 
   async function readZip(file) {
     var z = await JSZip.loadAsync(file);
@@ -112,6 +140,16 @@
     flows.forEach(function (f) { f.steps.forEach(function (s) { if (s.tree) walk(s.tree); }); });
     parent.postMessage({ pluginMessage: { type: 'fonts', families: Object.keys(fams) } }, '*');
   }
+  // Resize handle: drag the bottom-right corner
+  (function () {
+    var g = $('grip'), sx, sy, sw, sh;
+    function move(e) { parent.postMessage({ pluginMessage: { type: 'resize', w: sw + e.clientX - sx, h: sh + e.clientY - sy } }, '*'); }
+    function up() { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); }
+    g.addEventListener('pointerdown', function (e) {
+      sx = e.clientX; sy = e.clientY; sw = window.innerWidth; sh = window.innerHeight;
+      g.setPointerCapture(e.pointerId); document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); e.preventDefault();
+    });
+  })();
   $('drop').onclick = function () { $('file').click(); };
   $('file').onchange = function () { take(this.files); this.value = ''; };
   ['dragenter', 'dragover'].forEach(function (t) { $('drop').addEventListener(t, function (e) { e.preventDefault(); $('drop').classList.add('on'); }); });
@@ -129,7 +167,7 @@
     if (m.type === 'fonts') { $('fontMsg').innerHTML = m.missing.length ? 'Not installed in Figma: <b>' + m.missing.join(', ') + '</b>. Text would fall back to Inter and wrap differently. Install it (Switzer is free at fontshare.com), restart Figma, then import.' : ''; return; }
     $('go').disabled = false;
     if (m.type === 'progress') { $('go').disabled = true; return say(m.text); }
-    if (m.type === 'done') say('Done: ' + m.flows + ' flow(s), ' + m.screens + ' screens.');
+    if (m.type === 'done') say('Done: ' + m.flows + ' flow(s), ' + m.screens + ' screens. Tap Clear list before the next zip.');
     if (m.type === 'error') say('Import failed: ' + m.message, true);
   };
 </script>

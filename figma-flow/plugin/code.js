@@ -2,7 +2,7 @@
 // Design zips rebuild every screen as editable layers. Text layers are fixed-width,
 // auto-height boxes that never re-wrap; shadows are left out unless asked for.
 // Row = title card (white: red product name, black flow title) + steps in order.
-figma.showUI(__html__, { width: 380, height: 560 });
+figma.showUI(__html__, { width: 400, height: 720 });
 
 var W = 390, H = 844, GAP = 48, ROW_GAP = 240;
 var WHITE = { r: 1, g: 1, b: 1 };
@@ -73,6 +73,8 @@ function startX() {
 var OPTS = { shadows: false };
 figma.ui.onmessage = async function (msg) {
   if (msg.type === 'cancel') return figma.closePlugin();
+  // Corner handle: drag to make the window (and the flows list) bigger
+  if (msg.type === 'resize') { figma.ui.resize(Math.max(320, Math.min(1200, Math.round(msg.w))), Math.max(420, Math.min(1400, Math.round(msg.h)))); return; }
   if (msg.type === 'fonts') {
     // Which of the screens' fonts are missing in this Figma? (they would fall back to Inter and wrap differently)
     await prepareDesign({});
