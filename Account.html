@@ -599,6 +599,11 @@
 
       <!-- Menu Group 1: Security & Language -->
       <div class="menu-group">
+        <div class="menu-item" onclick="location.href='Switch Account.html'">
+          <div class="menu-icon"><i data-lucide="users-round"></i></div>
+          <div class="menu-content"><span class="menu-title">Switch account</span><span class="menu-subtitle">Manage linked M-PESA accounts</span></div>
+          <div class="menu-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg></div>
+        </div>
         <div class="menu-item" onclick="handleMenuClick('Account Security')">
           <div class="menu-icon">
             <i data-lucide="lock"></i>
@@ -653,7 +658,7 @@
           </div>
           <div class="menu-content">
             <span class="menu-title">Schedule Payment</span>
-            <span class="menu-subtitle">Find and download PDF receipts</span>
+            <span class="menu-subtitle">Manage recurring payments</span>
           </div>
           <div class="menu-arrow">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -820,6 +825,7 @@
   // Menu item click handler
   const menuRoutes = {
     'Full Statement': 'Manage Statement.html',
+    'Schedule Payment': 'Scheduled Payments.html',
     'App Walkthrough': 'App Walkthrough.html',
     'Link Account': 'Link Fayda_SignUp.html',
     'Tariffs & Fees': 'Tariffs & Fees.html',
@@ -866,6 +872,7 @@
 </script>
 
 
+<script src="active-account.js"></script>
 <!-- Export to Figma button (shared exporter) -->
 <script src="figma-export.js"></script>
 <script src="test-scenarios-data.js"></script>

@@ -28,7 +28,7 @@
   ];
 
   const TRACKERS = [
-    { name: 'Expense & Bill Tracker', mobile: '../Trackers.html?view=expense', state: 'Full', note: 'Category bars, paid/upcoming/overdue filters, add-expense, premium as a commitment.', portal: 'payments' },
+    { name: 'My Spend', mobile: '../My%20Spend.html', state: 'Full', note: 'Monthly spending, categories, budgets, manual entries, CSV and PDF export.', portal: 'payments' },
     { name: 'Recurring Payments', mobile: '../Trackers.html?view=recurring', state: 'Built', note: 'Mandate authorisation, execution history, failed-debit retry, and a link to the policy auto-pay.', portal: 'policies' },
     { name: 'Claim & Goal Tracker', mobile: MOBILE + '?member=1&screen=claims', state: 'Built', note: 'Live claim card driven by the claim reference, decision and payout; goals with funding through the approved savings product.', portal: 'claims' },
     { name: 'Notifications & Reminders', mobile: '../Trackers.html?view=reminders', state: 'Built', note: 'Event-generated alerts with channel tags, filters and accurate deep links.', portal: 'notifications' },

@@ -148,6 +148,7 @@
     font-size: 12px; font-weight: 400; letter-spacing: 0.1px;
     flex-shrink: 0; max-width: 140px;
   }
+  .detail-row .label.no-wrap { max-width: none; white-space: nowrap; }
   .detail-row .value {
     color: var(--On-Surface); font-family: Switzer, sans-serif;
     font-size: 13px; font-weight: 500; text-align: right;
@@ -373,7 +374,7 @@
           </div>
 
           <div class="detail-row">
-            <span class="label">Sender's M-PESA Number</span>
+            <span class="label no-wrap">Sender's M-PESA Number</span>
             <span class="value" id="detSender">0712 131 415</span>
           </div>
 

@@ -167,9 +167,16 @@
       ['My protection — payment due', GRACE, F()], ['Tracker — grace', GRACE, F("go('tracker')")], ['My policy — grace', GRACE, F("go('policy')")] ] }
   ];
 
+  /* Include the real app entry context in every exported journey. */
+  FLOWS.forEach(function (flow) {
+    if (flow.only) return;
+    flow.steps.unshift(['More Services', '../More Services.html', '']);
+    flow.steps.unshift(['Home', '../Lehulum Home.html', "try{sessionStorage.setItem('lehulumAuth','1')}catch(e){}"]);
+  });
+
   /* Before each screen: English, Fayda not yet linked, no leftovers from the last step. */
   function prepare() {
-    try { sessionStorage.setItem('ipmLang', 'en'); localStorage.setItem('ipWelcomeSeen', '1'); sessionStorage.removeItem('faydaLinked'); sessionStorage.removeItem('ipResume'); } catch (e) {}
+    try { sessionStorage.setItem('lehulumAuth', '1'); sessionStorage.setItem('ipmLang', 'en'); localStorage.setItem('ipWelcomeSeen', '1'); sessionStorage.removeItem('faydaLinked'); sessionStorage.removeItem('ipResume'); } catch (e) {}
   }
   /* The app is drawn as a 360px phone mock-up on a backdrop: make it a flat 390×844 screen. */
   var FLAT = 'html,body{background:#fff!important}body{padding:0!important;margin:0!important;min-height:0!important;display:block!important}' +
@@ -244,7 +251,7 @@
   function ensureCapture(win) {
     if (win.FigmaCapture) return Promise.resolve();
     return new Promise(function (res, rej) {
-      var s = win.document.createElement('script'); s.src = '../figma-flow/figma-capture.js?v=6'; s.onload = res; s.onerror = function () { rej(new Error('Could not load figma-capture.js')); };
+      var s = win.document.createElement('script'); s.src = '../figma-flow/figma-capture.js?v=9'; s.onload = res; s.onerror = function () { rej(new Error('Could not load figma-capture.js')); };
       win.document.head.appendChild(s);
     });
   }
@@ -360,6 +367,10 @@
   }
   $('csvBtn').onclick = exportCsv;
   window.__flowExport = { captureDesign: captureDesign, load: load, flows: FLOWS };
+  /* Opened inside the App Hub frame? It's too small there and the progress can't be seen. */
+  if (window.top !== window) {
+    $('status').innerHTML = '<b style="color:#c41e2a">Open this page full screen to export:</b> <a href="' + location.href.split('#')[0] + '" target="_blank" rel="noopener">open in a new tab</a>';
+  }
   renderFlows(); preview(0);
 })();
 </script>

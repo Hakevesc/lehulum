@@ -545,6 +545,15 @@
       if (b) pickBank(b.key);
     }
   })();
+
+  (function prefillRepeatBankTransfer() {
+    if (new URLSearchParams(location.search).get('repeat') !== '1') return;
+    let target=null; try { target=JSON.parse(sessionStorage.getItem('sendTarget')||'null'); } catch(e) {}
+    if (!target || !target.fullAccount) return;
+    const match=BANKS.find(x=>x.name===target.name); if(match)pickBank(match.key);
+    $('acctInput').value=target.fullAccount; onAccountInput();
+    setTimeout(()=>{const amount=sessionStorage.getItem('repeatAmount');if(amount){$('amtInput').value=amount;onAmountInput();$('amtInput').blur()}},1250);
+  })();
 </script>
 
 <!-- Export to Figma button (shared exporter) -->

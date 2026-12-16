@@ -847,6 +847,7 @@
         </div>
         <span class="action-label">Pay Again</span>
       </button>
+      <button class="action-btn" onclick="scheduleAgain()"><div class="action-icon"><i data-lucide="calendar"></i></div><span class="action-label">Schedule</span></button>
 
       <button class="action-btn" onclick="reverseTransaction()">
         <div class="action-icon">
@@ -1037,9 +1038,8 @@
     window.location.href = 'Add Favourites.html';
   }
 
-  function payAgain() {
-    showToast('Preparing payment again...');
-  }
+  function payAgain() { RepeatTx.bill({name:transactionData.receiverBusinessName,category:'Water',account:transactionData.customerKey,customer:transactionData.customerName,amount:transactionData.thisMonthAmount || transactionData.totalAmount,period:transactionData.billMonth}); }
+  function scheduleAgain() { RepeatTx.schedule({type:'Bill',name:transactionData.receiverBusinessName,account:transactionData.customerKey,amount:transactionData.thisMonthAmount || transactionData.totalAmount}); }
 
   function reverseTransaction() {
     if (confirm('Are you sure you want to reverse this transaction?')) {
@@ -1052,7 +1052,7 @@
 </script>
 
 <!-- Export to Figma button (shared exporter) -->
-<script src="figma-export.js"></script>
+<script src="repeat-tx.js"></script><script>RepeatTx.receipt()</script><script src="figma-export.js"></script>
 <script src="test-scenarios-data.js"></script>
 <script src="test-scenarios.js"></script>
 </body>

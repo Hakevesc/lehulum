@@ -782,6 +782,8 @@
   }
 
   function loadPage(btn, file, label) {
+    // Figma flow exporters need the whole window (controls + a 390px screen) — open them in a new tab
+    if (/flow-export|Flow Export/i.test(file)) { window.open(file, '_blank'); closeSidebar(); return; }
     document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('pageIframe').src = file;

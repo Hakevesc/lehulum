@@ -92,6 +92,7 @@
 
     <div class="bottom-area">
       <button class="btn-primary" onclick="lower()">Enter a Lower Amount</button>
+      <button class="btn-primary" style="margin-top:8px;background:#1C1C21" onclick="askSomeone()">Ask someone to pay</button>
       <button class="btn-link" onclick="topUp()">Top Up My Wallet</button>
     </div>
 
@@ -119,6 +120,7 @@
   }
 
   function lower() { window.location.href = 'Bill Payment_Enter Amount.html'; }
+  function askSomeone() { const b=data.biller||{}; const q=new URLSearchParams({org:b.name||'Utility bill',amount:data.payAmount||data.billAmount||'',kind:'Utility bill'}); window.location.href='Pay For Me.html?'+q.toString(); }
   function topUp() { window.location.href = 'Lehulum Home.html'; }
 </script>
 

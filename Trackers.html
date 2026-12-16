@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Expense &amp; Bill Tracker — M-PESA</title>
+<title>Commitments &amp; Bill Tracker — M-PESA</title>
 <style>
   @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
   :root {
@@ -309,7 +309,7 @@
 
   function quickNav() {
     return '<div class="quick-grid">' +
-      '<button type="button" class="q-tile ' + (state.view === 'expense' ? 'on' : '') + '" onclick="setView(\'expense\')"><i>' + IC.wallet + '</i><span>Expenses</span></button>' +
+      '<button type="button" class="q-tile ' + (state.view === 'expense' ? 'on' : '') + '" onclick="setView(\'expense\')"><i>' + IC.wallet + '</i><span>Commitments</span></button>' +
       '<button type="button" class="q-tile ' + (state.view === 'bills' ? 'on' : '') + '" onclick="setView(\'bills\')"><i>' + IC.bill + '</i><span>Bills</span></button>' +
       '<button type="button" class="q-tile ' + (state.view === 'recurring' ? 'on' : '') + '" onclick="setView(\'recurring\')"><i>' + IC.repeat + '</i><span>Auto-Pay</span></button>' +
       '<button type="button" class="q-tile ' + (state.view === 'goals' ? 'on' : '') + '" onclick="setView(\'goals\')"><i>' + IC.target + '</i><span>Goals</span></button>' +
@@ -619,7 +619,7 @@
 
   function render() {
     const titles = {
-      expense: 'Expense Tracker',
+      expense: 'Monthly Commitments',
       bills: 'Bill & Due Tracker',
       recurring: 'Recurring Payments',
       goals: 'Claim & Goal Tracker',

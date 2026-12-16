@@ -286,6 +286,7 @@
   const payData = JSON.parse(sessionStorage.getItem('billPaymentData') || '{}');
   const biller = payData.biller || { abbr:'EP', bg:'#FFF3E0', color:'#F57C00', name:'EEPCO' };
   if (payData.billAmount) suggestedAmount = parseFloat(payData.billAmount);
+  if (payData.repeat && Number.isFinite(parseFloat(payData.billAmount))) currentAmount = parseFloat(payData.billAmount);
 
   document.getElementById('billerIcon').textContent = biller.abbr || 'EP';
   document.getElementById('billerIcon').style.background = biller.bg || '#FFF3E0';

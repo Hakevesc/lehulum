@@ -628,6 +628,19 @@
       if (w) pickWallet(w.key);
     }
   })();
+
+  (function prefillRepeatTransfer() {
+    if (new URLSearchParams(location.search).get('repeat') !== '1') return;
+    let target=null; try { target=JSON.parse(sessionStorage.getItem('sendTarget')||'null'); } catch(e) {}
+    if (!target || !target.fullNumber) return;
+    const w=WALLETS.find(x=>x.name===target.name); if(w) pickWallet(w.key);
+    $('phoneInput').value=target.fullNumber; onPhoneInput();
+    setTimeout(()=>{
+      const amount=sessionStorage.getItem('repeatAmount');
+      if(!amount)return;
+      $('amtInput').value=amount; onAmountInput(); $('amtInput').blur();
+    },1250);
+  })();
 </script>
 
 <script src="figma-export.js"></script>

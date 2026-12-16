@@ -655,6 +655,7 @@
         </div>
         <span class="action-label">Send Again</span>
       </button>
+      <button class="action-btn" onclick="scheduleAgain()"><div class="action-icon"><i data-lucide="calendar"></i></div><span class="action-label">Schedule</span></button>
 
       <button class="action-btn" onclick="reverseTransaction()">
         <div class="action-icon">
@@ -866,9 +867,8 @@
     window.location.href = 'Add Favourites.html';
   }
 
-  function sendAgain() {
-    showToast('Preparing to send again...');
-  }
+  function sendAgain() { let target=null; try { target=JSON.parse(sessionStorage.getItem('sendTarget')||'null'); } catch(e) {} RepeatTx.wallet({target,amount:sessionStorage.getItem('sendAmount'),ref:document.getElementById('transactionId').textContent}); }
+  function scheduleAgain() { let t=null;try{t=JSON.parse(sessionStorage.getItem('sendTarget')||'null')}catch(e){}RepeatTx.schedule({type:'Send money',name:t&&t.holder,account:t&&t.fullNumber,amount:sessionStorage.getItem('sendAmount')}); }
 
   function reverseTransaction() {
     if (confirm('Are you sure you want to reverse this transaction?')) {
@@ -883,7 +883,7 @@
 
 
 <!-- Export to Figma button (shared exporter) -->
-<script src="figma-export.js"></script>
+<script src="repeat-tx.js"></script><script>RepeatTx.receipt()</script><script src="figma-export.js"></script>
 <script src="test-scenarios-data.js"></script>
 <script src="test-scenarios.js"></script>
 </body>

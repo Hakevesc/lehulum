@@ -312,8 +312,15 @@
   function fontOf(st) {
     return { family: st.fontFamily.split(',')[0].replace(/["']/g, '').trim(), weight: parseInt(st.fontWeight, 10) || 400, italic: st.fontStyle === 'italic' };
   }
+  /* Gradient text (background-clip: text; color: transparent): Figma text gets the gradient's
+     first colour, and the box gets no fill — otherwise it turns into a coloured bar with black text. */
+  function clipText(st) { return (st.webkitBackgroundClip || st.backgroundClip) === 'text' && st.backgroundImage && st.backgroundImage !== 'none'; }
+  function gradTextColor(st) {
+    var m = /(rgba?\([^)]*\)|#[0-9a-f]{3,8})/i.exec(st.backgroundImage);
+    return m ? color(m[1]) : null;
+  }
   function segStyle(st) {
-    var c = color(st.color) || { r: 0, g: 0, b: 0, a: 1 };
+    var c = clipText(st) && gradTextColor(st) || color(st.color) || { r: 0, g: 0, b: 0, a: 1 };
     return { font: fontOf(st), size: px(st.fontSize), color: c, ls: st.letterSpacing === 'normal' ? 0 : px(st.letterSpacing), u: /underline/.test(st.textDecorationLine), s: /line-through/.test(st.textDecorationLine) };
   }
   /* An element whose content is text plus inline elements becomes one TEXT layer with styled runs. */
@@ -481,8 +488,8 @@
       jobs.push(rasterMask(urlOf(splitTop(mask)[0]), w, h, st).then(function (id) { if (id) node.fills = [{ type: 'IMAGE', asset: id }]; }));
       return Promise.all(jobs).then(function () { return node; });
     }
-    if (bgc) node.fills.push({ type: 'SOLID', color: bgc });
-    if (st.backgroundImage && st.backgroundImage !== 'none') {
+    if (bgc && !clipText(st)) node.fills.push({ type: 'SOLID', color: bgc });
+    if (st.backgroundImage && st.backgroundImage !== 'none' && !clipText(st)) {
       var layers = splitTop(st.backgroundImage), sizes = splitTop(st.backgroundSize), poss = splitTop(st.backgroundPosition), reps = splitTop(st.backgroundRepeat);
       var paints = new Array(layers.length);
       layers.forEach(function (layer, i) {
@@ -673,7 +680,8 @@
         /* Kids with a positive z-index inside a box that doesn't start its own
            stacking context paint above the box's siblings too: lift them out. */
         var context = st.zIndex !== 'auto' || parseFloat(st.opacity) < 1 || st.transform !== 'none' || st.filter !== 'none';
-        var lifted = context ? [] : children.filter(function (k) { return (k.z || 0) >= 1; });
+        /* …but never out of a clipping box (a scroll area): they would escape the clip and land on the screen's fixed bars */
+        var lifted = context || node.clip ? [] : children.filter(function (k) { return (k.z || 0) >= 1; });
         node.c = lifted.length ? children.filter(function (k) { return lifted.indexOf(k) < 0; }) : children;
         return tagZ([node]).concat(lifted);
       });

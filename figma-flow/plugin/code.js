@@ -44,10 +44,10 @@ function titleCard(product, title) {
   return f;
 }
 
-function screen(flowTitle, index, label, bytes) {
+function screen(flowTitle, index, label, bytes, width, height) {
   var f = figma.createFrame();
   f.name = flowTitle + ' · ' + (index < 10 ? '0' : '') + index + ' ' + label;
-  f.resize(W, H);
+  f.resize(width || W, height || H);
   f.clipsContent = true;
   var img = figma.createImage(bytes);
   f.fills = [{ type: 'IMAGE', imageHash: img.hash, scaleMode: 'FILL' }];
@@ -94,23 +94,24 @@ figma.ui.onmessage = async function (msg) {
     ]);
     var x0 = startX(), y = startY(), made = [], count = 0;
     for (var r = 0; r < msg.flows.length; r++) {
-      var flow = msg.flows[r], x = x0;
+      var flow = msg.flows[r], x = x0, rowH = H;   /* a tall screen (full receipt) makes its row taller */
       var card = titleCard(msg.product, flow.title);
       card.x = x; card.y = y; figma.currentPage.appendChild(card); made.push(card);
       x += W + GAP;
       for (var s = 0; s < flow.steps.length; s++) {
         var st = flow.steps[s];
-        var fr = st.tree ? await designScreen(flow.title, s + 1, st) : screen(flow.title, s + 1, st.label, st.bytes);
+        var fr = st.tree ? await designScreen(flow.title, s + 1, st) : screen(flow.title, s + 1, st.label, st.bytes, st.w, st.h);
         fr.x = x; fr.y = y; figma.currentPage.appendChild(fr); made.push(fr);
+        rowH = Math.max(rowH, fr.height);
         figma.ui.postMessage({ type: 'progress', text: 'Building ' + flow.title + ' · ' + (s + 1) + '/' + flow.steps.length });
-        x += W + GAP; count++;
+        x += fr.width + GAP; count++;
       }
       if (msg.section) {
         var sec = figma.createSection();
         sec.name = flow.title;
         figma.currentPage.appendChild(sec);
         sec.x = x0 - 60; sec.y = y - 80;
-        sec.resizeWithoutConstraints(x - x0 + 120 - GAP, H + 140);
+        sec.resizeWithoutConstraints(x - x0 + 120 - GAP, rowH + 140);
         var rowNodes = made.slice(made.length - flow.steps.length - 1);
         for (var k = 0; k < rowNodes.length; k++) {
           var n = rowNodes[k], ax = n.x, ay = n.y;
@@ -118,7 +119,7 @@ figma.ui.onmessage = async function (msg) {
         }
         made.splice(made.length - rowNodes.length, rowNodes.length, sec);
       }
-      y += H + ROW_GAP;
+      y += rowH + ROW_GAP;
     }
     figma.currentPage.selection = made;
     figma.viewport.scrollAndZoomIntoView(made);

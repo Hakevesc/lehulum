@@ -365,7 +365,9 @@
     // ── More Services hub ──
     { group: 'More Services', label: 'Withdraw Cash',      file: 'Withdraw Cash - Option 2.html',    icon: 'withdraw' },
     { group: 'More Services', label: 'Deposit (Cash In)',  file: 'Cash In.html',          icon: 'download' },
-    { group: 'More Services', label: 'Buy Ticket',         file: 'Buy Ticket.html',       icon: 'ticket' },
+    { group: 'More Services', label: 'Events & Tickets',   file: 'Tickets.html',          icon: 'ticket' },
+    { group: 'More Services', label: 'Pay For Me',         file: 'Pay For Me.html',       icon: 'money' },
+    { group: 'Account', label: 'Switch Account', file: 'Switch Account.html', icon: 'users' },
     { group: 'More Services', label: 'All Services',       file: 'All Services.html',     icon: 'grid' },
 
 
@@ -412,6 +414,8 @@
     { group: 'Saving & Credit', label: 'Saving & Credit', file: 'Credit & Saving.html', icon: 'money' },
     { group: 'Saving & Credit', label: 'Active Accounts (See all)', file: 'Active Accounts.html', icon: 'money' },
     { group: 'Saving & Credit', label: 'My Activity', file: 'My Activity.html', icon: 'info' },
+    { group: 'Trackers', label: 'My Spend', file: 'My Spend.html', icon: 'money' },
+    { group: 'Trackers', label: 'Scheduled Payments', file: 'Scheduled Payments.html', icon: 'calendar' },
     // ── Saving ──
     { group: 'Saving', label: 'Savings · Terms & Conditions', file: 'Savings - Terms & Conditions.html', icon: 'info' },
     { group: 'Saving', label: 'Savings · Account Details', file: 'Savings - Account Details.html?scope=all', icon: 'info' },
@@ -699,6 +703,8 @@
   }
 
   function loadPage(btn, file, label) {
+    // Figma flow exporters need the whole window (controls + a 390px screen) — open them in a new tab
+    if (/flow-export|Flow Export/i.test(file)) { window.open(file, '_blank'); closeSidebar(); return; }
     document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('pageIframe').src = file;

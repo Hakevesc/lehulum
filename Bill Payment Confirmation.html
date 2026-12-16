@@ -449,6 +449,7 @@
         <div class="action-icon"><i data-lucide="repeat"></i></div>
         <span class="action-label">Send Again</span>
       </button>
+      <button class="action-btn" onclick="scheduleAgain()"><div class="action-icon"><i data-lucide="calendar"></i></div><span class="action-label">Schedule</span></button>
       <button class="action-btn" onclick="reverse()">
         <div class="action-icon"><i data-lucide="rotate-ccw"></i></div>
         <span class="action-label">Reverse</span>
@@ -642,7 +643,10 @@
 
   function goHome()          { window.location.href = 'Lehulum Home.html'; }
   function addToFavorite()   { showToast('Added to favorites!'); }
-  function sendAgain()       { window.location.href = 'Pay Bill.html'; }
+  function sendAgain() {
+    RepeatTx.bill({ biller:payData.biller, name:biller.name, category:biller.category, account:payData.account, ref:payData.ref, customer:payData.customerName, amount:payData.payAmount || payData.billAmount, period:payData.period });
+  }
+  function scheduleAgain() { RepeatTx.schedule({type:'Bill',name:biller.name,account:payData.account,ref:payData.ref,amount:payData.payAmount||payData.billAmount}); }
   function reverse()         { showToast('Reversal request submitted'); }
   function shareToken()      { showToast('Token shared!'); }
   function shareReceipt() { openShareSheet(); }
@@ -663,6 +667,7 @@
   function downloadReceipt() { showToast('Downloading receipt as PDF...'); }
 </script>
 
+<script src="repeat-tx.js"></script><script>RepeatTx.receipt()</script>
 <script src="figma-export.js"></script>
 <script src="test-scenarios-data.js"></script>
 <script src="test-scenarios.js"></script>
