@@ -556,7 +556,7 @@
     // Show the receipt first, then the gift pop-up with confetti (only right after paying, not on revisits)
     if (sessionStorage.getItem('promoCelebrate') === '1') {
       sessionStorage.removeItem('promoCelebrate');
-      setTimeout(() => { if (window.PromoCelebration) PromoCelebration.show(merchant); }, 700);
+      setTimeout(() => { if (window.PromoCelebration) PromoCelebration.show(merchant); }, 2000);
     }
   }
 
