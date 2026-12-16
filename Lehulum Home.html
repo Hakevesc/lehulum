@@ -57,14 +57,6 @@
   .story-cta svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .story-cta:active { transform: translateX(-50%) scale(0.97); }
 </style>
-
-
-<style>
-  .home-quick-section .actions { margin-bottom: 8px; }
-  .quick-more { position:relative; z-index:2; display:flex; align-items:center; justify-content:center; gap:7px; align-self:center; width:min(168px,72%); min-height:36px; margin:0 auto -8px; padding:0 12px; border:0; border-radius:0 0 18px 18px; background:transparent; color:#FE353D; font-family:Switzer,sans-serif; font-size:13px; font-weight:700; cursor:pointer; }
-  .quick-more svg { width:16px; height:16px; stroke:currentColor; stroke-width:2; fill:none; transition:transform .18s ease; }
-  .quick-more[aria-expanded="true"] svg { transform:rotate(180deg); }
-</style>
 <link rel="stylesheet" href="styles/device.css?v=2">
 <style>
   /* Phones: the device draws its own status bar, so drop the extra top padding above the greeting */
@@ -216,7 +208,7 @@
     // Six primary shortcuts stay visible. Additional services expand in the same card.
     actions: `
       <div class="home-quick-section">
-      <div class="actions" id="quickActionsGrid">
+      <div class="actions actions-expandable" id="quickActionsGrid">
         <div class="primary-action" onclick="window.location.href='Send Money Menu.html'" style="cursor:pointer">
           <div class="icon-container">
             <img src="assets/Transfer Money.svg" alt="Transfer Money" style="width:40px;height:40px;object-fit:contain;">
@@ -259,8 +251,8 @@
         <div class="primary-action extra-action" hidden onclick="window.location.href='Pay For Me.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18m5-14H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/><path d="m19 8 2-2-2-2"/></svg></div><span class="label">Pay For<br>Me</span></div>
         <div class="primary-action extra-action" hidden onclick="window.location.href='Manage Income Protection/index.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg></div><span class="label">Income<br>Protection</span></div>
         <div class="primary-action extra-action" hidden onclick="window.location.href='Split Bill.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 7h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"/><path d="m17 4 3 3-3 3M7 14l-3 3 3 3"/></svg></div><span class="label">Split<br>Bill</span></div>
+        <button type="button" class="quick-more actions-toggle" aria-expanded="false" aria-controls="quickActionsGrid" onclick="toggleQuickActions(this)"><span class="actions-toggle-label">See more</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
-      <button type="button" class="quick-more" aria-expanded="false" aria-controls="quickActionsGrid" onclick="toggleQuickActions(this)">See more<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
     `,
 
@@ -454,13 +446,13 @@
     const expanded = button.getAttribute('aria-expanded') !== 'true';
     if (expanded) {
       extras.forEach(action => { action.hidden = false; });
-      grid.appendChild(moreServices);
+      grid.insertBefore(moreServices, button);
     } else {
       grid.insertBefore(moreServices, extras[0] || null);
       extras.forEach(action => { action.hidden = true; });
     }
     button.setAttribute('aria-expanded', String(expanded));
-    button.firstChild.textContent = expanded ? 'See less' : 'See more';
+    button.querySelector('.actions-toggle-label').textContent = expanded ? 'See less' : 'See more';
   }
 
   // The strip carries the top-priority item flagged for the home strip;

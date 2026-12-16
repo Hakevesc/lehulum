@@ -1,6 +1,6 @@
 <!-- Actions Component (Primary Action Button white version) -->
   <div class="home-quick-section">
-  <div class="actions" id="quickActionsGrid">
+  <div class="actions actions-expandable" id="quickActionsGrid">
 
   <!-- Transfer Money -->
   <div class="primary-action" onclick="window.location.href='Send Money Menu.html'" style="cursor:pointer">
@@ -55,6 +55,6 @@
     <div class="primary-action extra-action" hidden onclick="window.location.href='Pay For Me.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18m5-14H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/><path d="m19 8 2-2-2-2"/></svg></div><span class="label">Pay For<br>Me</span></div>
     <div class="primary-action extra-action" hidden onclick="window.location.href='Manage Income Protection/index.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg></div><span class="label">Income<br>Protection</span></div>
     <div class="primary-action extra-action" hidden onclick="window.location.href='Split Bill.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 7h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"/><path d="m17 4 3 3-3 3M7 14l-3 3 3 3"/></svg></div><span class="label">Split<br>Bill</span></div>
+    <button type="button" class="quick-more actions-toggle" aria-expanded="false" aria-controls="quickActionsGrid" onclick="toggleQuickActions(this)"><span class="actions-toggle-label">See more</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
-  <button type="button" class="quick-more" aria-expanded="false" aria-controls="quickActionsGrid" onclick="toggleQuickActions(this)">See more<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
