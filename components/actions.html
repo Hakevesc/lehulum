@@ -1,6 +1,6 @@
 <!-- Actions Component (Primary Action Button white version) -->
   <div class="home-quick-section">
-  <div class="actions">
+  <div class="actions" id="quickActionsGrid">
 
   <!-- Transfer Money -->
   <div class="primary-action" onclick="window.location.href='Send Money Menu.html'" style="cursor:pointer">
@@ -43,25 +43,18 @@
   </div>
 
   <!-- More Services -->
-  <div class="primary-action" onclick="window.location.href='More Services.html'" style="cursor:pointer">
+  <div class="primary-action" id="moreServicesAction" onclick="window.location.href='More Services.html'" style="cursor:pointer">
     <div class="icon-container">
       <img src="assets/More Services.svg" alt="More Services" style="width:40px;height:40px;object-fit:contain;">
     </div>
     <span class="label">More<br>Services</span>
   </div>
+    <div class="primary-action extra-action" hidden onclick="window.location.href='My Spend.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg></div><span class="label">My<br>Spend</span></div>
+    <div class="primary-action extra-action" hidden onclick="window.location.href='Withdraw Cash - Option 2.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v13H4zM7 7V4h10v3M8 12h8m-8 4h5"/></svg></div><span class="label">Withdraw<br>Cash</span></div>
+    <div class="primary-action extra-action" hidden onclick="window.location.href='Tickets.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4h16v-4a2 2 0 0 1 0-4V5H4zM13 5v2m0 3v2m0 3v2"/></svg></div><span class="label">Buy<br>Ticket</span></div>
+    <div class="primary-action extra-action" hidden onclick="window.location.href='Pay For Me.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18m5-14H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/><path d="m19 8 2-2-2-2"/></svg></div><span class="label">Pay For<br>Me</span></div>
+    <div class="primary-action extra-action" hidden onclick="window.location.href='Manage Income Protection/index.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg></div><span class="label">Income<br>Protection</span></div>
+    <div class="primary-action extra-action" hidden onclick="window.location.href='Split Bill.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 7h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"/><path d="m17 4 3 3-3 3M7 14l-3 3 3 3"/></svg></div><span class="label">Split<br>Bill</span></div>
   </div>
-  <div class="actions" id="extraQuickActions" hidden>
-    <div class="primary-action" onclick="window.location.href='My Spend.html'" style="cursor:pointer">
-      <div class="icon-container">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg>
-      </div>
-      <span class="label">My<br>Spend</span>
-    </div>
-    <div class="primary-action" onclick="window.location.href='Withdraw Cash - Option 2.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v13H4zM7 7V4h10v3M8 12h8m-8 4h5"/></svg></div><span class="label">Withdraw<br>Cash</span></div>
-    <div class="primary-action" onclick="window.location.href='Tickets.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4h16v-4a2 2 0 0 1 0-4V5H4zM13 5v2m0 3v2m0 3v2"/></svg></div><span class="label">Buy<br>Ticket</span></div>
-    <div class="primary-action" onclick="window.location.href='Pay For Me.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18m5-14H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/><path d="m19 8 2-2-2-2"/></svg></div><span class="label">Pay For<br>Me</span></div>
-    <div class="primary-action" onclick="window.location.href='Manage Income Protection/index.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg></div><span class="label">Income<br>Protection</span></div>
-    <div class="primary-action" onclick="window.location.href='All Services.html'" style="cursor:pointer"><div class="icon-container"><svg viewBox="0 0 24 24" fill="none" stroke="#FE353D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></div><span class="label">All<br>Services</span></div>
-  </div>
-  <button type="button" class="quick-more" aria-expanded="false" aria-controls="extraQuickActions" onclick="toggleQuickActions(this)">See more<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button type="button" class="quick-more" aria-expanded="false" aria-controls="quickActionsGrid" onclick="toggleQuickActions(this)">See more<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>

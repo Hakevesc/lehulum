@@ -19,6 +19,39 @@
   margin-bottom: 12px;
 }
 
+/* Home's collapsed and expanded shortcuts share one white card. */
+.home-quick-section {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  padding: 22px 14px 8px;
+  margin: 0 6px 12px;
+  border-radius: 24px;
+  background: #FFFFFF;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.05));
+  clip-path: polygon(
+    0 24px, 1px 18px, 4px 11px, 10px 5px, 17px 1px, 24px 0,
+    calc(100% - 24px) 0, calc(100% - 17px) 1px, calc(100% - 10px) 5px,
+    calc(100% - 4px) 11px, calc(100% - 1px) 18px, 100% 24px,
+    100% calc(100% - 18px), calc(50% + 84px) calc(100% - 18px),
+    calc(50% + 76px) calc(100% - 17px), calc(50% + 70px) calc(100% - 13px),
+    calc(50% + 66px) calc(100% - 6px), calc(50% + 60px) 100%,
+    calc(50% - 60px) 100%, calc(50% - 66px) calc(100% - 6px),
+    calc(50% - 70px) calc(100% - 13px), calc(50% - 76px) calc(100% - 17px),
+    calc(50% - 84px) calc(100% - 18px), 0 calc(100% - 18px)
+  );
+}
+
+.home-quick-section .actions {
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.home-quick-section .extra-action[hidden] { display: none !important; }
+
 .primary-action {
   display: flex;
   width: auto;
