@@ -599,9 +599,9 @@
 
       <!-- Menu Group 1: Security & Language -->
       <div class="menu-group">
-        <div class="menu-item" onclick="location.href='Switch Account.html'">
+        <div class="menu-item" onclick="SwitchAccount.open()">
           <div class="menu-icon"><i data-lucide="users-round"></i></div>
-          <div class="menu-content"><span class="menu-title">Switch account</span><span class="menu-subtitle">Manage linked M-PESA accounts</span></div>
+          <div class="menu-content"><span class="menu-title">Switch account</span><span class="menu-subtitle" id="saSub">Link up to 3 accounts</span></div>
           <div class="menu-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg></div>
         </div>
         <div class="menu-item" onclick="handleMenuClick('Account Security')">
@@ -872,7 +872,7 @@
 </script>
 
 
-<script src="active-account.js"></script>
+<script src="switch-account.js?v=1"></script>
 <!-- Export to Figma button (shared exporter) -->
 <script src="figma-export.js"></script>
 <script src="test-scenarios-data.js"></script>

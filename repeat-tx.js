@@ -2,6 +2,8 @@
   const KEY = 'repeatTx';
   const clean = n => String(n || '').replace(/[^\d.]/g, '');
   const claim = () => { const last=Number(sessionStorage.getItem('repeatStartedAt')||0); if(Date.now()-last<2500)return false; sessionStorage.setItem('repeatStartedAt',String(Date.now())); return true; };
+  // Short note at the bottom of the phone frame (no browser alert)
+  const note = m => { const f=document.querySelector('.phone-frame')||document.body, t=document.createElement('div'); t.textContent=m; t.style.cssText='position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:999;background:#1C1C21;color:#FFF;padding:11px 18px;border-radius:12px;font:500 13px Switzer,sans-serif;white-space:nowrap'; f.appendChild(t); setTimeout(()=>t.remove(),2400); };
   const save = tx => sessionStorage.setItem(KEY, JSON.stringify({ ...tx, id: 'repeat-' + Date.now(), createdAt: Date.now() }));
   function bill(tx) {
     if(!claim())return;
@@ -16,7 +18,7 @@
   }
   function merchant(tx) {
     if(!claim())return;
-    const m={name:tx.name || 'Merchant',code:String(tx.code || '').replace(/\D/g,'').slice(0,6),amount:clean(tx.amount)};
+    const m={name:tx.name || 'Merchant',code:String(tx.code || '').replace(/\D/g,''),amount:clean(tx.amount)};
     sessionStorage.setItem('repeatMerchant',JSON.stringify(m));
     save({kind:'merchant',...m,lastAmount:m.amount,lastRef:tx.ref || ''});
     location.href='Pay Merchant.html?repeat=1';
@@ -25,7 +27,7 @@
     if(!claim())return;
     const target=tx.target||{};
     const number=String(target.fullNumber||target.phone||'').replace(/\D/g,'').slice(-9);
-    if(!number){alert('Recipient details are unavailable for this transaction.');return}
+    if(!number){sessionStorage.removeItem('repeatStartedAt');note('Recipient details are unavailable');return}
     sessionStorage.setItem('sendTarget',JSON.stringify({...target,type:'wallet',fullNumber:number,phone:number}));
     sessionStorage.setItem('repeatAmount',clean(tx.amount));
     save({kind:'wallet',...target,lastAmount:clean(tx.amount),lastRef:tx.ref||''});
@@ -34,7 +36,7 @@
   function bank(tx) {
     if(!claim())return;
     const target=tx.target||{},account=target.fullAccount||'';
-    if(!account){alert('Bank account details are unavailable for this transaction.');return}
+    if(!account){sessionStorage.removeItem('repeatStartedAt');note('Bank details are unavailable');return}
     sessionStorage.setItem('sendTarget',JSON.stringify({...target,type:'bank'}));
     sessionStorage.setItem('repeatAmount',clean(tx.amount));
     save({kind:'bank',...target,lastAmount:clean(tx.amount),lastRef:tx.ref||''});

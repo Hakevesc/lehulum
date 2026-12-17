@@ -1,0 +1,103 @@
+/* Shared pieces for the P2 single-page apps (Scheduled Payments, Pay For Me,
+   Tickets, Switch Account). Built on savings.css + component-sc-card.css, the
+   same way Split Bill is: pinned bottom bar, black + red button pair, segmented
+   tabs, big amount field, summary rows, done tick, status tags. */
+.view { display: flex; flex-direction: column; gap: 12px; }
+.view > * { flex-shrink: 0; }
+
+/* Bottom bar pinned to the bottom of the phone frame */
+#foot.bottom-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; padding: 10px 16px 22px; background: var(--Background, #F5F5F5); box-shadow: 0 -8px 16px -10px rgba(0,0,0,.08); }
+#foot.bottom-bar:empty { display: none; }
+.app-content.has-foot { padding-bottom: var(--foot-h, 96px); }
+.duo { display: flex; gap: 10px; }
+.duo-btn { flex: 1; min-width: 0; height: 52px; border: none; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: Switzer, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; }
+.duo-btn:active { transform: scale(.98); }
+.duo-btn svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.duo-btn.dark { background: var(--On-Surface, #1C1C21); color: #FFF; }
+.duo-btn.red { background: var(--Primary, #FE353D); color: #FFF; box-shadow: 0 4px 16px rgba(254,53,61,.25); }
+.duo-btn:disabled { background: #E0E0E0; color: #7C7C87; box-shadow: none; cursor: default; }
+.foot-sum { display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px 10px; font-size: 13px; color: #55555E; }
+.foot-sum b { font-size: 16px; font-weight: 700; color: var(--On-Surface, #1C1C21); }
+
+/* Tabs (pill) and segmented control */
+.ptabs { display: flex; gap: 8px; }
+.ptabs button { height: 34px; padding: 0 16px; border: 1px solid #E6E6EA; border-radius: 999px; background: #FFF; color: #55555E; font-family: Switzer, sans-serif; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.ptabs button.on { border-color: var(--Primary, #FE353D); background: #FFF1F2; color: var(--Primary, #FE353D); }
+.ptabs.scroll { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+.ptabs.scroll::-webkit-scrollbar { display: none; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 14px; background: #EDEDF0; }
+.seg.three { grid-template-columns: repeat(3, 1fr); }
+.seg button { height: 38px; border: none; border-radius: 11px; background: none; font-family: Switzer, sans-serif; font-size: 13px; font-weight: 600; color: #55555E; cursor: pointer; }
+.seg button.on { background: #FFF; color: var(--On-Surface, #1C1C21); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+
+/* Pink-fade card */
+.pink { background: radial-gradient(70% 80% at 92% 8%, #FFE9EA 0%, rgba(255,233,234,0) 70%), #FFF; box-shadow: 0 4px 16px rgba(15,23,42,.06), inset 0 0 0 1px #FFE1E3; }
+
+/* Big amount input */
+.big-amt { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 22px 12px 18px; border-radius: 22px; background: radial-gradient(70% 80% at 92% 8%, #FFE9EA 0%, rgba(255,233,234,0) 70%), #FFF; box-shadow: 0 4px 16px rgba(15,23,42,.06); }
+.big-amt input { width: 100%; min-width: 0; border: none; outline: none; background: transparent; text-align: center; font-family: Switzer, sans-serif; font-size: 34px; font-weight: 800; letter-spacing: -.8px; color: var(--On-Surface, #1C1C21); }
+.big-amt input::placeholder { color: #C9C9D0; }
+.big-amt small { font-size: 15px; font-weight: 600; color: var(--On-Surface-Low, #7C7C87); }
+
+/* Picked party row (biller / person / bank) */
+.party { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: #FFF; box-shadow: 0 2px 12px rgba(0,0,0,.04); cursor: pointer; }
+.party .logo { width: 42px; height: 42px; border-radius: 13px; background: #FFF; border: 1px solid #EFEFF2; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
+.party .logo img { width: 32px; height: 32px; object-fit: contain; }
+.party .av { width: 42px; height: 42px; }
+.party > span:not(.logo):not(.av) { flex: 1; min-width: 0; }
+.party b { display: block; font-size: 14px; font-weight: 600; color: var(--On-Surface, #1C1C21); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.party small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--On-Surface-Low, #7C7C87); }
+.party em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--Primary, #FE353D); }
+.ok-line { display: inline-flex; align-items: center; gap: 5px; color: #167C2A !important; font-weight: 600; }
+.tick { width: 18px; height: 18px; border-radius: 50%; background: #FFE4E5; display: inline-grid; place-items: center; flex-shrink: 0; }
+.tick svg { width: 11px; height: 11px; stroke: var(--Primary, #FE353D); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Logo grid picker */
+.logo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.logo-grid button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 12px; border: 1px solid transparent; border-radius: 18px; background: #FFF; box-shadow: 0 2px 12px rgba(0,0,0,.04); font-family: Switzer, sans-serif; font-size: 12px; font-weight: 600; color: var(--On-Surface, #1C1C21); cursor: pointer; }
+.logo-grid button img { width: 40px; height: 40px; object-fit: contain; }
+.logo-grid button.on { border-color: var(--Primary, #FE353D); background: #FFF6F6; }
+
+/* Chips row (choices) */
+.what { display: flex; flex-wrap: wrap; gap: 8px; }
+.what button { height: 34px; padding: 0 14px; border: 1px solid #E6E6EA; border-radius: 999px; background: #FFF; font-family: Switzer, sans-serif; font-size: 12.5px; font-weight: 600; color: #3A3A48; cursor: pointer; }
+.what button.on { border-color: var(--Primary, #FE353D); background: #FFF1F2; color: var(--Primary, #FE353D); }
+
+/* Summary rows + done state */
+.sum-rows { padding: 4px 16px; }
+.sum-rows div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; font-size: 13px; color: #55555E; }
+.sum-rows div + div { border-top: 1px solid #F1F1F4; }
+.sum-rows b { color: var(--On-Surface, #1C1C21); font-weight: 600; text-align: right; }
+.sum-rows .tot b { font-size: 15px; font-weight: 700; }
+.done-ic { width: 64px; height: 64px; margin: 6px auto 10px; border-radius: 50%; background: #FFE4E5; display: grid; place-items: center; }
+.done-ic svg { width: 30px; height: 30px; stroke: var(--Primary, #FE353D); stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.done-card { text-align: center; padding: 22px 16px; }
+.done-card b { display: block; font-size: 18px; font-weight: 700; }
+.done-card small { display: block; margin-top: 4px; font-size: 13px; color: var(--On-Surface-Low, #7C7C87); }
+
+/* Status tag + list card with action strip */
+.st { padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.st.paid, .st.active { background: #E8F9EE; color: #167C2A; }
+.st.pending, .st.retry { background: #FEF3C7; color: #B45309; }
+.st.declined, .st.expired, .st.ended { background: #EDEDF0; color: #55555E; }
+.st.failed { background: #FFF1F2; color: var(--Primary, #FE353D); }
+.st.third { background: #1C1C21; color: #FFF; }
+.lcard { padding: 14px; border-radius: 20px; background: #FFF; box-shadow: 0 2px 12px rgba(0,0,0,.04); }
+.lcard.off .p-top { opacity: .6; }
+.lcard .p-ic img { width: 30px; height: 30px; object-fit: contain; }
+.lcard .p-ic.logo { background: #FFF; border: 1px solid #EFEFF2; }
+.lcard .meta { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: #55555E; }
+.lcard .meta b { color: var(--On-Surface, #1C1C21); font-weight: 600; }
+.lacts { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #F1F1F4; }
+.lacts button { flex: 1; height: 36px; border: none; border-radius: 10px; background: #FFF6F6; color: var(--On-Surface, #1C1C21); font-family: Switzer, sans-serif; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.lacts button.red { color: var(--Primary, #FE353D); }
+.lacts button.fill { background: var(--Primary, #FE353D); color: #FFF; }
+.empty-p2 { padding: 26px 16px; text-align: center; font-size: 13px; color: var(--On-Surface-Low, #7C7C87); }
+
+/* Form bits */
+.frm { display: flex; flex-direction: column; gap: 14px; padding: 16px; }
+.frm .field > span { font-size: 12.5px; }
+.err-line { margin: -4px 4px 0; font-size: 12px; font-weight: 600; color: var(--Primary, #FE353D); }
+.err-line:empty { display: none; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.input[type=date] { padding: 0 12px; font-size: 14px; }

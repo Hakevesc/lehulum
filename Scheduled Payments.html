@@ -1,9 +1,306 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scheduled payments — M-PESA</title>
-<link rel="stylesheet" href="styles/design-tokens.css"><link rel="stylesheet" href="styles/base.css"><link rel="stylesheet" href="styles/component-status-bar.css"><link rel="stylesheet" href="styles/device.css">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scheduled Payments — M-PESA</title>
+<link rel="stylesheet" href="styles/design-tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/component-status-bar.css">
+<link rel="stylesheet" href="styles/component-sc-card.css">
+<link rel="stylesheet" href="styles/savings.css?v=20261125d">
+<link rel="stylesheet" href="styles/p2.css?v=1">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f5f5;font-family:Switzer,Arial,sans-serif;color:#1c1c21}.phone-frame{max-width:390px;height:min(844px,100vh);margin:auto;background:#f5f5f5;display:flex;flex-direction:column;position:relative;overflow:hidden}.top{padding:14px 18px;display:flex;align-items:center;gap:14px}.top button,.icon{border:0;background:none;font-size:22px;cursor:pointer;color:#1c1c21}.top h1{font-size:18px;margin:0}.scroll{padding:0 16px 24px;overflow:auto;flex:1}.summary,.schedule,.sheet{background:radial-gradient(70% 80% at 92% 8%,#ffe9ea 0%,transparent 70%),#fff;border:1px solid #ffe1e3;border-radius:18px;padding:16px;margin-bottom:12px}.summary small,.muted{color:#7c7c87}.summary strong{display:block;font-size:22px;margin:5px 0}.tabs{display:flex;gap:8px;margin:14px 0}.tabs button,.chip{border:1px solid #e8e8ec;border-radius:999px;background:white;padding:8px 14px}.tabs .on{background:#1c1c21;color:white}.schedule{background:#fff;border-color:#eee}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.schedule b{font-size:14px}.schedule p{margin:7px 0;color:#62626c;font-size:13px}.actions{display:flex;gap:8px;margin-top:12px}.actions button,.primary,.secondary{border:0;border-radius:12px;padding:11px 14px;font-weight:650;cursor:pointer}.actions button{background:#f4f4f5}.primary{background:#fe353d;color:white;width:100%;height:50px}.secondary{background:#f2f2f3;width:100%;margin-top:8px}.fab{padding:12px 16px 18px;background:#f5f5f5}.sheet-wrap{display:none;position:absolute;inset:0;background:#0006;align-items:flex-end;z-index:5}.sheet-wrap.show{display:flex}.sheet{margin:0;width:100%;border-radius:22px 22px 0 0;padding:20px;max-height:90%;overflow:auto}.sheet h2{font-size:18px;margin:0 0 14px}.field{margin:12px 0}.field label{display:block;font-size:12px;color:#666;margin-bottom:5px}.field input,.field select{height:46px;border:1px solid #dedee3;border-radius:11px;padding:0 12px;width:100%;font:inherit;background:white}.choices{display:flex;gap:7px}.choices button{flex:1;padding:10px 4px;border:1px solid #ddd;border-radius:10px;background:white}.choices button.on{border-color:#fe353d;color:#d51f27;background:#fff3f3}.error{color:#d51f27;font-size:12px;min-height:16px}.toast{position:absolute;bottom:85px;left:50%;transform:translateX(-50%);padding:11px 15px;border-radius:12px;background:#1c1c21;color:#fff;display:none;z-index:8}.toast.show{display:block}.empty{text-align:center;color:#7c7c87;padding:32px 10px}
-</style></head><body><main class="phone-frame"><div class="status-bar"><span class="time">9:41</span><span>● ● ●</span></div><header class="top"><button onclick="location.href='Account.html'" aria-label="Back">‹</button><h1>Scheduled payments</h1></header><section class="scroll"><div class="summary"><small>Out this month</small><strong id="monthTotal">0.00 ETB</strong><small id="nextPayment">No upcoming payment</small></div><div class="tabs"><button class="on" onclick="setTab('All',this)">All</button><button onclick="setTab('Active',this)">Active</button><button onclick="setTab('Ended',this)">Ended</button></div><div id="list"></div></section><footer class="fab"><button class="primary" onclick="openForm()">New schedule</button></footer><div class="sheet-wrap" id="overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div><div class="toast" id="toast"></div></main>
+  @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
+  /* Scheduled Payments: recurring bills, send money, send to bank and packages.
+     Home (out this month, next payment, All / Active / Ended) → New: type → details
+     → review → PIN → scheduled. A schedule opens its payments; Edit and Stop need the PIN.
+     ?new=1 opens the details step pre-filled from a receipt (scheduleDraft). */
+  .sc-card.sp-hero { min-height: 0; }
+  .sp-hero .s-stats { margin-top: 18px; }
+  .sp-hero .s-stat b { display: block; margin-top: 2px; font-size: 14px; font-weight: 700; }
+  .sp-hero .s-stat span { font-size: 11.5px; color: var(--On-Surface-Low); }
+  .types .menu-item small { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 500; color: var(--On-Surface-Low); }
+  .types .menu-item b { display: flex; flex-direction: column; }
+</style>
+<link rel="stylesheet" href="styles/device.css?v=2">
+</head>
+<body>
+<div class="phone-frame">
+  <div class="status-bar">
+    <span class="time">10:00</span>
+    <div class="status-icons">
+      <svg data-name="icon-wifi" viewBox="0 0 24 24" fill="none"><path d="M1 9l2 2c4.970-4.970 13.030-4.970 18 0l2-2C16.930 2.930 7.080 2.930 1 9z" fill="#1C1C21"/><path d="M5 13l2 2c2.760-2.760 7.240-2.760 10 0l2-2C15.140 9.140 8.870 9.140 5 13z" fill="#1C1C21"/><path d="M9 17l2 2c1.100-1.100 2.900-1.100 4 0l2-2c-2.210-2.210-5.790-2.210-8 0z" fill="#1C1C21"/></svg>
+      <svg data-name="icon-signal" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="4" height="12" rx="1" fill="#1C1C21"/><rect x="8" y="4" width="4" height="14" rx="1" fill="#1C1C21"/><rect x="14" y="2" width="4" height="16" rx="1" fill="#1C1C21"/><rect x="20" y="0" width="4" height="18" rx="1" fill="#1C1C21" opacity="0.3"/></svg>
+      <svg data-name="icon-battery" viewBox="0 0 28 14" fill="none"><rect x="0" y="1" width="22" height="12" rx="2.5" stroke="#1C1C21" stroke-width="1.5"/><rect x="2" y="3" width="16" height="8" rx="1" fill="#1C1C21"/><rect x="24" y="4" width="2" height="6" rx="1" fill="#1C1C21"/></svg>
+    </div>
+  </div>
+
+  <div class="app-content" id="app">
+    <div class="header-nav">
+      <button class="icon-btn" onclick="back()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <span class="header-title" id="hTitle">Scheduled Payments</span>
+      <span style="width:36px"></span>
+    </div>
+    <div id="view" class="view"></div>
+  </div>
+  <div class="bottom-bar" id="foot"></div>
+
+  <div class="scrim" id="scrim" onclick="closeSheets()"></div>
+  <div class="sheet tall" id="sheet" role="dialog"><div class="sheet-grip"></div><div id="sheetBody"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="savings-store.js?v=20261202w"></script>
+<script src="savings-ui.js?v=20261125e"></script>
+<script src="p2-kit.js?v=1"></script>
 <script>
-const KEY='mpesaSchedules';let schedules=[];try{schedules=JSON.parse(sessionStorage.getItem(KEY)||'[]')}catch(e){};let tab='All',editing=null,draft={};const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});function save(){sessionStorage.setItem(KEY,JSON.stringify(schedules));render()}function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2000)}function cycleDate(d,f){let x=new Date(d+'T00:00:00');if(f==='Daily')x.setDate(x.getDate()+1);else if(f==='Weekly')x.setDate(x.getDate()+7);else x.setMonth(x.getMonth()+1);return x}function render(){let active=schedules.filter(s=>s.status==='Active'),sum=active.reduce((a,s)=>a+Number(s.amount||0)*(s.frequency==='Daily'?30:s.frequency==='Weekly'?4:1),0);$('monthTotal').textContent=money(sum)+' ETB';let next=active.map(s=>s.start).sort()[0];$('nextPayment').textContent=next?'Next payment · '+new Date(next+'T00:00:00').toLocaleDateString('en',{day:'numeric',month:'short'}):'No upcoming payment';let rows=schedules.filter(s=>tab==='All'||s.status===tab);$('list').innerHTML=rows.length?rows.map(s=>`<article class="schedule"><div class="row"><b>${esc(s.name)}</b><span class="chip">${esc(s.status)}</span></div><p>${money(s.amount)} ETB · ${esc(s.frequency)} · Next ${new Date(s.start+'T00:00:00').toLocaleDateString('en',{day:'numeric',month:'short'})}</p><p class="muted">${esc(s.type)} · Reminder ${esc(s.reminder)} day(s) before</p><div class="actions"><button onclick="showHistory('${s.id}')">History</button>${s.status==='Active'?`<button onclick="runNow('${s.id}')">Run now</button>`:''}${s.status==='Active'?`<button onclick="editSchedule('${s.id}')">Edit</button><button onclick="stopSchedule('${s.id}')">Stop</button>`:''}</div></article>`).join(''):'<div class="empty">No '+tab.toLowerCase()+' schedules yet.</div>'}function setTab(t,b){tab=t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');render()}function openSheet(html){$('sheet').innerHTML=html;$('overlay').classList.add('show')}function closeSheet(){$('overlay').classList.remove('show')}function openForm(s,isPrefill){editing=s&&!isPrefill?s:null;draft=s?{...s}:{type:'Bill',frequency:'Monthly',reminder:'1'};openSheet(`<h2>${s?'Edit schedule':'New schedule'}</h2><div class="field"><label>Payment type</label><select id="type"><option>Bill</option><option>Send money</option><option>Send to bank</option><option>Package</option></select></div><div class="field"><label>Biller or recipient</label><input id="name" placeholder="e.g. EEU or recipient"></div><div class="field"><label>Account or phone</label><input id="account" placeholder="Account / phone number"></div><div class="field"><label>Amount (ETB)</label><input id="amount" type="number" min="1" inputmode="decimal" placeholder="0.00"></div><div class="field"><label>Frequency</label><div class="choices">${['Daily','Weekly','Monthly'].map(f=>`<button data-f="${f}" class="${draft.frequency===f?'on':''}" onclick="pickFrequency('${f}',this)">${f}</button>`).join('')}</div></div><div class="field"><label>Start date</label><input id="start" type="date" min="${new Date().toISOString().slice(0,10)}"></div><div class="field"><label>End date</label><input id="end" type="date"></div><div class="field"><label>Reminder</label><select id="reminder"><option value="1">1 day before</option><option value="3">3 days before</option></select></div><div class="error" id="err"></div><button class="primary" onclick="review()">Continue</button><button class="secondary" onclick="closeSheet()">Cancel</button>`);if(s){$('type').value=s.type;$('name').value=s.name;$('account').value=s.account||'';$('amount').value=s.amount;$('start').value=s.start;$('end').value=s.end||'';$('reminder').value=s.reminder}}function pickFrequency(f,b){draft.frequency=f;document.querySelectorAll('.choices button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}function review(){let x={type:$('type').value,name:$('name').value.trim(),account:$('account').value.trim(),amount:Number($('amount').value),frequency:draft.frequency||'Monthly',start:$('start').value,end:$('end').value,reminder:$('reminder').value};let err='';if(!x.name||!x.account)err='Enter the biller and account.';else if(!(x.amount>0))err='Enter a valid amount.';else if(!x.start||x.start<new Date().toISOString().slice(0,10))err='Choose a start date today or later.';else if(x.end&&new Date(x.end+'T00:00:00')<cycleDate(x.start,x.frequency))err='End date must include at least one cycle.';else if(x.type==='Send money'&&x.amount>10000)err='Send money limit is 10,000 ETB.';else if(x.type==='Bill'&&schedules.filter(s=>s.status==='Active'&&s.type==='Bill'&&s.account===x.account&&s.id!==editing?.id).length>=2)err='Maximum 2 bill schedules per account.';if(err){$('err').textContent=err;return}draft={...draft,...x};openSheet(`<h2>Review schedule</h2><p>${esc(x.name)} · ${money(x.amount)} ETB</p><p>${x.frequency} from ${esc(x.start)}${x.end?' to '+esc(x.end):' · Until stopped'}</p><button class="primary" onclick="authorize()">Confirm with PIN</button><button class="secondary" onclick="openForm(editing? schedules.find(s=>s.id===editing.id):draft,!editing)">Back</button>`)}function authorize(){openSheet(`<h2>Enter M-PESA PIN</h2><p>${esc(draft.name)} · ${money(draft.amount)} ETB</p><div class="field"><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 digit PIN"></div><div class="error" id="err"></div><button class="primary" onclick="finish()">Confirm</button>`)}function finish(){if(!/^\d{4}$/.test($('pin').value)){$('err').textContent='Enter your 4-digit PIN.';return}if(editing){let i=schedules.findIndex(s=>s.id===editing.id);schedules[i]={...schedules[i],...draft};toast('Schedule updated')}else{schedules.unshift({...draft,id:'sch'+Date.now(),status:'Active',history:[]});toast('Payment scheduled')}editing=null;closeSheet();save()}function editSchedule(id){openForm(schedules.find(s=>s.id===id))}function stopSchedule(id){editing=id;openSheet(`<h2>Stop schedule?</h2><p>This schedule will end after PIN confirmation.</p><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 digit PIN"><div class="error" id="err"></div><button class="primary" onclick="confirmStop()">Stop schedule</button><button class="secondary" onclick="closeSheet()">Cancel</button>`)}function confirmStop(){if(!/^\d{4}$/.test($('pin').value)){$('err').textContent='Enter your 4-digit PIN.';return}let s=schedules.find(x=>x.id===editing);if(s)s.status='Ended';editing=null;closeSheet();save();toast('Schedule ended')}function runNow(id){editing=id;const s=schedules.find(x=>x.id===id);openSheet(`<h2>Run payment</h2><p>${esc(s.name)} · ${money(s.amount)} ETB</p><label><input id="lowBalance" type="checkbox"> Simulate low balance</label><div class="field"><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 digit PIN"></div><div class="error" id="err"></div><button class="primary" onclick="finishRun('${id}')">Confirm</button><button class="secondary" onclick="closeSheet()">Cancel</button>`)}function finishRun(id){if(!/^\d{4}$/.test($('pin').value)){$('err').textContent='Enter your 4-digit PIN.';return}const s=schedules.find(x=>x.id===id),failed=$('lowBalance').checked,now=new Date(),entry={date:now.toISOString().slice(0,10),status:failed?'Failed · Low balance':'Paid',amount:Number(s.amount),attempts:failed?1:0};s.history=s.history||[];s.history.unshift(entry);if(failed){s.retryAt=new Date(now.getTime()+86400000).toISOString().slice(0,10);entry.status='Retrying · '+s.retryAt}else{const next=cycleDate(now.toISOString().slice(0,10),s.frequency);s.start=next.toISOString().slice(0,10);if(s.end&&s.start>s.end)s.status='Ended'}editing=null;closeSheet();save();toast(failed?'Low balance · retry scheduled':'Payment completed')}function showHistory(id){let s=schedules.find(x=>x.id===id),runs=s.history||[];openSheet(`<h2>Payment history</h2><p>${esc(s.name)}</p>${runs.length?runs.map(r=>`<div class="schedule"><div class="row"><b>${esc(r.status)}</b><span>${money(r.amount)} ETB</span></div><p>${esc(r.date)}${r.retryAt?' · Retry '+esc(r.retryAt):''}</p></div>`).join(''):'<div class="empty">No completed runs yet.</div>'}<button class="secondary" onclick="closeSheet()">Close</button>`)}render();let fromReceipt=null;try{fromReceipt=JSON.parse(sessionStorage.getItem('scheduleDraft')||'null')}catch(e){}if(fromReceipt){sessionStorage.removeItem('scheduleDraft');openForm(fromReceipt,true)}let fromReceipt=null;try{fromReceipt=JSON.parse(sessionStorage.getItem('scheduleDraft')||'null')}catch(e){}if(fromReceipt){sessionStorage.removeItem('scheduleDraft');openForm(fromReceipt,true)}
-</script><script src="figma-export.js"></script><script src="test-scenarios-data.js"></script><script src="test-scenarios.js"></script></body></html>
+  var { $, toast, openSheet, closeSheets, sheet, syncFoot, toPin, esc, fmt, iso, day, addDays, I, tick } = P2;
+  const av = SVUI.av;
+  const L = 'assets/bill pay logos/', B = 'assets/banks logo/';
+  const BILLERS = [
+    { id: 'eeu', name: 'EEU', full: 'Ethiopian Electric Utility', logo: L + 'eelectricu_logo.png', acct: 'Contract number' },
+    { id: 'water', name: 'AAWSA', full: 'Addis Ababa Water', logo: L + 'aawatersa_logo.png', acct: 'Customer key' },
+    { id: 'dstv', name: 'DSTV', full: 'DSTV', logo: L + 'dstv_logo.png', acct: 'Smart card number' },
+    { id: 'school', name: 'Gibson School', full: 'Gibson School', logo: L + 'gibson_school_logo .png', acct: 'Student ID' }
+  ];
+  const BANKS = [
+    { id: 'cbe', name: 'CBE', logo: B + 'cbe-logo.png' }, { id: 'boa', name: 'Abyssinia', logo: B + 'abyssinya-bank.png' },
+    { id: 'dashen', name: 'Dashen', logo: B + 'dashen-bank.png' }, { id: 'awash', name: 'Awash', logo: L + 'Awash_International_Bank.png' },
+    { id: 'zemen', name: 'Zemen', logo: B + 'zemen-bank.png' }, { id: 'coop', name: 'Coop', logo: B + 'coop-bank.png' }
+  ];
+  const ET = { name: 'Ethio telecom', logo: 'assets/ethio-tele-logo.jpg' };
+  const PACKS = [{ id: 'p1', name: 'Monthly 12 GB', amt: 499 }, { id: 'p2', name: 'Weekly 3 GB', amt: 149 }, { id: 'p3', name: 'Monthly voice 300 min', amt: 250 }];
+  const TYPES = { bill: ['Bill', I.bill], send: ['Send money', I.send], bank: ['Send to bank', I.bank], pkg: ['Package', I.pkg] };
+  const FREQ = { daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly' };
+  const SEND_CAP = 10000, MAX_BILLS = 2;
+  const today = iso(new Date());
+  const step = (s, f, n = 1) => { const d = new Date(s + 'T00:00:00'); if (f === 'daily') d.setDate(d.getDate() + n); else if (f === 'weekly') d.setDate(d.getDate() + 7 * n); else d.setMonth(d.getMonth() + n); return iso(d); };
+  function nextOf(s) { if (s.status !== 'active') return ''; let d = s.start; while (d < today) d = step(d, s.freq); return s.end && d > s.end ? '' : d; }
+
+  /* ── Data (kept for the session) ── */
+  const seed = () => [
+    { id: 'SP-1041', type: 'bill', biller: 'eeu', account: '0123456789', holder: 'Mikias Haile', amount: 0, due: true, freq: 'monthly', start: step(today, 'monthly', -2).slice(0, 8) + '15', end: '', remind: 3, status: 'active',
+      runs: [{ d: step(today, 'monthly', -1).slice(0, 8) + '15', a: 1240, st: 'paid' }, { d: step(today, 'monthly', -2).slice(0, 8) + '16', a: 1180, st: 'paid' }, { d: step(today, 'monthly', -2).slice(0, 8) + '15', a: 1180, st: 'failed' }] },
+    { id: 'SP-1037', type: 'send', person: 'c3', amount: 1500, freq: 'weekly', start: addDays(today, -12), end: '', remind: 1, status: 'active',
+      runs: [{ d: addDays(today, -5), a: 1500, st: 'paid' }, { d: addDays(today, -12), a: 1500, st: 'paid' }] },
+    { id: 'SP-0990', type: 'pkg', pack: 'p1', amount: 499, freq: 'monthly', start: step(today, 'monthly', -1), end: '', remind: 1, status: 'active', third: true, runs: [{ d: step(today, 'monthly', -1), a: 499, st: 'paid' }] },
+    { id: 'SP-0912', type: 'bill', biller: 'water', account: 'AA-55120', holder: 'Mikias Haile', amount: 320, due: false, freq: 'monthly', start: step(today, 'monthly', -4), end: step(today, 'monthly', -1), remind: 1, status: 'ended',
+      runs: [{ d: step(today, 'monthly', -1), a: 320, st: 'paid' }, { d: step(today, 'monthly', -2), a: 320, st: 'paid' }] }
+  ];
+  let D = JSON.parse(sessionStorage.getItem('schedPay2') || 'null') || seed();
+  const save = () => sessionStorage.setItem('schedPay2', JSON.stringify(D));
+  const find = id => D.find(s => s.id === id);
+  const party = s => s.type === 'bill' ? (b => ({ name: b.name, sub: s.account, logo: b.logo }))(BILLERS.find(b => b.id === s.biller))
+    : s.type === 'send' ? (p => ({ name: p.name, sub: SV.fmtPhone(p.phone || p.id), person: p }))(SV.person(s.person))
+    : s.type === 'bank' ? (b => ({ name: s.holder || b.name, sub: b.name + ' · ' + s.account, logo: b.logo }))(BANKS.find(b => b.id === s.bank))
+    : (p => ({ name: p.name, sub: ET.name + (s.third ? ' · set up by ethio telecom' : ''), logo: ET.logo }))(PACKS.find(p => p.id === s.pack));
+  const amtTxt = s => s.type === 'bill' && s.due ? 'Bill amount' : fmt(s.amount) + ' ETB';
+  const icon = (pt, cls = '') => pt.logo ? `<span class="p-ic logo ${cls}"><img src="${pt.logo}" alt=""></span>` : av(pt.person);
+  const billsActive = except => D.filter(s => s.type === 'bill' && s.status === 'active' && s.id !== except).length;
+
+  /* ── Navigation ── */
+  const q = new URLSearchParams(location.search);
+  let screen = 'home', tab = 'all', openId = null, draft = null;
+  function go(s, id) { screen = s; if (id) openId = id; paint(); $('app').scrollTop = 0; }
+  const BACK = { type: 'home', details: 'type', review: 'details', detail: 'home', done: 'home' };
+  function back() {
+    if (screen === 'details' && draft && (draft.edit || draft.fromReceipt)) return go(draft.edit ? 'detail' : 'home');
+    if (BACK[screen]) return go(BACK[screen]);
+    history.length > 1 ? history.back() : (location.href = 'Account.html');
+  }
+
+  /* ── Home ── */
+  function home() {
+    const act = D.filter(s => s.status === 'active');
+    const month = act.reduce((a, s) => a + (s.due ? 1200 : s.amount) * (s.freq === 'daily' ? 30 : s.freq === 'weekly' ? 4 : 1), 0);
+    const nx = act.map(s => ({ s, d: nextOf(s) })).filter(x => x.d).sort((a, b) => a.d < b.d ? -1 : 1)[0];
+    let h = `<div class="sc-card sp-hero"><div class="s-label">Out this month</div><div class="s-amount">${fmt(month)}<small>ETB</small></div>
+      <div class="s-stats"><div class="s-stat"><span>Next payment</span><b>${nx ? day(nx.d) : '—'}</b></div><div class="s-stat"><span>Active</span><b>${act.length}</b></div></div></div>`;
+    h += `<div class="ptabs">${[['all', 'All'], ['active', 'Active'], ['ended', 'Ended']].map(([k, t]) => `<button class="${tab === k ? 'on' : ''}" onclick="tab='${k}';paint()">${t}</button>`).join('')}</div>`;
+    const list = D.filter(s => tab === 'all' || s.status === tab);
+    h += list.length ? list.map(card).join('') : `<div class="card empty-p2">No ${tab === 'all' ? '' : tab + ' '}schedules</div>`;
+    return h;
+  }
+  function card(s) {
+    const pt = party(s), nx = nextOf(s), on = s.status === 'active';
+    return `<div class="lcard${on ? '' : ' off'}" onclick="go('detail','${s.id}')">
+      <div class="p-top">${icon(pt)}<span class="p-info"><b>${esc(pt.name)}</b><small>${amtTxt(s)} · ${FREQ[s.freq]}</small></span>
+        ${s.third ? '<span class="st third">3rd party</span>' : `<span class="st ${on ? 'active' : 'ended'}">${on ? 'Active' : 'Ended'}</span>`}</div>
+      <div class="meta"><span>${on ? 'Next' : 'Ended'}</span><b>${on ? (nx ? day(nx) : '—') : day(s.end || today)}</b></div>
+      ${on ? `<div class="lacts" onclick="event.stopPropagation()">${s.third ? '' : `<button onclick="editSch('${s.id}')">Edit</button>`}<button class="red" onclick="stopSch('${s.id}')">Stop</button></div>` : ''}</div>`;
+  }
+
+  /* ── New: type ── */
+  function typeScreen() {
+    return `<div class="card types" style="padding:4px 14px">${Object.entries(TYPES).map(([k, [t, ic]]) =>
+      `<button class="menu-item" onclick="pickType('${k}')"><i>${ic}</i><b>${t}${k === 'bill' ? `<small>${billsActive()} of ${MAX_BILLS} used</small>` : ''}</b>${I.cv}</button>`).join('')}</div>`;
+  }
+  function pickType(t) {
+    if (t === 'bill' && billsActive() >= MAX_BILLS) return toast('You can schedule ' + MAX_BILLS + ' bills at most');
+    draft = { type: t, amount: '', due: t === 'bill', freq: 'monthly', start: today, end: '', endOn: false, remind: 1, account: '', holder: '' };
+    go('details');
+  }
+
+  /* ── Details ── */
+  function details() {
+    const d = draft; let h = '';
+    if (d.type === 'bill') {
+      h += d.biller ? '' : `<div class="logo-grid">${BILLERS.map(b => `<button onclick="draft.biller='${b.id}';paint()"><img src="${b.logo}" alt="">${b.name}</button>`).join('')}</div>`;
+      if (d.biller) { const b = BILLERS.find(x => x.id === d.biller);
+        h += `<div class="party" onclick="${d.edit ? '' : "draft.biller='';draft.account='';draft.holder='';paint()"}"><span class="logo"><img src="${b.logo}" alt=""></span><span><b>${b.full}</b><small>${d.holder ? `<span class="ok-line">${tick}${esc(d.holder)}</span>` : b.acct}</small></span>${d.edit ? '' : '<em>Change</em>'}</div>
+          <div class="field"><span>${b.acct}</span><input class="input" id="acct" value="${esc(d.account)}" oninput="setAcct(this.value)" placeholder="${b.acct}" ${d.edit ? 'disabled' : ''}></div>
+          <div class="seg"><button class="${d.due ? 'on' : ''}" onclick="draft.due=true;paint()">Bill amount</button><button class="${d.due ? '' : 'on'}" onclick="draft.due=false;paint()">Fixed amount</button></div>`; }
+    }
+    if (d.type === 'send') h += d.person ? partyRow(SV.person(d.person), "pickPerson()") : `<div class="party" onclick="pickPerson()"><span class="logo" style="background:#FFF1F2;border:0">${I.user.replace('<svg', '<svg style="width:20px;height:20px;stroke:#FE353D;stroke-width:1.9;fill:none"')}</span><span><b>Choose a person</b></span>${I.cv}</div>`;
+    if (d.type === 'bank') {
+      h += d.bank ? '' : `<div class="logo-grid">${BANKS.map(b => `<button onclick="draft.bank='${b.id}';paint()"><img src="${b.logo}" alt="">${b.name}</button>`).join('')}</div>`;
+      if (d.bank) { const b = BANKS.find(x => x.id === d.bank);
+        h += `<div class="party" onclick="${d.edit ? '' : "draft.bank='';draft.account='';draft.holder='';paint()"}"><span class="logo"><img src="${b.logo}" alt=""></span><span><b>${d.holder ? esc(d.holder) : b.name}</b><small>${d.holder ? `<span class="ok-line">${tick}${b.name}</span>` : 'Account number'}</small></span>${d.edit ? '' : '<em>Change</em>'}</div>
+          <div class="field"><span>Account number</span><input class="input" id="acct" inputmode="numeric" value="${esc(d.account)}" oninput="setAcct(this.value)" placeholder="1000 1234 5678" ${d.edit ? 'disabled' : ''}></div>`; }
+    }
+    if (d.type === 'pkg') h += `<div class="party" style="cursor:default"><span class="logo"><img src="${ET.logo}" alt=""></span><span><b>${ET.name}</b><small>For ${SV.fmtPhone(SV.ME.phone)}</small></span></div>
+      <div class="card" style="padding:4px 14px">${PACKS.map(p => `<button class="menu-item" onclick="draft.pack='${p.id}';draft.amount=${p.amt};paint()"><b>${p.name}</b><span style="font-size:13px;font-weight:700">${fmt(p.amt)}</span>${d.pack === p.id ? tick : ''}</button>`).join('')}</div>`;
+    const ready = d.type === 'pkg' ? d.pack : d.type === 'send' ? d.person : d.holder;
+    if (!ready) return h;
+    if (!(d.type === 'bill' && d.due) && d.type !== 'pkg')
+      h += `<div class="big-amt"><input id="amt" inputmode="decimal" placeholder="0.00" value="${d.amount}" oninput="draft.amount=this.value.replace(/[^\\d.]/g,'');this.value=draft.amount;check()"><small>ETB</small></div>`;
+    h += `<div class="card frm">
+      <div class="field"><span>Repeats</span><div class="seg three">${Object.entries(FREQ).map(([k, t]) => `<button class="${d.freq === k ? 'on' : ''}" onclick="draft.freq='${k}';paint()">${t}</button>`).join('')}</div></div>
+      <div class="field"><span>First payment</span><input class="input" type="date" min="${today}" value="${d.start}" onchange="draft.start=this.value;check()"></div>
+      <div class="field"><span>Ends</span><div class="what"><button class="${d.endOn ? '' : 'on'}" onclick="draft.endOn=false;draft.end='';paint()">Until I stop</button><button class="${d.endOn ? 'on' : ''}" onclick="draft.endOn=true;draft.end=draft.end||step(draft.start,draft.freq,3);paint()">On a date</button></div>
+        ${d.endOn ? `<input class="input" type="date" min="${step(d.start, d.freq)}" value="${d.end}" onchange="draft.end=this.value;check()">` : ''}</div>
+      <div class="field"><span>Remind me</span><div class="what">${[1, 3].map(n => `<button class="${d.remind === n ? 'on' : ''}" onclick="draft.remind=${n};paint()">${n} day${n > 1 ? 's' : ''} before</button>`).join('')}</div></div>
+    </div><p class="err-line" id="err"></p>`;
+    return h;
+  }
+  function partyRow(p, fn) { return `<div class="party" onclick="${draft.edit ? '' : fn}">${av(p)}<span><b>${esc(p.name)}</b><small>${SV.fmtPhone(p.phone || p.id)}</small></span>${draft.edit ? '' : '<em>Change</em>'}</div>`; }
+  function pickPerson() { P2.pickContact({ title: 'Send to', onPick: p => { draft.person = p.id; paint(); } }); }
+  const NAMES = ['Mikias Haile', 'Abebe Kebede', 'Selam Tadesse', 'Kidist Alemu'];
+  function setAcct(v) {
+    const was = !!draft.holder; draft.account = v.trim();
+    draft.holder = draft.account.replace(/\W/g, '').length >= 6 ? NAMES[draft.account.length % NAMES.length] : '';
+    if (was !== !!draft.holder) { paint(); const i = $('acct'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+  }
+  function problem() {
+    const d = draft;
+    if (d.type === 'bill' && !d.holder || d.type === 'bank' && !d.holder || d.type === 'send' && !d.person || d.type === 'pkg' && !d.pack) return ' ';
+    const a = Number(d.amount);
+    if (!(d.type === 'bill' && d.due) && !(a > 0)) return ' ';
+    if (d.type === 'send' && a > SEND_CAP) return 'Up to ' + fmt(SEND_CAP).replace('.00', '') + ' ETB for send money';
+    if (!d.start || d.start < today) return 'First payment must be today or later';
+    if (d.endOn && (!d.end || d.end < step(d.start, d.freq))) return 'End date must be at least one cycle after the first payment';
+    return '';
+  }
+  function check() { const p = problem(), e = $('err'); if (e) e.textContent = p.trim(); foot(); }
+
+  /* ── Review ── */
+  function review() {
+    const d = draft, s = Object.assign({}, d), pt = party(s);
+    return `<div class="party" style="cursor:default">${pt.logo ? `<span class="logo"><img src="${pt.logo}" alt=""></span>` : av(pt.person)}<span><b>${esc(pt.name)}</b><small>${esc(pt.sub)}</small></span></div>
+      <div class="card sum-rows">
+        <div><span>Amount</span><b>${d.type === 'bill' && d.due ? 'Bill amount each time' : fmt(d.amount) + ' ETB'}</b></div>
+        <div><span>Repeats</span><b>${FREQ[d.freq]}</b></div>
+        <div><span>First payment</span><b>${day(d.start, { day: 'numeric', month: 'short', year: 'numeric' })}</b></div>
+        <div><span>Ends</span><b>${d.endOn ? day(d.end, { day: 'numeric', month: 'short', year: 'numeric' }) : 'When I stop it'}</b></div>
+        <div><span>Reminder</span><b>${d.remind} day${d.remind > 1 ? 's' : ''} before</b></div>
+      </div>`;
+  }
+  function confirmDraft() {
+    const d = draft, pt = party(d);
+    sessionStorage.setItem('schedPending', JSON.stringify({ op: d.edit ? 'edit' : 'create', draft: d }));
+    toPin({ kind: 'schedule', header: 'Scheduled Payment', title: pt.name, amount: d.type === 'bill' && d.due ? 0 : d.amount, logo: pt.logo,
+      initials: pt.person ? pt.name.split(' ').map(w => w[0]).join('').slice(0, 2) : '', sub: '<b>Repeats:</b> ' + FREQ[d.freq] + ' from ' + day(d.start),
+      btn: 'Confirm', next: 'Scheduled Payments.html?done=1', back: 'Scheduled Payments.html?resume=1' });
+  }
+
+  /* ── Done ── */
+  function doneScreen() {
+    const s = find(openId), pt = party(s);
+    return `<div class="card done-card"><div class="done-ic">${I.check}</div><b>Payment scheduled</b><small>${esc(pt.name)} · ${FREQ[s.freq]}</small></div>
+      <div class="card sum-rows"><div><span>Amount</span><b>${amtTxt(s)}</b></div><div><span>First payment</span><b>${day(s.start)}</b></div><div><span>Reference</span><b>${s.id}</b></div></div>`;
+  }
+
+  /* ── Detail: one schedule and its payments ── */
+  const RUN = { paid: ['paid', 'Paid'], failed: ['failed', 'Failed · low balance'], retry: ['retry', 'Retrying'] };
+  function detail() {
+    const s = find(openId), pt = party(s), nx = nextOf(s), on = s.status === 'active';
+    let h = `<div class="party" style="cursor:default">${pt.logo ? `<span class="logo"><img src="${pt.logo}" alt=""></span>` : av(pt.person)}<span><b>${esc(pt.name)}</b><small>${esc(pt.sub)}</small></span>${s.third ? '<span class="st third">3rd party</span>' : `<span class="st ${on ? 'active' : 'ended'}">${on ? 'Active' : 'Ended'}</span>`}</div>
+      <div class="card sum-rows"><div><span>Amount</span><b>${amtTxt(s)}</b></div><div><span>Repeats</span><b>${FREQ[s.freq]}</b></div>
+        <div><span>${on ? 'Next payment' : 'Ended'}</span><b>${on ? (nx ? day(nx) : '—') : day(s.end || today)}</b></div>
+        ${on ? `<div><span>Reminder</span><b>${s.remind} day${s.remind > 1 ? 's' : ''} before</b></div>` : ''}</div>
+      <div class="sec-head"><b>Payments</b><small>${s.runs.length}</small></div>`;
+    h += s.runs.length ? `<div class="card" style="padding:4px 16px">${s.runs.map(r => `<div class="tx out"><span class="ic">${I.cal}</span><span class="inf"><b>${day(r.d, { day: 'numeric', month: 'short', year: 'numeric' })}</b><small><span class="st ${RUN[r.st][0]}">${RUN[r.st][1]}</span></small></span><span style="font-size:13.5px;font-weight:700">${fmt(r.a)}</span></div>`).join('')}</div>`
+      : '<div class="card empty-p2">No payments yet</div>';
+    return h;
+  }
+  function editSch(id) {
+    const s = find(id);
+    draft = Object.assign({}, s, { edit: id, endOn: !!s.end, amount: s.amount || '' });
+    openId = id; go('details');
+  }
+  function stopSch(id) {
+    const s = find(id), pt = party(s);
+    sheet(`<p class="sheet-title">Stop this schedule?</p><div class="party" style="cursor:default;box-shadow:none;background:#F7F7F9">${pt.logo ? `<span class="logo"><img src="${pt.logo}" alt=""></span>` : av(pt.person)}<span><b>${esc(pt.name)}</b><small>${amtTxt(s)} · ${FREQ[s.freq]}</small></span></div>
+      <div style="height:14px"></div><button class="btn-primary" onclick="toStop('${id}')">Stop schedule</button><button class="btn-ghost" onclick="closeSheets()">Keep it</button>`);
+  }
+  function toStop(id) {
+    const s = find(id), pt = party(s);
+    sessionStorage.setItem('schedPending', JSON.stringify({ op: 'stop', id }));
+    toPin({ kind: 'schedule', header: 'Stop Schedule', title: pt.name, amount: s.amount, logo: pt.logo, sub: '<b>Repeats:</b> ' + FREQ[s.freq], btn: 'Stop', next: 'Scheduled Payments.html?done=1', back: 'Scheduled Payments.html' });
+  }
+
+  /* ── Render ── */
+  function foot() {
+    const f = $('foot'), Bt = (t, fn, dis) => `<button class="btn-primary" ${dis ? 'disabled' : ''} onclick="${fn}">${t}</button>`;
+    if (screen === 'home') f.innerHTML = Bt('New schedule', "go('type')");
+    else if (screen === 'details') { const ready = draft.type === 'pkg' ? draft.pack : draft.type === 'send' ? draft.person : draft.holder; f.innerHTML = ready ? Bt('Continue', "go('review')", !!problem()) : ''; }
+    else if (screen === 'review') f.innerHTML = Bt(draft.edit ? 'Save changes' : 'Schedule payment', 'confirmDraft()');
+    else if (screen === 'detail') { const s = find(openId); f.innerHTML = s.status !== 'active' ? '' : s.third ? Bt('Stop', `stopSch('${s.id}')`)
+      : `<div class="duo"><button class="duo-btn dark" onclick="stopSch('${s.id}')">Stop</button><button class="duo-btn red" onclick="editSch('${s.id}')">Edit</button></div>`; }
+    else if (screen === 'done') f.innerHTML = Bt('Done', "go('home')");
+    else f.innerHTML = '';
+    syncFoot();
+  }
+  const TITLES = { home: 'Scheduled Payments', type: 'New schedule', review: 'Review', detail: 'Schedule', done: 'Scheduled' };
+  function paint() {
+    $('hTitle').textContent = screen === 'details' ? (draft.edit ? 'Edit schedule' : TYPES[draft.type][0]) : TITLES[screen];
+    const V = { type: typeScreen, details, review, detail, done: doneScreen };
+    $('view').innerHTML = (V[screen] || home)();
+    if (screen === 'details') { const e = $('err'); if (e) e.textContent = problem().trim(); }
+    foot();
+  }
+
+  /* ── Coming back from the PIN screen, or from a receipt ── */
+  function applyPending() {
+    const p = JSON.parse(sessionStorage.getItem('schedPending') || 'null'); sessionStorage.removeItem('schedPending'); sessionStorage.removeItem('schedDraft');
+    history.replaceState(null, '', 'Scheduled Payments.html');
+    if (!p) return paint();
+    if (p.op === 'stop') { const s = find(p.id); if (s) { s.status = 'ended'; s.end = today; } save(); tab = 'all'; paint(); return setTimeout(() => toast('Schedule stopped'), 300); }
+    const d = p.draft, rec = { type: d.type, biller: d.biller, bank: d.bank, person: d.person, pack: d.pack, account: d.account, holder: d.holder,
+      amount: d.type === 'bill' && d.due ? 0 : Number(d.amount), due: d.type === 'bill' && d.due, freq: d.freq, start: d.start, end: d.endOn ? d.end : '', remind: d.remind };
+    if (p.op === 'edit') { Object.assign(find(d.edit), rec); save(); openId = d.edit; screen = 'detail'; paint(); return setTimeout(() => toast('Schedule updated'), 300); }
+    const s = Object.assign({ id: 'SP-' + String(Date.now()).slice(-4), status: 'active', runs: [] }, rec); D.unshift(s); save(); openId = s.id; go('done');
+  }
+  function fromReceipt() {
+    const r = JSON.parse(sessionStorage.getItem('scheduleDraft') || 'null'); sessionStorage.removeItem('scheduleDraft');
+    history.replaceState(null, '', 'Scheduled Payments.html');
+    if (!r) return paint();
+    const t = /bank/i.test(r.type) ? 'bank' : /send/i.test(r.type) ? 'send' : /package/i.test(r.type) ? 'pkg' : 'bill';
+    if (t === 'bill' && billsActive() >= MAX_BILLS) { paint(); return setTimeout(() => toast('You can schedule ' + MAX_BILLS + ' bills at most'), 300); }
+    draft = { type: t, amount: r.amount || '', due: false, freq: 'monthly', start: today, end: '', endOn: false, remind: 1, account: r.account || '', holder: '', fromReceipt: true };
+    if (t === 'bill') { const b = BILLERS.find(x => new RegExp(x.name.split(' ')[0], 'i').test(r.name) || new RegExp(x.full.split(' ')[0], 'i').test(r.name)) || BILLERS[0]; draft.biller = b.id; draft.holder = draft.account ? 'Mikias Haile' : ''; }
+    if (t === 'send') { const n = String(r.account || '').replace(/\D/g, '').slice(-9), c = SV.CONTACTS.find(x => x.phone === n || x.name === r.name); draft.person = c ? c.id : (n || ''); }
+    if (t === 'bank') { const b = BANKS.find(x => new RegExp(x.name, 'i').test(r.name || '')) || BANKS[0]; draft.bank = b.id; draft.holder = r.name || ''; }
+    go('details');
+  }
+  if (q.get('done')) applyPending();
+  else if (q.get('new')) fromReceipt();
+  else if (q.get('resume') && sessionStorage.getItem('schedPending')) { draft = JSON.parse(sessionStorage.getItem('schedPending')).draft; sessionStorage.removeItem('schedPending'); history.replaceState(null, '', 'Scheduled Payments.html'); if (draft) go('review'); else paint(); }
+  else { sessionStorage.removeItem('schedPending'); paint(); }
+</script>
+<script src="figma-export.js"></script>
+<script src="test-scenarios-data.js"></script>
+<script src="test-scenarios.js"></script>
+</body>
+</html>

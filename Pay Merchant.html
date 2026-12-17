@@ -1281,6 +1281,8 @@
     let repeat = null;
     try { repeat = JSON.parse(sessionStorage.getItem('repeatMerchant') || 'null'); } catch (e) {}
     if (!repeat || !find(repeat.code)) return;
+    // Till / QR merchants (not a 6-digit short code): open the merchant directly, like a favourite
+    if (repeat.code.length !== CODE_LEN) { setMerchant(find(repeat.code)); $('qrAmtInput').value = repeat.amount; onAmountInput(); return; }
     switchTab('code');
     $('codeInput').value = repeat.code;
     onCodeInput();

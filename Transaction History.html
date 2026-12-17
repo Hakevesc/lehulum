@@ -673,7 +673,8 @@
   .tx .in small { display: block; margin-top: 3px; font-size: 11px; color: var(--On-Surface-Low); }
   .tx .amt { text-align: right; flex-shrink: 0; }
   .tx .amt b { display: block; font-size: 14px; font-weight: 700; }
-  .tx .amt b.up { color: #2FA84F; } .tx .amt b.down { color: var(--Primary); }
+  .tx .amt b.up { color: #2FA84F; } .tx .amt b.down { color: var(--Primary); } .tx .amt b.fail { color: #9A9AA3; text-decoration: line-through; }
+  .tx .again { display: inline-flex; align-items: center; height: 24px; margin-top: 6px; padding: 0 10px; border: 1.5px solid #F7C6CA; border-radius: 999px; background: #FFF; color: var(--Primary); font-family: Switzer, sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; }
   .tx .amt small { display: block; margin-top: 3px; font-size: 11px; color: var(--On-Surface-Low); }
   .th-empty { padding: 30px 10px; text-align: center; font-size: 13px; color: var(--On-Surface-Low); }
   .more-btn { width: 36px; height: 36px; border: none; background: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -840,9 +841,10 @@
       { t: 'Money Withdrawal', ic: 'withdraw', r: 'Withdraw Cash - Receipt.html', ref: 'UG7VQSLPVR', amt: 220, d: at(0, 13, 23) },
       { t: 'Airtime Top-up', ic: 'airtime', r: 'Airtime Confirmation.html', ref: 'UG7VQK2M4D', amt: -50, d: at(0, 9, 41) },
       { t: 'Received from Mikias Dereje', ic: 'transfer', r: 'Send Money Receipt.html', ref: 'UG6TR8XW2N', amt: 1000, d: at(1, 18, 5) },
-      { t: 'Sent to Hana Kagnew', ic: 'transfer', r: 'Send Money Receipt.html', ref: 'UG6TQ1ZP7A', amt: -1000, d: at(1, 13, 23) },
-      { t: 'London Cafe', ic: 'merchant', r: 'Merchant Payment Confirmation.html', ref: 'UG6TN4CV9E', amt: -350, d: at(1, 8, 12) },
-      { t: 'Ethiopia Electric Utility', ic: 'bill', r: 'Bill Payment Confirmation.html', ref: 'UG5SL0BH3K', amt: -5000, d: at(43, 13, 23) },
+      { t: 'Sent to Solomon Zewde', ic: 'transfer', r: 'Send Money Receipt.html', ref: 'UG6TQ1ZP7A', amt: -1000, d: at(1, 13, 23), again: { kind: 'wallet', target: { name: 'M-PESA', holder: 'Solomon Zewde', fullNumber: '722334455', phone: '722334455' } } },
+      { t: 'Sent to Beth Obura', ic: 'transfer', r: '', st: 'failed', ref: 'UG6TQ0XK2B', amt: -500, d: at(1, 11, 2) },
+      { t: 'London Cafe', ic: 'merchant', r: 'Merchant Payment Confirmation.html', ref: 'UG6TN4CV9E', amt: -350, d: at(1, 8, 12), again: { kind: 'merchant', name: 'London Cafe', code: '4529292178' } },
+      { t: 'Ethiopia Electric Utility', ic: 'bill', r: 'Bill Payment Confirmation.html', ref: 'UG5SL0BH3K', amt: -5000, d: at(43, 13, 23), again: { kind: 'bill', name: 'EEU', category: 'Utility', account: '0123456789', customer: 'Hana Kagnew' } },
       { t: 'Term Loan Disbursed', ic: 'credit', r: 'Term Loan - Receipt.html', loan: true, ref: 'UG5SK7FD1Q', amt: 3000, d: at(43, 10, 2) }
     ],
     reward: [
@@ -859,6 +861,14 @@
       product: '10-Day Term Loan', amount: x.amt, access: x.amt * 0.04, dailyFee: x.amt * 0.0015 * 10, total: x.amt * 1.055,
       instalments: [{ n: 1, amount: x.amt * 1.055, due: new Date(+x.d + 10 * DAY).toISOString() }], due: new Date(+x.d + 10 * DAY).toISOString(), ref: x.ref, recorded: x.ref }));
     location.href = x.r;
+  }
+  // Send again / Pay again: only on successful payments; opens the amount step pre-filled
+  function again(a, i) {
+    const x = TX[a][i], g = x && x.again; if (!g || x.st) return;
+    const amount = Math.abs(x.amt);
+    if (g.kind === 'wallet') RepeatTx.wallet({ target: g.target, amount, ref: x.ref });
+    else if (g.kind === 'merchant') RepeatTx.merchant({ name: g.name, code: g.code, amount, ref: x.ref });
+    else RepeatTx.bill({ name: g.name, category: g.category, account: g.account, customer: g.customer, amount, ref: x.ref });
   }
   // Each row uses its service's icon (same files as the Home service tiles)
   const SVC = {
@@ -891,12 +901,13 @@
     list.forEach(x => { const k = dayLabel(x.d), g = groups.find(g => g.k === k); g ? g.items.push(x) : groups.push({ k, items: [x] }); });
     document.getElementById('txList').innerHTML = groups.length ? groups.map(g => `<div class="day-h">${g.k}</div><div class="day-card">${g.items.map(x => `
       <div class="tx" role="button" tabindex="0" onclick="openReceipt('${acct}', ${TX[acct].indexOf(x)})"><span class="ic">${SVC[x.ic] || SVC.transfer}</span>
-        <span class="in"><b>${x.t}</b><small>Ref: ${x.ref}</small></span>
-        <span class="amt"><b class="${x.amt > 0 ? 'up' : 'down'}">${x.amt > 0 ? '+' : '-'}${fmt(x.amt)} ETB</b><small>${time(x.d)}</small></span></div>`).join('')}</div>`).join('')
+        <span class="in"><b>${x.t}</b><small>Ref: ${x.ref}</small>${x.again && !x.st ? `<button class="again" onclick="event.stopPropagation();again('${acct}', ${TX[acct].indexOf(x)})">${x.again.kind === 'wallet' ? 'Send again' : 'Pay again'}</button>` : ''}</span>
+        <span class="amt"><b class="${x.st ? 'fail' : x.amt > 0 ? 'up' : 'down'}">${x.amt > 0 ? '+' : '-'}${fmt(x.amt)} ETB</b><small>${x.st === 'failed' ? 'Failed' : time(x.d)}</small></span></div>`).join('')}</div>`).join('')
       : '<p class="th-empty">No transactions match your search.</p>';
   }
   renderTx();
 </script>
+<script src="repeat-tx.js?v=2"></script>
 <script>
   // Toggle date range inputs
   function toggleDateRange(show) {

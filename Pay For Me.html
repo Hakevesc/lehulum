@@ -1,10 +1,250 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pay For Me — M-PESA</title><link rel="stylesheet" href="styles/design-tokens.css"><link rel="stylesheet" href="styles/base.css"><link rel="stylesheet" href="styles/component-status-bar.css"><link rel="stylesheet" href="styles/device.css"><style>
-*{box-sizing:border-box}body{margin:0;background:#f5f5f5;font-family:Switzer,Arial,sans-serif;color:#1c1c21}.phone-frame{max-width:390px;height:min(844px,100vh);margin:auto;background:#f5f5f5;display:flex;flex-direction:column;position:relative;overflow:hidden}.top{padding:14px 18px;display:flex;align-items:center;gap:12px}.top button{border:0;background:none;font-size:22px}.top h1{font-size:18px;margin:0;flex:1}.top .menu{font-size:18px}.scroll{padding:0 16px 18px;overflow:auto;flex:1}.tabs,.pills{display:flex;gap:8px;margin:10px 0 14px}.tabs button,.pills button{border:1px solid #e8e8ec;border-radius:999px;background:white;padding:8px 14px}.tabs .on,.pills .on{background:#1c1c21;color:white}.card{background:radial-gradient(70% 80% at 92% 8%,#ffe9ea 0%,transparent 70%),#fff;border:1px solid #ffe1e3;border-radius:17px;padding:14px;margin-bottom:10px}.req{background:white;border-color:#ededf0}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.muted,small{color:#7c7c87}.card p{margin:8px 0;font-size:13px}.tag{font-size:11px;padding:5px 9px;border-radius:999px;background:#f1f1f3}.tag.pending{background:#fff3d9;color:#825600}.tag.paid{background:#e9f7ee;color:#18713a}.tag.declined,.tag.expired{background:#f2f2f3;color:#777}.actions{display:flex;gap:8px;margin-top:12px}.actions button,.secondary,.primary{border:0;border-radius:11px;padding:11px 13px;font-weight:650;cursor:pointer}.actions button{background:#f1f1f3}.primary{background:#fe353d;color:white;width:100%;height:50px}.secondary{background:#f1f1f3;width:100%;margin-top:8px}.fab{padding:10px 16px 18px}.empty{text-align:center;color:#7c7c87;padding:30px}.overlay{display:none;position:absolute;inset:0;background:#0006;align-items:flex-end;z-index:5}.overlay.show{display:flex}.sheet{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:20px;max-height:90%;overflow:auto}.sheet h2{font-size:18px;margin:0 0 14px}.field{margin:12px 0}.field label{display:block;font-size:12px;color:#666;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;height:46px;border:1px solid #dedee3;border-radius:11px;padding:0 12px;font:inherit;background:white}.field textarea{height:70px;padding:10px}.toast{position:absolute;bottom:82px;left:50%;transform:translateX(-50%);background:#1c1c21;color:white;border-radius:11px;padding:10px 14px;display:none;z-index:8}.toast.show{display:block}.blocked{font-size:13px;padding:10px 0;border-bottom:1px solid #eee}
-</style></head><body><main class="phone-frame"><div class="status-bar"><span class="time">9:41</span><span>● ● ●</span></div><header class="top"><button onclick="location.href='Lehulum Home.html'">‹</button><h1>Pay For Me</h1><button class="menu" onclick="openBlocked()">⋯</button></header><section class="scroll"><div id="viewToggle" class="pills"><button class="on" onclick="setView('requester',this)">Requester view</button><button onclick="setView('payer',this)">Payer view</button></div><div class="tabs"><button class="on" onclick="setTab('Sent',this)">Sent</button><button onclick="setTab('Received',this)">Received</button></div><div id="list"></div></section><footer class="fab"><button id="newBtn" class="primary" onclick="newRequest()">New request</button></footer><div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div><div class="toast" id="toast"></div></main><script>
-const DB='payForMeRequests',BLOCK='payForMeBlocked';let rows=[],blocked=[];try{rows=JSON.parse(sessionStorage.getItem(DB)||'[]');blocked=JSON.parse(sessionStorage.getItem(BLOCK)||'[]')}catch(e){}let role=new URLSearchParams(location.search).get('as')==='payer'?'payer':'requester',tab='Sent';const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function persist(){sessionStorage.setItem(DB,JSON.stringify(rows));sessionStorage.setItem(BLOCK,JSON.stringify(blocked));render()}function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2000)}function status(r){if(r.status==='Pending'&&Date.now()>r.expiresAt)r.status='Expired';return r.status}function visibleRows(){return tab==='Sent'?(role==='requester'?rows.filter(r=>r.owner==='requester'):[]):rows.filter(r=>r.owner==='requester')}
-function render(){rows.forEach(status);persistQuiet();$('viewToggle').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===(role==='requester'?0:1)));$('newBtn').style.display=role==='requester'?'':'none';const list=visibleRows();$('list').innerHTML=list.length?list.slice().reverse().map(r=>{const st=status(r),canPay=role==='payer'&&st==='Pending',left=Math.max(0,Math.ceil((r.expiresAt-Date.now())/60000));return `<article class="card req"><div class="row"><b>${esc(r.org)}</b><span class="tag ${st.toLowerCase()}">${st}</span></div><p>${money(r.amount)} ETB · ${esc(r.kind)}</p><p class="muted">${role==='requester'?'To '+esc(r.other):'From '+esc(r.other)}${st==='Pending'?' · '+left+' min left':''}</p>${r.note?`<p>${esc(r.note)}</p>`:''}${canPay?`<div class="actions"><button onclick="decline('${r.id}')">Decline</button><button onclick="pay('${r.id}')">Pay</button></div>`:''}</article>`}).join(''):'<div class="empty">No '+tab.toLowerCase()+' requests.</div>';setTimeout(()=>{const changed=rows.some(r=>r.status==='Pending'&&Date.now()>r.expiresAt);if(changed){persist();render()}},45000)}function persistQuiet(){sessionStorage.setItem(DB,JSON.stringify(rows))}function money(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}function setView(r,b){role=r;tab=r==='payer'?'Received':'Sent';document.querySelectorAll('.tabs button').forEach((x,i)=>x.classList.toggle('on',i===(tab==='Sent'?0:1)));render()}function setTab(t,b){tab=t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');render()}function openSheet(html){$('sheet').innerHTML=html;$('overlay').classList.add('show')}function closeSheet(){$('overlay').classList.remove('show')}
-function newRequest(){const q=new URLSearchParams(location.search),org=q.get('org')||'',amount=q.get('amount')||'',kind=q.get('kind')||'Utility bill';openSheet(`<h2>New payment request</h2><div class="field"><label>What needs paying?</label><select id="kind"><option>Merchant</option><option ${kind==='Utility bill'?'selected':''}>Utility bill</option></select></div><div class="field"><label>Merchant or biller</label><input id="org" maxlength="50" value="${esc(org)}" placeholder="Merchant or biller"></div><div class="field"><label>Amount (ETB)</label><input id="amount" type="number" min="1" value="${esc(amount)}" placeholder="0.00"></div><div class="field"><label>Request from (phone)</label><input id="phone" inputmode="numeric" placeholder="9 digit number"></div><div class="field"><label>Note</label><textarea id="note" maxlength="40" placeholder="Optional"></textarea></div><div id="err" class="muted"></div><button class="primary" onclick="createRequest()">Send request</button><button class="secondary" onclick="closeSheet()">Cancel</button>`)}function createRequest(){const org=$('org').value.trim(),amount=Number($('amount').value),phone=$('phone').value.replace(/\D/g,'').slice(-9),kind=$('kind').value,note=$('note').value.trim();const err=$('err');if(!org||!/^\d{9}$/.test(phone)||!(amount>0)){err.textContent='Enter a biller, valid phone and amount.';return}if(blocked.includes(phone)){err.textContent='This number is blocked.';return}const now=Date.now();if(rows.some(r=>r.phone===phone&&r.org.toLowerCase()===org.toLowerCase()&&r.amount===amount&&r.status==='Pending'&&(now-r.createdAt<600000||new Date(r.createdAt).toDateString()===new Date().toDateString()))){err.textContent='You already asked for this today.';return}const expiresAt=now+(kind==='Merchant'?3600000:86400000);rows.push({id:'pfm'+now,owner:'requester',phone,other:phone,org,amount,kind,note,createdAt:now,expiresAt,status:'Pending'});closeSheet();persist();toast('Request sent')}
-function pay(id){const r=rows.find(x=>x.id===id);if(!r)return;openSheet(`<h2>Pay request</h2><p>${esc(r.org)} · ${money(r.amount)} ETB</p><div class="field"><label>M-PESA PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 digit PIN"></div><div id="err" class="muted"></div><button class="primary" onclick="finishPay('${id}')">Confirm payment</button><button class="secondary" onclick="closeSheet()">Cancel</button>`)}function finishPay(id){if(!/^\d{4}$/.test($('pin').value)){$('err').textContent='Enter your 4 digit PIN.';return}const r=rows.find(x=>x.id===id);if(r&&status(r)==='Pending'){r.status='Paid';r.paidAt=Date.now()}closeSheet();persist();toast('Payment complete · SMS sent')}
-function decline(id){openSheet(`<h2>Decline request</h2><label><input id="blockCheck" type="checkbox"> Block this number</label><p class="muted">The requester will be notified.</p><button class="primary" onclick="finishDecline('${id}')">Decline</button><button class="secondary" onclick="closeSheet()">Cancel</button>`)}function finishDecline(id){const r=rows.find(x=>x.id===id);if(r){r.status='Declined';if($('blockCheck').checked&&!blocked.includes(r.phone))blocked.push(r.phone)}closeSheet();persist();toast('Request declined')}
-function openBlocked(){openSheet(`<h2>Blocked numbers</h2>${blocked.length?blocked.map(n=>`<div class="blocked">${esc(n)} <button onclick="unblock('${n}')">Unblock</button></div>`).join(''):'<p class="muted">No blocked numbers.</p>'}<button class="secondary" onclick="closeSheet()">Close</button>`)}function unblock(n){blocked=blocked.filter(x=>x!==n);persist();openBlocked()}function init(){if(role==='payer'){tab='Received';document.querySelectorAll('.tabs button').forEach((x,i)=>x.classList.toggle('on',i===1))}const handoff=new URLSearchParams(location.search).get('payer');if(handoff){role='payer';tab='Received'}render()}init();
-</script><script src="figma-export.js"></script><script src="test-scenarios-data.js"></script><script src="test-scenarios.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pay For Me — M-PESA</title>
+<link rel="stylesheet" href="styles/design-tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/component-status-bar.css">
+<link rel="stylesheet" href="styles/component-sc-card.css">
+<link rel="stylesheet" href="styles/savings.css?v=20261125d">
+<link rel="stylesheet" href="styles/p2.css?v=1">
+<style>
+  @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
+  /* Pay For Me: ask someone to pay a merchant or a bill for you.
+     Home: Received (Decline / Pay → PIN) and Sent (status, time left, cancel).
+     New request: what to pay → amount → who → note → sent. ⋯ → Blocked numbers.
+     ?org=&amount=&kind= opens a new request pre-filled (insufficient-balance hand-off). */
+  .req .lv-top .av, .req .lv-top .logo { width: 42px; height: 42px; }
+  .req .lv-top .logo { border-radius: 13px; border: 1px solid #EFEFF2; background: #FFF; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
+  .req .lv-top .logo img { width: 32px; height: 32px; object-fit: contain; }
+  .req .lv-top small b { display: inline; font-size: 12px; }
+  .note-q { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: #F7F7F9; font-size: 12.5px; color: #55555E; }
+  .lcard .who { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: #55555E; }
+  .lcard .who .av { width: 24px; height: 24px; font-size: 9px; }
+  .lcard .who b { flex: 1; color: var(--On-Surface); font-weight: 600; }
+  .note-in { display: flex; align-items: center; gap: 8px; }
+  .note-in .input { flex: 1; }
+  .note-in small { font-size: 11px; color: var(--On-Surface-Low); }
+  .blk { display: flex; align-items: center; gap: 12px; padding: 12px 2px; }
+  .blk + .blk { border-top: 1px solid #F1F1F4; }
+  .blk span { flex: 1; min-width: 0; }
+  .blk b { display: block; font-size: 14px; font-weight: 600; }
+  .blk small { font-size: 12px; color: var(--On-Surface-Low); }
+  .blk button { height: 32px; padding: 0 14px; border: 1.5px solid #F7C6CA; border-radius: 999px; background: #FFF; color: var(--Primary); font-family: Switzer, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; }
+</style>
+<link rel="stylesheet" href="styles/device.css?v=2">
+</head>
+<body>
+<div class="phone-frame">
+  <div class="status-bar">
+    <span class="time">10:00</span>
+    <div class="status-icons">
+      <svg data-name="icon-wifi" viewBox="0 0 24 24" fill="none"><path d="M1 9l2 2c4.970-4.970 13.030-4.970 18 0l2-2C16.930 2.930 7.080 2.930 1 9z" fill="#1C1C21"/><path d="M5 13l2 2c2.760-2.760 7.240-2.760 10 0l2-2C15.140 9.140 8.870 9.140 5 13z" fill="#1C1C21"/><path d="M9 17l2 2c1.100-1.100 2.900-1.100 4 0l2-2c-2.210-2.210-5.790-2.210-8 0z" fill="#1C1C21"/></svg>
+      <svg data-name="icon-signal" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="4" height="12" rx="1" fill="#1C1C21"/><rect x="8" y="4" width="4" height="14" rx="1" fill="#1C1C21"/><rect x="14" y="2" width="4" height="16" rx="1" fill="#1C1C21"/><rect x="20" y="0" width="4" height="18" rx="1" fill="#1C1C21" opacity="0.3"/></svg>
+      <svg data-name="icon-battery" viewBox="0 0 28 14" fill="none"><rect x="0" y="1" width="22" height="12" rx="2.5" stroke="#1C1C21" stroke-width="1.5"/><rect x="2" y="3" width="16" height="8" rx="1" fill="#1C1C21"/><rect x="24" y="4" width="2" height="6" rx="1" fill="#1C1C21"/></svg>
+    </div>
+  </div>
+
+  <div class="app-content" id="app">
+    <div class="header-nav">
+      <button class="icon-btn" onclick="back()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <span class="header-title" id="hTitle">Pay For Me</span>
+      <button class="icon-btn" id="menuBtn" onclick="openBlocked()" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button>
+    </div>
+    <div id="view" class="view"></div>
+  </div>
+  <div class="bottom-bar" id="foot"></div>
+
+  <div class="scrim" id="scrim" onclick="closeSheets()"></div>
+  <div class="sheet tall" id="sheet" role="dialog"><div class="sheet-grip"></div><div id="sheetBody"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="savings-store.js?v=20261202w"></script>
+<script src="savings-ui.js?v=20261125e"></script>
+<script src="p2-kit.js?v=1"></script>
+<script>
+  var { $, toast, openSheet, closeSheets, sheet, syncFoot, toPin, esc, fmt, I, tick } = P2;
+  const av = SVUI.av, person = id => SV.person(id), first = id => person(id).name.split(' ')[0];
+  const L = 'assets/bill pay logos/';
+  // What can be paid: recent merchants and billers
+  const ORGS = [
+    { id: 'tomoca', name: 'Tomoca Coffee', kind: 'merchant', logo: L + 'tomoca-logo.png' },
+    { id: 'zmall', name: 'Z-Mall', kind: 'merchant', logo: L + 'z-mall-logo.png' },
+    { id: 'eeu', name: 'EEU', kind: 'bill', logo: L + 'eelectricu_logo.png', due: 1240 },
+    { id: 'dstv', name: 'DSTV', kind: 'bill', logo: L + 'dstv_logo.png', due: 899 },
+    { id: 'water', name: 'AAWSA Water', kind: 'bill', logo: L + 'aawatersa_logo.png', due: 410 },
+    { id: 'beu', name: 'BeU Delivery', kind: 'merchant', logo: L + 'beu-logo.png' }
+  ];
+  const org = id => ORGS.find(o => o.id === id) || { id, name: id, kind: 'merchant', logo: '' };
+  const H = 3600000, LIFE = { merchant: H, bill: 24 * H }, DUP = 10 * 60000;
+
+  /* ── Data (kept for the session) ── */
+  const now = Date.now();
+  const seed = () => ({
+    received: [
+      { id: 'PF-7710', from: 'c3', org: 'tomoca', amount: 320, note: 'Coffee for the team', at: now - 25 * 60000, exp: now + 35 * 60000, st: 'pending' },
+      { id: 'PF-7702', from: 'c6', org: 'water', amount: 410, note: '', at: now - 4 * H, exp: now + 20 * H, st: 'pending' }
+    ],
+    sent: [
+      { id: 'PF-7715', to: 'c4', org: 'zmall', amount: 850, note: '', at: now - 18 * 60000, exp: now + 42 * 60000, st: 'pending' },
+      { id: 'PF-7690', to: 'c5', org: 'eeu', amount: 1240, note: 'This month', at: now - 26 * H, exp: now - 2 * H, st: 'paid' },
+      { id: 'PF-7655', to: 'c1', org: 'dstv', amount: 899, note: '', at: now - 3 * 24 * H, exp: now - 2 * 24 * H, st: 'expired' }
+    ],
+    blocked: []
+  });
+  let D = JSON.parse(sessionStorage.getItem('payForMe2') || 'null') || seed();
+  const save = () => sessionStorage.setItem('payForMe2', JSON.stringify(D));
+  function expire() { let ch = false; D.received.concat(D.sent).forEach(r => { if (r.st === 'pending' && Date.now() > r.exp) { r.st = 'expired'; ch = true; } }); if (ch) save(); }
+  const left = r => { const m = Math.max(0, Math.round((r.exp - Date.now()) / 60000)); return m >= 60 ? Math.floor(m / 60) + ' h left' : m + ' min left'; };
+  const logo = o => `<span class="logo">${o.logo ? `<img src="${o.logo}" alt="">` : ''}</span>`;
+  const ST = { pending: 'Pending', paid: 'Paid', declined: 'Declined', expired: 'Expired', cancelled: 'Cancelled' };
+
+  /* ── Navigation ── */
+  const q = new URLSearchParams(location.search);
+  let screen = 'home', tab = 'received', draft = null, lastId = null;
+  function go(s) { screen = s; paint(); $('app').scrollTop = 0; }
+  function back() {
+    if (screen === 'pick') return go(draft && draft.fixed ? 'home' : 'home');
+    if (screen === 'new') return draft.fixed ? go('home') : go('pick');
+    if (screen !== 'home') return go('home');
+    history.length > 1 ? history.back() : (location.href = 'More Services.html');
+  }
+
+  /* ── Home ── */
+  function home() {
+    expire();
+    const nIn = D.received.filter(r => r.st === 'pending').length;
+    let h = `<div class="seg"><button class="${tab === 'received' ? 'on' : ''}" onclick="tab='received';paint()">Received${nIn ? ' · ' + nIn : ''}</button><button class="${tab === 'sent' ? 'on' : ''}" onclick="tab='sent';paint()">Sent</button></div>`;
+    if (tab === 'received') {
+      const list = D.received.slice().sort((a, b) => (a.st === 'pending' ? 0 : 1) - (b.st === 'pending' ? 0 : 1));
+      h += list.length ? list.map(inCard).join('') : '<div class="card empty-p2">No requests</div>';
+    } else h += D.sent.length ? D.sent.map(outCard).join('') : '<div class="card empty-p2">No requests yet</div>';
+    return h;
+  }
+  function inCard(r) {
+    const o = org(r.org), p = person(r.from);
+    if (r.st !== 'pending') return `<div class="lcard off"><div class="p-top"><span class="p-ic logo">${o.logo ? `<img src="${o.logo}" alt="">` : ''}</span><span class="p-info"><b>${o.name}</b><small>${fmt(r.amount)} ETB · from ${esc(first(r.from))}</small></span><span class="st ${r.st}">${ST[r.st]}</span></div></div>`;
+    return `<div class="card leave req"><div class="lv-top">${av(p)}<span><b>${esc(first(r.from))} asked you to pay</b><small><b>${fmt(r.amount)} ETB</b> · ${o.name}</small></span><em class="tag">${left(r)}</em></div>
+      ${r.note ? `<div class="note-q">“${esc(r.note)}”</div>` : ''}
+      <div class="lv-btns"><button onclick="decline('${r.id}')">Decline</button><button class="yes" onclick="payReq('${r.id}')">Pay ${fmt(r.amount).replace('.00', '')} ETB</button></div></div>`;
+  }
+  function outCard(r) {
+    const o = org(r.org), p = person(r.to);
+    return `<div class="lcard${r.st === 'pending' ? '' : ' off'}" ${r.st === 'pending' ? `onclick="sentSheet('${r.id}')" style="cursor:pointer"` : ''}>
+      <div class="p-top"><span class="p-ic logo">${o.logo ? `<img src="${o.logo}" alt="">` : ''}</span><span class="p-info"><b>${o.name}</b><small>${fmt(r.amount)} ETB</small></span><span class="st ${r.st}">${ST[r.st]}</span></div>
+      <div class="who">${av(p)}<b>${esc(p.name)}</b>${r.st === 'pending' ? `<span>${left(r)}</span>` : ''}</div></div>`;
+  }
+
+  /* ── Received: pay / decline ── */
+  function payReq(id) {
+    const r = D.received.find(x => x.id === id), o = org(r.org);
+    toPin({ kind: 'pay-for-me', header: 'Pay For Me', title: o.name, amount: r.amount, logo: o.logo, sub: '<b>For:</b> ' + esc(person(r.from).name), btn: 'Pay', next: 'Pay For Me.html?paid=' + id, back: 'Pay For Me.html' });
+  }
+  let blockOn = false;
+  function decline(id) {
+    const r = D.received.find(x => x.id === id); blockOn = false;
+    sheet(`<p class="sheet-title">Decline this request?</p>
+      <div class="switch-row" id="blkRow" onclick="blockOn=!blockOn;this.classList.toggle('on',blockOn)" style="padding:6px 4px 16px"><span><b>Block ${esc(first(r.from))}</b></span><i class="switch"></i></div>
+      <button class="btn-primary" onclick="doDecline('${id}')">Decline</button><button class="btn-ghost" onclick="closeSheets()">Go back</button>`);
+  }
+  function doDecline(id) {
+    const r = D.received.find(x => x.id === id), ph = person(r.from).phone || r.from; r.st = 'declined';
+    if (blockOn && !D.blocked.includes(ph)) { D.blocked.push(ph); D.received.forEach(x => { if (x.from === r.from && x.st === 'pending') x.st = 'declined'; }); }
+    save(); closeSheets(); paint(); toast(blockOn ? first(r.from) + ' blocked' : 'Request declined');
+  }
+
+  /* ── Sent: cancel / remind ── */
+  function sentSheet(id) {
+    const r = D.sent.find(x => x.id === id), o = org(r.org), p = person(r.to);
+    sheet(`<p class="sheet-title">${o.name} · ${fmt(r.amount)} ETB</p>
+      <button class="menu-item" onclick="closeSheets();toast('Reminder sent to ${esc(first(r.to))}')"><i>${I.clock}</i><b>Remind ${esc(p.name)}</b></button>
+      <button class="menu-item" onclick="cancelReq('${id}')"><i>${I.ban}</i><b style="color:var(--Primary)">Cancel request</b></button>`);
+  }
+  function cancelReq(id) { D.sent.find(x => x.id === id).st = 'cancelled'; save(); closeSheets(); paint(); toast('Request cancelled'); }
+
+  /* ── Blocked numbers ── */
+  function openBlocked() {
+    sheet(`<p class="sheet-title">Blocked numbers</p>${D.blocked.length ? D.blocked.map(n => { const c = SV.CONTACTS.find(x => x.phone === n) || { name: SV.fmtPhone(n), phone: n };
+      return `<div class="blk">${av(c)}<span><b>${esc(c.name)}</b><small>${SV.fmtPhone(n)}</small></span><button onclick="unblock('${n}')">Unblock</button></div>`; }).join('') : '<div class="empty-p2">No blocked numbers</div>'}`);
+  }
+  function unblock(n) { D.blocked = D.blocked.filter(x => x !== n); save(); openBlocked(); toast('Unblocked'); }
+
+  /* ── New request ── */
+  function pick() {
+    return `<div class="sec-head"><b>What should they pay?</b></div><div class="logo-grid">${ORGS.map(o => `<button onclick="startDraft('${o.id}')"><img src="${o.logo}" alt="">${o.name}</button>`).join('')}</div>`;
+  }
+  function startDraft(id, amount, fixed) {
+    const o = org(id);
+    draft = { org: id, amount: amount || (o.due ? String(o.due) : ''), to: '', note: '', fixed: !!fixed };
+    go('new');
+  }
+  function newScreen() {
+    const d = draft, o = org(d.org), lock = d.fixed && Number(d.amount) > 0 || !!o.due;
+    let h = `<div class="party" ${d.fixed ? 'style="cursor:default"' : `onclick="go('pick')"`}>${logo(o)}<span><b>${o.name}</b><small>${o.kind === 'bill' ? 'Bill' : 'Merchant'}</small></span>${d.fixed ? '' : '<em>Change</em>'}</div>`;
+    h += lock ? `<div class="big-amt"><input value="${fmt(d.amount)}" disabled><small>ETB</small></div>`
+      : `<div class="big-amt"><input id="amt" inputmode="decimal" placeholder="0.00" value="${d.amount}" oninput="draft.amount=this.value.replace(/[^\\d.]/g,'');this.value=draft.amount;check()"><small>ETB</small></div>`;
+    h += d.to ? `<div class="party" onclick="pickWho()">${av(person(d.to))}<span><b>${esc(person(d.to).name)}</b><small>${SV.fmtPhone(person(d.to).phone || d.to)}</small></span><em>Change</em></div>`
+      : `<div class="party" onclick="pickWho()"><span class="logo" style="background:#FFF1F2;border:0">${I.user.replace('<svg', '<svg style="width:20px;height:20px;stroke:#FE353D;stroke-width:1.9;fill:none"')}</span><span><b>Who should pay?</b></span>${I.cv}</div>`;
+    h += `<input class="input" maxlength="40" placeholder="Note (optional)" value="${esc(d.note)}" oninput="draft.note=this.value">
+      <p class="err-line" id="err"></p>`;
+    return h;
+  }
+  function pickWho() { P2.pickContact({ title: 'Who should pay?', blocked: D.blocked, onPick: p => { draft.to = p.id; paint(); } }); }
+  function problem() {
+    const d = draft, a = Number(d.amount);
+    if (!(a > 0) || !d.to) return ' ';
+    const t = Date.now(), dup = D.sent.find(r => r.st === 'pending' && r.org === d.org && r.amount === a && (t - r.at < DUP || new Date(r.at).toDateString() === new Date(t).toDateString()));
+    return dup ? 'You already asked for this today' : '';
+  }
+  function check() { const e = $('err'); if (e) e.textContent = problem().trim(); foot(); }
+  function sendReq() {
+    if (problem()) return;
+    const d = draft, o = org(d.org), t = Date.now(), r = { id: 'PF-' + String(t).slice(-4), to: d.to, org: d.org, amount: Number(d.amount), note: d.note.trim(), at: t, exp: t + LIFE[o.kind], st: 'pending' };
+    D.sent.unshift(r); save(); lastId = r.id; tab = 'sent'; go('sent');
+  }
+  function sentScreen() {
+    const r = D.sent.find(x => x.id === lastId), o = org(r.org);
+    return `<div class="card done-card"><div class="done-ic">${I.check}</div><b>Request sent</b><small>to ${esc(person(r.to).name)}</small></div>
+      <div class="card sum-rows"><div><span>Pay</span><b>${o.name}</b></div><div><span>Amount</span><b>${fmt(r.amount)} ETB</b></div><div><span>Expires in</span><b>${o.kind === 'bill' ? '24 hours' : '1 hour'}</b></div></div>`;
+  }
+
+  /* ── Render ── */
+  function foot() {
+    const f = $('foot'), Bt = (t, fn, dis) => `<button class="btn-primary" ${dis ? 'disabled' : ''} onclick="${fn}">${t}</button>`;
+    f.innerHTML = screen === 'home' ? Bt('Ask someone to pay', "draft=null;go('pick')")
+      : screen === 'new' ? Bt('Send request', 'sendReq()', !!problem())
+      : screen === 'sent' ? Bt('Done', "go('home')") : '';
+    syncFoot();
+  }
+  const TITLES = { home: 'Pay For Me', pick: 'New request', new: 'New request', sent: 'Sent' };
+  function paint() {
+    $('hTitle').textContent = TITLES[screen];
+    $('menuBtn').style.visibility = screen === 'home' ? '' : 'hidden';
+    const V = { pick, new: newScreen, sent: sentScreen };
+    $('view').innerHTML = (V[screen] || home)();
+    if (screen === 'new') { const e = $('err'); if (e) e.textContent = problem().trim(); }
+    foot();
+  }
+
+  // Back from the PIN screen, or handed over from an insufficient-balance screen
+  if (q.get('paid')) {
+    const r = D.received.find(x => x.id === q.get('paid')); if (r) { r.st = 'paid'; save(); }
+    history.replaceState(null, '', 'Pay For Me.html'); paint();
+    if (r) setTimeout(() => toast('You paid ' + org(r.org).name + ' for ' + first(r.from)), 300);
+  } else if (q.get('org')) {
+    const name = q.get('org'), kind = /merchant/i.test(q.get('kind') || '') ? 'merchant' : 'bill';
+    let o = ORGS.find(x => name.toLowerCase().includes(x.name.toLowerCase().split(' ')[0].toLowerCase()) || x.name.toLowerCase().includes(name.toLowerCase().split(' ')[0]));
+    if (!o) { o = { id: name, name, kind, logo: '' }; ORGS.push(o); }
+    history.replaceState(null, '', 'Pay For Me.html');
+    startDraft(o.id, String(Number(String(q.get('amount') || '').replace(/[^\d.]/g, '')) || ''), true);
+  } else paint();
+  setInterval(() => { if (screen === 'home') paint(); }, 30000);
+</script>
+<script src="figma-export.js"></script>
+<script src="test-scenarios-data.js"></script>
+<script src="test-scenarios.js"></script>
+</body>
+</html>
