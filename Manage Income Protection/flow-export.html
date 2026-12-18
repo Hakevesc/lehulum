@@ -129,7 +129,7 @@
       ['Verify with Fayda', NEW, F(PLAN + SEL + "faydaSheet('fan')"), 900], ['Fayda number entered', NEW, F(PLAN + SEL + FAN), 900],
       ['Fayda code', NEW, F(PLAN + SEL + "faydaSheet('otp')"), 900], ['Fayda code entered', NEW, F(PLAN + SEL + OTP), 900],
       ['Confirm your profile', '../Confirm Profile.html?next=x', ''],
-      ['Enter PIN', NEW, F(PAY)], ['PIN entered', NEW, F(PAY + "state.pin='1234';render()")], ['Payment successful', NEW, F(PAY + "pay()")] ] },
+      ['Enter PIN', NEW, F(PAY)], ['PIN entered', NEW, F(PAY + "state.pin='1234';render()")], ['Enrolled — My protection', NEW, F(PAY + "pay();clearTimeout(tt)")] ] },
     { title: 'Single cover', steps: [
       ['Sick days', NEW, F("openCover('sick')")], ['Hospital stay', NEW, F("openCover('hospital')")],
       ['Accident', NEW, F("openCover('accident')")], ['Family', NEW, F("openCover('family')")] ] },

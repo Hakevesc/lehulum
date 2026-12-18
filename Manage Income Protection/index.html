@@ -1623,7 +1623,7 @@
   .kt-row span:last-child { flex:1; min-width:0; }
   .kt-row b { display:block; font-size:13.5px; font-weight:700; color:#1C1C21; }
   .kt-row small { display:block; margin-top:2px; font-size:12px; color:#6B6B76; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ky-sheet { display:flex; flex-direction:column; gap:12px; }
+  .ky-sheet { display:flex; flex-direction:column; gap:12px; padding:8px 24px 24px; }
   .ky-sheet .ky-hero { box-shadow:none; padding:10px 8px 4px; background:radial-gradient(70% 80% at 92% 8%, #FFE9EA 0%, rgba(255,233,234,0) 70%), #FFF; }
   .ky-sheet .field { margin-top:0; }
   .ky-fine { margin:0; font-size:11.5px; line-height:1.45; color:#7C7C87; text-align:center; }
@@ -1681,9 +1681,9 @@
   .tu-v.gold .tu-bar { background:#FEF3C7; } .tu-v.gold .tu-bar i { background:#F59E0B; }
   .tu-v.gold strong.txt { color:#B45309; }
   /* Offer banner: red fade, headline in white, Enroll now at the bottom right */
-  .promo-hero .bn-fade { background:linear-gradient(90deg, rgba(229,20,30,.82) 0%, rgba(254,53,61,.55) 32%, rgba(254,53,61,.15) 52%, rgba(254,53,61,0) 64%); }
+  .promo-hero .bn-fade { background:linear-gradient(90deg, rgba(229,20,30,.9) 0%, rgba(254,53,61,.72) 36%, rgba(254,53,61,.25) 56%, rgba(254,53,61,0) 70%); }
   .promo-hero .bn-copy { right:12px; width:auto; justify-content:flex-start; padding-top:12px; }
-  .promo-hero .bn-copy b { max-width:58%; color:#FFF; font-size:15px; line-height:1.22; text-shadow:0 1px 6px rgba(0,0,0,.18); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .promo-hero .bn-copy b { max-width:50%; color:#FFF; font-size:16px; line-height:1.22; text-shadow:0 1px 6px rgba(0,0,0,.18); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .promo-hero .bn-cta { position:absolute; right:0; bottom:12px; margin:0; height:28px; padding:0 12px; gap:6px; background:#FFF; color:#E5141E; box-shadow:0 4px 12px rgba(0,0,0,.18); }
   .promo-hero .bn-cta svg { width:15px; height:15px; padding:0; border:0; border-radius:0; stroke:#E5141E; stroke-width:2.4; }
   .promo-page .promo-hero .hero-dots.promo-dots { left:14px; right:auto; bottom:23px; justify-content:flex-start; }
@@ -2285,7 +2285,7 @@
       body = '<small class="qz-step">Recommended for you</small>' +
         '<div class="qz-rec"><span class="cl-ic">' + icon(pl.ic) + '</span><span class="qz-rec-mid"><b>' + esc(pl.name) + '</b><small>' + esc(pl.line) + '</small></span><span class="qz-rec-price"><b>' + money(priceOf({ premium: planPrice(pl) })).replace('.00', '') + ' ETB</b><small>' + esc(t('cv.month')) + '</small></span></div>' +
         '<div class="qz-why">' + lab.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' +
-        '<button type="button" class="primary-btn" onclick="closeCover();openPlan(\'' + pl.id + '\')">See this plan</button>' +
+        '<button type="button" class="primary-btn" onclick="closeCover();openPlan(\'' + pl.id + '\')">Enroll now</button>' +
         '<button type="button" class="qz-back" onclick="openQuiz()">Start again</button>';
     }
     $('sheetLayer').innerHTML = '<div class="nd-scrim" onclick="closeCover()"></div><div class="nd-sheet qz-sheet" role="dialog" aria-label="Find my best plan">' +
@@ -2410,7 +2410,8 @@
     {
       const now = new Date();
       state.payments.push({ date: now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }), m: now.toLocaleDateString('en-GB', { month: 'short' }), amount: priceOf(pkgOf()), ref: 'Q748201' });
-      go('done');
+      go('dashboard');
+      toast('You’re covered · ' + pkgOf().name + ' is active');
     }
   }
 
