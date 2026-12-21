@@ -59,6 +59,11 @@
   .tile-icon .msi { font-size: 23px; color: #FFF; }
   .tile-label { font-family: Switzer, sans-serif; font-size: 12px; font-weight: 400; color: var(--On-Surface); text-align: center; line-height: 1.25; }
 
+  /* Quick services: first two rows, the rest behind See more (like Home) */
+  #quickPanel:not(.open) .more-tile { display: none !important; }
+  .ms-more { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 6px auto 0; height: 30px; padding: 0 12px; border: 0; background: transparent; font-family: Switzer, sans-serif; font-size: 13px; font-weight: 700; color: var(--Primary); cursor: pointer; }
+  .ms-more svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+  .ms-more[aria-expanded="true"] svg { transform: rotate(180deg); }
   .empty-state { display: none; text-align: center; font-family: Switzer, sans-serif; font-size: 13px; color: var(--On-Surface-Low); padding: 24px 0; }
 
   /* ── Promo banner ── */
@@ -131,7 +136,23 @@
           <span class="tile-label">Income Protection</span>
         </div>
 
+        <div class="service-tile" data-name="scheduled payments recurring repeat bill" onclick="window.location.href='Scheduled Payments.html'">
+          <div class="tile-icon"><span class="msi">event_repeat</span></div>
+          <span class="tile-label">Scheduled Payments</span>
+        </div>
+
+        <div class="service-tile" data-name="split bill share group" onclick="window.location.href='Split Bill.html'">
+          <div class="tile-icon"><span class="msi">call_split</span></div>
+          <span class="tile-label">Split Bill</span>
+        </div>
+
+        <div class="service-tile more-tile" data-name="my spend spending insights budget" onclick="window.location.href='My Spend.html'">
+          <div class="tile-icon"><span class="msi">insights</span></div>
+          <span class="tile-label">My Spend</span>
+        </div>
+
       </div>
+      <button type="button" class="ms-more" id="msMore" aria-expanded="false" onclick="toggleMore(this)"><span>See more</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
 
       <div class="services-panel" id="partnerPanel">
@@ -216,7 +237,16 @@
 
   function filterServices(v) {
     query = (v || '').trim().toLowerCase();
+    // searching looks through every service, including the ones behind See more
+    document.getElementById('quickPanel').classList.toggle('open', !!query || document.getElementById('msMore').getAttribute('aria-expanded') === 'true');
+    document.getElementById('msMore').style.display = query ? 'none' : '';
     applyFilters();
+  }
+  function toggleMore(b) {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(open));
+    b.querySelector('span').textContent = open ? 'See less' : 'See more';
+    document.getElementById('quickPanel').classList.toggle('open', open);
   }
 
   // Render lucide icons last & defensively — a CDN failure (e.g. offline)

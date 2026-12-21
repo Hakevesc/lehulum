@@ -32,6 +32,29 @@
   .blk span { flex: 1; min-width: 0; }
   .blk b { display: block; font-size: 14px; font-weight: 600; }
   .blk small { font-size: 12px; color: var(--On-Surface-Low); }
+  /* New request form: same fields as Send Money / Airtime */
+  .pf-card { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; background: #FFF; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+  .pf-org { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #EFEFF2; border-radius: 12px; margin-bottom: 4px; }
+  .pf-org img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,.14); }
+  .pf-org span { flex: 1; min-width: 0; } .pf-org b { display: block; font-size: 15px; font-weight: 700; } .pf-org small { font-size: 12px; color: var(--On-Surface-Low); }
+  .pf-org em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--Primary); cursor: pointer; }
+  .pf-lbl { margin-top: 6px; font-size: 14px; font-weight: 500; color: var(--On-Surface); }
+  .pf-field { height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 1px solid var(--Field-Border, #ECECEF); border-radius: 12px; background: var(--Field, #F7F7F8); transition: border-color .2s, background .2s; }
+  .pf-field:focus-within { border-color: var(--Primary); background: #FFF; box-shadow: 0 0 0 3px rgba(254,53,61,.08); }
+  .pf-field.err { border-color: var(--Primary); background: #FFF; } .pf-field.err input { color: var(--Primary); }
+  .pf-field input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-family: Switzer, sans-serif; font-size: 16px; font-weight: 700; color: var(--On-Surface); }
+  .pf-field input::placeholder { color: #A5A5AE; font-weight: 400; }
+  .pf-field input:disabled { color: var(--On-Surface); -webkit-text-fill-color: var(--On-Surface); }
+  .pf-field .dial { font-size: 16px; color: var(--On-Surface-Low); }
+  .pf-field.phone { padding-right: 0; overflow: hidden; }
+  .pf-field .cbtn { width: 56px; align-self: stretch; border: 0; background: var(--Primary); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .pf-field .cbtn svg { width: 22px; height: 22px; stroke: #FFF; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .pf-chip { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 600; }
+  .pf-chip.ok { background: #EAF8EE; color: #167C2A; } .pf-chip.bad { background: #FFF0F1; color: var(--Primary); }
+  .pf-chip i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; }
+  .pf-chip i svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 3; fill: none; }
+  .pf-hint { font-size: 11.5px; color: var(--On-Surface-Low); }
+  .pf-hint b { color: var(--On-Surface); font-weight: 600; }
   .blk button { height: 32px; padding: 0 14px; border: 1.5px solid #F7C6CA; border-radius: 999px; background: #FFF; color: var(--Primary); font-family: Switzer, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; }
 </style>
 <link rel="stylesheet" href="styles/device.css?v=2">
@@ -177,21 +200,47 @@
   }
   function startDraft(id, amount, fixed) {
     const o = org(id);
-    draft = { org: id, amount: amount || (o.due ? String(o.due) : ''), to: '', note: '', fixed: !!fixed };
+    draft = { org: id, amount: amount || (o.due ? String(o.due) : ''), to: '', phone: '', note: '', fixed: !!fixed };
     go('new');
   }
   function newScreen() {
-    const d = draft, o = org(d.org), lock = d.fixed && Number(d.amount) > 0 || !!o.due;
-    let h = `<div class="party" ${d.fixed ? 'style="cursor:default"' : `onclick="go('home')"`}>${logo(o)}<span><b>${o.name}</b><small>${o.kind === 'bill' ? 'Bill' : 'Merchant'}</small></span>${d.fixed ? '' : '<em>Change</em>'}</div>`;
-    h += lock ? `<div class="big-amt"><input value="${fmt(d.amount)}" disabled><small>ETB</small></div>`
-      : `<div class="big-amt"><input id="amt" inputmode="decimal" placeholder="0.00" value="${d.amount}" oninput="draft.amount=this.value.replace(/[^\\d.]/g,'');this.value=draft.amount;check()"><small>ETB</small></div>`;
-    h += d.to ? `<div class="party" onclick="pickWho()">${av(person(d.to))}<span><b>${esc(person(d.to).name)}</b><small>${SV.fmtPhone(person(d.to).phone || d.to)}</small></span><em>Change</em></div>`
-      : `<div class="party" onclick="pickWho()"><span class="logo" style="background:#FFF1F2;border:0">${I.user.replace('<svg', '<svg style="width:20px;height:20px;stroke:#FE353D;stroke-width:1.9;fill:none"')}</span><span><b>Who should pay?</b></span>${I.cv}</div>`;
-    h += `<input class="input" maxlength="40" placeholder="Note (optional)" value="${esc(d.note)}" oninput="draft.note=this.value">
-      <p class="err-line" id="err"></p>`;
-    return h;
+    const d = draft, o = org(d.org), lock = d.fixed && Number(d.amount) > 0 || !!o.due, ph = phoneState();
+    const tickSvg = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>', xSvg = '<svg viewBox="0 0 24 24"><path d="M17 7 7 17M7 7l10 10"/></svg>';
+    return `<div class="pf-card">
+      <div class="pf-org"><img src="${o.logo}" alt=""><span><b>${o.name}</b><small>${o.kind === 'bill' ? 'Bill' : 'Merchant'}</small></span>${d.fixed ? '' : `<em onclick="go('home')">Change</em>`}</div>
+      <span class="pf-lbl">Who should pay?</span>
+      <div class="pf-field phone${ph.err ? ' err' : ''}"><span class="dial">+251</span>
+        <input id="pfPhone" inputmode="numeric" maxlength="11" placeholder="7XX XXX XXX" value="${d.phone || ''}" oninput="onPhone(this)">
+        <button type="button" class="cbtn" onclick="pickWho()" aria-label="Pick from contacts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/></svg></button></div>
+      <div id="pfChip">${ph.err ? `<div class="pf-chip bad"><i>${xSvg}</i>${ph.err}</div>` : d.to ? `<div class="pf-chip ok"><i>${tickSvg}</i>${esc(person(d.to).name)}</div>` : ''}</div>
+      <span class="pf-lbl">Amount</span>
+      <div class="pf-field"><input id="amt" inputmode="decimal" placeholder="e.g. 120 ETB" value="${lock ? fmt(d.amount) : d.amount}" ${lock ? 'disabled' : `oninput="draft.amount=this.value.replace(/[^\\d.]/g,'');this.value=draft.amount;check()"`}></div>
+      ${lock ? `<span class="pf-hint"><b>Bill due:</b> ${fmt(d.amount)} ETB</span>` : ''}
+      <span class="pf-lbl">Note (optional)</span>
+      <div class="pf-field"><input maxlength="40" placeholder="e.g. Coffee for the team" value="${esc(d.note)}" oninput="draft.note=this.value"></div>
+      <p class="err-line" id="err"></p></div>`;
   }
-  function pickWho() { P2.pickContact({ title: 'Who should pay?', blocked: D.blocked, onPick: p => { draft.to = p.id; paint(); } }); }
+  // Phone: type a 9-digit M-PESA number, or pick from contacts on the right
+  function phoneState() {
+    const n = (draft.phone || '').replace(/\D/g, '');
+    if (!n || n.length < 9) return {};
+    if (n[0] !== '7') return { err: 'M-PESA numbers start with 7' };
+    if (n === SV.ME.phone) return { err: 'That is your own number' };
+    if (D.blocked.includes(n)) return { err: 'This number is blocked' };
+    return {};
+  }
+  function onPhone(el) {
+    const n = el.value.replace(/\D/g, '').slice(0, 9);
+    el.value = n.replace(/^(\d{3})(\d{0,3})(\d{0,3}).*/, (m, a, b, c) => [a, b, c].filter(Boolean).join(' '));
+    draft.phone = el.value; draft.to = '';
+    if (n.length === 9 && !phoneState().err) { const k = SV.CONTACTS.find(c => c.phone === n); draft.to = k ? k.id : n; }
+    const ph = phoneState(), f = el.parentElement;
+    f.classList.toggle('err', !!ph.err);
+    $('pfChip').innerHTML = ph.err ? `<div class="pf-chip bad"><i><svg viewBox="0 0 24 24"><path d="M17 7 7 17M7 7l10 10"/></svg></i>${ph.err}</div>`
+      : draft.to ? `<div class="pf-chip ok"><i><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></i>${esc(person(draft.to).name)}</div>` : '';
+    check();
+  }
+  function pickWho() { P2.pickContact({ title: 'Who should pay?', blocked: D.blocked, onPick: p => { draft.to = p.id; draft.phone = SV.fmtPhone(p.phone || p.id).replace(/^\+?251\s?/, ''); paint(); } }); }
   function problem() {
     const d = draft, a = Number(d.amount);
     if (!(a > 0) || !d.to) return ' ';
