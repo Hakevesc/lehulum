@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="styles/component-status-bar.css">
 <link rel="stylesheet" href="styles/component-sc-card.css">
 <link rel="stylesheet" href="styles/savings.css?v=20261125d">
-<link rel="stylesheet" href="styles/p2.css?v=1">
+<link rel="stylesheet" href="styles/p2.css?v=2">
 <style>
   @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
   /* Scheduled Payments: recurring bills, send money, send to bank and packages.
@@ -152,7 +152,8 @@
           <div class="field"><span>${b.acct}</span><input class="input" id="acct" value="${esc(d.account)}" oninput="setAcct(this.value)" placeholder="${b.acct}" ${d.edit ? 'disabled' : ''}></div>
           <div class="seg"><button class="${d.due ? 'on' : ''}" onclick="draft.due=true;paint()">Bill amount</button><button class="${d.due ? '' : 'on'}" onclick="draft.due=false;paint()">Fixed amount</button></div>`; }
     }
-    if (d.type === 'send') h += d.person ? partyRow(SV.person(d.person), "pickPerson()") : `<div class="party" onclick="pickPerson()"><span class="logo" style="background:#FFF1F2;border:0">${I.user.replace('<svg', '<svg style="width:20px;height:20px;stroke:#FE353D;stroke-width:1.9;fill:none"')}</span><span><b>Choose a person</b></span>${I.cv}</div>`;
+    if (d.type === 'send') { if (d.person && !d.phone) d.phone = SV.fmtPhone(SV.person(d.person).phone || d.person).replace(/^\+?251\s?/, ''); const er = phoneErr();
+      h += `<div class="field"><span>Send to</span><div class="pf-field phone${er ? ' err' : ''}"><span class="dial">+251</span><input id="pfPhone" inputmode="numeric" maxlength="11" placeholder="7XX XXX XXX" value="${d.phone || ''}" oninput="onPhone(this)" ${d.edit ? 'disabled' : ''}><button type="button" class="cbtn" onclick="pickPerson()" aria-label="Pick from contacts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/></svg></button></div><div id="pfChip">${chipFor(er)}</div></div>`; }
     if (d.type === 'bank') {
       h += d.bank ? '' : `<div class="logo-grid">${BANKS.map(b => `<button onclick="draft.bank='${b.id}';paint()"><img src="${b.logo}" alt="">${b.name}</button>`).join('')}</div>`;
       if (d.bank) { const b = BANKS.find(x => x.id === d.bank);
@@ -163,9 +164,9 @@
       <div class="card" style="padding:4px 14px">${PACKS.map(p => `<button class="menu-item" onclick="draft.pack='${p.id}';draft.amount=${p.amt};paint()"><b>${p.name}</b><span style="font-size:13px;font-weight:700">${fmt(p.amt)}</span>${d.pack === p.id ? tick : ''}</button>`).join('')}</div>`;
     const ready = d.type === 'pkg' ? d.pack : d.type === 'send' ? d.person : d.holder;
     if (!ready) return h;
-    if (!(d.type === 'bill' && d.due) && d.type !== 'pkg')
-      h += `<div class="big-amt"><input id="amt" inputmode="decimal" placeholder="0.00" value="${d.amount}" oninput="draft.amount=this.value.replace(/[^\\d.]/g,'');this.value=draft.amount;check()"><small>ETB</small></div>`;
-    h += `<div class="card frm">
+    const amtF = (d.type === 'bill' && d.due) || d.type === 'pkg' ? '' :
+      `<div class="field"><span>Amount</span><div class="pf-field"><input id="amt" inputmode="decimal" placeholder="e.g. 500 ETB" value="${d.amount}" oninput="draft.amount=this.value.replace(/[^\\d.]/g,'');this.value=draft.amount;check()"></div><span class="pf-hint"><b>Balance:</b> 12,580.00 ETB</span></div>`;
+    h += `<div class="card frm">${amtF}
       <div class="field"><span>Repeats</span><div class="seg three">${Object.entries(FREQ).map(([k, t]) => `<button class="${d.freq === k ? 'on' : ''}" onclick="draft.freq='${k}';paint()">${t}</button>`).join('')}</div></div>
       <div class="field"><span>First payment</span><input class="input" type="date" min="${today}" value="${d.start}" onchange="draft.start=this.value;check()"></div>
       <div class="field"><span>Ends</span><div class="what"><button class="${d.endOn ? '' : 'on'}" onclick="draft.endOn=false;draft.end='';paint()">Until I stop</button><button class="${d.endOn ? 'on' : ''}" onclick="draft.endOn=true;draft.end=draft.end||step(draft.start,draft.freq,3);paint()">On a date</button></div>
@@ -175,7 +176,27 @@
     return h;
   }
   function partyRow(p, fn) { return `<div class="party" onclick="${draft.edit ? '' : fn}">${av(p)}<span><b>${esc(p.name)}</b><small>${SV.fmtPhone(p.phone || p.id)}</small></span>${draft.edit ? '' : '<em>Change</em>'}</div>`; }
-  function pickPerson() { P2.pickContact({ title: 'Send to', onPick: p => { draft.person = p.id; paint(); } }); }
+  function pickPerson() { P2.pickContact({ title: 'Send to', onPick: p => { draft.person = p.id; draft.phone = SV.fmtPhone(p.phone || p.id).replace(/^\+?251\s?/, ''); paint(); } }); }
+  // Send to: type a 9-digit M-PESA number or pick from contacts (same field as Send Money)
+  function phoneErr() {
+    const n = (draft.phone || '').replace(/\D/g, '');
+    if (n.length < 9) return '';
+    if (n[0] !== '7') return 'M-PESA numbers start with 7';
+    if (n === SV.ME.phone) return 'That is your own number';
+    return '';
+  }
+  function chipFor(er) {
+    return er ? `<div class="pf-chip bad"><i><svg viewBox="0 0 24 24"><path d="M17 7 7 17M7 7l10 10"/></svg></i>${er}</div>`
+      : draft.person ? `<div class="pf-chip ok"><i><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></i>${esc(SV.person(draft.person).name)}</div>` : '';
+  }
+  function onPhone(el) {
+    const n = el.value.replace(/\D/g, '').slice(0, 9), had = !!draft.person;
+    el.value = n.replace(/^(\d{3})(\d{0,3})(\d{0,3}).*/, (m, a, b, c) => [a, b, c].filter(Boolean).join(' '));
+    draft.phone = el.value; draft.person = '';
+    if (n.length === 9 && !phoneErr()) { const k = SV.CONTACTS.find(c => c.phone === n); draft.person = k ? k.id : n; }
+    if (!!draft.person !== had) { paint(); const f = $('pfPhone'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } return; }
+    el.parentElement.classList.toggle('err', !!phoneErr()); $('pfChip').innerHTML = chipFor(phoneErr());
+  }
   const NAMES = ['Mikias Haile', 'Abebe Kebede', 'Selam Tadesse', 'Kidist Alemu'];
   function setAcct(v) {
     const was = !!draft.holder; draft.account = v.trim();

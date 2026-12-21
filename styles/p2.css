@@ -102,3 +102,42 @@
 .err-line:empty { display: none; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .input[type=date] { padding: 0 12px; font-size: 14px; }
+
+/* New request form: same fields as Send Money / Airtime */
+.pf-card { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; background: #FFF; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+.pf-org { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #EFEFF2; border-radius: 12px; margin-bottom: 4px; }
+.pf-org img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,.14); }
+.pf-org span { flex: 1; min-width: 0; } .pf-org b { display: block; font-size: 15px; font-weight: 700; } .pf-org small { font-size: 12px; color: var(--On-Surface-Low); }
+.pf-org em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--Primary); cursor: pointer; }
+.pf-lbl { margin-top: 6px; font-size: 14px; font-weight: 500; color: var(--On-Surface); }
+.pf-field { height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 1px solid #EFEFF1; border-radius: 12px; background: #F8F8F9; transition: border-color .2s, background .2s; }
+.pf-field:focus-within { border-color: var(--Primary); background: #FFF; box-shadow: 0 0 0 3px rgba(254,53,61,.08); }
+.pf-field.err { border-color: var(--Primary); background: #FFF; } .pf-field.err input { color: var(--Primary); }
+.pf-field input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-family: Switzer, sans-serif; font-size: 16px; font-weight: 700; color: var(--On-Surface); }
+.pf-field input::placeholder { color: #A5A5AE; font-weight: 400; }
+.pf-field input:disabled { color: var(--On-Surface); -webkit-text-fill-color: var(--On-Surface); }
+.pf-field .dial { font-size: 16px; color: var(--On-Surface-Low); }
+.pf-field.phone { padding-right: 0; overflow: hidden; }
+.pf-field .cbtn { width: 56px; align-self: stretch; border: 0; background: var(--Primary); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+.pf-field .cbtn svg { width: 22px; height: 22px; stroke: #FFF; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pf-chip { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 600; }
+.pf-chip.ok { background: #EAF8EE; color: #167C2A; } .pf-chip.bad { background: #FFF0F1; color: var(--Primary); }
+.pf-chip i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; }
+.pf-chip i svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 3; fill: none; }
+.pf-hint { font-size: 11.5px; color: var(--On-Surface-Low); }
+.pf-hint b { color: var(--On-Surface); font-weight: 600; }
+
+/* Standard M-PESA fields (Pay Merchant / Send Money): label 14px, grey 56px box, red focus */
+.view .field > span { font-size: 14px; font-weight: 500; padding: 0; }
+.view .input { height: 56px; padding: 0 16px; border: 1px solid #EFEFF1; border-radius: 12px; background: #F8F8F9; font-size: 16px; font-weight: 700; transition: border-color .2s, background .2s; }
+.view .input::placeholder { color: #A5A5AE; font-weight: 400; }
+.view .input:focus { border-color: var(--Primary, #FE353D); background: #FFF; box-shadow: 0 0 0 3px rgba(254,53,61,.08); }
+.view .input:disabled { color: var(--On-Surface, #1C1C21); -webkit-text-fill-color: var(--On-Surface, #1C1C21); opacity: 1; }
+.sheet .mp-num { height: 56px; padding: 0 6px 0 16px; border: 1px solid #EFEFF1; border-radius: 12px; background: #F8F8F9; }
+.sheet .mp-num:focus-within { border-color: var(--Primary, #FE353D); background: #FFF; }
+.sheet .mp-num span { font-size: 16px; font-weight: 400; color: var(--On-Surface-Low, #7C7C87); }
+.sheet .mp-num input { background: transparent; font-size: 16px; font-weight: 700; }
+.sheet .mp-num input::placeholder { color: #A5A5AE; font-weight: 400; }
+.sheet .mp-num button { height: 44px; border-radius: 10px; }
+/* A field on its own (Send to, account number) sits in a white card like the rest of the form */
+.view > .field { padding: 16px; border-radius: 16px; background: #FFF; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
