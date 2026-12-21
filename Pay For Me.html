@@ -107,8 +107,7 @@
   let screen = 'home', tab = 'received', draft = null, lastId = null;
   function go(s) { screen = s; paint(); $('app').scrollTop = 0; }
   function back() {
-    if (screen === 'pick') return go(draft && draft.fixed ? 'home' : 'home');
-    if (screen === 'new') return draft.fixed ? go('home') : go('pick');
+    if (screen === 'new') return go('home');
     if (screen !== 'home') return go('home');
     history.length > 1 ? history.back() : (location.href = 'More Services.html');
   }
@@ -117,7 +116,7 @@
   function home() {
     expire();
     const nIn = D.received.filter(r => r.st === 'pending').length;
-    let h = `<div class="seg"><button class="${tab === 'received' ? 'on' : ''}" onclick="tab='received';paint()">Received${nIn ? ' · ' + nIn : ''}</button><button class="${tab === 'sent' ? 'on' : ''}" onclick="tab='sent';paint()">Sent</button></div>`;
+    let h = pick() + `<div class="sec-head"><b>Requests</b></div><div class="seg"><button class="${tab === 'received' ? 'on' : ''}" onclick="tab='received';paint()">Received${nIn ? ' · ' + nIn : ''}</button><button class="${tab === 'sent' ? 'on' : ''}" onclick="tab='sent';paint()">Sent</button></div>`;
     if (tab === 'received') {
       const list = D.received.slice().sort((a, b) => (a.st === 'pending' ? 0 : 1) - (b.st === 'pending' ? 0 : 1));
       h += list.length ? list.map(inCard).join('') : '<div class="card empty-p2">No requests</div>';
@@ -174,7 +173,7 @@
 
   /* ── New request ── */
   function pick() {
-    return `<div class="sec-head"><b>What should they pay?</b></div><div class="logo-grid">${ORGS.map(o => `<button onclick="startDraft('${o.id}')"><img src="${o.logo}" alt="">${o.name}</button>`).join('')}</div>`;
+    return `<div class="sec-head"><b>What should they pay?</b></div><div class="logo-card"><div class="logo-grid">${ORGS.map(o => `<button onclick="startDraft('${o.id}')"><img src="${o.logo}" alt="">${o.name}</button>`).join('')}</div></div>`;
   }
   function startDraft(id, amount, fixed) {
     const o = org(id);
@@ -183,7 +182,7 @@
   }
   function newScreen() {
     const d = draft, o = org(d.org), lock = d.fixed && Number(d.amount) > 0 || !!o.due;
-    let h = `<div class="party" ${d.fixed ? 'style="cursor:default"' : `onclick="go('pick')"`}>${logo(o)}<span><b>${o.name}</b><small>${o.kind === 'bill' ? 'Bill' : 'Merchant'}</small></span>${d.fixed ? '' : '<em>Change</em>'}</div>`;
+    let h = `<div class="party" ${d.fixed ? 'style="cursor:default"' : `onclick="go('home')"`}>${logo(o)}<span><b>${o.name}</b><small>${o.kind === 'bill' ? 'Bill' : 'Merchant'}</small></span>${d.fixed ? '' : '<em>Change</em>'}</div>`;
     h += lock ? `<div class="big-amt"><input value="${fmt(d.amount)}" disabled><small>ETB</small></div>`
       : `<div class="big-amt"><input id="amt" inputmode="decimal" placeholder="0.00" value="${d.amount}" oninput="draft.amount=this.value.replace(/[^\\d.]/g,'');this.value=draft.amount;check()"><small>ETB</small></div>`;
     h += d.to ? `<div class="party" onclick="pickWho()">${av(person(d.to))}<span><b>${esc(person(d.to).name)}</b><small>${SV.fmtPhone(person(d.to).phone || d.to)}</small></span><em>Change</em></div>`
@@ -214,16 +213,15 @@
   /* ── Render ── */
   function foot() {
     const f = $('foot'), Bt = (t, fn, dis) => `<button class="btn-primary" ${dis ? 'disabled' : ''} onclick="${fn}">${t}</button>`;
-    f.innerHTML = screen === 'home' ? Bt('Ask someone to pay', "draft=null;go('pick')")
-      : screen === 'new' ? Bt('Send request', 'sendReq()', !!problem())
+    f.innerHTML = screen === 'new' ? Bt('Send request', 'sendReq()', !!problem())
       : screen === 'sent' ? Bt('Done', "go('home')") : '';
     syncFoot();
   }
-  const TITLES = { home: 'Pay For Me', pick: 'New request', new: 'New request', sent: 'Sent' };
+  const TITLES = { home: 'Pay For Me', new: 'New request', sent: 'Sent' };
   function paint() {
     $('hTitle').textContent = TITLES[screen];
     $('menuBtn').style.visibility = screen === 'home' ? '' : 'hidden';
-    const V = { pick, new: newScreen, sent: sentScreen };
+    const V = { new: newScreen, sent: sentScreen };
     $('view').innerHTML = (V[screen] || home)();
     if (screen === 'new') { const e = $('err'); if (e) e.textContent = problem().trim(); }
     foot();
