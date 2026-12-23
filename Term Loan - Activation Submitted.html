@@ -60,6 +60,14 @@
 
 
 
+  /* Declined (?state=declined) */
+  .done-ic.no { background: #FFF1F2; border-color: var(--Primary, #FE353D); }
+  .done-ic.no svg { stroke: var(--Primary, #FE353D); }
+  .stp.bad .dot { background: var(--Primary, #FE353D); border-color: var(--Primary, #FE353D); }
+  .stp.bad b { font-size: 15px !important; font-weight: 700 !important; color: var(--On-Surface, #1C1C21) !important; }
+  .stp.bad small { display: block; margin-top: 3px; font-size: 12px; line-height: 1.4; color: var(--On-Surface-Low, #7C7C87); }
+  .btn-outline { width: 100%; height: 52px; margin-top: 10px; border: 1.5px solid #E0E0E4; border-radius: 14px; background: #FFF; color: #55555E; font-family: var(--Font); font-size: 15px; font-weight: 500; cursor: pointer; }
+
   .leave { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 2px; font-size: 12.5px; color: var(--On-Surface-Low, #7C7C87); }
   .leave svg { width: 20px; height: 20px; stroke: #55555E; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
   .leave .vline { width: 1px; height: 18px; background: #D8D8DE; flex-shrink: 0; }
@@ -100,11 +108,27 @@
     </div>
 
 
-    <div class="bottom-bar"><button class="btn-primary" onclick="done()">Done</button></div>
+    <div class="bottom-bar"><button class="btn-primary" id="mainBtn" onclick="done()">Done</button></div>
   </div>
 </div>
 
 <script>
+  // Declined: same screen, with the reason and a way forward
+  if (new URLSearchParams(location.search).get('state') === 'declined') {
+    const $ = s => document.querySelector(s), X = '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>', OK = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+    const line = '<span class="line" data-shape="line" data-name="line"></span>';
+    document.title = 'Activation Declined — M-PESA';
+    $('.done-ic').classList.add('no'); $('.done-ic').innerHTML = X;
+    $('h1').textContent = 'Activation Declined';
+    $('.sub').textContent = "You don't qualify for a Term Loan right now.";
+    $('.eta').remove();
+    $('.track').innerHTML = `<div class="stp done">${line}<span class="dot">${OK}</span><span><b>Request submitted</b></span></div>
+      <div class="stp done">${line}<span class="dot">${OK}</span><span><b>Activity reviewed</b></span></div>
+      <div class="stp bad"><span class="dot">${X}</span><span><b>Declined</b><small>Not enough M-PESA activity in the last 90 days.</small></span></div>`;
+    $('#mainBtn').textContent = 'Update Credit Score';
+    $('#mainBtn').onclick = () => { location.href = 'Credit Score - Upload Statement.html'; };
+    $('.bottom-bar').insertAdjacentHTML('beforeend', '<button class="btn-outline" onclick="location.href=\'Credit & Saving.html\'">Not Now</button>');
+  }
   // First activation has no score yet → show the Credit Score (no score) next
   function done() { location.href = sessionStorage.getItem('tlNoScore') ? 'Credit Score - No Score.html' : 'Credit & Saving.html'; }
 </script>

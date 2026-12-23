@@ -36,7 +36,7 @@
     { id: 'boa60', lender: 'Bank of Abyssinia', key: 'abyssinia', logo: BANKS + 'abyssinya-bank.png', product: 'salary', productLabel: 'Salary Advance',
       name: '60-Day Salary Advance', min: 1000, max: 35000, days: [60], inst: 2, access: 0.04, daily: 0.0015, penalty: 0.005, note: 'Up to 35% of your net salary' },
     { id: 'awash30c', lender: 'Awash Bank', key: 'awash', logo: BANKS + 'awass-bank.png', product: 'cash', productLabel: 'Cash Loan',
-      name: '30-Day Term Loan', min: 100, max: 10000, days: [10, 30], inst: 1, access: 0.04, daily: 0.0015, penalty: 0.005 }
+      name: '30-Day Term Loan', min: 100, max: 10000, days: [10, 14, 30], inst: 1, access: 0.04, daily: 0.0015, penalty: 0.005 }
   ];
 
   const DAY = 86400000;
@@ -46,7 +46,7 @@
   const dueIn = s => { const d = Math.ceil((new Date(s) - Date.now()) / DAY); return d > 1 ? d + ' days' : d === 1 ? '1 day' : d === 0 ? 'Today' : 'Overdue'; };
 
   // Sample loans: amounts chosen so amount + access fee + daily fee × days = total
-  const SEED_VERSION = 7;
+  const SEED_VERSION = 8;
   function seed() {
     return [
       { id: 'L1001', offer: 'boa60', lender: 'Bank of Abyssinia', logo: BANKS + 'abyssinya-bank.png', product: '60-Day Salary Advance',
@@ -58,6 +58,10 @@
         amount: 4000, total: 4340, days: 30, disbursed: iso(-10), instalments: [
           { n: 1, amount: 2170, due: iso(5), paid: false, paidAmt: 800 },
           { n: 2, amount: 2170, due: iso(20), paid: false }] },
+      // One payment, no instalments: 3,000 + 4% access (120) + 0.15% × 10 days (45) = 3,165
+      { id: 'L1003', offer: 'awash30c', lender: 'Awash Bank', logo: BANKS + 'awass-bank.png', product: '10-Day Term Loan',
+        amount: 3000, total: 3165, days: 10, disbursed: iso(-8), instalments: [
+          { n: 1, amount: 3165, due: iso(2), paid: false }] },
       { id: 'L1002', offer: 'awash30', lender: 'Awash Bank', logo: BANKS + 'awass-bank.png', product: '30-Day Salary Advance',
         amount: 6451.61, total: 7000, days: 30, disbursed: iso(-33), instalments: [
           { n: 1, amount: 7000, due: iso(-3), paid: false }] },   // overdue
@@ -74,9 +78,16 @@
   function save(list) { try { sessionStorage.setItem('termLoans', JSON.stringify(list)); sessionStorage.setItem('termLoansV', SEED_VERSION); } catch (e) {} }
   // An instalment can be part-paid: paidAmt holds what has gone in so far
   const instPaid = i => i.paid ? i.amount : (i.paidAmt || 0);
-  const instLeft = i => Math.max(0, Math.round((i.amount - instPaid(i)) * 100) / 100);
+  const r2 = v => Math.round(v * 100) / 100;
+  // Late charge: 0.5% of the instalment for every day past its due date. A payment
+  // clears the late charge first (penPaid), then the instalment.
+  const LATE_RATE = 0.005;
+  const daysLate = i => i.paid || new Date(i.due) >= Date.now() ? 0 : Math.max(1, Math.floor((Date.now() - new Date(i.due)) / DAY));
+  const penaltyOf = i => i.paid ? 0 : Math.max(0, r2(i.amount * LATE_RATE * daysLate(i) - (i.penPaid || 0)));
+  const instLeft = i => i.paid ? 0 : Math.max(0, r2(i.amount - instPaid(i) + penaltyOf(i)));   // includes any late charge
+  const loanPenalty = l => r2(l.instalments.reduce((a, i) => a + penaltyOf(i), 0));
   const paidOf = l => l.instalments.reduce((a, i) => a + instPaid(i), 0);
-  const remainingOf = l => l.total - paidOf(l);
+  const remainingOf = l => l.total - paidOf(l) + loanPenalty(l);
   const nextDue = l => l.instalments.find(i => !i.paid);
   const active = list => list.filter(l => remainingOf(l) > 0.004);
   const outstanding = list => active(list).reduce((a, l) => a + remainingOf(l), 0);
@@ -137,6 +148,9 @@
     return TX.sort((a, b) => b.when - a.when);
   }
 
-  window.TL = { LIMIT, SCORE, setScore, queueScore, scorePending, watchScore, faydaLinked, linkFayda, OFFERS, ERRIF_FEES, ERRIF_LEVELS, errifLevel, errifLoad, errifSave, fmt, dateStr, dueIn, load, save, instPaid, instLeft, paidOf, remainingOf, nextDue, active, outstanding, quote,
+  // The name follows the chosen period: a 10 / 14 / 30-day offer taken for 14 days is a "14-Day Term Loan"
+  const nameFor = (o, d) => o.name.replace(/^\d+/, d);
+
+  window.TL = { nameFor, LIMIT, SCORE, setScore, queueScore, scorePending, watchScore, faydaLinked, linkFayda, OFFERS, ERRIF_FEES, ERRIF_LEVELS, errifLevel, errifLoad, errifSave, fmt, dateStr, dueIn, load, save, instPaid, instLeft, LATE_RATE, daysLate, penaltyOf, loanPenalty, paidOf, remainingOf, nextDue, active, outstanding, quote,
     transactions, offer: id => OFFERS.find(o => o.id === id) };
 })();

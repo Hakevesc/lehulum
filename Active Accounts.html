@@ -226,7 +226,7 @@
     const nx = TL.nextDue(l), paid = TL.paidOf(l);
     const late = nx && new Date(nx.due) < Date.now();
     const soon = nx && !late && (new Date(nx.due) - Date.now()) < 5 * 864e5;
-    return { id: l.id, name: l.product, link: `Term Loan - Details.html?id=${l.id}`, sub: l.lender, icon: l.logo, bank: true, bal: TL.remainingOf(l), total: l.total,
+    return { id: l.id, name: l.product, link: `Term Loan - Details.html?id=${l.id}`, sub: l.lender, icon: l.logo, bank: true, bal: TL.remainingOf(l), total: l.total + TL.loanPenalty(l),
       paidPct: Math.round(paid / l.total * 100), badge: late ? ['late', 'Overdue'] : soon ? ['warn', 'Due soon'] : ['ok', 'Active'], late,
       lateAmt: late ? TL.instLeft(nx) : 0,
       foot: nx ? `Due: ${TL.dateStr(nx.due)} · ${money(TL.instLeft(nx))} ETB` : 'Fully repaid', due: nx,

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loan Failed — M-PESA</title>
+<link rel="stylesheet" href="styles/design-tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/component-status-bar.css">
+<style>
+  @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
+
+  /* Loan request that did not finish (from the PIN screen):
+     default        the bank could not send the loan: nothing was booked, try again
+     ?state=timeout no answer yet: do not apply again, check the status → receipt */
+  :root { --Font: Switzer, sans-serif; --Ok: #16A34A; }
+  body { font-family: var(--Font); }
+  /* Fill the phone so Done sits at the very bottom */
+  .phone-frame { display: flex; flex-direction: column; }
+  .phone-frame > .status-bar { flex-shrink: 0; }
+  .app-content { display: flex; flex-direction: column; gap: 10px; padding-bottom: 0 !important; flex: 1 1 auto; height: auto !important; min-height: 0; }
+  .app-content > * { flex-shrink: 0; }
+
+  .header-nav { display: flex; align-items: center; padding: 0 0 2px; }
+  .icon-btn { width: 36px; height: 36px; border-radius: 50%; background: transparent; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .icon-btn svg { width: 22px; height: 22px; stroke: var(--On-Surface, #1C1C21); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .header-title { flex: 1; text-align: center; margin-right: 36px; font-size: 17px; font-weight: 500; color: var(--On-Surface, #1C1C21); }
+
+  /* Confirmation */
+  .done-ic { margin: 2px auto 0; width: 62px; height: 62px; border-radius: 18px; background: #E8F9EE; border: 2px solid #4ADE80; display: flex; align-items: center; justify-content: center; animation: pop 0.45s cubic-bezier(.2,1.4,.4,1) both; }
+  .done-ic svg { width: 32px; height: 32px; stroke: var(--Ok); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes pop { from { transform: scale(0.6); } to { transform: none; } }
+  h1 { margin-top: 6px; text-align: center; font-size: 22px; font-weight: 700; color: var(--On-Surface, #1C1C21); }
+  .sub { margin: 2px auto 4px; max-width: 290px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--On-Surface-Low, #7C7C87); }
+
+  .card { background: #FFF; border-radius: 20px; padding: 14px 16px; box-shadow: 0 4px 16px rgba(15,23,42,0.06); }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--On-Surface, #1C1C21); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .eta { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #F1F1F6; font-size: 11.5px; font-weight: 500; color: #55555E; white-space: nowrap; }
+  .eta svg { width: 14px; height: 14px; stroke: #55555E; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+  .done-ic.no { background: #FFF1F2; border-color: var(--Primary, #FE353D); }
+  .done-ic.no svg { stroke: var(--Primary, #FE353D); }
+  .done-ic.wait { background: #FFF7E6; border-color: #F59E0B; }
+  .done-ic.wait svg { stroke: #B45309; stroke-width: 2.2; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #EFEFF2; font-size: 13px; color: #55555E; }
+  .row:last-child { border-bottom: none; padding-bottom: 0; }
+  .row:first-child { padding-top: 0; }
+  .row b { font-weight: 700; color: var(--On-Surface, #1C1C21); text-align: right; }
+  .row b.bad { color: var(--Primary, #FE353D); }
+  .row b.wait { color: #B45309; }
+  .bottom-bar { margin-top: auto; margin-left: -16px; margin-right: -16px; padding: 10px 16px 12px; background: var(--Background, #F5F5F5); }
+  .btn-primary { width: 100%; height: 52px; border: none; border-radius: 14px; background: var(--Primary, #FE353D); color: #FFF; font-family: var(--Font); font-size: 15px; font-weight: 500; cursor: pointer; box-shadow: 0 4px 16px rgba(254,53,61,0.25); }
+  .btn-primary:disabled { background: #E0E0E0; color: #7C7C87; box-shadow: none; }
+  .btn-outline { width: 100%; height: 52px; margin-top: 10px; border: 1.5px solid #E0E0E4; border-radius: 14px; background: #FFF; color: #55555E; font-family: var(--Font); font-size: 15px; font-weight: 500; cursor: pointer; }
+</style>
+<link rel="stylesheet" href="styles/device.css?v=2">
+</head>
+<body>
+<div class="phone-frame">
+  <div class="status-bar">
+    <span class="time">10:00</span>
+    <div class="status-icons">
+      <svg data-name="icon-wifi" viewBox="0 0 24 24" fill="none"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9z" fill="#1C1C21"/><path d="M5 13l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z" fill="#1C1C21"/><path d="M9 17l2 2c1.1-1.1 2.9-1.1 4 0l2-2c-2.21-2.21-5.79-2.21-8 0z" fill="#1C1C21"/></svg>
+      <svg data-name="icon-signal" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="4" height="12" rx="1" fill="#1C1C21"/><rect x="8" y="4" width="4" height="14" rx="1" fill="#1C1C21"/><rect x="14" y="2" width="4" height="16" rx="1" fill="#1C1C21"/><rect x="20" y="0" width="4" height="18" rx="1" fill="#1C1C21" opacity="0.3"/></svg>
+      <svg data-name="icon-battery" viewBox="0 0 28 14" fill="none"><rect x="0" y="1" width="22" height="12" rx="2.5" stroke="#1C1C21" stroke-width="1.5"/><rect x="2" y="3" width="16" height="8" rx="1" fill="#1C1C21"/><rect x="24" y="4" width="2" height="6" rx="1" fill="#1C1C21"/></svg>
+    </div>
+  </div>
+
+  <div class="app-content">
+    <div class="header-nav">
+      <button class="icon-btn" onclick="home()" aria-label="Back"><svg data-name="icon-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <span class="header-title">Apply for Loan</span>
+    </div>
+
+    <div class="done-ic" id="ic"></div>
+    <h1 id="h"></h1>
+    <p class="sub" id="sub"></p>
+    <div class="card" id="rows"></div>
+
+    <div class="bottom-bar"><button class="btn-primary" id="mainBtn"></button><button class="btn-outline" onclick="home()">Back to Term Loan</button></div>
+  </div>
+</div>
+
+<script src="term-loan-store.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const wait = new URLSearchParams(location.search).get('state') === 'timeout';
+  let d = {}; try { d = JSON.parse(sessionStorage.getItem('termLoanData') || '{}'); } catch (e) {}
+  // Opened without a loan request (App Hub): show a sample one
+  if (d.kind !== 'apply' || d.recorded) {
+    const o = TL.offer('awash30c'), q = TL.quote(o, 3000, 30);
+    d = { kind: 'apply', offer: o.id, lender: o.lender, logo: o.logo, product: o.name, amount: 3000, days: 30, access: q.access, dailyFee: q.dailyFee,
+      total: q.total, instalments: q.instalments, due: q.due, back: 'Term Loan - Quick Apply.html', ref: 'UK4M7PZ2QX' };
+  }
+  document.title = (wait ? 'Loan Pending' : 'Loan Failed') + ' — M-PESA';
+  $('ic').className = 'done-ic ' + (wait ? 'wait' : 'no');
+  $('ic').innerHTML = wait ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  $('h').textContent = wait ? 'Still Processing' : 'Loan Failed';
+  $('sub').textContent = wait ? "The bank hasn't replied yet. Please don't apply again." : 'The bank could not send your loan. You owe nothing.';
+  $('rows').innerHTML = [['Loan', d.product], ['Bank', d.lender], ['Amount', TL.fmt(d.amount) + ' ETB'], ['Reference', d.ref || '—'],
+    ['Status', wait ? 'Pending' : 'Failed', wait ? 'wait' : 'bad']].map(([k, v, c]) => `<div class="row"><span>${k}</span><b class="${c || ''}">${v}</b></div>`).join('');
+  $('mainBtn').textContent = wait ? 'Check Status' : 'Try Again';
+  $('mainBtn').onclick = () => {
+    if (!wait) return location.href = d.back || 'Term Loan - Quick Apply.html';
+    // The answer arrives: same reference, so the receipt books the loan only once
+    $('mainBtn').disabled = true; $('mainBtn').textContent = 'Checking…';
+    sessionStorage.setItem('termLoanData', JSON.stringify(d));
+    setTimeout(() => { location.href = 'Term Loan - Receipt.html'; }, 1500);
+  };
+  function home() { location.href = 'Term Loan.html'; }
+</script>
+<!-- Export to Figma button (shared exporter) -->
+<script src="figma-export.js"></script>
+<script src="test-scenarios-data.js"></script>
+<script src="test-scenarios.js"></script>
+</body>
+</html>

@@ -135,7 +135,7 @@
   const loans = TL.active(TL.load()).sort((a, b) => new Date(TL.nextDue(a).due) - new Date(TL.nextDue(b).due));
   $('count').textContent = loans.length + ' active';
   $('accts').innerHTML = loans.length ? loans.map(l => {
-    const owed = TL.remainingOf(l), pct = Math.round(TL.paidOf(l) / l.total * 100), nx = TL.nextDue(l);
+    const owed = TL.remainingOf(l), sum = l.total + TL.loanPenalty(l), pct = Math.round(TL.paidOf(l) / sum * 100), nx = TL.nextDue(l);
     const late = new Date(nx.due) < Date.now();
     return `<div class="card acct" onclick="location.href='Term Loan - Details.html?id=${l.id}'">
       <div class="acct-head"><span class="logo"><img src="${l.logo}" alt=""></span>
@@ -143,7 +143,7 @@
         <span class="pill ${late ? 'late' : 'ok'}">${late ? 'Overdue' : 'Active'}</span></div>
       <div class="figs">
         <div><b>${fmt(owed)}<span> ETB</span></b><small>Credit Outstanding</small></div>
-        <div class="r"><b>${pct}% of ${fmt(l.total)}</b><small>Total Outstanding</small></div>
+        <div class="r"><b>${pct}% of ${fmt(sum)}</b><small>Total Outstanding</small></div>
       </div>
       <div class="bar"><i style="width:${Math.max(pct, 2)}%"></i></div>
       <div class="acct-foot"><span class="due${late ? ' late' : ''}">${CAL}Due: ${TL.dateStr(nx.due)}</span>

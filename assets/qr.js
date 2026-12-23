@@ -120,6 +120,10 @@
     var ov = buildZoomOverlay();
     var big = ov.querySelector('.qrz-img');
     if (big) big.src = (srcImg && srcImg.src) ? srcImg.src : '';
+    // A page can name the pop-up (tickets do); receipts keep the default words
+    var d = (srcImg && srcImg.dataset) || {};
+    ov.querySelector('.qrz-title').textContent = d.qrzTitle || 'Share QR';
+    ov.querySelector('.qrz-hint').textContent = d.qrzHint || 'Show this code to confirm your transaction.';
     ov.style.display = 'flex';
   }
 

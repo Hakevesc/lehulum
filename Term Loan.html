@@ -123,7 +123,13 @@
   .no-score .gauge small { color: #7C7C87; font-weight: 500; }
   .no-score .tiles { display: none; }
   .no-score .of-apply { background: #F4F4F6; color: var(--On-Surface); }
-  .no-offers { padding: 22px; text-align: center; font-size: 13px; color: var(--On-Surface-Low); background: #FFF; border-radius: 18px; }
+  .no-offers { padding: 26px 22px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--On-Surface-Low); background: #FFF; border-radius: 18px; }
+  .no-offers i { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 18px; background: var(--Primary-Light); display: flex; align-items: center; justify-content: center; }
+  .no-offers i svg { width: 26px; height: 26px; stroke: var(--Primary); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .no-offers b { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 700; color: var(--On-Surface); }
+  .no-offers button { margin-top: 14px; height: 40px; padding: 0 20px; border: 1.5px solid var(--Primary); border-radius: 999px; background: #FFF; color: var(--Primary); font-family: var(--Font); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .cta-bar button:disabled { background: #E0E0E0; color: #7C7C87; box-shadow: none; cursor: default; }
+  .cta-bar button:disabled svg { stroke: #7C7C87; }
 
   /* Menu sheet */
   .scrim { position: absolute; inset: 0; z-index: 100; background: rgba(0,0,0,0.42); opacity: 0; visibility: hidden; transition: opacity 0.22s, visibility 0.22s; }
@@ -307,7 +313,7 @@
 
   // Loan offers: every offer is listed; the bank and loan type dropdowns filter them.
   let bank = 'all', type = 'all';
-  const TYPES = [{ v: 'all', name: 'All Loan Types' }, { v: 'cash', name: 'Cash Loan' }, { v: 'salary', name: 'Salary Advance' }];
+  const TYPES = [{ v: 'all', name: 'All Loan Types' }, { v: 'cash', name: 'Cash Loan' }, { v: 'salary', name: 'Salary Advance' }, { v: 'bnpl', name: 'BNPL' }];
   const n0 = v => fmt(v).replace('.00', '');
   const ofType = o => type === 'all' || o.product === type;
   // Every bank with offers, in offer order
@@ -316,8 +322,25 @@
   const CHEV = '<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
   // Every loan offer is its own card: bank + type, credit limit / repay in, conditions, Apply
   const pctTxt = v => +(v * 100).toFixed(2) + '%';
+  // ?offers=none: no bank has an offer for this customer
+  const NO_OFFERS = params.get('offers') === 'none';
+  if (params.get('type') && TYPES.some(t => t.v === params.get('type'))) {
+    type = params.get('type'); $('typeTxt').textContent = TYPES.find(t => t.v === type).name; $('typeDrop').classList.add('set');
+  }
+  if (NO_OFFERS) { document.querySelector('.drops').style.display = 'none'; document.querySelector('.cta-bar button').disabled = true; }
+  const EMPTY_IC = '<i><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9.5 12.5l5 5M14.5 12.5l-5 5"/></svg></i>';
+  function clearFilters() {
+    bank = type = 'all'; closePick();
+    $('bankTxt').textContent = 'All Banks'; $('typeTxt').textContent = 'Loan Type';
+    ['bankDrop', 'typeDrop'].forEach(id => $(id).classList.remove('set')); renderOffers();
+  }
+  function emptyOffers() {
+    if (NO_OFFERS) return `<div class="no-offers">${EMPTY_IC}<b>No offers available</b>Improve your credit score to unlock loan offers.<br><button type="button" onclick="location.href='Credit Score.html'">View Credit Score</button></div>`;
+    const t = TYPES.find(t => t.v === type);
+    return `<div class="no-offers">${EMPTY_IC}<b>No offers available</b>${type === 'all' ? '' : t.name + ' is not offered by '}${type === 'all' ? 'No offers from ' + bank : bank === 'all' ? 'any bank yet' : bank}.<br><button type="button" onclick="clearFilters()">See all offers</button></div>`;
+  }
   function renderOffers() {
-    const list = TL.OFFERS.filter(o => (bank === 'all' || o.lender === bank) && ofType(o));
+    const list = NO_OFFERS ? [] : TL.OFFERS.filter(o => (bank === 'all' || o.lender === bank) && ofType(o));
     $('bankCount').textContent = list.length + (list.length === 1 ? ' offer' : ' offers');
     $('offers').innerHTML = list.length ? list.map(o => `<div class="of">
         <div class="of-top"><span class="lg"><img src="${o.logo}" alt=""></span>
@@ -333,7 +356,7 @@
           <button class="of-cond-btn" type="button" onclick="this.closest('.of').classList.toggle('open')">Loan conditions<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
           <button class="of-apply" type="button" onclick="applyOffer('${o.id}')">Apply</button>
         </div></div>`).join('')
-      : '<div class="no-offers">No bank offers this loan type yet.</div>';
+      : emptyOffers();
   }
   // Quick Apply: no score yet → the no-score screen first (same as Apply)
   function quickApply() { location.href = NO_SCORE ? 'Credit Score - No Score.html' : 'Term Loan - Quick Apply.html'; }

@@ -231,6 +231,9 @@
     pinFeedback(true, () => {
       data.ref = 'U' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.floor(Math.random()*26)] + Array.from({length:8},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
       sessionStorage.setItem('termLoanData', JSON.stringify(data));
+      // Test PINs: 0000 = the bank declines (activation) or the loan fails; 9999 = the loan times out
+      if (data.kind === 'tl-activate' && pin === '0000') { window.location.href = 'Term Loan - Activation Submitted.html?state=declined'; return; }
+      if (data.kind === 'apply' && (pin === '0000' || pin === '9999')) { window.location.href = 'Term Loan - Failed.html' + (pin === '9999' ? '?state=timeout' : ''); return; }
       // Activation: Term Loan is on, but there is no credit score / limit yet
       if (data.kind === 'tl-activate') { sessionStorage.setItem('termLoanActive', '1'); sessionStorage.setItem('tlNoScore', '1'); }
       window.location.href = data.next || 'Term Loan - Receipt.html';

@@ -18,73 +18,120 @@
   .status-icons { display: flex; align-items: center; gap: 6px; }
   .status-icons svg { width: 18px; height: 18px; }
 
-  .header-nav { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 12px; background: var(--Background); flex-shrink: 0; }
+  .header-nav { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 10px; background: var(--Background); flex-shrink: 0; position: relative; }
   .back-btn { width: 36px; height: 36px; border-radius: 50%; background: transparent; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
   .back-btn:hover { background: rgba(0,0,0,0.05); }
   .back-btn svg { width: 22px; height: 22px; stroke: var(--On-Surface); stroke-width: 1.8px; fill: none; }
-  .header-title { color: var(--On-Surface); font-family: Switzer, sans-serif; font-size: 17px; font-weight: 500; letter-spacing: 0.3px; flex: 1; text-align: center; }
+  .header-title { position: absolute; left: 0; right: 0; color: var(--On-Surface); font-size: 17px; font-weight: 500; letter-spacing: .3px; text-align: center; pointer-events: none; }
   .header-icon-btn { width: 36px; height: 36px; border-radius: 50%; background: transparent; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
   .header-icon-btn:hover { background: rgba(0,0,0,0.05); }
   .header-icon-btn svg { width: 20px; height: 20px; stroke: var(--On-Surface); stroke-width: 1.8; fill: none; }
 
-  .scroll { flex: 1; overflow-y: auto; padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 18px; }
+  .acts-r { display: flex; gap: 4px; }
+  .find { display: none; flex: 1; align-items: center; gap: 10px; height: 44px; margin: -4px 8px; padding: 0 14px; border-radius: 12px; background: #FFF; }
+  .find svg { width: 19px; height: 19px; stroke: #1C1C21; stroke-width: 2; fill: none; stroke-linecap: round; flex-shrink: 0; }
+  .find input { flex: 1; min-width: 0; border: none; outline: none; background: none; font-family: Switzer, sans-serif; font-size: 16px; font-weight: 500; color: #1C1C21; }
+  .finding .find { display: flex; } .finding .header-title, .finding #mineBtn, .finding .words { display: none; }
+
+  .scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 16px 28px; }
   .scroll::-webkit-scrollbar { width: 0; }
-  .scroll > * { flex-shrink: 0; }
+  #body { display: flex; flex-direction: column; gap: 4px; }
+  button:focus-visible { outline: 2px solid var(--Primary); outline-offset: 3px; }
 
-  /* Sections */
-  .section-header { display: flex; justify-content: space-between; align-items: center; }
-  .section-title { font-family: Switzer, sans-serif; font-size: 15px; font-weight: 700; color: var(--On-Surface); letter-spacing: 0.2px; }
-  .see-all { font-family: Switzer, sans-serif; font-size: 12px; font-weight: 500; color: var(--Primary); cursor: pointer; transition: opacity 0.2s; }
-  .see-all:hover { opacity: 0.7; }
-  .section { display: flex; flex-direction: column; gap: 12px; }
+  /* Same pill tabs as the rest of the app (.ptabs) */
+  .words { display: flex; justify-content: space-between; gap: 6px; padding: 4px 0 14px; }
+  .words button { height: 34px; padding: 0 12px; border: 1px solid #E6E6EA; border-radius: 999px; background: #FFF; color: #55555E; font-family: Switzer, sans-serif; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .words button.on { border-color: var(--Primary); background: #FFF1F2; color: var(--Primary); }
+  .dark .words button { border-color: #33333B; background: #26262D; color: #FFF; }
+  .dark .words button.on { border-color: #FFF; background: #FFF; color: #1C1C21; }
 
-  /* Categories grid */
-  .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .cat-tile { background: #FFF; border-radius: 14px; padding: 12px 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.06); transition: transform 0.15s, box-shadow 0.2s; }
-  .cat-tile:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.1); transform: translateY(-1px); }
-  .cat-tile:active { transform: scale(0.96); }
-  .cat-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
-  .cat-icon svg { width: 20px; height: 20px; stroke: #FFF; stroke-width: 2; fill: none; }
-  .cat-name { font-family: Switzer, sans-serif; font-size: 11px; font-weight: 600; color: var(--On-Surface); text-align: center; line-height: 1.25; }
+  /* A deck of paper tickets: poster on top, red stub to tear off */
+  .deck { position: relative; height: 388px; margin: 0 -16px; touch-action: pan-y; user-select: none; }
+  .tix { position: absolute; left: 50%; top: 4px; width: 296px; height: 368px; margin-left: -148px; padding: 0; border: none; background: none; text-align: left; font-family: Switzer, sans-serif; color: #FFF; cursor: pointer; transform-origin: 50% 85%; transition: transform .32s cubic-bezier(.2,.8,.2,1), filter .32s; filter: drop-shadow(0 10px 14px rgba(28,28,33,.2)); }
+  .tix.p1 { transform: rotate(5deg) translate(7px,2px) scale(.96); filter: brightness(.82); }
+  .tix.p2 { transform: rotate(-5deg) translate(-7px,2px) scale(.96); filter: brightness(.66); }
+  .tix.far { transform: scale(.9); visibility: hidden; }
+  .tix.drag { transition: none; }
+  .tix img { -webkit-user-drag: none; pointer-events: none; }
+  .pst { position: relative; display: block; height: 300px; overflow: hidden; border-radius: 24px 24px 0 0; background: #1C1C21;
+    -webkit-mask: radial-gradient(circle at 0 100%, #0000 11px, #000 11.5px) 0 0/51% 100% no-repeat, radial-gradient(circle at 100% 100%, #0000 11px, #000 11.5px) 100% 0/51% 100% no-repeat;
+    mask: radial-gradient(circle at 0 100%, #0000 11px, #000 11.5px) 0 0/51% 100% no-repeat, radial-gradient(circle at 100% 100%, #0000 11px, #000 11.5px) 100% 0/51% 100% no-repeat; }
+  .pst > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+  .film .pst > img { object-position: 50% 0; }
+  .pst .fade { position: absolute; inset: 0; background: radial-gradient(190px 170px at 0 12%, rgba(13,13,16,.78), rgba(13,13,16,0)), linear-gradient(rgba(13,13,16,0) 45%, rgba(13,13,16,.88)); }
+  .num { position: absolute; left: 18px; top: 14px; }
+  .num b { display: block; font-size: 58px; font-weight: 800; letter-spacing: -3px; line-height: 1; padding-right: 3px; }
+  .num small { display: block; margin: 5px 0 0 3px; font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .num em { margin-left: 5px; vertical-align: 24px; letter-spacing: 0; font-style: normal; font-size: 19px; line-height: 1; color: #FFC53D; }
+  .name { position: absolute; left: 20px; right: 20px; bottom: 20px; }
+  .name b { display: block; font-size: 27px; font-weight: 800; letter-spacing: -.6px; line-height: 1.08; text-wrap: balance; }
+  .name small { display: block; margin-top: 7px; font-size: 14.5px; font-weight: 500; }
+  .stub { position: relative; display: flex; align-items: center; justify-content: space-between; height: 68px; padding: 0 20px; border-radius: 0 0 24px 24px; background: var(--Primary); font-size: 16px; font-weight: 600; transform-origin: 0 0;
+    -webkit-mask: radial-gradient(circle at 0 0, #0000 11px, #000 11.5px) 0 0/51% 100% no-repeat, radial-gradient(circle at 100% 0, #0000 11px, #000 11.5px) 100% 0/51% 100% no-repeat;
+    mask: radial-gradient(circle at 0 0, #0000 11px, #000 11.5px) 0 0/51% 100% no-repeat, radial-gradient(circle at 100% 0, #0000 11px, #000 11.5px) 100% 0/51% 100% no-repeat; }
+  .stub::before { content: ''; position: absolute; left: 18px; right: 18px; top: -1px; border-top: 2.5px dotted #FFF; }
+  .stub b { font-size: 18px; font-weight: 800; }
+  .stub b small { margin-right: 5px; font-size: 13px; font-weight: 500; }
+  /* Punched notches, solid so the tickets behind don't show through */
+  .tix.p0::before, .tix.p0::after { content: ''; position: absolute; z-index: 1; top: 289px; width: 11px; height: 22px; background: var(--Background); }
+  .tix.p0::before { left: 0; border-radius: 0 11px 11px 0; } .tix.p0::after { right: 0; border-radius: 11px 0 0 11px; }
+  .torn .stub { transform: translate(8px,20px) rotate(9deg); opacity: 0; transition: transform .3s cubic-bezier(.4,0,.7,1), opacity .12s .2s; }
 
-  /* Search — same as Pay Bill */
-  .search-field { height: 54px; background: var(--Field); border: 1px solid var(--Field-Border); border-radius: 12px; padding: 0 16px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; transition: border-color 0.2s, background 0.2s; }
-  .search-field:focus-within { border-color: var(--Primary); background: #FFF; }
-  .search-field svg { width: 20px; height: 20px; stroke: var(--On-Surface); stroke-width: 2; fill: none; flex-shrink: 0; }
-  .search-field input { flex: 1; min-width: 0; border: none; background: transparent; outline: none; font-family: Switzer, sans-serif; font-size: 15px; font-weight: 500; color: var(--On-Surface); }
-  .search-field input::placeholder { color: var(--On-Surface-Low); font-weight: 400; }
+  /* Matches without a photo: the two shirts meet */
+  .clash + .fade { background: linear-gradient(rgba(13,13,16,.3), rgba(13,13,16,0) 30%, rgba(13,13,16,0) 64%, rgba(13,13,16,.72)) !important; }
+  .clash { position: absolute; inset: 0; }
+  .clash i { position: absolute; inset: 0; }
+  .clash i + i { clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 84%, 100% 34%); }
+  .clash .crest { position: absolute; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
+  .clash .crest:nth-of-type(1) { left: 104px; top: 24px; } .clash .crest:nth-of-type(2) { right: 16px; top: 92px; }
 
-  /* Promo hero */
-  .promo-hero { position: relative; border-radius: 20px; overflow: hidden; background: linear-gradient(135deg, #A41016 0%, #FE353D 100%); padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 6px; color: #FFF; cursor: pointer; box-shadow: 0 6px 22px rgba(254,53,61,0.28); }
-  .promo-hero::before { content: ''; position: absolute; inset: 0; opacity: 0.22; background-image: url('assets/M-PESA-pattern.svg'); background-size: 380px; background-position: right -160px top -160px; background-repeat: no-repeat; mix-blend-mode: overlay; pointer-events: none; }
-  .promo-tag { align-self: flex-start; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; padding: 3px 10px; font-family: Switzer, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
-  .promo-title { position: relative; font-family: Switzer, sans-serif; font-size: 19px; font-weight: 700; line-height: 1.25; }
-  .promo-sub { position: relative; font-family: Switzer, sans-serif; font-size: 12px; color: rgba(255,255,255,0.9); }
-  .promo-cta { position: relative; align-self: flex-start; margin-top: 8px; display: flex; align-items: center; gap: 6px; background: #FFF; color: var(--Primary); font-family: Switzer, sans-serif; font-size: 12px; font-weight: 700; border: none; border-radius: 999px; padding: 8px 14px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.16); }
-  .promo-cta svg { width: 13px; height: 13px; stroke: var(--Primary); stroke-width: 2.4; fill: none; }
+  .dots { display: flex; justify-content: center; gap: 6px; height: 6px; margin-bottom: 18px; }
+  .dots i { width: 6px; height: 6px; border-radius: 3px; background: #C9C9D0; transition: width .25s, background .25s; }
+  .dots i.on { width: 20px; background: var(--On-Surface); }
+  .dark .dots i { background: #4A4A54; } .dark .dots i.on { background: #FFF; }
 
-  /* Ticket cards */
-  .ticket-card { background: #FFF; border-radius: 16px; padding: 12px; display: flex; gap: 12px; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.06); cursor: pointer; transition: transform 0.15s, box-shadow 0.2s; }
-  .ticket-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.1); transform: translateY(-1px); }
-  .ticket-card:active { transform: scale(0.98); }
-  .tkt-thumb { width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #FFF; position: relative; }
-  .tkt-thumb svg { width: 24px; height: 24px; stroke: #FFF; stroke-width: 1.8; fill: none; }
-  .tkt-thumb .tkt-date { position: absolute; bottom: 4px; font-family: Switzer, sans-serif; font-size: 8px; font-weight: 700; }
-  .tkt-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .tkt-title { font-family: Switzer, sans-serif; font-size: 14px; font-weight: 700; color: var(--On-Surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tkt-meta { font-family: Switzer, sans-serif; font-size: 11.5px; color: var(--On-Surface-Low); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tkt-meta .dot { margin: 0 4px; color: #C6C6CC; }
-  .tkt-meta b { color: var(--Primary); font-weight: 600; }
-  .tkt-price { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-  .tkt-amt { font-family: Switzer, sans-serif; font-size: 14px; font-weight: 700; color: var(--On-Surface); }
-  .tkt-add { width: 26px; height: 26px; border-radius: 50%; background: var(--Primary-Container, #FFF1F2); border: 1.5px solid var(--Primary); color: var(--Primary); font-size: 15px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+  /* Quiet list */
+  .sec { padding: 0 4px; } .sec b { font-size: 18px; letter-spacing: -.3px; } .sec button { font-size: 13.5px; }
+  .lines { padding: 0 4px; }
+  .line { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 0; border: none; border-bottom: 1px solid #E4E4E8; background: none; text-align: left; font-family: Switzer, sans-serif; color: var(--On-Surface); cursor: pointer; }
+  .line:last-child { border-bottom: none; }
+  .line .day { width: 32px; flex-shrink: 0; }
+  .line .day b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.4px; line-height: 1; }
+  .line .day small { display: block; margin-top: 4px; font-size: 12px; color: #7C7C87; }
+  .line .what { flex: 1; min-width: 0; }
+  .line .what b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .line .what small { display: block; margin-top: 3px; font-size: 12.5px; color: #7C7C87; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .line img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; object-position: 50% 30%; flex-shrink: 0; }
+  .line .pair { display: flex; flex-shrink: 0; width: 60px; height: 43px; position: relative; } .line .pair .crest { position: absolute; left: 0; top: 0; } .line .pair .crest + .crest { left: 24px; top: 7px; filter: drop-shadow(0 0 2px rgba(28,28,33,.35)); }
+  .none { padding: 40px 0; text-align: center; font-size: 15px; color: #55555E; }
 
-  /* Toast */
-  .toast { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1C1C21; color: #fff; padding: 12px 20px; border-radius: 12px; font-family: Switzer, sans-serif; font-size: 13px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,0.3); opacity: 0; pointer-events: none; transition: all 0.3s ease; z-index: 50; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .toast svg { width: 16px; height: 16px; stroke: #1FC83B; stroke-width: 2.5; fill: none; }
+  /* Film times go straight to seats */
+  /* The deck stays put while the white list slides up over it */
+  .decked .words { position: sticky; top: 0; }
+  .decked .deck { position: sticky; top: 52px; isolation: isolate; }
+  .decked .dots { position: sticky; top: 440px; }
+  .list-up { position: relative; z-index: 5; margin: 0 -16px -28px; padding: 22px 16px 28px; border-radius: 28px 28px 0 0; background: #FFF; box-shadow: 0 -6px 20px rgba(28,28,33,.07); color: #1C1C21; --On-Surface: #1C1C21; }
+  .phone-frame.docked { --Background: #FFF; background: #FFF; }
+  .docked .list-up { border-radius: 0; box-shadow: none; }
+  .phone-frame, .status-bar, .header-nav { transition: background .2s; }
+  .show { display: flex; gap: 14px; padding: 14px 4px; border-bottom: 1px solid #ECECF0; }
+  .show:last-child { border-bottom: none; }
+  .show img { width: 62px; height: 88px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+  .show > div { flex: 1; min-width: 0; }
+  .show b { display: block; font-size: 15px; font-weight: 600; color: #1C1C21; }
+  .show small { display: block; margin-top: 3px; font-size: 12.5px; color: #6B6B76; }
+  .show .at { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .show .at button { height: 38px; border: none; border-radius: 11px; background: #F2F2F4; font-family: Switzer, sans-serif; font-size: 14px; font-weight: 700; color: #1C1C21; cursor: pointer; }
+  .show .at button:active { background: var(--Primary); color: #FFF; }
+
+  .kinds4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 12px 0; }
+  .kinds4 button { border: none; background: none; font-family: Switzer, sans-serif; font-size: 12.5px; font-weight: 600; color: #1C1C21; cursor: pointer; }
+  .kinds4 i { display: grid; place-items: center; width: 60px; height: 60px; margin: 0 auto 8px; border-radius: 50%; background: #F2F2F4; }
+  .kinds4 svg { width: 25px; height: 25px; stroke: #1C1C21; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: reduce) { .tix, .torn .stub, .dots i { transition: none; } }
 
 </style>
+<link rel="stylesheet" href="styles/tickets.css?v=19">
 <link rel="stylesheet" href="styles/device.css?v=2">
 </head>
 <body>
@@ -101,118 +148,125 @@
     </div>
 
     <div class="header-nav">
-      <button class="back-btn" onclick="goBack()">
+      <button class="back-btn" onclick="goBack()" aria-label="Back">
         <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
       </button>
-      <span style="width:36px;flex-shrink:0"></span>
-      <span class="header-title">Buy Ticket</span>
-      <button class="header-icon-btn" onclick="go('view=mine')" aria-label="My tickets">
-        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>
-      </button>
-      <button class="header-icon-btn" onclick="go('filters=1')" aria-label="Filters">
-        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M7 12h10M10 19h4"/></svg>
-      </button>
+      <span class="header-title" id="title">Buy Ticket</span>
+      <div class="find" id="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="search" type="text" placeholder="Search" aria-label="Search events" autocomplete="off" oninput="draw()"></div>
+      <span class="acts-r">
+        <button class="header-icon-btn" id="findBtn" onclick="toggleFind()" aria-label="Search"></button>
+        <button class="header-icon-btn" id="mineBtn" onclick="go('view=mine')" aria-label="My tickets"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg></button>
+      </span>
     </div>
 
-    <div class="scroll">
-
-      <div class="promo-hero" onclick="go('event=ev1')">
-        <span class="promo-tag">This Weekend</span>
-        <div class="promo-title">Big Live Music<br>Festival 2026</div>
-        <div class="promo-sub" id="promoSub">Millennium Hall &middot; Sat 10 PM &middot; From 250 ETB</div>
-        <button class="promo-cta">Get Tickets <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
-      </div>
-
-      <div class="search-field">
-        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="search" type="text" placeholder="Search events, cinema, transport&hellip;" autocomplete="off" oninput="filterTickets()" onkeydown="if(event.key==='Enter'&&this.value.trim())go('q='+encodeURIComponent(this.value.trim()))">
-      </div>
-
-      <div class="section">
-        <div class="section-header">
-          <span class="section-title">Ticket Categories</span>
-        </div>
-        <div class="cat-grid" id="catGrid"></div>
-      </div>
-
-      <div class="section">
-        <div class="section-header">
-          <span class="section-title">Popular Right Now</span>
-          <span class="see-all" onclick="go('list=1')">See All</span>
-        </div>
-        <div id="ticketList"></div>
-      </div>
-
-      <div class="section">
-        <div class="section-header">
-          <span class="section-title">Coming Soon</span>
-          
-        </div>
-        <div id="comingList"></div>
-      </div>
-
+    <div class="scroll" id="scroll">
+      <div class="words" id="words"></div>
+      <div id="body"></div>
     </div>
-  </div>
-
-  <div class="toast" id="toast">
-    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-    <span id="toastText">Done</span>
   </div>
 </div>
 
-<script src="tickets-data.js?v=1"></script>
+<script src="tickets-data.js?v=5"></script>
+<script src="ticket-place.js?v=3"></script>
 <script>
   const $ = id => document.getElementById(id);
 
-  // Events come from tickets-data.js; a tap opens the event in Tickets.html
+  /* Front page: a deck of tickets per category. Flick to the next one, tap to tear off the stub and open it.
+     ?tab=all · concert · cinema · sport · more */
+  const KINDS = [['all', 'All'], ['concert', 'Concert'], ['cinema', 'Cinema'], ['sport', 'Sport'], ['more', 'More']];
+  const FEATURED = ['ev1', 'ev9', 'ev4', 'ev6', 'ev8'];
+  let tab = new URLSearchParams(location.search).get('tab') || sessionStorage.getItem('tktTab') || 'all', finding = false;
+  if (!KINDS.some(k => k[0] === tab)) tab = 'all';
   const go = q => { location.href = 'Tickets.html' + (q ? '?' + q : ''); };
+  const openEv = id => go('event=' + id);
+  const soon = (a, b) => a.when - b.when;
+  const of = t => TK.EVENTS.filter(e => t === 'more' ? !e.type && !e.extra : e.type === t).sort(t === 'cinema' ? (a, b) => b.rate - a.rate : soon);
+  function setTab(t) { tab = t; sessionStorage.setItem('tktTab', t); draw(); $('scroll').scrollTop = 0; }
 
-  function ticketCard(x) {
-    const soon = !x.id, amt = soon ? '—' : 'From ' + TK.fromPrice(x);
-    return '<div class="ticket-card" onclick="' + (soon ? 'showToast(\'Tickets open soon\')' : 'go(\'event=' + x.id + '\')') + '">' +
-      '<div class="tkt-thumb" style="background:' + x.bg + '">' + TK.ICON[x.kind] + '</div>' +
-      '<div class="tkt-info">' +
-        '<span class="tkt-title">' + x.t + '</span>' +
-        '<span class="tkt-meta">' + x.venue + '<span class="dot">&middot;</span>' + (soon ? x.d : TK.short(x.when)) + '</span>' +
-      '</div>' +
-      '<div class="tkt-price">' +
-        '<span class="tkt-amt">' + (soon ? amt : TK.fromPrice(x) + ' ETB') + '</span>' +
-        (soon ? '' : '<span class="tkt-add">+</span>') +
-      '</div>' +
-    '</div>';
+  /* ── Deck ── */
+  const clash = e => `<span class="clash"><i style="background:${TK.TEAMS[e.home].c[0]}"></i><i style="background:${TK.TEAMS[e.away].c[0]}"></i>${TK.crest(e.home, 104)}${TK.crest(e.away, 104)}</span>`;
+  function ticket(e) {
+    const d = TK.dayOf(e.when), film = e.type === 'cinema', plain = e.type === 'sport' && e.league !== 'National';
+    return `<button class="tix${film ? ' film' : ''}" data-id="${e.id}" aria-label="${e.t}, from ${TK.fromPrice(e)} ETB"><span class="pst">${plain ? clash(e) : `<img src="${e.img}" alt="">`}<span class="fade"></span>
+      <span class="num">${film ? `<b>${e.rate}<em>★</em></b><small>${e.genre[0]}<br>${Math.floor(e.mins / 60)}h ${e.mins % 60}m</small>` : `<b>${d.d}</b><small>${d.mon}<br>${d.dow}, ${TK.hr(e.when)}</small>`}</span>
+      <span class="name"><b>${e.t}</b><small>${e.venue}</small></span></span>
+      <span class="stub"><span>Get ticket</span><b><small>From</small>${TK.fromPrice(e)} ETB</b></span></button>`;
   }
-
-  function renderAll() {
-    $('catGrid').innerHTML = TK.CATS.map(c =>
-      '<div class="cat-tile" onclick="go(\'' + (c.name === 'All' ? 'list=1' : 'cat=' + encodeURIComponent(c.name)) + '\')">' +
-        '<div class="cat-icon" style="background:' + c.bg + '">' + TK.ICON[c.kind] + '</div>' +
-        '<span class="cat-name">' + c.name + '</span>' +
-      '</div>').join('');
-    const e1 = TK.find('ev1'); $('promoSub').innerHTML = e1.venue + ' &middot; ' + TK.short(e1.when).replace(' · ', ' ') + ' &middot; From ' + TK.fromPrice(e1) + ' ETB';
-    $('ticketList').innerHTML = TK.EVENTS.slice(0, 4).map(ticketCard).join('');
-    $('comingList').innerHTML = TK.COMING.map(ticketCard).join('');
+  const deck = L => `<div class="deck" id="deck">${L.map(ticket).join('')}</div><div class="dots" aria-hidden="true">${L.map(() => '<i></i>').join('')}</div>`;
+  let cards = [], cur = 0, auto = 0;
+  function place() {
+    const n = cards.length;
+    cards.forEach((c, i) => { const p = (i - cur + n) % n; c.style.transform = ''; c.style.zIndex = n - p; c.className = c.className.replace(/ (p\d|far|drag|torn)/g, '') + (p > 2 ? ' far' : ' p' + p); c.tabIndex = p ? -1 : 0; c.setAttribute('aria-hidden', !!p); });
+    document.querySelectorAll('.dots i').forEach((x, i) => x.classList.toggle('on', i === cur));
   }
-
-  function filterTickets() {
-    const q = $('search').value.trim().toLowerCase();
-    if (!q) { renderAll(); return; }
-    const hits = TK.EVENTS.filter(x => x.t.toLowerCase().includes(q) || x.venue.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q));
-    $('ticketList').innerHTML = hits.length ? hits.map(ticketCard).join('') : '<div class="tkt-meta" style="text-align:center;padding:16px">No events found</div>';
+  function wireDeck() {
+    const D = $('deck'); cards = [...D.children]; cur = 0; place();
+    let x0 = null, dx = 0, moved = false, busy = false;
+    // The top ticket flies off and slides in at the back
+    const next = way => { busy = true; const c = cards[cur]; c.classList.remove('drag'); c.style.transform = `translate(${way * 390}px,20px) rotate(${way * 16}deg)`; setTimeout(() => { cur = (cur + 1) % cards.length; place(); busy = false; }, 210); };
+    // Changes by itself every 4 seconds; waits while it is held, opened, scrolled away or off screen
+    const play = () => { clearInterval(auto); auto = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : setInterval(() => {
+      if (busy || x0 !== null || document.hidden || $('scroll').scrollTop > 200 || D.querySelector('.torn, :focus-visible')) return; next(-1); }, 4000); };
+    play();
+    D.onpointerdown = e => { if (busy) return; clearInterval(auto); x0 = e.clientX; dx = 0; moved = false; };
+    D.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; if (!moved && Math.abs(dx) < 7) return; if (!moved) { moved = true; D.setPointerCapture(e.pointerId); }
+      cards[cur].classList.add('drag'); cards[cur].style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`; };
+    D.onpointerup = D.onpointercancel = () => { if (x0 === null) return; x0 = null; play(); if (!moved) return; Math.abs(dx) > 60 ? next(Math.sign(dx)) : place(); };
+    D.onkeydown = e => { if (!busy && /Arrow(Left|Right)/.test(e.key)) { next(e.key === 'ArrowLeft' ? -1 : 1); setTimeout(() => cards[cur].focus(), 230); } };
+    D.onclick = () => { if (moved || busy) { moved = false; return; } tear(cards[cur]); };
   }
-
-  let toastTimer;
-  function showToast(msg) {
-    $('toastText').textContent = msg;
-    const t = $('toast');
-    t.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  function tear(c) {
+    c.classList.add('torn'); const im = c.querySelector('.pst > img'); if (im) im.style.viewTransitionName = 'poster';
+    setTimeout(() => openEv(c.dataset.id), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300);
   }
+  window.addEventListener('pageshow', e => { if (e.persisted) draw(); });
 
-  function goBack() { window.location.href = 'Lehulum Home.html'; }
-
-  renderAll();
-
+  /* ── Lists ── */
+  const line = e => { const d = TK.dayOf(e.when); return `<button class="line" onclick="openEv('${e.id}')"><span class="day"><b>${d.d}</b><small>${d.mon}</small></span><span class="what"><b>${e.t}</b><small>${e.venue}</small></span>
+    ${e.type === 'sport' ? `<span class="pair">${TK.crest(e.home, 36)}${TK.crest(e.away, 36)}</span>` : `<img src="${e.img}" alt="">`}</button>`; };
+  const sec = (t, q) => `<div class="sec"><b>${t}</b>${q ? `<button onclick="go('${q}')">See all</button>` : ''}</div>`;
+  const list = L => `<div class="lines">${L.map(line).join('')}</div>`;
+  function times() {
+    const day = of('cinema').some(e => TK.showsOn(e, 0).filter(x => !x.off).length > 2) ? 0 : 1;
+    return '<div class="list-up">' + sec(day ? 'Tomorrow' : 'Today') + of('cinema').map(e => {
+      const S = TK.showsOn(e, day).filter(x => !x.off), at = (S.find(x => x.place === e.venue) || S[0] || {}).place, L = S.filter(x => x.place === at).sort(soon).slice(0, 3);
+      return L.length ? `<div class="show"><img src="${e.img}" alt=""><div><b>${e.t}</b><small>${at}${TKPlace.btn(at)}</small><div class="at">${L.map(x => `<button onclick="go('event=${e.id}&show=${encodeURIComponent(x.key)}')">${TK.hr(x.when)}</button>`).join('')}</div></div></div>` : '';
+    }).join('') + '</div>';
+  }
+  const kinds4 = () => `<div class="kinds4">${TK.CATS.filter(c => !['Concerts', 'Cinema', 'Sports', 'All'].includes(c.name)).map(c => `<button onclick="go('cat=${encodeURIComponent(c.name)}')"><i>${TK.ICON[c.kind]}</i>${c.name}</button>`).join('')}</div>`;
+  const up = h => `<div class="list-up">${h}</div>`;
+  const PAGES = {
+    all: () => deck(FEATURED.map(TK.find)) + up(sec('Coming up', 'list=1') + list(TK.EVENTS.filter(e => e.type !== 'cinema' && !e.extra && !FEATURED.includes(e.id)).sort(soon))),
+    concert: () => deck(of('concert').sort((a, b) => (b.top || 0) - (a.top || 0) || soon(a, b))) + up(sec('By date', 'cat=Concerts') + list(of('concert'))),
+    cinema: () => deck(of('cinema')) + times(),
+    sport: () => deck(of('sport').sort((a, b) => (b.league === 'National') - (a.league === 'National') || soon(a, b))) + up(sec('Fixtures', 'cat=Sports') + list(of('sport'))),
+    more: () => deck(of('more')) + up(sec('Browse') + kinds4())
+  };
+  const ICONS = { find: '<svg viewBox="0 0 24 24" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>', x: '<svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' };
+  function toggleFind() { finding = !finding; $('search').value = ''; draw(); if (finding) $('search').focus(); }
+  function tone(dark) {
+    document.querySelector('.phone-frame').classList.toggle('dark', dark);
+    document.querySelectorAll('.back-btn svg, .header-icon-btn svg').forEach(x => x.style.stroke = dark ? '#FFF' : '');
+  }
+  // The header turns white once the white list reaches it
+  function dock() {
+    const t = document.querySelector('.list-up'), F = document.querySelector('.phone-frame').classList, on = !!t && t.getBoundingClientRect().top <= $('scroll').getBoundingClientRect().top + 1;
+    if (F.contains('docked') !== on) { F.toggle('docked', on); if (t) tone(!on && tab === 'cinema'); }
+  }
+  $('scroll').addEventListener('scroll', dock, { passive: true });
+  function draw() {
+    clearInterval(auto);
+    const q = $('search').value.trim().toLowerCase(), dark = tab === 'cinema' && !finding, F = document.querySelector('.phone-frame').classList;
+    F.remove('docked'); F.toggle('decked', !finding); F.toggle('finding', finding);
+    $('findBtn').innerHTML = finding ? ICONS.x : ICONS.find; $('findBtn').setAttribute('aria-label', finding ? 'Close search' : 'Search');
+    tone(dark);
+    $('words').innerHTML = KINDS.map(([k, n]) => `<button class="${k === tab ? 'on' : ''}" aria-pressed="${k === tab}" onclick="setTab('${k}')">${n}</button>`).join('');
+    if (finding) { const hits = TK.EVENTS.filter(e => (e.t + ' ' + e.venue + ' ' + e.cat + ' ' + e.city).toLowerCase().includes(q)).sort(soon); $('body').innerHTML = hits.length ? list(hits) : '<div class="none">No events found</div>'; return; }
+    $('body').innerHTML = PAGES[tab](); wireDeck();
+    const t = document.querySelector('.list-up'); if (t) t.style.minHeight = $('scroll').clientHeight + 'px';
+  }
+  function goBack() { if (finding) return toggleFind(); location.href = 'Lehulum Home.html'; }
+  draw();
 </script>
 
 <script src="figma-export.js"></script>

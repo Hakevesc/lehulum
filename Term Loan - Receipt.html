@@ -422,8 +422,8 @@
       [`Maintenance Fee (${pct(o.daily)}%)`, fmt(data.dailyFee) + ' ETB'],
       [`Penalty Fee (${pct(o.penalty)}%)`, '0.00 ETB'],
       ['Total Repayment', fmt(data.total) + ' ETB'],
-      ['Installment', '1 of ' + n],
-      ['Repay By', first ? dstr(first.due) : data.due ? dstr(data.due) : '—'],
+      ['Repayment', n === 1 ? 'One full payment' : n + ' instalments'],
+      [n === 1 ? 'Repay By' : 'First Due Date', first ? dstr(first.due) : data.due ? dstr(data.due) : '—'],
       ['Transaction Type', 'Term Loan Disbursement']
     ];
   }
@@ -431,16 +431,17 @@
   function repayRows() {
     const l = TL.load().find(x => x.id === data.loanId) || {}, o = TL.offer(l.offer) || {};
     const inst = l.instalments || [], n = inst.length || 1;
-    const fees = l.total ? amount * (l.total - l.amount) / l.total : 0;   // the fee share of this payment
+    const pen = data.penalty || 0;                                          // late charge inside this payment
+    const fees = l.total ? (amount - pen) * (l.total - l.amount) / l.total : 0;   // the fee share of this payment
     return [
       ["Payer's Name", 'Aster Mequanent'],
       ["Payer's Phone Number", '0712131415'],
       ['Partner Bank', data.lender],
       ['Loan Product', data.product],
-      // Receipt format: Repayment Amount + Maintenance Fee = Total Repayment
-      ['Repayment Amount', fmt(amount - fees) + ' ETB'],
-      [`Maintenance Fee (${pct(o.daily)}%)`, fmt(fees) + ' ETB'],
-      [`Penalty Fee (${pct(o.penalty)}%)`, '0.00 ETB'],
+      // Receipt format: Repayment Amount + fees + late charge = Total Repayment
+      ['Repayment Amount', fmt(amount - pen - fees) + ' ETB'],
+      ['Access + Maintenance Fee', fmt(fees) + ' ETB'],
+      [`Penalty Fee (${pct(o.penalty)}%)`, fmt(pen) + ' ETB'],
       ['Paid For', data.which === 'all' ? 'Full balance' : `Instalment ${data.which} of ${n}` + (data.part ? ' (part)' : '')],
       ['Last Repayment Date', inst.length ? dstr(inst[n - 1].due) : '—'],
       ['Total Repayment', fmt(amount) + ' ETB'],
@@ -574,8 +575,10 @@
         if (i.paid) return;
         if (data.which === 'all') { i.paid = true; i.paidAmt = i.amount; return; }
         if (i.n !== data.which) return;
-        // Part payments add up on the instalment until it is covered
-        i.paidAmt = Math.round(((i.paidAmt || 0) + amount) * 100) / 100;
+        // The late charge is cleared first; the rest adds up on the instalment until it is covered
+        const pen = data.penalty || 0;
+        i.penPaid = Math.round(((i.penPaid || 0) + pen) * 100) / 100;
+        i.paidAmt = Math.round(((i.paidAmt || 0) + amount - pen) * 100) / 100;
         if (i.paidAmt >= i.amount - 0.004) { i.paid = true; i.paidAmt = i.amount; }
       });
     } else {

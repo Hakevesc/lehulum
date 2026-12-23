@@ -8,8 +8,7 @@
   @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
 
   /* Quick Apply (Term Loan → Quick Apply): how much (amount box + slider, the
-     lowest offer minimum to the most you can borrow) and how long (the repayment
-     periods the offers have), then the offers that fit that choice, cheapest first.
+     lowest offer minimum to the most you can borrow) and how long (14, 30 or 60 days), then the offers that fit that choice, cheapest first.
      Tap one to choose it, agree to the loan terms and Continue → confirmation sheet
      (same as Apply) → M-PESA PIN → receipt (books the loan). */
   :root {
@@ -46,6 +45,7 @@
   .lbl { font-size: 14px; font-weight: 500; color: var(--On-Surface); }
   .amount { display: flex; align-items: center; gap: 8px; height: 58px; margin-top: 8px; padding: 0 16px; border: 1px solid #E6E6EA; border-radius: 14px; background: #F3F3F5; }
   .amount:focus-within { border-color: var(--Primary); background: #FFF; }
+  .amount.bad { border-color: var(--Primary); background: #FFF; }
   .amount input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 22px; font-weight: 700; color: var(--On-Surface); }
   .amount small { font-size: 14px; font-weight: 600; color: var(--On-Surface-Low); }
   /* Money slider: lowest minimum on the left, most you can borrow on the right */
@@ -195,9 +195,8 @@
   const MIN = Math.min(...TL.OFFERS.map(o => o.min));
   const MAX = Math.max(MIN, Math.min(avail, Math.max(...TL.OFFERS.map(o => o.max))));
   const STEP = 100;
-  // Repayment periods: every distinct term the offers have
-  const PERIODS = [...new Set(TL.OFFERS.flatMap(o => o.days))].sort((a, b) => a - b);
-  let amount = Math.min(MAX, Math.max(MIN, 3000)), period = PERIODS.includes(30) ? 30 : PERIODS[0];
+  const PERIODS = [14, 30, 60];   // as in the Figma
+  let amount = Math.min(MAX, Math.max(MIN, 3000)), period = 30;
 
   $('range').min = MIN; $('range').max = MAX; $('range').step = STEP;
   $('range').value = amount;
@@ -223,7 +222,8 @@
     $('range').style.setProperty('--p', p + '%');
     const bad = amount && (amount < MIN || amount > MAX);
     $('err').style.display = bad ? '' : 'none';
-    $('err').textContent = amount > MAX ? `The most you can borrow is ${n0(MAX)} ETB.` : `The minimum is ${n0(MIN)} ETB.`;
+    $('err').textContent = amount > MAX ? `Above the limit. The most you can borrow is ${n0(MAX)} ETB.` : `Below the minimum. Enter at least ${n0(MIN)} ETB.`;
+    document.querySelector('.amount').classList.toggle('bad', !!bad);
     $('selAmt').textContent = amount ? n0(amount) + ' ETB' : '—';
     $('selDays').textContent = period + ' days';
     const list = TL.OFFERS.filter(fits).map(o => ({ o, d: period, q: TL.quote(o, amount, period) })).sort((a, b) => a.q.total - b.q.total);
@@ -231,8 +231,9 @@
     shown = list;
     if (!list.some(x => x.o.id === chosen)) chosen = list.length ? list[0].o.id : null;   // keep the choice if it still fits, else the cheapest
     $('offers').innerHTML = list.length ? list.map(({ o }) => `<div class="card offer${o.id === chosen ? ' on' : ''}" onclick="choose('${o.id}')">
-        <div class="o-top"><span class="logo"><img src="${o.logo}" alt=""></span><span class="info"><b>${o.name}</b><small>${o.lender} · ${o.productLabel}</small></span><span class="radio"></span></div>
+        <div class="o-top"><span class="logo"><img src="${o.logo}" alt=""></span><span class="info"><b>${TL.nameFor(o, period)}</b><small>${o.lender} · ${o.productLabel}</small></span><span class="radio"></span></div>
       </div>`).join('')
+      : bad ? `<div class="card none">Enter an amount between <b>${n0(MIN)}</b> and <b>${n0(MAX)} ETB</b> to see offers.</div>`
       : `<div class="card none">No offer for <b>${amount ? n0(amount) + ' ETB' : 'this amount'}</b> over ${period} days.<br>Try a different amount or period.</div>`;
     ready();
   }
@@ -250,12 +251,12 @@
     const c = pick(); if (!c) return;
     document.activeElement && document.activeElement.blur();
     const { o, q } = c, pct = v => String(+(v * 100).toFixed(2));
-    $('cfLogo').src = o.logo; $('cfName').textContent = o.name; $('cfLender').textContent = o.lender;
+    $('cfLogo').src = o.logo; $('cfName').textContent = TL.nameFor(o, period); $('cfLender').textContent = o.lender;
     // Repay By: "23 Dec 2026", or for instalments "09 Nov & 09 Dec, 2026"
     const ds = q.instalments.map(i => new Date(i.due));
     const due = ds.length > 1 ? ds.map(d => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })).join(' & ') + ', ' + ds[ds.length - 1].getFullYear() : TL.dateStr(q.due);
     const rows = [['To', 'Main account'], ['Loan Amount', fmt(amount) + ' ETB'], [`Access Fee (${pct(o.access)}%)`, fmt(q.access) + ' ETB'], [`Maintenance Fee (${pct(o.daily)}%)`, fmt(q.dailyFee) + ' ETB']]
-      .concat(q.instalments.map(i => [`Installment ${i.n} of ${q.instalments.length}`, fmt(i.amount) + ' ETB']))
+      .concat(q.instalments.length === 1 ? [] : q.instalments.map(i => [`Instalment ${i.n} of ${q.instalments.length}`, fmt(i.amount) + ' ETB']))
       .concat([['Repay By', due], ['Total Repayment', fmt(q.total) + ' ETB']]);
     $('cfRows').innerHTML = rows.map(([k, v], i) => `<div class="cf-row${i === rows.length - 1 ? ' total' : ''}"><span>${k}:</span><b>${v}</b></div>`).join('');
     $('scrim').classList.add('show'); $('sheet').classList.add('show');
@@ -268,13 +269,17 @@
   function confirmLoan() {
     const { o, d, q } = pick();
     sessionStorage.setItem('termLoanData', JSON.stringify({
-      kind: 'apply', offer: o.id, lender: o.lender, logo: o.logo, product: o.name,
+      kind: 'apply', offer: o.id, lender: o.lender, logo: o.logo, product: TL.nameFor(o, d),
       amount, days: d, access: q.access, dailyFee: q.dailyFee, total: q.total, instalments: q.instalments, due: q.due,
-      back: 'Term Loan - Quick Apply.html', btn: 'Continue'
+      back: `Term Loan - Quick Apply.html?amount=${amount}&days=${d}`, btn: 'Continue'
     }));
     location.href = 'Term Loan - Enter PIN.html';
   }
   slid();
+  // ?amount= / ?days= open with that choice (Back and Try Again keep it)
+  const params = new URLSearchParams(location.search), preset = params.get('amount');
+  const day = document.querySelector(`.term[data-d="${+params.get('days')}"]`); if (day) day.click();
+  if (preset) { $('amt').value = preset; typed(); }
 </script>
 <script src="components/keyboard.js"></script>
 <!-- Export to Figma button (shared exporter) -->

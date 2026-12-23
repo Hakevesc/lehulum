@@ -239,19 +239,20 @@
   function update() {
     const a = amt();
     q = TL.quote(offer, a, days);
+    $('cfName').textContent = TL.nameFor(offer, days);
     $('sAmt').textContent = fmt(a) + ' ETB';
     $('sAcc').textContent = fmt(q.access) + ' ETB';
     $('sDay').textContent = fmt(q.dailyFee) + ' ETB';
     $('sTotal').textContent = fmt(q.total) + ' ETB';
     // Instalment rows under the amount: repayment amount, due in N days, the date
     const N = q.instalments.length, DAY = 864e5;
-    $('instCard').innerHTML = q.instalments.map(i => `<div class="inst"><b>Instalment ${i.n} of ${N}</b>
+    $('instCard').innerHTML = q.instalments.map(i => `<div class="inst"><b>${N === 1 ? 'Full Repayment' : `Instalment ${i.n} of ${N}`}</b>
       <div class="r"><span><small>Repayment amount</small><b>${fmt(i.amount)} ETB</b></span>
       <span class="due"><small>Due in ${Math.round((new Date(i.due) - Date.now()) / DAY)} days</small><b>${TL.dateStr(i.due)}</b></span></div></div>`).join('');
-    $('instCard').classList.toggle('show', a > 0);
-    $('sched').innerHTML = q.instalments.map(i => `<div class="cf-row"><span>Installment ${i.n} of ${q.instalments.length}:</span><b>${fmt(a ? i.amount : 0)} ETB</b></div>`).join('');
+    $('instCard').classList.toggle('show', a >= offer.min && a <= MAX);
+    $('sched').innerHTML = q.instalments.length === 1 ? '' : q.instalments.map(i => `<div class="cf-row"><span>Instalment ${i.n} of ${q.instalments.length}:</span><b>${fmt(a ? i.amount : 0)} ETB</b></div>`).join('');
     const bad = a > 0 && (a < offer.min || a > MAX);
-    $('err').textContent = a > MAX ? (a > avail ? 'More than your available limit.' : 'More than this offer allows.') : a > 0 && a < offer.min ? `Minimum is ${fmt(offer.min)} ETB.` : '';
+    $('err').textContent = a > MAX ? (a > avail ? `Above your available limit of ${fmt(avail)} ETB.` : `Above the limit. The most for this offer is ${fmt(offer.max)} ETB.`) : a > 0 && a < offer.min ? `Below the minimum. Enter at least ${fmt(offer.min)} ETB.` : '';
     $('err').classList.toggle('show', bad); $('amountField').classList.toggle('err', bad);
     document.querySelectorAll('.chip').forEach(c => c.classList.toggle('selected', Number(c.dataset.amount) === a));
     $('continueBtn').disabled = !(a >= offer.min && a <= MAX && $('agree').checked);
@@ -272,9 +273,9 @@
   // Confirm → M-PESA PIN → receipt (the receipt books the loan)
   function confirmLoan() {
     sessionStorage.setItem('termLoanData', JSON.stringify({
-      kind: 'apply', offer: offer.id, lender: offer.lender, logo: offer.logo, product: offer.name,
+      kind: 'apply', offer: offer.id, lender: offer.lender, logo: offer.logo, product: TL.nameFor(offer, days),
       amount: amt(), days, access: q.access, dailyFee: q.dailyFee, total: q.total, instalments: q.instalments, due: q.due,
-      back: 'Term Loan - Apply.html?offer=' + offer.id
+      back: `Term Loan - Apply.html?offer=${offer.id}&amount=${amt()}&days=${days}`
     }));
     location.href = 'Term Loan - Enter PIN.html';
   }

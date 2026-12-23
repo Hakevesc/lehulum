@@ -171,7 +171,8 @@
   const loan = L.find(l => l.id === q.get('id')) || TL.active(L)[0];
   const offer = TL.OFFERS.find(o => o.id === loan.offer) || {};
   const unpaid = loan.instalments.filter(i => !i.paid), nx = unpaid[0];
-  if (!nx) location.replace('Term Loan - Details.html?id=' + loan.id);
+  // Paid off, or a one-payment loan (full payment only) → Loan Details
+  if (!nx || loan.instalments.length === 1) location.replace('Term Loan - Details.html?id=' + loan.id);
   const total = TL.remainingOf(loan), nxLeft = nx ? TL.instLeft(nx) : 0;
   // Repay In Full clears the next instalment — or, from Loan Details' Repay All, the whole loan
   const wholeLoan = q.get('mode') === 'all' && unpaid.length > 1;   // Settle All on Loan Details
@@ -193,7 +194,8 @@
     $('dueIn').classList.toggle('late', d === 'Overdue');
     $('instDue').classList.toggle('soon', new Date(i.due) - Date.now() < 7 * 864e5);   // red when due within a week or overdue
     $('instDue').textContent = TL.dateStr(i.due);
-    const note = paid > 0 ? `Partly paid: <b>${fmt(paid)} of ${fmt(i.amount)} ETB</b>` : '';
+    const pen = TL.penaltyOf(i);
+    const note = [paid > 0 ? `Partly paid: <b>${fmt(paid)} of ${fmt(i.amount)} ETB</b>` : '', pen ? `Includes late charge: <b>${fmt(pen)} ETB</b>` : ''].filter(Boolean).join('<br>');
     $('instNote').innerHTML = note; $('instNote').style.display = note ? '' : 'none';
   }
 
@@ -231,6 +233,7 @@
       rows.push([`Instalment ${idx} of ${loan.instalments.length}`, fmt(nxLeft) + ' ETB']);
       rows.push(['Due In', TL.dateStr(nx.due)]);
     }
+    if (nx && TL.penaltyOf(nx)) rows.push([`Late Charge (${TL.daysLate(nx)} days)`, fmt(Math.min(amount, TL.penaltyOf(nx))) + ' ETB']);
     rows.push(['Total Repayment', fmt(amount) + ' ETB']);
     $('cfLogo').src = loan.logo; $('cfBank').textContent = loan.lender; $('cfProduct').textContent = loan.product;
     $('cfRows').innerHTML = rows.map(([k, v], i) => `<div class="cf-row${i === rows.length - 1 ? ' total' : ''}"><span>${k}:</span><b>${v}</b></div>`).join('');
@@ -242,7 +245,7 @@
     const { amount, which, part } = pending;
     sessionStorage.setItem('termLoanData', JSON.stringify({
       kind: 'repay', loanId: loan.id, which, lender: loan.lender, logo: loan.logo, product: loan.product,
-      amount, part, instLeftAfter: which === 'all' ? 0 : Math.max(0, nxLeft - amount),
+      amount, penalty: Math.min(amount, which === 'all' ? TL.loanPenalty(loan) : TL.penaltyOf(nx)), part, instLeftAfter: which === 'all' ? 0 : Math.max(0, nxLeft - amount),
       remaining: total - amount, back: location.pathname.split('/').pop() + location.search
     }));
     location.href = 'Term Loan - Enter PIN.html';
