@@ -22,6 +22,11 @@
     'Lake Langano': P('more-lake', 'Rift Valley', 'Oromia', 'A lake beach for a day by the water.', ['Beach', 'Boat rides', 'Lunch spots'], '8 AM – 6 PM', '141'),
     'Awash National Park': P('more-awash', 'Awash', 'Afar', 'Grassland, a waterfall and wild oryx.', ['Guide', 'Game drive', 'Picnic area'], '6 AM – 6 PM', '142'),
     'Simien Mountains': P('more-simien', 'Debark', 'Amhara', 'High cliffs, long views and gelada monkeys.', ['Guide', 'Camp sites', 'Hiking trails'], '6 AM – 6 PM', '143'),
+    'Lalibela': P('more-lalibela', 'Lalibela', 'Amhara', 'Churches carved down into the rock.', ['Guide', 'Walking tour', 'Near hotels'], '8 AM – 5 PM', '144'),
+    'Danakil': P('more-danakil', 'Dallol', 'Afar', 'Salt flats and bright mineral pools, far below sea level.', ['Guide', 'Camping', 'Very hot'], 'Tours leave 5 AM', '145'),
+    'Blue Nile Falls': P('more-falls', 'Near Bahir Dar', 'Amhara', 'A wide waterfall with a short walk to the viewpoint.', ['Guide', 'Boat', 'Viewpoint'], '7 AM – 5 PM', '146'),
+    'Fasil Ghebbi': P('more-gondar', 'Gondar', 'Amhara', 'Old royal castles inside a walled garden.', ['Guide', 'Garden', 'Near hotels'], '8 AM – 5 PM', '147'),
+    'Wenchi': P('more-wenchi', 'Near Ambo', 'Oromia', 'A deep blue crater lake with green slopes.', ['Horse rides', 'Boat', 'Walking trails'], '8 AM – 5 PM', '148'),
     'Adama Science University': P('more-skills', 'Main campus', 'Adama', 'Classrooms and computer labs on the main campus.', ['Computer lab', 'Wi-Fi', 'Canteen'], '8 AM – 5 PM', '150'),
     'Bole Skills Centre': P('more-barista', 'Bole', AA, 'Short hands-on courses in small groups.', ['Tools provided', 'Certificate', 'Wi-Fi'], '8 AM – 6 PM', '151'),
     'Meskel Square': P('more-bus', 'Kirkos', AA, 'The meeting point for long-distance buses. Come 30 minutes early.', ['Waiting area', 'Luggage help', 'Taxis'], '4 AM – 8 PM', '160'),
@@ -31,6 +36,7 @@
   // Map pins [lat, lng, zoom]: close to each place, to be replaced with the partners' exact points
   const PIN = { 'Edna Mall Cinema': [8.9973, 38.7866], 'Bole Cinema': [9.0030, 38.7720], 'Piassa Cinema': [9.0360, 38.7530], 'Millennium Hall': [8.9898, 38.7880], 'African Union Hall': [9.0007, 38.7424], 'Ghion Garden': [9.0140, 38.7600], 'Bole Rooftop': [8.9960, 38.7830], 'Lake Hawassa Park': [7.0510, 38.4640],
     'Addis Ababa Stadium': [9.0133, 38.7563], 'Adama Stadium': [8.5410, 39.2700], 'Hawassa Stadium': [7.0500, 38.4760], 'National Theatre': [9.0162, 38.7520], 'Piassa Stage': [9.0350, 38.7520], 'Entoto Park': [9.0860, 38.7630, 13], 'Lake Langano': [7.6100, 38.7000, 10], 'Awash National Park': [8.8500, 40.0100, 9], 'Simien Mountains': [13.2300, 38.0700, 9],
+    'Lalibela': [12.0320, 39.0410], 'Danakil': [14.2417, 40.3000, 9], 'Blue Nile Falls': [11.4910, 37.5870, 12], 'Fasil Ghebbi': [12.6080, 37.4700], 'Wenchi': [8.7900, 37.8900, 12],
     'Adama Science University': [8.5630, 39.2890], 'Bole Skills Centre': [8.9950, 38.7900], 'Meskel Square': [9.0105, 38.7613], 'Sky Bus': [9.0105, 38.7613], 'Rift Line': [9.0105, 38.7613] };
   const key = n => String(n).replace(/^Departs /, ''), get = n => PLACES[key(n)];
   const ic = d => `<svg viewBox="0 0 24 24">${d}</svg>`;

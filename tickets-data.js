@@ -56,7 +56,7 @@
 
     { id: 'ev5', tint: '#2A1606', img: IMG + 'more-bus.webp', t: 'Sky Bus: Addis → Hawassa', cat: 'Transport', kind: 'bus', bg: '#F5901E', venue: 'Departs Meskel Square', city: 'Addis Ababa', when: at(1, 6), trip: { to: 'Hawassa', h: 4, dep: 6, op: 'Sky Bus' },
       types: [{ name: 'Seat', price: 95 }] },
-    { id: 'ev6', tint: '#0C2414', img: IMG + 'more-park.webp', t: 'Entoto Park Day Pass', cat: 'Tour & Park', kind: 'park', bg: '#2E7D32', venue: 'Entoto Park', city: 'Addis Ababa', when: at(6, 9), note: 'Forest walks and views',
+    { id: 'ev6', tint: '#0C2414', img: IMG + 'more-park.webp', t: 'Entoto Park Day Pass', cat: 'Tour & Park', kind: 'park', bg: '#2E7D32', venue: 'Entoto Park', city: 'Addis Ababa', when: at(6, 9), note: 'Forest walks and views', days: 1, star: 4.5,
       types: [{ name: 'Adult', price: 150 }, { name: 'Child', price: 75 }] },
     { id: 'ev7', tint: '#06282A', img: IMG + 'more-skills.webp', t: 'Digital Skills Workshop', cat: 'Training', kind: 'training', bg: '#0E9F9A', venue: 'Adama Science University', city: 'Adama', when: at(12, 9), note: '3 days', room: 20,
       types: [{ name: 'Regular', price: 500 }] }
@@ -68,9 +68,14 @@
   more('th2', 'Theatre', 'theatre', 'play-coffee', '#33220A', 'Whose Coffee?', 'Piassa Stage', AA, at(7, 18), 'Comedy', [['Regular', 180]], X);
   more('th3', 'Theatre', 'theatre', 'play-dance', '#120E3A', 'Eskista Nights', 'National Theatre', AA, at(9, 19), 'Dance', [['Stalls', 350], ['Balcony', 220]], X);
   more('th4', 'Theatre', 'theatre', 'play-laugh', '#0C2420', 'Laugh Out Addis', 'Piassa Stage', AA, at(11, 20), 'Stand-up', [['Regular', 200], ['Front row', 320]], X);
-  more('pk2', 'Tour & Park', 'park', 'more-lake', '#2A1710', 'Langano Beach Day', 'Lake Langano', 'Oromia', at(4, 8), 'Beach and boat ride', [['Adult', 900], ['Child', 450]], X);
-  more('pk3', 'Tour & Park', 'park', 'more-awash', '#1F2A10', 'Awash Falls Safari', 'Awash National Park', 'Afar', at(10, 6), 'Game drive with a guide', [['Adult', 1800], ['Child', 900]], X);
-  more('pk4', 'Tour & Park', 'park', 'more-simien', '#0F2616', 'Simien Mountains Hike', 'Simien Mountains', 'Amhara', at(17, 6), '3 days with a guide', [['Adult', 6500]], X);
+  more('pk2', 'Tour & Park', 'park', 'more-lake', '#2A1710', 'Langano Beach Day', 'Lake Langano', 'Oromia', at(4, 6), 'Beach and boat ride', [['Adult', 900], ['Child', 450]], { extra: 1, days: 1, star: 4.6, pop: 5 });
+  more('pk3', 'Tour & Park', 'park', 'more-awash', '#1F2A10', 'Awash Falls Safari', 'Awash National Park', 'Afar', at(10, 6), 'Game drive with a guide', [['Adult', 1800], ['Child', 900]], { extra: 1, days: 1, star: 4.5 });
+  more('pk4', 'Tour & Park', 'park', 'more-simien', '#0F2616', 'Simien Mountains', 'Simien Mountains', 'Amhara', at(17, 6), 'Hike with a guide', [['Adult', 6500]], { extra: 1, days: 3, star: 4.9, pop: 2 });
+  more('pk5', 'Tour & Park', 'park', 'more-lalibela', '#2E120A', 'Lalibela Churches', 'Lalibela', 'Amhara', at(9, 6), 'Rock churches with a guide', [['Adult', 7800], ['Child', 5200]], { extra: 1, days: 2, star: 4.9, pop: 1 });
+  more('pk6', 'Tour & Park', 'park', 'more-danakil', '#2B1408', 'Danakil Depression', 'Danakil', 'Afar', at(21, 6), 'Salt, colour and lava', [['Adult', 14500]], { extra: 1, days: 3, star: 4.8, pop: 3 });
+  more('pk7', 'Tour & Park', 'park', 'more-falls', '#14280F', 'Blue Nile Falls', 'Blue Nile Falls', 'Amhara', at(11, 6), 'Falls walk and boat', [['Adult', 5400], ['Child', 3600]], { extra: 1, days: 2, star: 4.7, pop: 4 });
+  more('pk8', 'Tour & Park', 'park', 'more-gondar', '#24200E', 'Gondar Castles', 'Fasil Ghebbi', 'Amhara', at(13, 6), 'Castle tour', [['Adult', 5900], ['Child', 3900]], { extra: 1, days: 2, star: 4.7 });
+  more('pk9', 'Tour & Park', 'park', 'more-wenchi', '#0C2030', 'Wenchi Crater Lake', 'Wenchi', 'Oromia', at(7, 6), 'Horse ride and lake', [['Adult', 1600], ['Child', 800]], { extra: 1, days: 1, star: 4.6 });
   more('tr2', 'Training', 'training', 'more-barista', '#24160E', 'Barista Basics', 'Bole Skills Centre', AA, at(5, 9), '2 days', [['Regular', 750]], { extra: 1, room: 12 });
   more('tr3', 'Training', 'training', 'more-repair', '#0B1D3E', 'Phone Repair', 'Bole Skills Centre', AA, at(8, 9), '5 days', [['Regular', 1200]], { extra: 1, room: 15 });
   more('tr4', 'Training', 'training', 'more-baking', '#3A1614', 'Baking for Business', 'Bole Skills Centre', AA, at(15, 9), '4 days', [['Regular', 950]], { extra: 1, room: 16 });
