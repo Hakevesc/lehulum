@@ -64,7 +64,7 @@
   </div>
 
   <div class="steps"><span>SMS</span><span class="ar">→</span><span>Story tile</span><span class="ar">→</span><span>Story</span><span class="ar">→</span><span>In the app</span></div>
-  <div class="sets"><button data-set="scenes">Scenes</button><button data-set="character">Character</button></div>
+  <div class="sets"><button data-set="scenes">Scenes</button><button data-set="character">Character</button><button data-set="photo">Photorealistic</button></div>
   <div id="segs"></div>
 </div>
 
@@ -94,10 +94,13 @@
       land: [['Overdraft', '../Overdraft.html'], ['Fees & terms', '../Tariffs & Fees.html'], ['How it works', '../Overdraft - Help.html']] }
   ];
 
-  // Two concepts: illustrated scenes (with segment 3 variants) and one presenter character for every message
+  // Three concepts: illustrated scenes (with segment 3 variants), one presenter character, and real photos
+  // (Photorealistic lists the segments that have a photo so far: add an id to PHOTO_IDS as photos arrive)
+  const PHOTO_IDS = ['1'];
   const SETS = {
     scenes: { list: SEGS, bg: (s) => `backgrounds/overdraft-bg-${s.id}-${s.slug}.jpg`, st: (s) => `stories/overdraft-story-${s.id}-${s.slug}.jpg` },
-    character: { list: SEGS.filter(s => !/b|c/.test(s.id)), bg: (s) => `character/backgrounds/character-bg-${s.id}-${s.slug}.jpg`, st: (s) => `character/stories/character-story-${s.id}-${s.slug}.jpg` }
+    character: { list: SEGS.filter(s => !/b|c/.test(s.id)), bg: (s) => `character/backgrounds/character-bg-${s.id}-${s.slug}.jpg`, st: (s) => `character/stories/character-story-${s.id}-${s.slug}.jpg` },
+    photo: { list: SEGS.filter(s => PHOTO_IDS.includes(s.id)), bg: (s) => `photo/backgrounds/photo-bg-${s.id}-${s.slug}.jpg`, st: (s) => `photo/stories/photo-story-${s.id}-${s.slug}.jpg` }
   };
   function draw(set) {
   document.querySelectorAll('.sets button').forEach(b => b.classList.toggle('on', b.dataset.set === set));
@@ -120,7 +123,7 @@
   }).join('');
   }
   document.querySelectorAll('.sets button').forEach(b => b.onclick = () => draw(b.dataset.set));
-  draw(location.hash === '#character' ? 'character' : 'scenes');
+  draw(SETS[location.hash.slice(1)] ? location.hash.slice(1) : 'scenes');
 </script>
 </body>
 </html>

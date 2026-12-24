@@ -106,16 +106,23 @@
          cta: 'Manage Overdraft', tileS: 'Borrow smart', tileH: 'Use your<br>limit wisely', pos: '50% 50%' }
   };
 
+  // Photorealistic set (?set=photo): the same copy over a real photo (photo/art/sN.png).
+  // photo: where the photo sits in the story (under the copy, so heads clear the text) and in the tile.
+  const PHOTO = {
+    1: { top: '#f3f2f1', photo: { top: 457, h: 823, tile: 'top:0;left:-80px;width:672px;height:768px' }, chipY: 'top:990px' }
+  };
   const q = new URLSearchParams(location.search);
-  const n = q.get('seg') || '1', kind = q.get('kind') || 'story', d = SEG[n];
-  const art = `art/s${n}.png`;
+  const n = q.get('seg') || '1', kind = q.get('kind') || 'story', isPhoto = q.get('set') === 'photo';
+  const P = isPhoto ? PHOTO[n] : null;
+  const d = P ? { ...SEG[n], ...P, chip: { ...SEG[n].chip, y: P.chipY || SEG[n].chip.y } } : SEG[n];
+  const art = isPhoto ? `photo/art/s${n}.png` : `art/s${n}.png`;
   const svg = (p) => `<svg viewBox="0 0 24 24">${p}</svg>`;
   const root = document.getElementById('root');
 
   if (kind === 'tile') {
     root.innerHTML = `
       <div class="frame tile">
-        <img class="art" src="${art}" style="object-position:${d.pos}">
+        <img class="art" src="${art}" style="object-position:${d.pos}${d.photo ? ';' + d.photo.tile : ''}">
         <div class="shade"></div>
         <img class="logo" src="../assets/M-PESA-red-logo.svg">
         <div class="copy"><small>${d.tileS}</small><h2>${d.tileH}</h2></div>
@@ -123,8 +130,8 @@
   } else {
     root.innerHTML = `
       <div class="frame story" style="background:${d.top}">
-        <img class="art" src="${art}">
-        <div class="fade-top" style="background:linear-gradient(180deg, ${d.top} 0%, ${d.top}00 100%)"></div>
+        <img class="art" src="${art}"${d.photo ? ` style="top:${d.photo.top}px;bottom:auto;height:${d.photo.h}px"` : ''}>
+        <div class="fade-top" style="background:linear-gradient(180deg, ${d.top} 0%, ${d.top}00 100%)${d.photo ? `;top:${d.photo.top}px;height:150px` : ''}"></div>
         <div class="fade-bot"></div>
         <img class="logo" src="../assets/M-PESA-red-logo.svg">
         <div class="tag"><i></i>Overdraft</div>
