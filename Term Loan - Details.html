@@ -251,7 +251,7 @@
             <div class="bar"><i style="width:${i.paid ? 100 : got ? Math.round(got / i.amount * 100) : 0}%"></i></div>
             ${partly ? `<div class="part-line"><span>Paid <b>${fmt(got)}</b> of ${fmt(i.amount)} ETB</span><span class="pct">${Math.round(got / i.amount * 100)}%</span></div>` : ''}
             <div class="inst-amt"><small>${partly ? 'Left to pay' : 'Repayment amount'}</small><b>${fmt(partly ? i.amount - got : i.amount)} ETB</b></div>
-            ${TL.penaltyOf(i) ? `<div class="inst-amt late-line"><small>Late charge (${TL.LATE_RATE * 100}% × ${TL.daysLate(i)} days)</small><b>+${fmt(TL.penaltyOf(i))} ETB</b></div>
+            ${TL.penaltyOf(i) ? `<div class="inst-amt late-line"><small>Late charge (${+(TL.rateOf(i) * 100).toFixed(2)}% × ${TL.daysLate(i)} days)</small><b>+${fmt(TL.penaltyOf(i))} ETB</b></div>
             <div class="inst-amt sum"><small>Total due</small><b>${fmt(TL.instLeft(i))} ETB</b></div>` : ''}
           </div>`; }).join('')}
       </div>

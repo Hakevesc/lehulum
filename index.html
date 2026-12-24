@@ -224,6 +224,15 @@
   }
   .screen-fab-global.active .fab-dot { display: block; }
 
+  /* Top: which bank's Term Loan products the screens show (all, or one bank) */
+  .bank-fab-global { background: #FFF; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25); overflow: hidden; }
+  .bank-fab-global:hover { transform: scale(1.1); }
+  .bank-fab-global img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+  .bank-row .test-scenario-icon { background: #F3F3F6; overflow: hidden; }
+  .bank-row .test-scenario-icon img { width: 100%; height: 100%; object-fit: contain; }
+  .bank-row.on { background: #FFF1F2; }
+  .bank-row.on .test-scenario-arrow { color: #FE353D; font-size: 16px; font-weight: 700; }
+
   /* Bottom: the hub's own scenario list */
   .test-fab-global { background: #1C1C21; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45); }
   .test-fab-global:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(0, 0, 0, 0.6); }
@@ -331,6 +340,7 @@
 
 <!-- Test FABs: one stack so they always list vertically, top to bottom -->
 <div class="fab-stack">
+  <div class="bank-fab-global" id="bankFab" onclick="toggleBankPanel()" title="Bank View: Term Loan products">🏦</div>
   <div class="screen-fab-global" id="screenFab" onclick="openScreenTestPanel()" title="Test Scenario 2" hidden>🧪<span class="fab-dot"></span></div>
   <div class="test-fab-global" onclick="toggleTestPanel()" title="Test Scenario 1">🧪</div>
 </div>
@@ -346,6 +356,7 @@
   </div>
 </div>
 
+<script src="term-loan-store.js"></script>
 <script>
   // ============================================================
   // PAGE REGISTRY — all pages with category, icon, label
@@ -1368,6 +1379,48 @@
     if (container) container.remove();
   }
 
+  // ===== Bank view: Term Loan products from all banks or one bank (term-loan-store.js) =====
+  function drawBankFab() {
+    const b = TL.LENDERS.find(l => l.key === TL.BANK);
+    const fab = document.getElementById('bankFab');
+    fab.innerHTML = b ? `<img src="${encodeURI(b.logo)}" alt="">` : '🏦';
+    fab.title = 'Bank View: ' + (b ? b.name : 'All Banks');
+  }
+  function toggleBankPanel() {
+    const existing = document.getElementById('bankPanelContainer');
+    if (existing) { existing.remove(); return; }
+    const count = key => TL.ALL_OFFERS.filter(o => key === 'all' || o.key === key).length;
+    const rows = [{ key: 'all', name: 'All Banks' }].concat(TL.LENDERS);
+    const container = document.createElement('div');
+    container.id = 'bankPanelContainer';
+    container.innerHTML = `
+      <div class="test-panel-overlay open" onclick="if(event.target===this)toggleBankPanel()">
+        <div class="test-panel">
+          <div class="test-panel-header">
+            <h3>🏦 Bank View</h3>
+            <button class="test-panel-close" onclick="toggleBankPanel()">&times;</button>
+          </div>
+          ${rows.map(b => `
+            <div class="test-scenario bank-row${TL.BANK === b.key ? ' on' : ''}" onclick="pickBank('${b.key}')">
+              <div class="test-scenario-icon">${b.logo ? `<img src="${encodeURI(b.logo)}" alt="">` : '🏦'}</div>
+              <div class="test-scenario-info">
+                <div class="name">${b.name}</div>
+                <div class="desc">${count(b.key)} Term Loan products</div>
+              </div>
+              <div class="test-scenario-arrow">${TL.BANK === b.key ? '✓' : ''}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    document.body.appendChild(container);
+  }
+  // Saves the choice and reloads the open screen so it shows that bank's products and loans
+  function pickBank(key) {
+    TL.setBank(key); TL.BANK = key;
+    document.getElementById('bankPanelContainer')?.remove(); drawBankFab();
+    const f = document.getElementById('pageIframe');
+    try { f.contentWindow.location.reload(); } catch (e) { f.src = f.src; }
+  }
+
   function toggleTestPanel() {
     const existing = document.getElementById('testPanelContainer');
     if (existing) { existing.remove(); return; }
@@ -1498,5 +1551,6 @@
   }
 </script>
 
+<script>drawBankFab();</script>
 </body>
 </html>

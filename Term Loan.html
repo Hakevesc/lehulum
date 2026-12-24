@@ -345,10 +345,10 @@
     $('offers').innerHTML = list.length ? list.map(o => `<div class="of">
         <div class="of-top"><span class="lg"><img src="${o.logo}" alt=""></span>
           <span class="nm"><b>${o.name}</b><small>${o.lender}</small></span><span class="tg">${o.productLabel}</span></div>
-        <div class="of-box"><div><small>Credit limit</small><b>${n0(o.min)} - ${n0(o.max)} ETB</b></div><div><small>Repay in</small><b>${o.days.join(' / ')} days</b></div></div>
+        <div class="of-box"><div><small>Credit limit</small><b>${n0(o.min)} - ${n0(o.max)} ETB</b></div><div><small>Repay in</small><b>${TL.repayTxt(o)}</b></div></div>
         <div class="of-cond">
           <p><span>Access fee</span><b>${pctTxt(o.access)}</b></p>
-          <p><span>Daily interest</span><b>${pctTxt(o.daily)}</b></p>
+          <p><span>Interest</span><b>${TL.interestTxt(o)}</b></p>
           <p><span>Late penalty</span><b>${pctTxt(o.penalty)} / day</b></p>
           <p><span>Instalments</span><b>${o.inst}</b></p>${o.note ? `<span class="nt">${o.note}</span>` : ''}
         </div>

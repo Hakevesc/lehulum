@@ -126,11 +126,11 @@
           <span class="info"><b>${o.name}</b><small>${o.lender}</small></span><span class="tag">${o.productLabel}</span></div>
         <div class="offer-limit">
           <div><small>Credit limit</small><b>${n0(o.min)} – ${n0(o.max)} ETB</b></div>
-          <div><small>Repay in</small><b>${o.days.join(' / ')} days</b></div>
+          <div><small>Repay in</small><b>${TL.repayTxt(o)}</b></div>
         </div>
         <div class="conds">
           <div class="cond"><span>Access fee</span><b>${(o.access * 100).toFixed(0)}%</b></div>
-          <div class="cond"><span>Daily maintenance fee</span><b>${(o.daily * 100).toFixed(2)}% / day</b></div>
+          <div class="cond"><span>Interest</span><b>${TL.interestTxt(o)}</b></div>
           <div class="cond"><span>Late penalty</span><b>${(o.penalty * 100).toFixed(1)}% / day</b></div>
           <div class="cond"><span>Instalments</span><b>${o.inst}</b></div>
           ${o.note ? `<div class="cond"><span>Eligibility</span><b>${o.note}</b></div>` : ''}

@@ -195,14 +195,17 @@
   const MIN = Math.min(...TL.OFFERS.map(o => o.min));
   const MAX = Math.max(MIN, Math.min(avail, Math.max(...TL.OFFERS.map(o => o.max))));
   const STEP = 100;
-  const PERIODS = [14, 30, 60];   // as in the Figma
-  let amount = Math.min(MAX, Math.max(MIN, 3000)), period = 30;
+  // Every repay period the offers have (Awash: 30 / 60 / 90 days and 9 months)
+  const PERIODS = [...new Set(TL.OFFERS.flatMap(o => o.days))].sort((a, b) => a - b);
+  const perLbl = d => d >= 180 && d % 30 === 0 ? [d / 30, 'months'] : [d, 'days'];
+  let amount = Math.min(MAX, Math.max(MIN, 3000)), period = PERIODS.includes(30) ? 30 : PERIODS[0];
 
   $('range').min = MIN; $('range').max = MAX; $('range').step = STEP;
   $('range').value = amount;
   $('minLbl').textContent = n0(MIN) + ' ETB'; $('maxLbl').textContent = n0(MAX) + ' ETB';
   $('availLbl').textContent = fmt(avail) + ' ETB';
-  $('terms').innerHTML = PERIODS.map(d => `<button class="term${d === period ? ' on' : ''}" type="button" data-d="${d}"><b>${d}</b><small>days</small></button>`).join('');
+  $('terms').style.gridTemplateColumns = `repeat(${Math.min(4, PERIODS.length)}, minmax(0, 1fr))`;
+  $('terms').innerHTML = PERIODS.map(d => `<button class="term${d === period ? ' on' : ''}" type="button" data-d="${d}"><b>${perLbl(d)[0]}</b><small>${perLbl(d)[1]}</small></button>`).join('');
   document.querySelectorAll('.term').forEach(b => b.onclick = () => {
     period = +b.dataset.d; document.querySelectorAll('.term').forEach(x => x.classList.toggle('on', x === b)); render();
   });
@@ -225,7 +228,7 @@
     $('err').textContent = amount > MAX ? `Above the limit. The most you can borrow is ${n0(MAX)} ETB.` : `Below the minimum. Enter at least ${n0(MIN)} ETB.`;
     document.querySelector('.amount').classList.toggle('bad', !!bad);
     $('selAmt').textContent = amount ? n0(amount) + ' ETB' : '—';
-    $('selDays').textContent = period + ' days';
+    $('selDays').textContent = perLbl(period).join(' ');
     const list = TL.OFFERS.filter(fits).map(o => ({ o, d: period, q: TL.quote(o, amount, period) })).sort((a, b) => a.q.total - b.q.total);
     $('count').textContent = list.length ? list.length + (list.length === 1 ? ' offer' : ' offers') : '';
     shown = list;
@@ -234,7 +237,7 @@
         <div class="o-top"><span class="logo"><img src="${o.logo}" alt=""></span><span class="info"><b>${TL.nameFor(o, period)}</b><small>${o.lender} · ${o.productLabel}</small></span><span class="radio"></span></div>
       </div>`).join('')
       : bad ? `<div class="card none">Enter an amount between <b>${n0(MIN)}</b> and <b>${n0(MAX)} ETB</b> to see offers.</div>`
-      : `<div class="card none">No offer for <b>${amount ? n0(amount) + ' ETB' : 'this amount'}</b> over ${period} days.<br>Try a different amount or period.</div>`;
+      : `<div class="card none">No offer for <b>${amount ? n0(amount) + ' ETB' : 'this amount'}</b> over ${perLbl(period).join(' ')}.<br>Try a different amount or period.</div>`;
     ready();
   }
 
