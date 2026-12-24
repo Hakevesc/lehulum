@@ -18,7 +18,7 @@
   .status-icons { display: flex; align-items: center; gap: 6px; }
   .status-icons svg { width: 18px; height: 18px; }
 
-  .header-nav { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 10px; background: var(--Background); flex-shrink: 0; position: relative; }
+  .header-nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 18px; background: var(--Background); flex-shrink: 0; position: relative; }
   .back-btn { width: 36px; height: 36px; border-radius: 50%; background: transparent; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
   .back-btn:hover { background: rgba(0,0,0,0.05); }
   .back-btn svg { width: 22px; height: 22px; stroke: var(--On-Surface); stroke-width: 1.8px; fill: none; }
@@ -120,6 +120,7 @@
   .show > div { flex: 1; min-width: 0; }
   .show b { display: block; font-size: 15px; font-weight: 600; color: #1C1C21; }
   .show small { display: block; margin-top: 3px; font-size: 12.5px; color: #6B6B76; }
+  .film-top { display: flex; align-items: center; gap: 8px; } .film-top span { flex: 1; min-width: 0; } .film-top .i-btn { margin: 0 -7px 0 0; }
   .show .at { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
   .show .at button { height: 38px; border: none; border-radius: 11px; background: #F2F2F4; font-family: Switzer, sans-serif; font-size: 14px; font-weight: 700; color: #1C1C21; cursor: pointer; }
   .show .at button:active { background: var(--Primary); color: #FFF; }
@@ -131,7 +132,7 @@
   @media (prefers-reduced-motion: reduce) { .tix, .torn .stub, .dots i { transition: none; } }
 
 </style>
-<link rel="stylesheet" href="styles/tickets.css?v=30">
+<link rel="stylesheet" href="styles/tickets.css?v=32">
 <link rel="stylesheet" href="styles/device.css?v=2">
 </head>
 <body>
@@ -233,7 +234,7 @@
     const days = [0, 1, 2, 3, 4, 5, 6].map(n => { const d = TK.dayOf(TK.at(n, 12)); return `<button class="${filmDay === n ? 'on' : ''}" aria-pressed="${filmDay === n}" onclick="filmDay=${n};$('films').innerHTML=times()"><small>${d.dow}</small><b>${d.d}</b></button>`; }).join('');
     return sec('Showtimes') + `<div class="days">${days}</div>` + of('cinema').map(e => {
       const S = TK.showsOn(e, filmDay).filter(x => !x.off), at = (S.find(x => x.place === e.venue) || S[0] || {}).place, L = S.filter(x => x.place === at).sort(soon).slice(0, 3);
-      return L.length ? `<div class="show"><img src="${e.img}" alt=""><div><b>${e.t}</b><small>${at}${TKPlace.btn(at)}</small><div class="at">${L.map(x => `<button onclick="go('event=${e.id}&show=${encodeURIComponent(x.key)}')">${TK.hr(x.when)}</button>`).join('')}</div></div></div>` : '';
+      return L.length ? `<div class="show"><img src="${e.img}" alt=""><div><div class="film-top"><span><b>${e.t}</b><small>${at}</small></span>${TKPlace.btn(at)}</div><div class="at">${L.map(x => `<button onclick="go('event=${e.id}&show=${encodeURIComponent(x.key)}')">${TK.hr(x.when)}</button>`).join('')}</div></div></div>` : '';
     }).join('');
   }
   const kinds4 = () => `<div class="kinds4">${TK.CATS.filter(c => !['Concerts', 'Cinema', 'Sports', 'All'].includes(c.name)).map(c => `<button onclick="go('cat=${encodeURIComponent(c.name)}')"><i>${TK.ICON[c.kind]}</i>${c.name}</button>`).join('')}</div>`;

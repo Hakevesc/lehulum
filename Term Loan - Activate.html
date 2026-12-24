@@ -57,6 +57,13 @@
   .btn-primary:disabled { opacity: .45; box-shadow: none; cursor: not-allowed; }
   .btn-primary { width: 100%; height: 52px; border: none; border-radius: 14px; background: var(--Primary, #FE353D); color: #FFF; font-family: Switzer, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 16px rgba(254,53,61,0.28); }
   .btn-outline { width: 100%; height: 48px; margin-top: -4px; border: 1.5px solid #E2E2E7; border-radius: 14px; background: #FFF; color: #55555E; font-family: Switzer, sans-serif; font-size: 14.5px; font-weight: 500; cursor: pointer; }
+  /* Back from an opt-out */
+  .toast { position: absolute; left: 16px; right: 16px; bottom: 30px; z-index: 120; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #1C1C21; color: #FFF; opacity: 0; transform: translateY(16px); transition: all .3s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: none; }
+  .toast i { width: 30px; height: 30px; border-radius: 8px; background: #22C55E; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .toast i svg { width: 16px; height: 16px; stroke: #FFF; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .toast b { display: block; font-size: 14px; font-weight: 500; }
+  .toast small { display: block; margin-top: 2px; font-size: 11px; color: #A0A0AA; }
 </style>
 <link rel="stylesheet" href="styles/device.css?v=2">
 </head>
@@ -109,13 +116,21 @@
       <button class="btn-outline" onclick="notNow()">Not now</button>
     </div>
   </div>
+  <div class="toast" id="toast"><i><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></i><span><b>Successfully Opted out</b><small>Errif Loan Marketplace No longer Active</small></span></div>
 </div>
 
 <script>
   // Activate once per session: Term Loan opens straight to the dashboard afterwards
   // ?first=1 (sidebar "First Activation"): start over as a brand-new customer
   if (new URLSearchParams(location.search).get('first') === '1') {
-    try { ['termLoanActive', 'tlNoScore', 'termLoanData'].forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
+    try { ['termLoanActive', 'tlNoScore', 'tlOptOut', 'termLoanData'].forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
+  }
+  // ?optedout=1 (opt-out confirmed with the PIN): Term Loan is off again, say so
+  if (new URLSearchParams(location.search).get('optedout')) {
+    sessionStorage.setItem('tlOptOut', '1'); sessionStorage.removeItem('termLoanActive');
+    history.replaceState(null, '', location.pathname);
+    const t = document.getElementById('toast');
+    setTimeout(() => { t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); }, 250);
   }
   // Activate → M-PESA PIN → Activation Submitted (the PIN page turns Term Loan on)
   function activate() {

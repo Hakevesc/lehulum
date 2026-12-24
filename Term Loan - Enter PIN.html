@@ -235,7 +235,10 @@
       if (data.kind === 'tl-activate' && pin === '0000') { window.location.href = 'Term Loan - Activation Submitted.html?state=declined'; return; }
       if (data.kind === 'apply' && (pin === '0000' || pin === '9999')) { window.location.href = 'Term Loan - Failed.html' + (pin === '9999' ? '?state=timeout' : ''); return; }
       // Activation: Term Loan is on, but there is no credit score / limit yet
-      if (data.kind === 'tl-activate') { sessionStorage.setItem('termLoanActive', '1'); sessionStorage.setItem('tlNoScore', '1'); }
+      if (data.kind === 'tl-activate') { sessionStorage.setItem('termLoanActive', '1');
+        // Coming back after an opt-out keeps the score; a first activation has none yet
+        if (sessionStorage.getItem('tlOptOut') === '1') sessionStorage.removeItem('tlOptOut'); else sessionStorage.setItem('tlNoScore', '1');
+      }
       window.location.href = data.next || 'Term Loan - Receipt.html';
     });
   }

@@ -121,7 +121,7 @@
   /* Just activated, no score yet: grey gauge, zero limit, unavailable */
   .no-score .gauge b { color: #B8B8C2; font-size: 18px; letter-spacing: 2px; }
   .no-score .gauge small { color: #7C7C87; font-weight: 500; }
-  .no-score .tiles { display: none; }
+  .no-score .tiles, .no-score ~ .cta-bar { display: none; }
   .no-score .of-apply { background: #F4F4F6; color: var(--On-Surface); }
   .no-offers { padding: 26px 22px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--On-Surface-Low); background: #FFF; border-radius: 18px; }
   .no-offers i { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 18px; background: var(--Primary-Light); display: flex; align-items: center; justify-content: center; }
@@ -243,7 +243,7 @@
 
 <script>
   // First visit: activate Term Loan before the dashboard
-  try { if (!sessionStorage.getItem('termLoanActive')) location.replace('Term Loan - Activate.html'); } catch (e) {}
+  try { if (!/state=unavailable/.test(location.search) && !sessionStorage.getItem('termLoanActive')) location.replace('Term Loan - Activate.html'); } catch (e) {}
 </script>
 <script src="term-loan-store.js"></script>
 <script>
@@ -285,7 +285,7 @@
   drawGauge(TL.SCORE.value);
 
   // First activation: no credit score yet → 0.00 limit, grey gauge, Term Loan Unavailable
-  const NO_SCORE = !!sessionStorage.getItem('tlNoScore');
+  const NO_SCORE = !!sessionStorage.getItem('tlNoScore') || params.get('state') === 'unavailable', NOT_YET = 'Term Loan - Activation Submitted.html?state=ineligible&from=loan';
   if (NO_SCORE) {
     document.querySelector('.app-content').classList.add('no-score');
     ['limitAmt', 'usedTxt'].forEach(id => { $(id).dataset.value = '0.00'; $(id).textContent = '0.00'; });
@@ -358,10 +358,9 @@
         </div></div>`).join('')
       : emptyOffers();
   }
-  // Quick Apply: no score yet → the no-score screen first (same as Apply)
-  function quickApply() { location.href = NO_SCORE ? 'Credit Score - No Score.html' : 'Term Loan - Quick Apply.html'; }
-  // No score yet → Apply shows the no-score screen (update your score first)
-  function applyOffer(id) { location.href = NO_SCORE ? 'Credit Score - No Score.html' : 'Term Loan - Apply.html?offer=' + id; }
+  // Term Loan unavailable → Apply and Quick Apply show what to do to become eligible
+  function quickApply() { location.href = NO_SCORE ? NOT_YET : 'Term Loan - Quick Apply.html'; }
+  function applyOffer(id) { location.href = NO_SCORE ? NOT_YET : 'Term Loan - Apply.html?offer=' + id; }
 
   // Bank / loan type dropdowns: the menu opens under the tapped button and stays open
   // until that button is tapped again (picking an option keeps it open)

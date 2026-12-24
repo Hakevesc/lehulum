@@ -1,0 +1,15 @@
+/* Confirmation before the PIN: same sheet as Merchant Payment and Transfer (confirm-sheet.js) */
+.cf { position: absolute; inset: 0; z-index: 120; display: flex; align-items: flex-end; background: rgba(0,0,0,.45); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+.cf.show { opacity: 1; visibility: visible; }
+.cf-sheet { width: 100%; padding: 12px 20px 22px; border-radius: 24px 24px 0 0; background: #FFF; color: #1C1C21; transform: translateY(100%); transition: transform .2s cubic-bezier(.2,.8,.3,1); }
+.cf.show .cf-sheet { transform: none; }
+.cf-grip { width: 44px; height: 4px; margin: 0 auto 18px; border-radius: 2px; background: #D8D8DE; }
+.cf h2 { margin-bottom: 20px; font-size: 18px; font-weight: 700; text-align: center; }
+.cf-card { position: relative; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 14px; border: 1px solid #EFEFF1; border-radius: 14px; }
+.cf-card em { position: absolute; top: -11px; right: 14px; padding: 4px 9px; border-radius: 6px; background: #EDEDF0; font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: .6px; color: #55555E; }
+.cf-card > i { position: relative; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; } .cf-card > i > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; } .cf-card .duel { gap: 0; } .cf-card .crest { width: 24px; height: 24px; }
+.cf-card > span { flex: 1; min-width: 0; } .cf-card b, .cf-card small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cf-card b { font-size: 15px; font-weight: 700; } .cf-card small { margin-top: 3px; font-size: 12.5px; color: #7C7C87; }
+.cf-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 2px; border-bottom: 1px solid #F0F0F3; font-size: 13px; color: #7C7C87; } .cf-row b { font-size: 13.5px; font-weight: 700; text-align: right; color: #1C1C21; }
+.cf-row.total { border-bottom: none; } .cf-row.total b { font-size: 15px; color: var(--Primary, #FE353D); }
+.cf-btns { display: flex; gap: 12px; } .cf-btns button { flex: 1; height: 52px; border: 1.5px solid #EFEFF1; border-radius: 14px; background: #FFF; font-family: Switzer, sans-serif; font-size: 15px; font-weight: 500; color: #7C7C87; cursor: pointer; } .cf-btns .go { border-color: var(--Primary, #FE353D); font-weight: 600; color: var(--Primary, #FE353D); }
+.cf-card > i { display: grid; place-items: center; font-style: normal; } .cf-card > i.logo { border: 1px solid #EFEFF1; background: #FFF; } .cf-card > i.logo > img { width: 30px; height: 30px; object-fit: contain; object-position: center; }

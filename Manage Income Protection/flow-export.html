@@ -72,12 +72,12 @@
   <button class="btn ghost" id="csvBtn" style="flex:none;height:40px">Export translations (CSV)</button>
   <div class="bar"><i id="bar"></i></div>
   <div class="status" id="status"></div>
-  <div class="steps"><b>In Figma:</b> Plugins → Development → Import plugin from manifest → <code>figma-flow/plugin/manifest.json</code>. Run <b>M-PESA Flow Import (Lehulum)</b> — the window must say <b>v3</b> — drop the .zip, Import. Install <b>Switzer</b> in Figma first.</div>
+  <div class="steps"><b>In Figma:</b> Plugins → Development → Import plugin from manifest → <code>figma-flow/plugin/manifest.json</code>. Run <b>M-PESA Flow Import (Lehulum)</b> — the window must say <b>v5</b> — drop the .zip, Import. Install <b>Switzer</b> in Figma first.</div>
 </aside>
 <iframe class="phone" id="frame" title="Screen preview"></iframe>
 <div class="phone check" id="check" hidden><div class="check-tag">Design preview</div><div id="checkHost"></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="../figma-flow/zip.js?v=1"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -248,10 +248,10 @@
     return ensureLib(win).then(function () { return win.document.fonts && win.document.fonts.ready; })
       .then(function () { return win.htmlToImage.toBlob(root(), { width: W, height: H, pixelRatio: 2, cacheBust: true }); });
   }
-  function ensureCapture(win) {
+  function ensureCapture(win, left) {
     if (win.FigmaCapture) return Promise.resolve();
     return new Promise(function (res, rej) {
-      var s = win.document.createElement('script'); s.src = '../figma-flow/figma-capture.js?v=9'; s.onload = res; s.onerror = function () { rej(new Error('Could not load figma-capture.js')); };
+      var s = win.document.createElement('script'); s.src = '../figma-flow/figma-capture.js?v=14'; s.onload = res; s.onerror = function () { left = left == null ? 5 : left; if (left) setTimeout(function () { ensureCapture(win, left - 1).then(res, rej); }, 300); else rej(new Error('Could not load figma-capture.js')); };
       win.document.head.appendChild(s);
     });
   }

@@ -1,6 +1,7 @@
 // M-PESA Flow Import (Lehulum): places exported screens as one row per flow.
 // Design zips rebuild every screen as editable layers. Text layers are fixed-width,
 // auto-height boxes that never re-wrap; shadows are left out unless asked for.
+// v5: ticket shapes (a mask layer inside the frame) and tilted cards.
 // Row = title card (white: red product name, black flow title) + steps in order.
 figma.showUI(__html__, { width: 400, height: 720 });
 
@@ -250,6 +251,7 @@ async function buildNode(n, parent, px, py) {
     v.x = n.x - px; v.y = n.y - py;
     if (Math.abs(v.width - n.w) > 0.5 || Math.abs(v.height - n.h) > 0.5) v.resize(Math.max(0.01, n.w), Math.max(0.01, n.h));
     v.fills = [];
+    if (n.clip) v.clipsContent = true;
     if (n.o != null) v.opacity = n.o;
     return v;
   }
@@ -261,7 +263,17 @@ async function buildNode(n, parent, px, py) {
   f.fills = paintsOf(n.fills);
   f.clipsContent = !!n.clip;
   decorate(f, n);
+  // Ticket shape: a mask as the first layer cuts everything above it in this frame
+  if (n.mask && ASSETS[n.mask] && ASSETS[n.mask].text) {
+    var m = figma.createNodeFromSvg(ASSETS[n.mask].text);
+    f.appendChild(m); m.name = 'ticket shape'; m.x = 0; m.y = 0; m.fills = []; m.isMask = true;
+  }
   for (var i = 0; i < (n.c || []).length; i++) await buildNode(n.c[i], f, n.x, n.y);
+  if (n.tf) {
+    if (Math.abs(n.tf.k - 1) > 0.002) f.rescale(n.tf.k);
+    var a = n.tf.a * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), hw = f.width / 2, hh = f.height / 2;
+    f.relativeTransform = [[co, -si, n.tf.cx - px - co * hw + si * hh], [si, co, n.tf.cy - py - si * hw - co * hh]];
+  }
   return f;
 }
 

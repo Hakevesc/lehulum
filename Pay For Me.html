@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="styles/component-sc-card.css">
 <link rel="stylesheet" href="styles/savings.css?v=20261125d">
 <link rel="stylesheet" href="styles/p2.css?v=2">
+<link rel="stylesheet" href="styles/confirm-sheet.css?v=1">
 <style>
   @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
   /* Pay For Me: ask someone to pay a merchant or a bill for you.
@@ -20,6 +21,8 @@
   .req .lv-top .logo { border-radius: 13px; border: 1px solid #EFEFF2; background: #FFF; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
   .req .lv-top .logo img { width: 32px; height: 32px; object-fit: contain; }
   .req .lv-top small b { display: inline; font-size: 12px; }
+  .pf-org .no-logo { width: 36px; height: 36px; border-radius: 50%; background: #FFF1F2; display: grid; place-items: center; flex-shrink: 0; }
+  .pf-org .no-logo svg { width: 18px; height: 18px; stroke: var(--Primary); stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .note-q { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: #F7F7F9; font-size: 12.5px; color: #55555E; }
   .lcard .who { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: #55555E; }
   .lcard .who .av { width: 24px; height: 24px; font-size: 9px; }
@@ -65,9 +68,10 @@
 <script src="savings-store.js?v=20261202w"></script>
 <script src="savings-ui.js?v=20261125e"></script>
 <script src="p2-kit.js?v=1"></script>
+<script src="confirm-sheet.js?v=1"></script>
 <script>
   var { $, toast, openSheet, closeSheets, sheet, syncFoot, toPin, esc, fmt, I, tick } = P2;
-  const av = SVUI.av, person = id => SV.person(id), first = id => person(id).name.split(' ')[0];
+  const av = SVUI.av, person = id => SV.person(id), first = id => { const n = person(id).name; return /^[+\d]/.test(n) ? n : n.split(' ')[0]; };
   const L = 'assets/bill pay logos/';
   // What can be paid: recent merchants and billers
   const ORGS = [
@@ -78,7 +82,7 @@
     { id: 'water', name: 'AAWSA Water', kind: 'bill', logo: L + 'aawatersa_logo.png', due: 410 },
     { id: 'beu', name: 'BeU Delivery', kind: 'merchant', logo: L + 'beu-logo.png' }
   ];
-  const org = id => ORGS.find(o => o.id === id) || { id, name: id, kind: 'merchant', logo: '' };
+  const org = id => ORGS.find(o => o.id === id) || { id, name: esc(id), kind: 'merchant', logo: '' };
   const H = 3600000, LIFE = { merchant: H, bill: 24 * H }, DUP = 10 * 60000;
 
   /* ── Data (kept for the session) ── */
@@ -99,17 +103,21 @@
   const save = () => sessionStorage.setItem('payForMe2', JSON.stringify(D));
   function expire() { let ch = false; D.received.concat(D.sent).forEach(r => { if (r.st === 'pending' && Date.now() > r.exp) { r.st = 'expired'; ch = true; } }); if (ch) save(); }
   const left = r => { const m = Math.max(0, Math.round((r.exp - Date.now()) / 60000)); return m >= 60 ? Math.floor(m / 60) + ' h left' : m + ' min left'; };
-  const logo = o => `<span class="logo">${o.logo ? `<img src="${o.logo}" alt="">` : ''}</span>`;
+  const pic = o => o.logo ? `<img src="${o.logo}" alt="">` : I[o.kind === 'bill' ? 'bill' : 'store'];
   const ST = { pending: 'Pending', paid: 'Paid', declined: 'Declined', expired: 'Expired', cancelled: 'Cancelled' };
 
   /* ── Navigation ── */
   const q = new URLSearchParams(location.search);
+  // Where the user came from, so Back never lands on the PIN screen again
+  const page = u => decodeURIComponent((u || '').split(/[?#]/)[0].split('/').pop()), came = page(document.referrer);
+  if (/\.html$/.test(came) && !/^(index|404|Pay For Me|Term Loan - Enter PIN)\.html$|Flow Export/i.test(came)) sessionStorage.setItem('pfmFrom', document.referrer);
+  else if (!/^(Pay For Me|Term Loan - Enter PIN)\.html$/.test(came)) sessionStorage.removeItem('pfmFrom');
+  const leave = () => { location.href = sessionStorage.getItem('pfmFrom') || 'More Services.html'; };
   let screen = 'home', tab = 'received', draft = null, lastId = null;
   function go(s) { screen = s; paint(); $('app').scrollTop = 0; }
   function back() {
-    if (screen === 'new') return go('home');
-    if (screen !== 'home') return go('home');
-    history.length > 1 ? history.back() : (location.href = 'More Services.html');
+    if (screen === 'home' || screen === 'new' && draft.fixed) return leave();
+    go('home');
   }
 
   /* ── Home ── */
@@ -125,7 +133,7 @@
   }
   function inCard(r) {
     const o = org(r.org), p = person(r.from);
-    if (r.st !== 'pending') return `<div class="lcard off"><div class="p-top"><span class="p-ic logo">${o.logo ? `<img src="${o.logo}" alt="">` : ''}</span><span class="p-info"><b>${o.name}</b><small>${fmt(r.amount)} ETB · from ${esc(first(r.from))}</small></span><span class="st ${r.st}">${ST[r.st]}</span></div></div>`;
+    if (r.st !== 'pending') return `<div class="lcard off"><div class="p-top"><span class="p-ic logo">${pic(o)}</span><span class="p-info"><b>${o.name}</b><small>${fmt(r.amount)} ETB · from ${esc(first(r.from))}</small></span><span class="st ${r.st}">${ST[r.st]}</span></div></div>`;
     return `<div class="card leave req"><div class="lv-top">${av(p)}<span><b>${esc(first(r.from))} asked you to pay</b><small><b>${fmt(r.amount)} ETB</b> · ${o.name}</small></span><em class="tag">${left(r)}</em></div>
       ${r.note ? `<div class="note-q">“${esc(r.note)}”</div>` : ''}
       <div class="lv-btns"><button onclick="decline('${r.id}')">Decline</button><button class="yes" onclick="payReq('${r.id}')">Pay ${fmt(r.amount).replace('.00', '')} ETB</button></div></div>`;
@@ -133,14 +141,18 @@
   function outCard(r) {
     const o = org(r.org), p = person(r.to);
     return `<div class="lcard${r.st === 'pending' ? '' : ' off'}" ${r.st === 'pending' ? `onclick="sentSheet('${r.id}')" style="cursor:pointer"` : ''}>
-      <div class="p-top"><span class="p-ic logo">${o.logo ? `<img src="${o.logo}" alt="">` : ''}</span><span class="p-info"><b>${o.name}</b><small>${fmt(r.amount)} ETB</small></span><span class="st ${r.st}">${ST[r.st]}</span></div>
+      <div class="p-top"><span class="p-ic logo">${pic(o)}</span><span class="p-info"><b>${o.name}</b><small>${fmt(r.amount)} ETB</small></span><span class="st ${r.st}">${ST[r.st]}</span></div>
       <div class="who">${av(p)}<b>${esc(p.name)}</b>${r.st === 'pending' ? `<span>${left(r)}</span>` : ''}</div></div>`;
   }
 
   /* ── Received: pay / decline ── */
   function payReq(id) {
-    const r = D.received.find(x => x.id === id), o = org(r.org);
-    toPin({ kind: 'pay-for-me', header: 'Pay For Me', title: o.name, amount: r.amount, logo: o.logo, sub: '<b>For:</b> ' + esc(person(r.from).name), btn: 'Pay', next: 'Pay For Me.html?paid=' + id, back: 'Pay For Me.html' });
+    const r = D.received.find(x => x.id === id), o = org(r.org), p = person(r.from);
+    expire(); if (r.st !== 'pending') { paint(); return toast('This request has expired'); }
+    confirmSheet({ badge: o.kind === 'bill' ? 'BILL' : 'MERCHANT', logo: o.logo, art: pic(o), name: o.name, sub: 'For ' + p.name, go: () => payPin(r, o), rows: [['Payment Amount', fmt(r.amount) + ' ETB'], ['Fee', 'Free'], ['Total', fmt(r.amount) + ' ETB', true]] });
+  }
+  function payPin(r, o) {
+    toPin({ kind: 'pay-for-me', header: 'Pay For Me', title: o.name, amount: r.amount, logo: o.logo, sub: '<b>For:</b> ' + esc(person(r.from).name), btn: 'Pay', next: 'Pay For Me.html?paid=' + r.id, back: 'Pay For Me.html' });
   }
   let blockOn = false;
   function decline(id) {
@@ -184,19 +196,21 @@
     const d = draft, o = org(d.org), lock = d.fixed && Number(d.amount) > 0 || !!o.due, ph = phoneState();
     const tickSvg = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>', xSvg = '<svg viewBox="0 0 24 24"><path d="M17 7 7 17M7 7l10 10"/></svg>';
     return `<div class="pf-card">
-      <div class="pf-org"><img src="${o.logo}" alt=""><span><b>${o.name}</b><small>${o.kind === 'bill' ? 'Bill' : 'Merchant'}</small></span>${d.fixed ? '' : `<em onclick="go('home')">Change</em>`}</div>
+      <div class="pf-org">${o.logo ? `<img src="${o.logo}" alt="">` : `<i class="no-logo">${pic(o)}</i>`}<span><b>${o.name}</b><small>${o.kind === 'bill' ? 'Bill' : 'Merchant'}</small></span>${d.fixed ? '' : `<em onclick="go('home')">Change</em>`}</div>
       <span class="pf-lbl">Who should pay?</span>
       <div class="pf-field phone${ph.err ? ' err' : ''}"><span class="dial">+251</span>
         <input id="pfPhone" inputmode="numeric" maxlength="11" placeholder="7XX XXX XXX" value="${d.phone || ''}" oninput="onPhone(this)">
         <button type="button" class="cbtn" onclick="pickWho()" aria-label="Pick from contacts"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/></svg></button></div>
       <div id="pfChip">${ph.err ? `<div class="pf-chip bad"><i>${xSvg}</i>${ph.err}</div>` : d.to ? `<div class="pf-chip ok"><i>${tickSvg}</i>${esc(person(d.to).name)}</div>` : ''}</div>
       <span class="pf-lbl">Amount</span>
-      <div class="pf-field"><input id="amt" inputmode="decimal" placeholder="e.g. 120 ETB" value="${lock ? fmt(d.amount) : d.amount}" ${lock ? 'disabled' : `oninput="draft.amount=this.value.replace(/[^\\d.]/g,'');this.value=draft.amount;check()"`}></div>
-      ${lock ? `<span class="pf-hint"><b>Bill due:</b> ${fmt(d.amount)} ETB</span>` : ''}
+      <div class="pf-field"><input id="amt" inputmode="decimal" placeholder="e.g. 120 ETB" value="${lock ? fmt(d.amount) : d.amount}" ${lock ? 'disabled' : `oninput="draft.amount=this.value=money2(this.value);check()"`}></div>
+      ${lock && o.kind === 'bill' ? `<span class="pf-hint"><b>Bill due:</b> ${fmt(d.amount)} ETB</span>` : ''}
       <span class="pf-lbl">Note (optional)</span>
-      <div class="pf-field"><input maxlength="40" placeholder="e.g. Coffee for the team" value="${esc(d.note)}" oninput="draft.note=this.value"></div>
+      <div class="pf-field"><input maxlength="40" placeholder="e.g. ${o.kind === 'bill' ? 'This month' : 'Coffee for the team'}" value="${esc(d.note)}" oninput="draft.note=this.value"></div>
       <p class="err-line" id="err"></p></div>`;
   }
+  // Digits, one dot and two decimals
+  const money2 = v => { const [a, ...b] = v.replace(/[^\d.]/g, '').split('.'); return b.length ? a + '.' + b.join('').slice(0, 2) : a; };
   // Phone: type a 9-digit M-PESA number, or pick from contacts on the right
   function phoneState() {
     const n = (draft.phone || '').replace(/\D/g, '');
@@ -227,7 +241,7 @@
   function check() { const e = $('err'); if (e) e.textContent = problem().trim(); foot(); }
   function sendReq() {
     if (problem()) return;
-    const d = draft, o = org(d.org), t = Date.now(), r = { id: 'PF-' + String(t).slice(-4), to: d.to, org: d.org, amount: Number(d.amount), note: d.note.trim(), at: t, exp: t + LIFE[o.kind], st: 'pending' };
+    const d = draft, o = org(d.org), t = Date.now(), r = { id: 'PF-' + String(t).slice(-8), to: d.to, org: d.org, amount: Number(d.amount), note: d.note.trim(), at: t, exp: t + LIFE[o.kind], st: 'pending' };
     D.sent.unshift(r); save(); lastId = r.id; tab = 'sent'; go('sent');
   }
   function sentScreen() {
@@ -261,7 +275,7 @@
   } else if (q.get('org')) {
     const name = q.get('org'), kind = /merchant/i.test(q.get('kind') || '') ? 'merchant' : 'bill';
     let o = ORGS.find(x => name.toLowerCase().includes(x.name.toLowerCase().split(' ')[0].toLowerCase()) || x.name.toLowerCase().includes(name.toLowerCase().split(' ')[0]));
-    if (!o) { o = { id: name, name, kind, logo: '' }; ORGS.push(o); }
+    if (!o) { o = { id: name, name: esc(name), kind, logo: '' }; ORGS.push(o); }
     history.replaceState(null, '', 'Pay For Me.html');
     startDraft(o.id, String(Number(String(q.get('amount') || '').replace(/[^\d.]/g, '')) || ''), true);
   } else paint();

@@ -212,7 +212,7 @@
   (function () {
     const fmt = TL.fmt, DAY = 864e5;
     const SHORT = { 'Bank of Abyssinia': 'BOA', 'Awash Bank': 'Awash', 'Dashen Bank': 'Dashen', 'Commercial Bank of Ethiopia': 'CBE' };
-    const rows = TL.active(TL.load()).map(l => ({ l, i: TL.nextDue(l) })).filter(x => x.i)
+    const rows = (sessionStorage.getItem('tlOptOut') === '1' ? [] : TL.active(TL.load())).map(l => ({ l, i: TL.nextDue(l) })).filter(x => x.i)
       .sort((a, b) => new Date(a.i.due) - new Date(b.i.due))
       .map(({ l, i }) => {
         const d = new Date(i.due), days = Math.ceil((d - Date.now()) / DAY), when = TL.dueIn(i.due);

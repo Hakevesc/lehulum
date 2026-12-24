@@ -10,6 +10,9 @@ Same pipeline as the Merchant Lite App export (M-PESA Por), set up for Lehulum.
 | `figma-capture.js` | Turns a rendered screen into a layer tree: frames, gradients, borders, editable text runs, inline SVG icons as vectors, photos as PNG. Each icon/image becomes one asset. |
 | `plugin/` | Figma plugin **M-PESA Flow Import (Lehulum)**. Reads the zip and builds each flow as a section: title card, then every screen in order. |
 | `../Manage Income Protection/flow-export.html` | The Income Protection flows (steps and the actions that reach each state) and the Export buttons. |
+| `../Voucher Promo - Flow Export.html` | The Merchant Payment voucher promo flows. |
+| `../Tickets - Flow Export.html` | The Buy Ticket flows: browse, concert, cinema, match, bus, trips, theatre, training, My tickets. |
+| `zip.js` | Writes and reads the `.zip`, so no page waits for another site. `plugin/ui.html` has the same code inline: change both. |
 
 ## Zip layout
 
@@ -22,7 +25,7 @@ assets/images/<id>.png                 every photo / raster once
 
 ## Use
 
-1. Open `Manage Income Protection/flow-export.html` on the Vercel site or a local server (not from disk).
+1. Open one of the export pages above on the Vercel site or a local server (not from disk).
 2. Pick a flow (or **Export all flows**), keep **Design (editable)**, export.
 3. In Figma desktop: install **Switzer** first (free, fontshare.com/fonts/switzer) and restart Figma.
 4. Plugins → Development → Import plugin from manifest → `figma-flow/plugin/manifest.json`.
@@ -31,6 +34,8 @@ assets/images/<id>.png                 every photo / raster once
 ## Import rules
 
 - Text layers are fixed-width, auto-height boxes, never narrower than the text, so lines break exactly where they do in the browser.
+- Ticket notches are a mask layer named `ticket shape` at the bottom of the ticket's frame: move or delete it to change the cut. Needs plugin **v5** (the window says so).
+- Words inside maps and crests are text layers on top of the drawing.
 - No shadows unless **Keep shadows** is ticked.
 - If a screen font isn't installed in Figma, the plugin says which one before importing.
 

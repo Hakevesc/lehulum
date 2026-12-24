@@ -20,7 +20,7 @@
   .app-content { height:100%; min-height:0; display:flex; flex-direction:column; position:relative; overflow:hidden; padding:0; }
   .top-header { position:relative; flex-shrink:0; overflow:hidden; color:#FFF; background:linear-gradient(135deg,#FE353D,#E0262D); }
   .top-header::after { content:''; position:absolute; right:0; bottom:0; width:52%; height:90px; opacity:.12; background:repeating-linear-gradient(90deg,transparent 0 13px,rgba(255,255,255,.2) 13px 21px,transparent 21px 30px); clip-path:polygon(0 45%,12% 45%,12% 24%,22% 24%,22% 38%,36% 38%,36% 8%,50% 8%,50% 30%,65% 30%,65% 0,81% 0,81% 42%,100% 42%,100% 100%,0 100%); pointer-events:none; }
-  .status-bar { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; padding:14px 24px 8px; color:#FFF; }
+  .status-bar { position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; padding:14px 24px 8px; color:#FFF; background:transparent; }
   .status-bar .time { font-size:14px; font-weight:600; }
   .status-icons { display:flex; align-items:center; gap:6px; }
   .status-icons svg { width:18px; height:18px; }
@@ -29,7 +29,7 @@
   .icon-btn:hover { background:rgba(255,255,255,.14); }
   .icon-btn svg { width:21px; height:21px; stroke:currentColor; stroke-width:1.9; fill:none; stroke-linecap:round; stroke-linejoin:round; }
   .header-title { flex:1; text-align:center; color:#FFF; font-size:17px; font-weight:700; }
-  .header-side { display:flex; width:72px; justify-content:flex-end; }
+  .header-side { display:flex; width:36px; height:36px; justify-content:flex-end; }
   .summary-banner { position:relative; z-index:2; display:flex; align-items:center; gap:12px; flex-shrink:0; min-height:78px; margin:-22px 16px 0; padding:12px 14px; border:1px solid var(--spend-line); border-radius:20px; background:radial-gradient(70% 80% at 92% 8%,#FFE9EA 0%,rgba(255,233,234,0) 70%),#FFF; box-shadow:0 9px 22px rgba(31,40,63,.08); }
   .sb-ic { width:44px; height:44px; display:grid; place-items:center; flex-shrink:0; border-radius:14px; background:#FFF1F2; color:var(--spend-red); }
   .sb-ic svg { width:22px; height:22px; stroke:currentColor; stroke-width:1.9; fill:none; stroke-linecap:round; stroke-linejoin:round; }
@@ -37,6 +37,7 @@
   .sb-copy small { display:block; color:var(--spend-muted); font-size:11.5px; }
   .sb-copy strong { display:block; margin-top:2px; font-size:21px; font-weight:800; letter-spacing:-.4px; }
   .sb-pill { max-width:100px; padding:6px 9px; border-radius:999px; background:#E8F9EE; color:#167C2A; font-size:10.5px; font-weight:700; text-align:center; }
+  .sb-pill.up { background:#FFF1F2; color:#C41520; } .sb-pill.same { background:#F1F1F4; color:#55555E; }
   .scroll { flex:1; min-height:0; overflow-y:auto; padding:13px 16px 18px; display:flex; flex-direction:column; gap:12px; scrollbar-width:none; }
   .scroll::-webkit-scrollbar { display:none; }
   .scroll > * { flex-shrink:0; }
@@ -46,8 +47,10 @@
   .card { padding:14px; border:1px solid var(--spend-line); border-radius:18px; background:radial-gradient(70% 80% at 92% 8%,#FFE9EA 0%,rgba(255,233,234,0) 70%),#FFF; box-shadow:0 4px 16px rgba(15,23,42,.05); }
   .card-title { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:14px; font-weight:700; }
   .card-title button,.text-btn { padding:0; border:0; background:none; color:var(--spend-red); font-size:12px; font-weight:700; cursor:pointer; }
+  .card-title button + button { margin-left:12px; }
   .month-row { display:flex; align-items:center; justify-content:space-between; padding:1px 0 2px; }
   .month-row button { width:30px; height:30px; border:1px solid var(--spend-line); border-radius:10px; background:#FFF; color:#55555E; font-size:19px; line-height:1; cursor:pointer; }
+  .month-row button:disabled { opacity:.35; cursor:default; }
   .month-row b { font-size:13px; font-weight:700; }
   .donut-wrap { display:grid; grid-template-columns:132px 1fr; align-items:center; gap:9px; }
   .donut { width:132px; height:132px; overflow:visible; }
@@ -69,6 +72,11 @@
   .top-cat b { display:block; font-size:12.5px; }
   .top-cat small { display:block; margin-top:1px; color:var(--spend-muted); font-size:10.5px; }
   .top-cat strong { font-size:12.5px; }
+  .card-title small { color:var(--spend-muted); font-size:11.5px; font-weight:500; }
+  .goal { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:36px; font-size:13px; }
+  .goal + .goal { border-top:1px solid #F1F1F4; }
+  .goal svg { width:18px; height:18px; stroke:#167C2A; stroke-width:2.4; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .goal i { width:16px; height:16px; margin-right:1px; border:1.5px solid #D0D0D6; border-radius:50%; }
   .tx-list { padding:0 14px; }
   .tx-item { display:flex; align-items:center; gap:10px; width:100%; padding:10px 0; border:0; background:transparent; text-align:left; cursor:pointer; }
   .tx-item + .tx-item { border-top:1px solid #F1F1F4; }
@@ -101,6 +109,7 @@
   .filter-btn.on { border-color:#FE353D; background:#FFF1F2; color:#C41520; }
   .bottom-area { flex-shrink:0; padding:10px 16px 8px; border-top:1px solid rgba(232,232,236,.8); background:var(--spend-bg); }
   .primary-btn { width:100%; height:52px; display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:14px; background:var(--spend-red); color:#FFF; font-size:15px; font-weight:700; box-shadow:0 4px 16px rgba(254,53,61,.24); cursor:pointer; }
+  .field + .primary-btn { margin-top:16px; }
   .primary-btn:disabled { opacity:.48; cursor:default; }
   .primary-btn svg { width:18px; height:18px; stroke:currentColor; stroke-width:2.2; fill:none; }
   .home-indicator { width:98px; height:4px; flex-shrink:0; margin:2px auto 7px; border-radius:9px; background:#BFC0C8; }
@@ -207,24 +216,26 @@
   };
   const fmt = n => Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const cat = name => CATS.find(c=>c.name===name) || CATS[CATS.length-1];
-  function monthKey(d) { const x=new Date(d+'T00:00:00'); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'); }
+  // For names inside onclick="fn('…')": a name may hold an apostrophe
+  const js = s => esc(String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));
+  const cat = name => CATS.find(c=>c.name===name) || CATS.find(c=>c.name==='Others');
+  function monthKey(d) { const x=d instanceof Date?d:new Date(d+'T00:00:00'); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'); }
   function monthName(d) { return d.toLocaleDateString('en-US',{month:'long',year:'numeric'}); }
   function monthTx(date=state.month) { const k=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0'); return state.transactions.filter(t=>monthKey(t.date)===k); }
   function total(rows) { return rows.reduce((a,t)=>a+Number(t.amount||0),0); }
   function persist() { try { localStorage.setItem(KEY,JSON.stringify({consent:state.consent,transactions:state.transactions,budgets:state.budgets,categories:state.categories})); } catch (_) { toast('Could not save on this device'); } }
   function toast(msg) { const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(state.toastTimer); state.toastTimer=setTimeout(()=>t.classList.remove('show'),2200); }
-  function goBack() { if(state.view!=='overview'){state.view='overview';state.category=null;render();return;} location.href='Lehulum Home.html'; }
+  function goBack() { if(state.view!=='overview'||state.category){state.view='overview';state.category=null;render();return;} location.href='Lehulum Home.html'; }
   function changeMonth(delta) { state.month=new Date(state.month.getFullYear(),state.month.getMonth()+delta,1); render(); }
   function setView(view) { state.view=view; state.category=null; render(); $('screen').scrollTop=0; }
   function monthSummary() {
     const now=monthTx(), prevDate=new Date(state.month.getFullYear(),state.month.getMonth()-1,1), prev=monthTx(prevDate), n=total(now), p=total(prev);
     const pct=p?Math.round((n-p)/p*100):0;
-    return {now,prev,total:n,change:p?Math.abs(pct)+'% vs last month':(now.length?'New this month':'No previous month') ,down:n<=p};
+    return {now,prev,total:n,change:!p?'No spend last month':!pct?'Same as last month':(pct<0?'↓ ':'↑ ')+Math.abs(pct)+'% vs last month',dir:!p||!pct?'same':pct<0?'':'up'};
   }
   function renderSummary() {
     const s=monthSummary(), icon='<svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg>';
-    $('summaryBanner').innerHTML='<span class="sb-ic">'+icon+'</span><span class="sb-copy"><small>'+esc(monthName(state.month))+' spend</small><strong>'+fmt(s.total)+' ETB</strong></span><span class="sb-pill">'+(s.down?'↓ ':'↑ ')+esc(s.change)+'</span>';
+    $('summaryBanner').innerHTML='<span class="sb-ic">'+icon+'</span><span class="sb-copy"><small>'+esc(monthName(state.month))+' spend</small><strong>'+fmt(s.total)+' ETB</strong></span><span class="sb-pill '+s.dir+'">'+esc(s.change)+'</span>';
   }
   function tabs() { return '<div class="view-tabs" role="tablist"><button class="'+(state.view==='overview'?'on':'')+'" onclick="setView(\'overview\')">Overview</button><button class="'+(state.view==='budgets'?'on':'')+'" onclick="setView(\'budgets\')">Budgets</button><button class="'+(state.view==='history'?'on':'')+'" onclick="setView(\'history\')">History</button></div>'; }
   function monthControl() { return '<div class="month-row"><button aria-label="Previous month" onclick="changeMonth(-1)">‹</button><b>'+esc(monthName(state.month))+'</b><button aria-label="Next month" onclick="changeMonth(1)" '+(monthKey(new Date(state.month.getFullYear(),state.month.getMonth()+1,1))>monthKey(new Date())?'disabled':'')+'>›</button></div>'; }
@@ -233,7 +244,7 @@
     const all=total(rows), circumference=2*Math.PI*43; let offset=0;
     const arcs=sums.map(x=>{ const len=all?x.n/all*circumference:0, el='<circle cx="52" cy="52" r="43" fill="none" stroke="'+x.c.color+'" stroke-width="13" stroke-dasharray="'+Math.max(0,len-1)+' '+circumference+'" stroke-dashoffset="-'+offset+'"/>'; offset+=len; return el; }).join('');
     const svg='<svg class="donut" viewBox="0 0 104 104" role="img" aria-label="Spending by category"><circle cx="52" cy="52" r="43" fill="none" stroke="#F1F1F4" stroke-width="13"/><g transform="rotate(-90 52 52)">'+arcs+'</g><text x="52" y="49" font-size="8" fill="#7C7C87">TOTAL</text><text x="52" y="61" font-size="9" font-weight="700">'+(all>=1000?(all/1000).toFixed(1)+'K':Math.round(all))+'</text></svg>';
-    const legend=sums.slice(0,6).map(x=>'<button class="legend-row" onclick="openCategory(\''+esc(x.c.name)+'\')"><i class="dot" style="background:'+x.c.color+'"></i><span>'+esc(x.c.name)+'</span><b>'+fmt(x.n)+'</b></button>').join('');
+    const legend=sums.slice(0,6).map(x=>'<button class="legend-row" onclick="openCategory(\''+js(x.c.name)+'\')"><i class="dot" style="background:'+x.c.color+'"></i><span>'+esc(x.c.name)+'</span><b>'+fmt(x.n)+'</b></button>').join('');
     return '<div class="card"><div class="card-title"><span>By category</span><button onclick="setView(\'budgets\')">Budgets</button></div>'+(all?'<div class="donut-wrap">'+svg+'<div class="legend">'+legend+'</div></div>':'<div class="empty">No spending this month.</div>')+'</div>';
   }
   function weekly(rows) {
@@ -246,21 +257,21 @@
   function recent(rows) { return rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4); }
   function overview() {
     const s=monthSummary(), sums=CATS.map(c=>({c,n:s.now.filter(t=>t.category===c.name).reduce((a,t)=>a+Number(t.amount),0)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n), rows=recent(s.now);
-    const tops='<div class="card"><div class="card-title"><span>Top categories</span><button onclick="setView(\'budgets\')">View budgets</button></div>'+(sums.length?sums.slice(0,3).map((x,i)=>'<button class="top-cat" style="width:100%;border:0;background:none;text-align:left;cursor:pointer" onclick="openCategory(\''+esc(x.c.name)+'\')"><span class="rank">'+(i+1)+'</span><span style="flex:1"><b>'+esc(x.c.name)+'</b><small>'+Math.round(x.n/(s.total||1)*100)+'% of spend</small></span><strong>'+fmt(x.n)+'</strong></button>').join(''):'<div class="empty">Your categories will appear here.</div>')+'</div>';
-    const monthBudget=CATS.reduce((a,c)=>a+Number(state.budgets[c.name]||0),0), badgeOne=s.now.length>=5?'5 transactions logged':'Log '+(5-s.now.length)+' more transactions', badgeTwo=monthBudget&&s.total<monthBudget*.9?'Within monthly budget':'Budget check-in';
-    const badges='<div class="card"><div class="card-title"><span>Milestones</span><small>This month</small></div><div class="row" style="display:flex;justify-content:space-between;align-items:center"><span>'+badgeOne+'</span><b style="color:#FE353D">'+(s.now.length>=5?'✓':'○')+'</b></div><div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-top:9px"><span>'+badgeTwo+'</span><button onclick="setView(\'budgets\')">View</button></div></div>';
+    const tops='<div class="card"><div class="card-title"><span>Top categories</span><button onclick="setView(\'budgets\')">View budgets</button></div>'+(sums.length?sums.slice(0,3).map((x,i)=>'<button class="top-cat" style="width:100%;border:0;background:none;text-align:left;cursor:pointer" onclick="openCategory(\''+js(x.c.name)+'\')"><span class="rank">'+(i+1)+'</span><span style="flex:1"><b>'+esc(x.c.name)+'</b><small>'+Math.round(x.n/(s.total||1)*100)+'% of spend</small></span><strong>'+fmt(x.n)+'</strong></button>').join(''):'<div class="empty">Your categories will appear here.</div>')+'</div>';
+    const monthBudget=CATS.reduce((a,c)=>a+Number(state.budgets[c.name]||0),0), badgeOne=s.now.length>=5?'5 transactions logged':'Log '+(5-s.now.length)+' more transaction'+(s.now.length===4?'':'s'), badgeTwo=s.total>monthBudget?'Over monthly budget':s.total>=monthBudget*.9?'Close to monthly budget':'Within monthly budget', isNow=monthKey(state.month)===monthKey(new Date());
+    const badges='<div class="card"><div class="card-title"><span>Milestones</span><small>'+(isNow?'This month':esc(monthName(state.month)))+'</small></div><div class="goal"><span>'+badgeOne+'</span>'+(s.now.length>=5?'<svg viewBox="0 0 24 24" role="img" aria-label="Done"><path d="M20 6 9 17l-5-5"/></svg>':'<i></i>')+'</div><div class="goal"><span>'+badgeTwo+'</span><button class="text-btn" onclick="setView(\'budgets\')">View</button></div></div>';
     return tabs()+monthControl()+donut(s.now)+'<div class="card"><div class="card-title"><span>Weekly spend</span><small style="color:#7C7C87;font-size:10.5px;font-weight:500">ETB</small></div>'+weekly(s.now)+'</div>'+tops+badges+'<div class="card tx-list"><div class="card-title" style="padding-top:13px"><span>Recent spend</span><button onclick="setView(\'history\')">See all</button></div>'+(rows.length?rows.map(txRow).join(''):'<div class="empty">No spending this month.</div>')+'</div>';
   }
   function meterRow(c, spent, budget) {
     const pct=budget?Math.round(spent/budget*100):0, cls=pct>=100?'over':pct>=90?'warn':'', status=pct>=100?'Over budget':pct>=90?'Near limit':budget?'On track':'No budget';
-    return '<div class="budget-row"><div class="budget-head"><span class="budget-name"><i style="--tx-color:'+c.color+';--tx-bg:'+c.color+'18">'+c.icon+'</i><b>'+esc(c.name)+'</b></span><button onclick="editBudget(\''+esc(c.name)+'\')">Edit</button></div><div class="budget-meta"><span>'+fmt(spent)+' spent</span><span>'+fmt(budget)+' ETB</span></div><div class="meter '+cls+'"><i style="width:'+Math.min(100,pct)+'%"></i></div><div class="budget-status '+cls+'">'+status+(budget?' · '+pct+'%':'')+'</div></div>';
+    return '<div class="budget-row"><div class="budget-head"><span class="budget-name"><i style="--tx-color:'+c.color+';--tx-bg:'+c.color+'18">'+c.icon+'</i><b>'+esc(c.name)+'</b></span><button onclick="editBudget(\''+js(c.name)+'\')">Edit</button></div><div class="budget-meta"><span>'+fmt(spent)+' spent</span><span>'+fmt(budget)+' ETB</span></div><div class="meter '+cls+'"><i style="width:'+Math.min(100,pct)+'%"></i></div><div class="budget-status '+cls+'">'+status+(budget?' · '+pct+'%':'')+'</div></div>';
   }
   function budgets() {
     const rows=monthTx(); return tabs()+monthControl()+'<div class="card"><div class="card-title"><span>Monthly budgets</span><span><button onclick="openCategories()">Categories</button> <button onclick="suggestBudgets()">Use last month</button></span></div>'+CATS.map(c=>meterRow(c,rows.filter(t=>t.category===c.name).reduce((a,t)=>a+Number(t.amount),0),Number(state.budgets[c.name]||0))).join('')+'</div>';
   }
   function history() {
     const rows=monthTx().slice().sort((a,b)=>b.date.localeCompare(a.date)).filter(t=>state.historyCategory==='All'||t.category===state.historyCategory);
-    return tabs()+monthControl()+'<div class="filters">'+['All',...CATS.map(c=>c.name)].map(n=>'<button class="filter-btn '+(state.historyCategory===n?'on':'')+'" onclick="state.historyCategory=\''+esc(n)+'\';render()">'+esc(n)+'</button>').join('')+'</div><div class="card tx-list">'+(rows.length?rows.map(txRow).join(''):'<div class="empty">No transactions for this month.</div>')+'</div>';
+    return tabs()+monthControl()+'<div class="filters">'+['All',...CATS.map(c=>c.name)].map(n=>'<button class="filter-btn '+(state.historyCategory===n?'on':'')+'" onclick="state.historyCategory=\''+js(n)+'\';render()">'+esc(n)+'</button>').join('')+'</div><div class="card tx-list">'+(rows.length?rows.map(txRow).join(''):'<div class="empty">No transactions for this month.</div>')+'</div>';
   }
   function categoryDetail() {
     const c=cat(state.category), rows=monthTx().filter(t=>t.category===c.name).sort((a,b)=>b.date.localeCompare(a.date)), spent=total(rows), budget=Number(state.budgets[c.name]||0);
@@ -284,20 +295,21 @@
   function openSheet(html) { $('modalSheet').innerHTML=html; $('scrim').classList.add('show'); $('modalSheet').classList.add('show'); }
   function closeSheet() { $('scrim').classList.remove('show'); $('modalSheet').classList.remove('show'); }
   function dateLabel(date) { return new Date(date+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
-  function categoryPicker(selected) { return '<div class="category-picks">'+CATS.map(c=>'<button type="button" class="category-pick '+(selected===c.name?'on':'')+'" onclick="state.draftCategory=\''+esc(c.name)+'\';drawCategoryPicker()"><i style="--tx-color:'+c.color+';--tx-bg:'+c.color+'18">'+c.icon+'</i>'+esc(c.name)+'</button>').join('')+'</div>'; }
+  function categoryPicker(selected) { return '<div class="category-picks">'+CATS.map(c=>'<button type="button" class="category-pick '+(selected===c.name?'on':'')+'" onclick="state.draftCategory=\''+js(c.name)+'\';drawCategoryPicker()"><i style="--tx-color:'+c.color+';--tx-bg:'+c.color+'18">'+c.icon+'</i>'+esc(c.name)+'</button>').join('')+'</div>'; }
   function drawCategoryPicker() { const node=$('categoryPicks'); if(node)node.innerHTML=categoryPicker(state.draftCategory); }
   function openAddSheet() {
     state.draftCategory='Food & Dining'; state.draftDate=DAY(0); state.draftAmount=''; state.draftNote='';
     drawAddSheet();
   }
   function drawAddSheet() {
-    openSheet('<div class="sheet-grip"></div><div class="sheet-title">Add expense</div><div class="field"><label for="expenseAmount">Amount</label><input class="amount-input" id="expenseAmount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" value="'+esc(state.draftAmount)+'" oninput="state.draftAmount=this.value"></div><div class="field"><label>Category</label><div id="categoryPicks">'+categoryPicker(state.draftCategory)+'</div></div><div class="field"><label>Date</label><button class="date-choice" onclick="openCalendar()"><span id="dateLabel">'+dateLabel(state.draftDate)+'</span><span>▦</span></button></div><div class="field"><label for="expenseNote">Note</label><input id="expenseNote" maxlength="45" placeholder="Optional" value="'+esc(state.draftNote)+'" oninput="state.draftNote=this.value"></div><button class="primary-btn" style="margin-top:16px" onclick="saveExpense()">Save expense</button><button class="secondary-btn" onclick="closeSheet()">Cancel</button>');
+    openSheet('<div class="sheet-grip"></div><div class="sheet-title">Add expense</div><div class="field"><label for="expenseAmount">Amount</label><input class="amount-input" id="expenseAmount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" value="'+esc(state.draftAmount)+'" oninput="state.draftAmount=this.value"></div><div class="field"><label>Category</label><div id="categoryPicks">'+categoryPicker(state.draftCategory)+'</div></div><div class="field"><label>Date</label><button class="date-choice" onclick="openCalendar()"><span id="dateLabel">'+dateLabel(state.draftDate)+'</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7C7C87" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div><div class="field"><label for="expenseNote">Note</label><input id="expenseNote" maxlength="45" placeholder="Optional" value="'+esc(state.draftNote)+'" oninput="state.draftNote=this.value"></div><button class="primary-btn" style="margin-top:16px" onclick="saveExpense()">Save expense</button><button class="secondary-btn" onclick="closeSheet()">Cancel</button>');
   }
   function saveExpense() {
-    const amount=Number(($('expenseAmount')||{}).value), note=(($('expenseNote')||{}).value||'').trim();
+    const amount=Math.round(Number(($('expenseAmount')||{}).value)*100)/100, note=(($('expenseNote')||{}).value||'').trim();
     if(!(amount>0))return toast('Enter a valid amount');
     const d=new Date(state.draftDate+'T00:00:00'); if(d>new Date())return toast('Choose today or an earlier date');
     state.transactions.push({id:'m'+Date.now(),name:note||state.draftCategory,category:state.draftCategory,date:state.draftDate,amount,note});
+    state.month=new Date(d.getFullYear(),d.getMonth(),1); // show the month it was added to
     persist(); closeSheet(); toast('Expense saved'); render();
   }
   function openCalendar() {
@@ -321,11 +333,12 @@
   function saveCategory(id) { const t=state.transactions.find(x=>String(x.id)===String(id)); if(!t)return; t.category=$('editCategory').value; persist(); closeSheet(); toast('Category updated'); render(); }
   function editBudget(name) {
     const current=Number(state.budgets[name]||0);
-    openSheet('<div class="sheet-grip"></div><div class="sheet-title">'+esc(name)+' budget</div><div class="field"><label for="budgetAmount">Monthly limit (ETB)</label><input id="budgetAmount" type="number" min="0" step="50" inputmode="decimal" value="'+current+'"></div><button class="primary-btn" style="margin-top:16px" onclick="saveBudget(\''+esc(name)+'\')">Save budget</button><button class="secondary-btn" onclick="closeSheet()">Cancel</button>');
+    openSheet('<div class="sheet-grip"></div><div class="sheet-title">'+esc(name)+' budget</div><div class="field"><label for="budgetAmount">Monthly limit (ETB)</label><input id="budgetAmount" type="number" min="0" step="50" inputmode="decimal" value="'+current+'"></div><button class="primary-btn" style="margin-top:16px" onclick="saveBudget(\''+js(name)+'\')">Save budget</button><button class="secondary-btn" onclick="closeSheet()">Cancel</button>');
   }
   function saveBudget(name) { const n=Number($('budgetAmount').value); if(!(n>0))return toast('Enter a budget above zero'); state.budgets[name]=n; persist(); closeSheet(); render(); toast('Budget updated'); }
   function suggestBudgets() {
     const prev=monthTx(new Date(state.month.getFullYear(),state.month.getMonth()-1,1));
+    if(!prev.length)return toast('No spending last month');
     CATS.forEach(c=>{const n=total(prev.filter(t=>t.category===c.name)); if(n)state.budgets[c.name]=Math.ceil(n*1.1/50)*50;});
     persist(); render(); toast('Budgets suggested from last month');
   }

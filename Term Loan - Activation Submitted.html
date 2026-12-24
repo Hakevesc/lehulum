@@ -60,6 +60,29 @@
 
 
 
+  /* Not eligible (?state=ineligible): the plain answer, centred */
+  .noway { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 12px 24px; }
+  .noway .bank { position: relative; width: 132px; height: 132px; border-radius: 50%; background: #FFE9EA; display: grid; place-items: center; }
+  .noway .bank::before { content: ''; position: absolute; inset: 14px; border-radius: 50%; background: #FFF; box-shadow: 0 8px 22px rgba(254,53,61,0.14); }
+  .noway svg { fill: none; stroke: var(--Primary, #FE353D); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .noway .bank > svg { position: relative; width: 52px; height: 52px; }
+  .noway .x { position: absolute; right: 4px; bottom: 6px; width: 40px; height: 40px; border-radius: 50%; border: 4px solid var(--Background, #F5F5F5); background: var(--Primary, #FE353D); display: grid; place-items: center; }
+  .noway .x svg { width: 16px; height: 16px; stroke: #FFF; stroke-width: 3.2; }
+  .noway h1 { margin-top: 22px; } .noway .sub { margin-top: 8px; font-size: 14px; color: #55555E; }
+
+  /* How to qualify (?state=qualify): the locked loan, and what opens it */
+  .prize { position: relative; overflow: hidden; border-radius: 20px; padding: 20px 18px 22px; background: linear-gradient(120deg, #B3141B, #FE353D); color: #FFF; }
+  .prize small { display: block; font-size: 13px; font-weight: 500; } .prize b { display: block; margin-top: 4px; font-size: 32px; font-weight: 800; line-height: 1.15; } .prize b em { font-style: normal; font-size: 15px; font-weight: 600; }
+  .prize .lock { position: absolute; right: 18px; top: 50%; width: 60px; height: 60px; margin-top: -30px; border-radius: 50%; background: #FFF; display: grid; place-items: center; animation: nudge .6s .5s ease-in-out both; }
+  .prize .lock::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; border: 14px solid rgba(255,255,255,0.14); }
+  .prize svg { width: 28px; height: 28px; stroke: var(--Primary, #FE353D); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes nudge { 25%, 75% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+  .q-t { margin: 10px 2px 0; font-size: 15px; font-weight: 600; color: var(--On-Surface, #1C1C21); }
+  .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ways button { height: 124px; padding: 14px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; border: none; border-radius: 18px; background: #FFF; box-shadow: 0 4px 16px rgba(15,23,42,0.06); font-family: var(--Font); font-size: 14px; font-weight: 600; color: var(--On-Surface, #1C1C21); cursor: pointer; }
+  .ways img { width: 44px; height: 44px; object-fit: contain; }
+  @media (prefers-reduced-motion: reduce) { .prize .lock { animation: none; } }
+
   /* Declined (?state=declined) */
   .done-ic.no { background: #FFF1F2; border-color: var(--Primary, #FE353D); }
   .done-ic.no svg { stroke: var(--Primary, #FE353D); }
@@ -112,6 +135,7 @@
   </div>
 </div>
 
+<script src="term-loan-store.js"></script>
 <script>
   // Declined: same screen, with the reason and a way forward
   if (new URLSearchParams(location.search).get('state') === 'declined') {
@@ -128,6 +152,36 @@
     $('#mainBtn').textContent = 'Update Credit Score';
     $('#mainBtn').onclick = () => { location.href = 'Credit Score - Upload Statement.html'; };
     $('.bottom-bar').insertAdjacentHTML('beforeend', '<button class="btn-outline" onclick="location.href=\'Credit & Saving.html\'">Not Now</button>');
+  }
+  // Not eligible, stopped before a request is sent: ?state=ineligible says so, ?state=qualify shows what to do
+  const STATE = new URLSearchParams(location.search).get('state');
+  if (STATE === 'ineligible' || STATE === 'qualify') {
+    const $ = s => document.querySelector(s), svg = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
+    const FROM = /from=loan/.test(location.search) ? '&from=loan' : '', SELF = 'Term Loan - Activation Submitted.html?state=';
+    $('.done-ic').remove(); $('.sub').remove(); $('.card').remove();
+    if (STATE === 'ineligible') {
+      document.title = 'Not Eligible — M-PESA';
+      $('.header-title').textContent = 'Term Loan';
+      $('h1').outerHTML = `<div class="noway"><span class="bank">${svg('<path d="M3 10 12 4l9 6M5 10v8M19 10v8M9.5 10v8M14.5 10v8M3 20.5h18"/>')}<span class="x">${svg('<path d="M18 6 6 18M6 6l12 12"/>')}</span></span>
+        <h1>You Are Not Eligible</h1><p class="sub">You need more M-PESA activity first.</p></div>`;
+      $('#mainBtn').textContent = 'How to Qualify';
+      $('#mainBtn').onclick = () => { location.href = SELF + 'qualify' + FROM; };
+      $('.bottom-bar').insertAdjacentHTML('beforeend', '<button class="btn-outline">Not Now</button>');
+      // Back to the Term Loan page it came from, or to Saving & Credit
+      const leave = () => { location.href = FROM ? 'Term Loan.html?state=unavailable' : 'Credit & Saving.html'; };
+      $('.btn-outline').onclick = $('.header-nav .icon-btn').onclick = leave;
+    } else {
+      const WAYS = [['Pay Bills', 'Pay Bill.html', 'Bill Payment'], ['Buy Airtime', 'Airtime_Buy.html', 'Airtime Package'], ['Send Money', 'Send Money Menu.html', 'Transfer Money'], ['Save Money', 'Savings.html', 'Saving']];
+      const top = Math.max(...TL.OFFERS.map(o => o.max)).toLocaleString('en-US');
+      document.title = 'How to Qualify — M-PESA';
+      $('.header-title').textContent = 'How to Qualify';
+      $('h1').outerHTML = `<div class="prize"><small>Unlock up to</small><b>${top} <em>ETB</em></b><span class="lock">${svg('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>')}</span></div>
+        <div class="q-t">Use M-PESA more often</div>
+        <div class="ways">${WAYS.map(([t, u, i]) => `<button type="button" onclick="location.href='${u}'"><img src="assets/${i}.svg" alt="">${t}</button>`).join('')}</div>`;
+      $('#mainBtn').textContent = 'Update Credit Score';
+      $('#mainBtn').onclick = () => { location.href = 'Credit Score - Upload Statement.html'; };
+      $('.header-nav .icon-btn').onclick = () => { location.href = SELF + 'ineligible' + FROM; };
+    }
   }
   // First activation has no score yet → show the Credit Score (no score) next
   function done() { location.href = sessionStorage.getItem('tlNoScore') ? 'Credit Score - No Score.html' : 'Credit & Saving.html'; }

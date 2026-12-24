@@ -257,6 +257,7 @@
   .it.tap, .chg.tap { cursor: pointer; }
   .it.tap:active { background: #FAFAFB; }
 </style>
+<link rel="stylesheet" href="styles/confirm-sheet.css?v=1">
 <link rel="stylesheet" href="styles/device.css?v=2">
 </head>
 <body>
@@ -288,6 +289,7 @@
 
 <script src="savings-store.js?v=20261202w"></script>
 <script src="savings-ui.js?v=20261125e"></script>
+<script src="confirm-sheet.js?v=1"></script>
 <script>
   const $ = id => document.getElementById(id);
   const fmt = SV.fmt, av = SVUI.av, person = id => id === 'me' ? SV.ME : SV.person(id);
@@ -662,6 +664,10 @@
   function treat() {
     const g = game;
     sessionStorage.setItem('splitTreat', JSON.stringify({ bill: g.bill, title: g.title, players: g.players }));
+    confirmSheet({ badge: 'YOU TREAT', art: av(person('me')), name: 'Treat everyone', sub: g.title, go: treatPin, rows: [['Group', g.players.length + ' people'], ['Payment Amount', fmt(g.bill) + ' ETB'], ['Fee', 'Free'], ['Total', fmt(g.bill) + ' ETB', true]] });
+  }
+  function treatPin() {
+    const g = game;
     toPin({ kind: 'split-treat', title: 'Treat everyone', amount: g.bill, sub: '<b>Amount:</b> ' + fmt(g.bill) + ' ETB · ' + g.title, next: 'Split Bill.html?treated=1' });
   }
   function doneScreen() {
@@ -691,9 +697,13 @@
   }
   function doCancel() { const s = D.splits.find(x => x.id === openId); s.cancelled = true; save(); closeSheets(); paint(); toast('Request cancelled'); }
   function remindAll() { toast('Reminders sent'); }
-  // Paying goes straight to the shared M-PESA PIN screen, which comes back here when done
+  // Paying: Confirmation sheet, then the shared M-PESA PIN screen, which comes back here when done
   function toPin(data) { sessionStorage.setItem('termLoanData', JSON.stringify(Object.assign({ header: 'Split Bill', btn: 'Pay', back: 'Split Bill.html' }, data))); location.href = 'Term Loan - Enter PIN.html'; }
   function payReq(id) {
+    const r = D.incoming.find(x => x.id === id), p = person(r.from);
+    confirmSheet({ badge: 'RECIPIENT', art: av(p), name: p.name, sub: SV.fmtPhone(p.phone || p.id), go: () => payPin(id), rows: [['For', r.title], ['Payment Amount', fmt(r.share) + ' ETB'], ['Fee', 'Free'], ['Total', fmt(r.share) + ' ETB', true]] });
+  }
+  function payPin(id) {
     const r = D.incoming.find(x => x.id === id), p = person(r.from);
     toPin({ kind: 'split-pay', title: 'Pay ' + p.name, amount: r.share, logo: p.avatar, sub: '<b>Amount:</b> ' + fmt(r.share) + ' ETB · your share of ' + r.title, next: 'Split Bill.html?paid=' + id });
   }
@@ -744,6 +754,7 @@
   else if (q.get('paid')) { const r = D.incoming.find(x => x.id === q.get('paid')); if (r) { D.incoming = D.incoming.filter(x => x !== r); save(); } paint(); history.replaceState(null, '', 'Split Bill.html'); if (r) setTimeout(() => toast('You paid ' + first(r.from) + ' ' + fmt(r.share) + ' ETB'), 300); }
   else if (q.get('treated')) { go('done'); history.replaceState(null, '', 'Split Bill.html'); }
   else if (q.get('play')) startGame('home');
+  else if (q.get('screen') === 'confirm') { paint(); if (D.incoming[0]) payReq(D.incoming[0].id); }
   else paint();
 </script>
 <script src="figma-export.js"></script>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tickets — Flow Export</title>
+<style>
+  /* Flow export for Buy Ticket (concert, cinema, sport, bus, trips, theatre, training, My tickets): pick a flow, check its screens, export one .zip.
+     Import it in Figma with "M-PESA Flow Import (Lehulum)" (figma-flow/plugin/manifest.json):
+     one row per flow, every screen as editable layers, icons and images in assets/. */
+  @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Switzer,Inter,Arial,sans-serif;background:#f4f5f7;color:#16181d;min-height:100vh;display:flex;gap:28px;padding:28px}
+  aside{width:340px;flex-shrink:0;display:flex;flex-direction:column;gap:14px}
+  h1{font-size:20px;font-weight:800}
+  .lead{font-size:13px;color:#6b7280;line-height:1.5}
+  label.k{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#4b5563}
+  select{width:100%;height:46px;margin-top:6px;padding:0 12px;border:1px solid #e3e5e9;border-radius:12px;background:#fff;font:inherit;font-size:14px;font-weight:600}
+  ol{list-style:none;background:#fff;border-radius:16px;border:1px solid #eceef2;max-height:calc(100vh - 470px);overflow:auto}
+  li button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border:none;background:none;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+  li + li button{border-top:1px solid #f0f1f3}
+  li button:hover{background:#f7f8fa}
+  li button.on{background:#FFF1F2;color:#C90F18;font-weight:700}
+  li .n{width:22px;height:22px;border-radius:50%;background:#f1f2f4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  li button.on .n{background:#FE353D;color:#fff}
+  li .ok{margin-left:auto;color:#16A34A;font-weight:800}
+  .btns{display:flex;gap:10px}
+  .btn{flex:1;height:46px;border:none;border-radius:23px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+  .btn.main{background:linear-gradient(135deg,#E5141E,#FE353D);color:#fff}
+  .btn.ghost{background:#fff;border:1.5px solid #d7dbe0;color:#16181d}
+  .btn:disabled{opacity:.5;cursor:default}
+  .status{font-size:12.5px;color:#4b5563;min-height:18px}
+  .bar{height:6px;border-radius:3px;background:#e5e7eb;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#FE353D;transition:width .2s}
+  .steps{font-size:12px;color:#4b5563;line-height:1.6;background:#fff;border:1px solid #eceef2;border-radius:14px;padding:12px 14px}
+  .steps b{color:#16181d}
+  .seg{display:flex;gap:4px;margin-top:6px;background:#e9ebee;border-radius:12px;padding:4px}
+  .seg button{flex:1;height:36px;border:none;border-radius:9px;background:none;font:inherit;font-size:13px;font-weight:700;color:#4b5563;cursor:pointer}
+  .seg button.on{background:#fff;color:#16181d;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .check{position:relative;overflow:hidden;outline:2px solid #a259ff}
+  .check-tag{position:absolute;z-index:5;top:-1px;right:16px;background:#a259ff;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:0 0 8px 8px}
+  #checkHost{position:absolute;inset:0}
+  .dd{position:relative;margin-top:6px}
+  .dd-btn{display:flex;align-items:center;justify-content:space-between;width:100%;height:46px;padding:0 12px 0 14px;border:1px solid #e3e5e9;border-radius:12px;background:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .dd-btn svg{width:18px;height:18px;stroke:#4b5563;stroke-width:2.2;fill:none}
+  .dd-list{position:absolute;z-index:20;left:0;right:0;top:52px;max-height:440px;overflow:auto;background:#fff;border:1px solid #e3e5e9;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.14)}
+  .dd-top{position:sticky;top:0;display:flex;gap:6px;padding:8px;background:#fff;border-bottom:1px solid #f0f1f3}
+  .dd-top button{flex:1;height:30px;border:1px solid #e3e5e9;border-radius:8px;background:#f7f8fa;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .dd-row{display:flex;align-items:center;gap:10px;padding:9px 12px}
+  .dd-row + .dd-row{border-top:1px solid #f4f5f7}
+  .dd-row input{width:18px;height:18px;accent-color:#FE353D;flex-shrink:0;cursor:pointer}
+  .dd-row .nm{flex:1;font-size:13px;font-weight:600;cursor:pointer}
+  .dd-row .nm:hover{color:#C90F18}
+  .dd-row.on .nm{color:#C90F18}
+  .dd-row small{font-size:11.5px;color:#9aa0a6}
+  .viewing{font-size:12px;color:#6b7280;margin-top:-6px}
+  .viewing b{color:#16181d}
+  .preview-slot{position:relative;width:390px;height:844px;flex-shrink:0}
+  .preview-stage{position:relative;width:390px;height:844px;transform-origin:top left}
+  .phone{position:absolute;inset:0;width:390px;height:844px;border:none;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.18);background:#fff;flex-shrink:0}
+  .phone.check{z-index:2}
+  @media(max-width:850px){body{flex-direction:column;align-items:stretch;gap:16px;padding:16px;overflow-x:hidden}aside{width:100%;max-width:520px;align-self:center}ol{max-height:160px}}
+</style>
+</head>
+<body>
+<aside>
+  <div><h1>Tickets · Flow Export</h1><p class="lead">Tick the flows you want, check their screens, export. One <b>.zip</b> for Figma: editable layers, every icon and image in <b>assets/</b>.</p></div>
+  <div><label class="k">Flows</label>
+    <div class="dd" id="dd"><button type="button" class="dd-btn" id="ddBtn"><span id="ddTxt"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="dd-list" id="ddList" hidden><div class="dd-top"><button type="button" id="ddAll">Select all</button><button type="button" id="ddNone">Clear</button></div><div id="ddRows"></div></div></div></div>
+  <div class="viewing" id="viewing"></div>
+  <div><label class="k">Format</label>
+    <div class="seg" id="fmt"><button type="button" class="on" data-v="design">Design (editable)</button><button type="button" data-v="png">Images (PNG)</button></div></div>
+  <ol id="list"></ol>
+  <button class="btn ghost" id="checkBtn" style="flex:none;height:40px">Check design of this screen</button>
+  <div class="btns"><button class="btn main" id="exp">Export selected</button></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="status" id="status"></div>
+  <div class="steps"><b>In Figma:</b> Plugins → Development → Import plugin from manifest → <code>figma-flow/plugin/manifest.json</code>. Run <b>M-PESA Flow Import (Lehulum)</b> — the window must say <b>v5</b> — drop the .zip, Import. Install <b>Switzer</b> in Figma first.</div>
+</aside>
+<div class="preview-slot" id="previewSlot"><div class="preview-stage" id="previewStage">
+  <iframe class="phone" id="frame" title="Screen preview"></iframe>
+  <div class="phone check" id="check" hidden><div class="check-tag">Design preview</div><div id="checkHost"></div></div>
+</div></div>
+
+<script src="figma-flow/zip.js?v=1"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var LIB = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
+  var W = 390, H = 844;
+
+  /* ---------- Flows ----------
+     A step: [label, page, actions run in the page, wait ms, opts]
+     opts.via — pages to walk through first: [[page, action], …]; each action opens the next page, so the
+                PIN page and the ticket carry the real order (seats, total, reference) */
+  var BT = 'Buy Ticket.html', TK = 'Tickets.html', HOME = 'Lehulum Home.html', MORE = 'More Services.html';
+  function tab(t) { return BT + '?tab=' + t; }
+  function ev(id) { return TK + '?event=' + id; }
+  function down(px) { return "$('app').scrollTop=" + px + ";"; }
+  function sheetDown(px) { return "$('sheet').scrollTop=" + px + ";"; }
+  var UP = "document.querySelector('.list-up').scrollIntoView();";
+  var KEYS = "['1','2','3','4'].forEach(function(k){kp(k)});";
+  /* order = [page, action that fills it in]; gives Confirmation → PIN → PIN entered → Ticket */
+  function buy(page, fill) {
+    var toPin = [[page, fill + "confirmPay();"]], toTicket = toPin.concat([[null, KEYS + "submitPin();"]]);
+    return [['Confirmation', page, fill + "pay();", 900], ['Enter PIN', null, '', 0, { via: toPin }], ['PIN entered', null, KEYS, 0, { via: toPin }], ['Your ticket', null, '', 0, { via: toTicket }]];
+  }
+  var ZONE = "pickSection(ev.seats[1].name);centreMap();", PICK = ZONE + "bestSeats(2);";
+  var FILM = "sel.day=1;pickShow(showsOn(1).find(function(x){return !x.off&&x.full<60}).key);", FILM2 = FILM + "bestSeats(2);";
+  function place(n) { return "TKPlace.open('" + n + "');"; }
+
+  var FLOWS = [
+    { title: 'Buy Ticket · browse & search', steps: [
+      ['All tickets', tab('all'), ''], ['Popular and dates', tab('all'), UP], ['Concerts', tab('concert'), ''], ['Cinema', tab('cinema'), ''],
+      ['Sport', tab('sport'), ''], ['More', tab('more'), ''], ['Search', tab('all'), "toggleFind();"],
+      ['Search results', tab('all'), "toggleFind();$('search').value='addis';draw();"], ['No results', tab('all'), "toggleFind();$('search').value='opera';draw();"],
+      ['All events', TK + '?list=1', ''], ['Filters', TK + '?list=1', "filters();", 900] ] },
+    { title: 'Concert ticket', steps: [
+      ['Concerts', tab('concert'), ''], ['Event and hall map', ev('ev1'), ''], ['Areas and prices', ev('ev1'), down(9999)], ['About the place', ev('ev1'), place('Millennium Hall'), 900],
+      ['Pick seats', ev('ev1'), ZONE, 900], ['Seats picked', ev('ev1'), PICK, 900], ['Seats picked · pay', ev('ev1'), PICK + sheetDown(9999), 900] ].concat(buy(ev('ev1'), PICK)) },
+    { title: 'Concert without seats', steps: [
+      ['Event', ev('ev3'), ''], ['Ticket types', ev('ev3'), down(9999)], ['Two VIP tickets', ev('ev3'), "sel.n=[0,2];paint();" + down(9999)] ].concat(buy(ev('ev3'), "sel.n=[0,2];paint();")) },
+    { title: 'Cinema ticket', steps: [
+      ['Cinema', tab('cinema'), ''], ['Showtimes', tab('cinema'), UP], ['Film', ev('ev2'), ''], ['Film · cinemas and times', ev('ev2'), "sel.day=1;paint();" + down(9999)],
+      ['About the cinema', ev('ev2'), place('Edna Mall Cinema'), 900], ['Pick seats', ev('ev2'), FILM, 900], ['Seats picked', ev('ev2'), FILM2, 900] ].concat(buy(ev('ev2'), FILM2)) },
+    { title: 'Match ticket', steps: [
+      ['Sport', tab('sport'), ''], ['Stadium map', ev('ev4'), ''], ['Whole stadium', ev('ev4'), "sizeMap(1);"], ['Areas and prices', ev('ev4'), down(9999)],
+      ['Pick seats', ev('ev4'), ZONE, 900], ['Seats picked', ev('ev4'), PICK, 900], ['Seats picked · pay', ev('ev4'), PICK + sheetDown(9999), 900] ].concat(buy(ev('ev4'), PICK)) },
+    { title: 'League match ticket', steps: [
+      ['All matches', TK + '?cat=Sports', ''], ['Stadium map', ev('ev12'), ''], ['Seats picked', ev('ev12'), PICK, 900] ].concat(buy(ev('ev12'), PICK)) },
+    { title: 'Bus ticket', steps: [
+      ['More', tab('more'), UP], ['Buses', TK + '?cat=Transport', "busDay=1;paint();"], ['Another city', TK + '?cat=Transport', "busTo='Bahir Dar';busDay=1;paint();"], ['Bus and tickets', ev('ev5'), ''], ['Two tickets', ev('ev5'), "sel.n=[2];paint();"] ].concat(buy(ev('ev5'), "sel.n=[2];paint();")) },
+    { title: 'Tour & park ticket', steps: [
+      ['Trips', TK + '?cat=Tour%20%26%20Park', ''], ['More trips', TK + '?cat=Tour%20%26%20Park', down(340)], ['Trip', ev('pk5'), ''], ['Day and tickets', ev('pk5'), down(9999)] ].concat(buy(ev('pk5'), '')) },
+    { title: 'Theatre ticket', steps: [
+      ['Plays', TK + '?cat=Theatre', ''], ['Play', ev('th1'), ''], ['Ticket types', ev('th1'), down(9999)] ].concat(buy(ev('th1'), '')) },
+    { title: 'Training ticket', steps: [
+      ['Courses', TK + '?cat=Training', ''], ['Course', ev('tr2'), ''], ['Tickets', ev('tr2'), down(9999)] ].concat(buy(ev('tr2'), '')) },
+    { title: 'My tickets', steps: [
+      ['Upcoming', TK + '?view=mine', ''], ['Past', TK + '?view=mine', "mineTab='past';paint();"], ['Ticket', TK + '?view=ticket&event=ev4', ''],
+      ['Second ticket', TK + '?view=ticket&event=ev4', "var p=$('passes');p.style.scrollSnapType='none';p.scrollLeft=9999;passDots();"],
+      ['QR code', TK + '?view=ticket&event=ev4', "showQR(0);var o=document.querySelector('.qrz-overlay');o.style.position='absolute';o.style.zIndex=400;document.querySelector('.phone-frame').appendChild(o);", 1200], ['Used ticket', TK + '?view=ticket&event=ev2', ''],
+      ['No past tickets', TK + '?view=mine', "mine=[];mineTab='past';paint();"] ] },
+    { title: 'Help & time up', steps: [
+      ['Help & FAQ', ev('ev1'), "help();", 900], ['Question open', ev('ev1'), "help();document.querySelector('.faq').open=true;", 900],
+      ['Seats released', ev('ev1'), "go('timeout');"] ] }
+  ];
+
+  /* Every journey starts where the customer starts: Home → More Services → Buy Ticket. */
+  FLOWS.forEach(function (flow) {
+    flow.steps.unshift(['More Services', MORE, '']);
+    flow.steps.unshift(['Home', HOME, '']);
+  });
+
+  /* Before each screen: signed in, sample tickets only, nothing left over from the last step. */
+  function prepare() {
+    try {
+      sessionStorage.setItem('lehulumAuth', '1'); sessionStorage.setItem('mpesa.annPopupSeen', '1');   /* Home without its pop-up */
+      ['tktMine', 'tktSold', 'tktHold', 'tktTab', 'tktLikes', 'termLoanData', 'pinAttempts'].forEach(function (k) { sessionStorage.removeItem(k); });
+    } catch (e) {}
+  }
+  /* The live Google map can't be read by the exporter: a drawn street map takes its place. */
+  var MAP = '<svg viewBox="0 0 358 124" width="100%" height="100%" style="position:absolute;inset:0;margin:0"><rect width="358" height="124" fill="#E9EEE9" stroke="none"/><path d="M236 0h70v46h-70z" fill="#CFE6CF" stroke="none"/><path d="M-6 84 364 40M64-6l34 136M210-6l24 136M-6 24l372 76M300-6l-20 136" stroke="#FFF" stroke-width="9" fill="none"/><path d="M-6 84 364 40" stroke="#FBD98A" stroke-width="6" fill="none"/><path d="M179 76s13-12 13-22a13 13 0 0 0-26 0c0 10 13 22 13 22z" fill="#FE353D" stroke="#FFF" stroke-width="2"/><circle cx="179" cy="54" r="4.500" fill="#FFF" stroke="none"/></svg>';
+  /* The pages are drawn as a phone mock-up on a backdrop: make each a flat 390×844 screen. */
+  var FLAT = 'html,body{background:#fff!important}body{padding:0!important;margin:0!important;min-height:0!important;display:block!important}' +
+    '#phoneFrame,.phone-frame{width:' + W + 'px!important;height:' + H + 'px!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;margin:0!important}' +
+    /* room for the phone's status bar: a real phone draws it, a Figma screen needs the space */
+    '.status-bar{height:24px!important}.phone-frame.hero .header-nav{top:34px!important}' +
+    '#figma-export-btn,.test-fab,#fpk,#toast,#annTip{display:none!important}*{scroll-behavior:auto!important}';
+
+  var frame = $('frame'), flowIdx = 0, busy = false;
+  function fitPreview() {
+    var narrow = document.documentElement.clientWidth <= 850;
+    var scale = narrow ? Math.min(1, Math.max(0.5, (document.documentElement.clientWidth - 32) / W)) : 1;
+    $('previewStage').style.transform = 'scale(' + scale + ')';
+    $('previewSlot').style.width = Math.round(W * scale) + 'px';
+    $('previewSlot').style.height = Math.round(H * scale) + 'px';
+    $('previewSlot').style.margin = narrow ? '0 auto' : '';
+  }
+  window.addEventListener('resize', fitPreview);
+  fitPreview();
+  /* Flow picker: a dropdown with a checkbox per flow. Name = preview it; tick = include it in the export. */
+  var picked = {}; picked[0] = true;
+  function pickedList() { return FLOWS.filter(function (f, i) { return picked[i]; }); }
+  function renderFlows() {
+    $('ddRows').innerHTML = FLOWS.map(function (f, i) {
+      return '<div class="dd-row' + (i === flowIdx ? ' on' : '') + '"><input type="checkbox" data-i="' + i + '"' + (picked[i] ? ' checked' : '') + '><span class="nm" data-i="' + i + '">' + (i + 1) + '. ' + f.title + '</span><small>' + f.steps.length + '</small></div>';
+    }).join('');
+    var list = pickedList(), screens = list.reduce(function (t, f) { return t + f.steps.length; }, 0);
+    $('ddTxt').textContent = list.length ? list.length + ' of ' + FLOWS.length + ' flows selected · ' + screens + ' screens' : 'Choose flows';
+    $('exp').textContent = list.length ? 'Export selected (' + list.length + ')' : 'Export selected';
+    $('exp').disabled = busy || !list.length;
+    $('viewing').innerHTML = 'Viewing: <b>' + (flowIdx + 1) + '. ' + FLOWS[flowIdx].title + '</b>';
+    $('ddRows').querySelectorAll('input').forEach(function (c) { c.onchange = function () { picked[+c.dataset.i] = c.checked; renderFlows(); }; });
+    $('ddRows').querySelectorAll('.nm').forEach(function (n) { n.onclick = function () { if (busy) return; flowIdx = +n.dataset.i; $('ddList').hidden = true; renderFlows(); renderSteps(); preview(0); }; });
+    renderSteps();
+  }
+  $('ddBtn').onclick = function () { $('ddList').hidden = !$('ddList').hidden; };
+  document.addEventListener('click', function (e) { if (!e.target.closest('#dd')) $('ddList').hidden = true; });
+  $('ddAll').onclick = function () { FLOWS.forEach(function (f, i) { picked[i] = true; }); renderFlows(); };
+  $('ddNone').onclick = function () { picked = {}; renderFlows(); };
+  function renderSteps(done) {
+    var f = FLOWS[flowIdx];
+    $('list').innerHTML = f.steps.map(function (s, i) {
+      return '<li><button data-i="' + i + '"><span class="n">' + (i + 1) + '</span>' + s[0] + (done && done > i ? '<span class="ok">✓</span>' : '') + '</button></li>';
+    }).join('');
+    $('list').querySelectorAll('button').forEach(function (b) { b.onclick = function () { if (!busy) preview(+b.dataset.i); }; });
+  }
+  function mark(i) { $('list').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); }); }
+  /* A busy server can refuse a file; a page without one of its scripts or styles stays empty */
+  function lost(win) {
+    var got = {}; win.performance.getEntriesByType('resource').forEach(function (e) { got[e.name] = e.responseStatus; });
+    return [].filter.call(win.document.querySelectorAll('script[src], link[rel=stylesheet]'), function (el) {
+      var u = el.src || el.href; return u.indexOf(location.origin) === 0 && (got[u] === 0 || got[u] >= 400);
+    }).map(function (el) { return el.src || el.href; });
+  }
+  /* ask for one file until it comes, so the reload finds it ready */
+  function ask(u, n) { return fetch(u, { cache: 'reload' }).then(function (r) { return r.blob(); }).catch(function () { return n ? wait(250).then(function () { return ask(u, n - 1); }) : null; }); }
+  /* Wait for the next page in the frame, flat and ready. start = what brings it there, goal = its address.
+     Files or pages the server refused are asked for again; a newer arrive() makes this one step aside. */
+  function arrive(start, goal) {
+    return new Promise(function (res, rej) {
+      var tries = 0, dog;
+      function live() { return frame.onload === ready; }
+      function watch() { clearTimeout(dog); dog = setTimeout(function () { if (live()) fresh(); }, 30000); }
+      function enough() { if (++tries <= 8) return false; clearTimeout(dog); rej(new Error('A screen did not load fully. Try again.')); return true; }
+      /* a frame that showed an error page stays stuck: use a new one */
+      function fresh() {
+        if (enough()) return;
+        setTimeout(function () {
+          if (!live()) return;
+          var f = frame.cloneNode(false); f.removeAttribute('src'); f.onload = ready; frame.onload = null; frame.replaceWith(f); frame = f; f.src = goal; watch();
+        }, 300);
+      }
+      function ready() {
+        if (!live()) return;
+        var win = frame.contentWindow, gone;
+        try { if (win.location.href === 'about:blank') return; gone = lost(win); } catch (e) { return fresh(); }
+        if (gone.length) {
+          if (enough()) return;
+          return Promise.all(gone.map(function (u) { return ask(u, 8); })).then(function () { if (live()) { win.location.reload(); watch(); } });
+        }
+        clearTimeout(dog);
+        var doc = win.document, st = doc.createElement('style');
+        st.textContent = FLAT; doc.head.appendChild(st); setTimeout(res, 500);
+      }
+      frame.onload = ready; watch(); start();
+    });
+  }
+  function open(page) { var u = page + (/\?/.test(page) ? '&' : '?') + 'export=' + Date.now(); return arrive(function () { frame.src = u; }, u); }
+  function run(js) { try { frame.contentWindow.eval('try{clearInterval(auto)}catch(e){}' + js); } catch (e) { console.warn('step', js, e); } }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  /* tapping another screen before this one is ready drops this one */
+  var turn = 0;
+  function load(step) {
+    var mine = ++turn;
+    function still(v) { return mine === turn ? v : new Promise(function () {}); }
+    var via = step[4] && step[4].via;
+    prepare();
+    return (via || []).reduce(function (p, hop) {
+      return p.then(function () { return hop[0] ? open(hop[0]) : null; }).then(still).then(function () { return arrive(function () { run(hop[1]); }, /submitPin/.test(hop[1]) ? 'Tickets.html?paid=1' : 'Term Loan - Enter PIN.html'); }).then(still);
+    }, Promise.resolve()).then(function () { return via ? null : open(step[1]); }).then(still).then(function () {
+      run(step[2] || '');
+      return wait(step[3] || 700);
+    }).then(still).then(function () {
+      var doc = frame.contentWindow.document, map = doc.querySelector('.pl-map iframe');
+      if (map) map.outerHTML = MAP;
+      /* finish one-off animations (sheets sliding up, pop-ins) so the end state is captured */
+      try { doc.getAnimations().forEach(function (an) { if (an.effect && an.effect.getTiming().iterations !== Infinity) an.finish(); }); } catch (e) {}
+      /* photos ready, focus rings off */
+      if (doc.activeElement) doc.activeElement.blur();
+      return Promise.all([].map.call(doc.images, function (im) { im.loading = 'eager'; return im.complete ? null : new Promise(function (r) { im.onload = im.onerror = r; });   /* not decode(): it never ends in a hidden tab */ }));
+    }).then(function () { return wait(80); });
+  }
+  function preview(i) { $('check').hidden = true; mark(i); $('status').textContent = ''; load(FLOWS[flowIdx].steps[i]).catch(function (e) { $('status').textContent = e.message; }); }
+
+  /* ---------- Capture ---------- */
+  function root() { var d = frame.contentDocument; return d.getElementById('phoneFrame') || d.querySelector('.phone-frame') || d.body; }
+  function ensureLib(win) {
+    if (win.htmlToImage) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = win.document.createElement('script'); s.src = LIB; s.onload = res; s.onerror = function () { rej(new Error('Could not load html-to-image')); };
+      win.document.head.appendChild(s);
+    });
+  }
+  function capturePng() {
+    var win = frame.contentWindow;
+    return ensureLib(win).then(function () { return win.document.fonts && win.document.fonts.ready; })
+      .then(function () { var r = root(), b = r.getBoundingClientRect(), w = Math.round(b.width), h = Math.max(H, Math.round(b.height)); return win.htmlToImage.toBlob(r, { width: w, height: h, pixelRatio: 2, cacheBust: true }).then(function (blob) { return { blob: blob, w: w, h: h }; }); });
+  }
+  function ensureCapture(win, left) {
+    if (win.FigmaCapture) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = win.document.createElement('script'); s.src = 'figma-flow/figma-capture.js?v=14'; s.onload = res; s.onerror = function () { left = left == null ? 5 : left; if (left) setTimeout(function () { ensureCapture(win, left - 1).then(res, rej); }, 300); else rej(new Error('Could not load figma-capture.js')); };
+      win.document.head.appendChild(s);
+    });
+  }
+  function captureDesign() { var win = frame.contentWindow; return ensureCapture(win).then(function () { return win.FigmaCapture.capture(root()); }); }
+
+  var format = 'design';
+  $('fmt').querySelectorAll('button').forEach(function (b) {
+    b.onclick = function () { if (busy) return; format = b.dataset.v; $('fmt').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+  });
+  function slug(t) { return t.replace(/[^\w]+/g, '-').replace(/^-|-$/g, ''); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* zip layout:
+       flow.json                       — flows, steps, which assets each screen uses
+       02-Concert-ticket/03-Concerts.json (or .png)
+       assets/icons/<id>.svg           — every icon, once
+       assets/images/<id>.png          — every photo / raster, once                */
+  function exportFlows(list) {
+    if (busy) return; busy = true;
+    $('exp').disabled = true;
+    var mode = format, zip = new JSZip(), manifest = { product: 'Buy Ticket', mode: mode, needs: 5, plugin: 'M-PESA Flow Import · Lehulum v5 (figma-flow/plugin)', exported: new Date().toISOString(), size: { w: W, h: H }, fonts: ['Switzer'], flows: [] }, saved = {};
+    var total = list.reduce(function (t, f) { return t + f.steps.length; }, 0), n = 0, chain = Promise.resolve();
+    list.forEach(function (f, fi) {
+      var folder = pad(FLOWS.indexOf(f) + 1) + '-' + slug(f.title), entry = { title: f.title, folder: folder, steps: [] };
+      manifest.flows.push(entry);
+      chain = chain.then(function () { flowIdx = FLOWS.indexOf(f); renderFlows(); });
+      f.steps.forEach(function (s, si) {
+        chain = chain.then(function () {
+          mark(si); $('status').textContent = f.title + ' · ' + (si + 1) + '/' + f.steps.length + ' · ' + s[0];
+          return load(s);
+        }).then(mode === 'design' ? captureDesign : capturePng).then(function (out) {
+          var base = folder + '/' + pad(si + 1) + '-' + slug(s[0]);
+          if (mode === 'design') {
+            Object.keys(out.assets).forEach(function (id) {
+              if (saved[id]) return; saved[id] = 1;
+              var a = out.assets[id];
+              zip.file(a.kind === 'svg' ? 'assets/icons/' + id + '.svg' : 'assets/images/' + id + '.png', a.kind === 'svg' ? String(a.text) : new Uint8Array(a.bytes));
+            });
+            zip.file(base + '.json', JSON.stringify(out.tree));
+            entry.steps.push({ label: s[0], design: base + '.json', assets: Object.keys(out.assets), w: Math.round(out.w) || W, h: Math.round(out.h) || H });
+          } else {
+            zip.file(base + '.png', out.blob); entry.steps.push({ label: s[0], file: base + '.png', w: out.w, h: out.h });
+          }
+          n++; $('bar').style.width = Math.round(n / total * 100) + '%'; renderSteps(si + 1); mark(si);
+        });
+      });
+    });
+    chain.then(function () {
+      zip.file('flow.json', JSON.stringify(manifest, null, 2));
+      $('status').textContent = 'Building zip…';
+      return zip.generateAsync({ type: 'blob' });
+    }).then(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Tickets' + (list.length === 1 ? '-' + slug(list[0].title) : list.length === FLOWS.length ? '-all-flows' : '-' + list.length + '-flows') + (mode === 'design' ? '-design' : '') + '.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      $('status').textContent = 'Done: ' + n + ' screens in ' + list.length + ' flow' + (list.length > 1 ? 's' : '') + '.';
+    }).catch(function (e) {
+      $('status').textContent = 'Export failed: ' + (e && e.message || e);
+    }).then(function () { busy = false; renderFlows(); });
+  }
+  $('exp').onclick = function () { exportFlows(pickedList()); };
+
+  if (location.protocol === 'file:') {
+    $('exp').disabled = true;
+    $('status').innerHTML = '<b style="color:#c41e2a">Export needs a local server or the Vercel link</b> (the browser blocks reading screens from disk).';
+  }
+  $('checkBtn').onclick = function () {
+    if (busy) return;
+    var b = this; b.disabled = true; b.textContent = 'Capturing…';
+    captureDesign().then(function (out) {
+      frame.contentWindow.FigmaCapture.render(out, $('checkHost'));
+      $('check').hidden = false; b.textContent = 'Check design of this screen';
+    }).catch(function (e) { b.textContent = 'Check failed: ' + e.message; }).then(function () { b.disabled = false; });
+  };
+  window.__flowExport = { captureDesign: captureDesign, load: load, flows: FLOWS };
+  /* Opened inside the App Hub frame? It's too small there and the progress can't be seen. */
+  if (window.top !== window) {
+    $('status').innerHTML = '<b style="color:#c41e2a">Open this page full screen to export:</b> <a href="' + location.href.split('#')[0] + '" target="_blank" rel="noopener">open in a new tab</a>';
+  }
+  renderFlows(); preview(0);
+})();
+</script>
+</body>
+</html>

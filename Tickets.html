@@ -34,16 +34,13 @@
   .promo-title { position: relative; font-size: 19px; font-weight: 700; line-height: 1.25; padding-right: 54px; }
   .promo-sub { position: relative; font-size: 12px; color: rgba(255,255,255,0.9); }
   /* Ticket types / sections */
-  .opt { width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 4px; border: none; background: none; font-family: Switzer, sans-serif; text-align: left; cursor: pointer; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 12px 2px; }
   .opt + .opt { border-top: 1px solid #F1F1F4; }
-  .opt b { flex: 1; font-size: 14px; font-weight: 600; color: var(--On-Surface); }
-  .opt span { font-size: 13.5px; font-weight: 700; color: var(--On-Surface); }
-  .opt .radio { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #D0D0D6; flex-shrink: 0; }
-  .opt.on .radio { border: 6px solid var(--Primary); }
-  .qty { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
-  .qty b { font-size: 14px; font-weight: 600; }
+  .opt > span { flex: 1; min-width: 0; }
+  .opt b { display: block; font-size: 14px; font-weight: 600; color: var(--On-Surface); }
+  .opt small { display: block; margin-top: 2px; font-size: 13px; color: #55555E; }
   .stepper { display: flex; align-items: center; gap: 14px; }
-  .stepper button { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #F7C6CA; background: #FFF; color: var(--Primary); font-size: 18px; font-weight: 700; cursor: pointer; line-height: 1; }
+  .stepper button { font-family: Switzer, sans-serif; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #F7C6CA; background: #FFF; color: var(--Primary); font-size: 18px; font-weight: 700; cursor: pointer; line-height: 1; }
   .stepper button:disabled { border-color: #E6E6EA; color: #C9C9D0; cursor: default; }
   .stepper span { min-width: 18px; text-align: center; font-size: 16px; font-weight: 700; }
   .map-link { color: var(--Primary) !important; font-weight: 700; text-decoration: none; }
@@ -74,7 +71,8 @@
   .faq b { display: block; font-size: 13.5px; font-weight: 600; }
   .faq small { display: block; margin-top: 3px; font-size: 12.5px; color: #55555E; }
 </style>
-<link rel="stylesheet" href="styles/tickets.css?v=30">
+<link rel="stylesheet" href="styles/tickets.css?v=32">
+<link rel="stylesheet" href="styles/confirm-sheet.css?v=1">
 <link rel="stylesheet" href="styles/device.css?v=2">
 <style>@page { size: 360px 690px; margin: 0; }</style>
 </head>
@@ -101,7 +99,6 @@
 
   <div class="scrim" id="scrim" onclick="closeSheets()"></div>
   <div class="sheet tall" id="sheet" role="dialog"><div class="sheet-grip"></div><button class="sheet-x" onclick="closeSheets()" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div id="sheetBody"></div></div>
-  <div class="cf" id="confirm" onclick="if(event.target===this)closeConfirm()"><div class="cf-sheet" id="confirmBody" role="dialog" aria-label="Confirmation"></div></div>
   <div class="toast" id="toast"></div>
 </div>
 
@@ -111,6 +108,7 @@
 <script src="tickets-data.js?v=6"></script>
 <script src="ticket-place.js?v=4"></script>
 <script src="ticket-ui.js?v=4"></script>
+<script src="confirm-sheet.js?v=1"></script>
 <script>
   var { $, toast, openSheet, closeSheets, sheet, syncFoot, toPin, esc, fmt, I } = P2;
   const MINE = '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>';
@@ -136,7 +134,7 @@
   }
   function openEvent(id, fromList, when) {
     ev = TK.find(id); cameFromList = !!fromList; zoom = homeZoom();
-    sel = { section: '', block: '', seats: [], type: 0, qty: 1, day: 0, fmt: 'All', show: null, exp: 0, when: when || 0 };
+    sel = { section: '', block: '', seats: [], n: ev.types ? ev.types.map((t, i) => i ? 0 : 1) : [], day: 0, fmt: 'All', show: null, exp: 0, when: when || 0 };
     if (ev.type === 'cinema' && !showsOn(0).some(x => !x.off)) sel.day = 1;
     go('event');
   }
@@ -207,8 +205,10 @@
   // Trips and parks open every day: pick one from the first free week
   const pickDate = e => e.kind !== 'park' ? '' : `<div class="days">${[0, 1, 2, 3, 4, 5, 6].map(n => { const x = new Date(e.when); x.setDate(x.getDate() + n); const w = +x, d = TK.dayOf(w), on = (sel.when || e.when) === w; return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="sel.when=${w};paint()"><small>${d.dow}</small><b>${d.d}</b></button>`; }).join('')}</div>`;
   const helpRow = () => `<div class="card" style="padding:2px 14px"><button class="menu-item" onclick="help()"><i>${I.help}</i><b>Help & FAQ</b>${I.cv}</button></div>`;
-  const typeRows = e => `<div class="sec-head"><b>Tickets</b></div><div class="card" style="padding:4px 14px">${e.types.map((t, i) => `<button class="opt${sel.type === i ? ' on' : ''}" onclick="sel.type=${i};paint()"><i class="radio"></i><b>${t.name}</b><span>${money(t.price)}</span></button>`).join('')}</div>
-      <div class="card qty"><b>Quantity</b><div class="stepper"><button ${sel.qty <= 1 ? 'disabled' : ''} onclick="sel.qty--;paint()" aria-label="Fewer">−</button><span>${sel.qty}</span><button ${sel.qty >= MAX_SEATS ? 'disabled' : ''} onclick="sel.qty++;paint()" aria-label="More">+</button></div></div>`;
+  const typeRows = e => `<div class="sec-head"><b>Tickets</b></div><div class="card" style="padding:4px 14px">${e.types.map((t, i) => `<div class="opt"><span><b>${t.name}</b><small>${money(t.price)}</small></span><div class="stepper"><button ${sel.n[i] ? '' : 'disabled'} onclick="addType(${i},-1)" aria-label="Fewer ${t.name}">−</button><span aria-live="polite">${sel.n[i]}</span><button ${count() >= MAX_SEATS ? 'disabled' : ''} onclick="addType(${i},1)" aria-label="More ${t.name}">+</button></div></div>`).join('')}</div>`;
+  // Every ticket type has its own count; together up to MAX_SEATS
+  const count = () => sel.n.reduce((a, b) => a + b, 0), typed = () => ev.types.map((t, i) => [sel.n[i], t.price, t.name]).filter(x => x[0]), typeText = () => typed().map(([n, , t]) => n + ' × ' + t).join(', ');
+  function addType(i, d) { const n = sel.n[i] + d; if (n < 0 || d > 0 && count() >= MAX_SEATS) return; sel.n[i] = n; paint(); }
   function eventScreen() {
     const e = ev;
     if (e.type === 'cinema') return filmScreen();
@@ -466,15 +466,15 @@
   /* ── Hold + pay ── */
   const seated = () => ev.type === 'cinema' || !!ev.seats;
   function order() {
-    const ty = seated() ? null : ev.types[sel.type], qty = seated() ? sel.seats.length : sel.qty, lines = [];
-    if (seated()) sel.seats.forEach(id => { const p = seatPrice(id), l = lines.find(x => x[1] === p); l ? l[0]++ : lines.push([1, p]); }); else lines.push([qty, ty.price]);
+    const qty = seated() ? sel.seats.length : count(), lines = seated() ? [] : typed();
+    if (seated()) sel.seats.forEach(id => { const p = seatPrice(id), l = lines.find(x => x[1] === p); l ? l[0]++ : lines.push([1, p]); });
     return { qty, lines, total: lines.reduce((n, [q, p]) => n + q * p, 0) + FEE * qty };
   }
   // What you pay for, the time left, and the button: the whole checkout
   function payRow() {
     const o = order();
-    if (!o.qty) return `<div class="foot-sum"><span>Pick your seats</span></div><button class="btn-primary" disabled>Pay</button>`;
-    return `<div class="foot-sum"><span>${o.lines.map(([q, p]) => q + ' × ' + p.toLocaleString('en-US')).join(' + ')} + ${FEE * o.qty} fee</span>${sel.exp ? `<em class="clock">${I.clock}<b class="cd">${mmss(sel.exp - Date.now())}</b></em>` : ''}</div><button class="btn-primary" onclick="pay()">Pay ${money(o.total)}</button>`;
+    if (!o.qty) return `<div class="foot-sum"><span>Pick your ${seated() ? 'seats' : 'tickets'}</span></div><button class="btn-primary" disabled>Pay</button>`;
+    return `<div class="foot-sum"><span>${o.lines.map(([q, p, t]) => t && ev.types.length > 1 ? q + ' ' + t : q + ' × ' + p.toLocaleString('en-US')).join(' + ')} + ${FEE * o.qty} fee</span>${sel.exp ? `<em class="clock">${I.clock}<b class="cd">${mmss(sel.exp - Date.now())}</b></em>` : ''}</div><button class="btn-primary" onclick="pay()">Pay ${money(o.total)}</button>`;
   }
   function releaseHold() { W('tktHold', null); }
   const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -487,19 +487,16 @@
   setInterval(tick, 1000);
   /* Same Confirmation sheet as the other payments, then the PIN */
   function pay() {
-    const o = order(), film = ev.type === 'cinema', when = film ? sel.show.when : sel.when || ev.when, fee = FEE * o.qty, row = (k, v, c = '') => `<div class="cf-row${c}"><span>${k}:</span><b>${v}</b></div>`;
-    $('confirmBody').innerHTML = `<div class="cf-grip"></div><h2>Confirmation</h2>
-      <div class="cf-card"><em>${o.qty > 1 ? o.qty + ' TICKETS' : 'TICKET'}</em><i>${TKUI.art(ev, 26)}</i><span><b>${ev.t}</b><small>${film ? sel.show.place : ev.venue}</small></span></div>
-      ${row('Date', TK.long(when).replace(' · ', ', '))}${seated() ? row(o.qty > 1 ? 'Seats' : 'Seat', (film ? sel.show.hall : sel.section + ' ' + sel.block) + ' · ' + sel.seats.slice().sort().join(', ')) : row('Type', ev.types[sel.type].name)}${row('Payment Amount', fmt(o.total - fee) + ' ETB')}${row('Fee', fmt(fee) + ' ETB')}${row('Total', fmt(o.total) + ' ETB', ' total')}
-      <div class="cf-btns"><button onclick="closeConfirm()">Cancel</button><button class="go" onclick="confirmPay()">Confirm</button></div>`;
-    $('confirm').classList.add('show');
+    const o = order(), film = ev.type === 'cinema', when = film ? sel.show.when : sel.when || ev.when, fee = FEE * o.qty;
+    confirmSheet({ badge: o.qty > 1 ? o.qty + ' TICKETS' : 'TICKET', art: TKUI.art(ev, 26), name: ev.t, sub: film ? sel.show.place : ev.venue, go: confirmPay, rows: [
+      ['Date', TK.long(when).replace(' · ', ', ')],
+      seated() ? [o.qty > 1 ? 'Seats' : 'Seat', (film ? sel.show.hall : sel.section + ' ' + sel.block) + ' · ' + sel.seats.slice().sort().join(', ')] : ['Tickets', typeText()],
+      ['Payment Amount', fmt(o.total - fee) + ' ETB'], ['Fee', fmt(fee) + ' ETB'], ['Total', fmt(o.total) + ' ETB', true]] });
   }
-  function closeConfirm() { $('confirm').classList.remove('show'); }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeConfirm(); });
   function confirmPay() {
     const film = ev.type === 'cinema', o = order();
     if (seated()) sel.seats.sort();
-    const h = { eid: ev.id, sel, section: film ? sel.show.hall + ' · ' + sel.show.m : ev.seats ? sel.section + ' · Block ' + sel.block : ev.types[sel.type].name, place: film ? sel.show.place : ev.venue, when: film ? sel.show.when : sel.when || ev.when,
+    const h = { eid: ev.id, sel, section: film ? sel.show.hall + ' · ' + sel.show.m : ev.seats ? sel.section + ' · Block ' + sel.block : typeText(), names: seated() ? null : typed().flatMap(([n, p, t]) => Array(n).fill([t, p + FEE])), place: film ? sel.show.place : ev.venue, when: film ? sel.show.when : sel.when || ev.when,
       seats: seated() ? sel.seats.slice() : [], keys: seated() ? sel.seats.map(seatKey) : [], qty: o.qty, total: o.total, exp: sel.exp || Date.now() + HOLD_MS };
     W('tktHold', h);
     toPin({ kind: 'tickets', header: 'Buy Ticket', title: ev.t, amount: h.total, initials: ev.t.split(' ').filter(w => w !== 'vs').slice(0, 2).map(w => w[0].toUpperCase()).join(''), sub: '<b>Amount:</b> ' + fmt(h.total) + ' ETB', btn: 'Pay', next: 'Tickets.html?paid=1', back: 'Tickets.html?checkout=1' });
@@ -513,10 +510,10 @@
   const TI = { qr: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM20 14v2M18 18v2h2M14 20h1"/></svg>', bell: '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>', bus: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 11h16M8 17v2M16 17v2"/></svg>' };
   function passCells(e, t, i, when) {
     const seat = t.seats[i], map = t.section.split(' · Block '), hall = t.section.split(' · '), date = cell('Date', TK.long(when).split(' · ')[0]), time = cell('Time', TK.hr(when));
-    if (e.trip) return `<div class="ride"><span><b>${TK.hr(when)}</b><small>${TK.long(when).split(' · ')[0]}</small></span><em><i></i>${e.trip.h}h<i></i></em><span><b>${TK.hr(when + e.trip.h * 36e5)}</b><small>${TK.long(when + e.trip.h * 36e5).split(' · ')[0]}</small></span></div>` + [cell('Company', e.trip.op), cell('Ticket', (i + 1) + ' of ' + t.qty), cell('Paid', money(t.total / t.qty))].join('');
+    if (e.trip) return `<div class="ride"><span><b>${TK.hr(when)}</b><small>${TK.long(when).split(' · ')[0]}</small></span><em><i></i>${e.trip.h}h<i></i></em><span><b>${TK.hr(when + e.trip.h * 36e5)}</b><small>${TK.long(when + e.trip.h * 36e5).split(' · ')[0]}</small></span></div>` + [cell('Company', e.trip.op), cell('Ticket', (i + 1) + ' of ' + t.qty), cell('Paid', money(t.names ? t.names[i][1] : t.total / t.qty))].join('');
     if (e.type === 'cinema') return [date, time, cell('Hall', hall[0].replace('Hall ', '')), cell('Format', hall[1]), cell('Row', seat[0]), cell('Seat', seat.slice(1))].join('');
     if (map[1]) return [date, time, cell('Section', map[0]), cell('Block', map[1]), cell('Row', seat[0]), cell('Seat', seat.slice(1))].join('');
-    return [date, time, cell('Type', t.section), cell('City', e.city), cell('Ticket', (i + 1) + ' of ' + t.qty), cell('Paid', money(t.total / t.qty))].join('');
+    return [date, time, cell('Type', t.names ? t.names[i][0] : t.section), cell('City', e.city), cell('Ticket', (i + 1) + ' of ' + t.qty), cell('Paid', money(t.names ? t.names[i][1] : t.total / t.qty))].join('');
   }
   function pass(t, e, i) {
     const when = t.when || e.when, past = when < Date.now();
@@ -565,7 +562,7 @@
   function mineScreen() {
     const now = Date.now(), up = mine.filter(t => (t.when || TK.find(t.eid).when) >= now), past = mine.filter(t => !up.includes(t)), L = mineTab === 'up' ? up : past;
     return `<div class="seg"><button class="${mineTab === 'up' ? 'on' : ''}" onclick="mineTab='up';paint()">Upcoming</button><button class="${mineTab === 'past' ? 'on' : ''}" onclick="mineTab='past';paint()">Past</button></div>
-      ${L.length ? L.map(t => { const e = TK.find(t.eid), w = t.when || e.when, d = TK.dayOf(w), n = people(t); return `<button class="my-t${mineTab === 'past' ? ' past' : ''}" onclick="openT='${t.id}';go('ticket')"><span class="mt-pic">${TKUI.art(e, 44)}</span><span class="mt-tx"><b>${e.t}</b><small>${t.place || e.venue}</small><small>${t.seats.length ? (n > 1 ? 'Seats ' : 'Seat ') + t.seats.join(', ') : n + ' × ' + t.section}</small></span><span class="mt-day"><b>${d.d}</b><small>${d.mon}</small><small>${TK.hr(w)}</small></span></button>`; }).join('')
+      ${L.length ? L.map(t => { const e = TK.find(t.eid), w = t.when || e.when, d = TK.dayOf(w), n = people(t); return `<button class="my-t${mineTab === 'past' ? ' past' : ''}" onclick="openT='${t.id}';go('ticket')"><span class="mt-pic">${TKUI.art(e, 44)}</span><span class="mt-tx"><b>${e.t}</b><small>${t.place || e.venue}</small><small>${t.seats.length ? (n > 1 ? 'Seats ' : 'Seat ') + t.seats.join(', ') : t.names ? t.section : n + ' × ' + t.section}</small></span><span class="mt-day"><b>${d.d}</b><small>${d.mon}</small><small>${TK.hr(w)}</small></span></button>`; }).join('')
       : `<div class="card empty-p2">${mineTab === 'up' ? 'No upcoming tickets' : 'No past tickets'}</div>`}`;
   }
 
@@ -614,7 +611,7 @@
     sel = hold.sel;
     if (hold.exp <= Date.now()) { releaseHold(); go('timeout'); }
     else {
-      const pin = S('termLoanData') || {}, t = { id: 'TK-' + String(Date.now()).slice(-5), eid: hold.eid, section: hold.section, place: hold.place, when: hold.when, seats: hold.seats, qty: hold.qty, total: hold.total, ref: pin.ref || 'UT' + Date.now().toString(36).toUpperCase(), remind: true };
+      const pin = S('termLoanData') || {}, t = { id: 'TK-' + String(Date.now()).slice(-5), eid: hold.eid, section: hold.section, names: hold.names, place: hold.place, when: hold.when, seats: hold.seats, qty: hold.qty, total: hold.total, ref: pin.ref || 'UT' + Date.now().toString(36).toUpperCase(), remind: true };
       mine.unshift(t); saveMine(); sold = sold.concat(hold.keys); W('tktSold', sold); releaseHold();
       openT = t.id; go('ticket'); setTimeout(() => toast('Ticket confirmed · SMS sent'), 300);
     }

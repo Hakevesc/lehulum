@@ -14,7 +14,7 @@
   @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
   /* Scheduled Payments: recurring bills, send money, send to bank and packages.
      Home (out this month, next payment, All / Active / Ended) → New: type → details
-     → review → PIN → scheduled. A schedule opens its payments; Edit and Stop need the PIN.
+     → Confirmation sheet → PIN → scheduled. A schedule opens its payments; Edit and Stop need the PIN.
      ?new=1 opens the details step pre-filled from a receipt (scheduleDraft). */
   .sc-card.sp-hero { min-height: 0; }
   .sp-hero .s-stats { margin-top: 18px; }
@@ -23,6 +23,7 @@
   .types .menu-item small { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 500; color: var(--On-Surface-Low); }
   .types .menu-item b { display: flex; flex-direction: column; }
 </style>
+<link rel="stylesheet" href="styles/confirm-sheet.css?v=1">
 <link rel="stylesheet" href="styles/device.css?v=2">
 </head>
 <body>
@@ -54,6 +55,7 @@
 <script src="savings-store.js?v=20261202w"></script>
 <script src="savings-ui.js?v=20261125e"></script>
 <script src="p2-kit.js?v=1"></script>
+<script src="confirm-sheet.js?v=1"></script>
 <script>
   var { $, toast, openSheet, closeSheets, sheet, syncFoot, toPin, esc, fmt, iso, day, addDays, I, tick } = P2;
   const av = SVUI.av;
@@ -103,7 +105,7 @@
   const q = new URLSearchParams(location.search);
   let screen = 'home', tab = 'all', openId = null, draft = null;
   function go(s, id) { screen = s; if (id) openId = id; paint(); $('app').scrollTop = 0; }
-  const BACK = { type: 'home', details: 'type', review: 'details', detail: 'home', done: 'home' };
+  const BACK = { type: 'home', details: 'type', detail: 'home', done: 'home' };
   function back() {
     if (screen === 'details' && draft && (draft.edit || draft.fromReceipt)) return go(draft.edit ? 'detail' : 'home');
     if (BACK[screen]) return go(BACK[screen]);
@@ -209,23 +211,20 @@
     const a = Number(d.amount);
     if (!(d.type === 'bill' && d.due) && !(a > 0)) return ' ';
     if (d.type === 'send' && a > SEND_CAP) return 'Up to ' + fmt(SEND_CAP).replace('.00', '') + ' ETB for send money';
-    if (!d.start || d.start < today) return 'First payment must be today or later';
+    if (!d.start || d.start < today && !(d.edit && d.start === find(d.edit).start)) return 'First payment must be today or later';
     if (d.endOn && (!d.end || d.end < step(d.start, d.freq))) return 'End date must be at least one cycle after the first payment';
     return '';
   }
   function check() { const p = problem(), e = $('err'); if (e) e.textContent = p.trim(); foot(); }
 
-  /* ── Review ── */
-  function review() {
-    const d = draft, s = Object.assign({}, d), pt = party(s);
-    return `<div class="party" style="cursor:default">${pt.logo ? `<span class="logo"><img src="${pt.logo}" alt=""></span>` : av(pt.person)}<span><b>${esc(pt.name)}</b><small>${esc(pt.sub)}</small></span></div>
-      <div class="card sum-rows">
-        <div><span>Amount</span><b>${d.type === 'bill' && d.due ? 'Bill amount each time' : fmt(d.amount) + ' ETB'}</b></div>
-        <div><span>Repeats</span><b>${FREQ[d.freq]}</b></div>
-        <div><span>First payment</span><b>${day(d.start, { day: 'numeric', month: 'short', year: 'numeric' })}</b></div>
-        <div><span>Ends</span><b>${d.endOn ? day(d.end, { day: 'numeric', month: 'short', year: 'numeric' }) : 'When I stop it'}</b></div>
-        <div><span>Reminder</span><b>${d.remind} day${d.remind > 1 ? 's' : ''} before</b></div>
-      </div>`;
+  /* ── Confirmation sheet, then the PIN ── */
+  const long = d => day(d, { day: 'numeric', month: 'short', year: 'numeric' });
+  const who = pt => ({ logo: pt.logo, art: pt.logo ? '' : av(pt.person), name: pt.name, sub: pt.sub });
+  function askDraft() {
+    const d = draft;
+    confirmSheet(Object.assign(who(party(d)), { badge: TYPES[d.type][0].toUpperCase(), go: confirmDraft, rows: [
+      ['Repeats', FREQ[d.freq]], d.start < today ? ['Next payment', long(nextOf(d) || d.start)] : ['First payment', long(d.start)], ['Ends', d.endOn ? long(d.end) : 'When I stop it'],
+      ['Reminder', d.remind + ' day' + (d.remind > 1 ? 's' : '') + ' before'], ['Amount', amtTxt(d), true]] }));
   }
   function confirmDraft() {
     const d = draft, pt = party(d);
@@ -261,9 +260,9 @@
     openId = id; go('details');
   }
   function stopSch(id) {
-    const s = find(id), pt = party(s);
-    sheet(`<p class="sheet-title">Stop this schedule?</p><div class="party" style="cursor:default;box-shadow:none;background:#F7F7F9">${pt.logo ? `<span class="logo"><img src="${pt.logo}" alt=""></span>` : av(pt.person)}<span><b>${esc(pt.name)}</b><small>${amtTxt(s)} · ${FREQ[s.freq]}</small></span></div>
-      <div style="height:14px"></div><button class="btn-primary" onclick="toStop('${id}')">Stop schedule</button><button class="btn-ghost" onclick="closeSheets()">Keep it</button>`);
+    const s = find(id), nx = nextOf(s);
+    confirmSheet(Object.assign(who(party(s)), { title: 'Stop Schedule', badge: TYPES[s.type][0].toUpperCase(), go: () => toStop(id), rows: [
+      ['Repeats', FREQ[s.freq]], ['Next payment', nx ? long(nx) : '—'], ['Amount', amtTxt(s), true]] }));
   }
   function toStop(id) {
     const s = find(id), pt = party(s);
@@ -275,18 +274,17 @@
   function foot() {
     const f = $('foot'), Bt = (t, fn, dis) => `<button class="btn-primary" ${dis ? 'disabled' : ''} onclick="${fn}">${t}</button>`;
     if (screen === 'home') f.innerHTML = Bt('New schedule', "go('type')");
-    else if (screen === 'details') { const ready = draft.type === 'pkg' ? draft.pack : draft.type === 'send' ? draft.person : draft.holder; f.innerHTML = ready ? Bt('Continue', "go('review')", !!problem()) : ''; }
-    else if (screen === 'review') f.innerHTML = Bt(draft.edit ? 'Save changes' : 'Schedule payment', 'confirmDraft()');
+    else if (screen === 'details') { const ready = draft.type === 'pkg' ? draft.pack : draft.type === 'send' ? draft.person : draft.holder; f.innerHTML = ready ? Bt('Continue', 'askDraft()', !!problem()) : ''; }
     else if (screen === 'detail') { const s = find(openId); f.innerHTML = s.status !== 'active' ? '' : s.third ? Bt('Stop', `stopSch('${s.id}')`)
       : `<div class="duo"><button class="duo-btn dark" onclick="stopSch('${s.id}')">Stop</button><button class="duo-btn red" onclick="editSch('${s.id}')">Edit</button></div>`; }
     else if (screen === 'done') f.innerHTML = Bt('Done', "go('home')");
     else f.innerHTML = '';
     syncFoot();
   }
-  const TITLES = { home: 'Scheduled Payments', type: 'New schedule', review: 'Review', detail: 'Schedule', done: 'Scheduled' };
+  const TITLES = { home: 'Scheduled Payments', type: 'New schedule', detail: 'Schedule', done: 'Scheduled' };
   function paint() {
     $('hTitle').textContent = screen === 'details' ? (draft.edit ? 'Edit schedule' : TYPES[draft.type][0]) : TITLES[screen];
-    const V = { type: typeScreen, details, review, detail, done: doneScreen };
+    const V = { type: typeScreen, details, detail, done: doneScreen };
     $('view').innerHTML = (V[screen] || home)();
     if (screen === 'details') { const e = $('err'); if (e) e.textContent = problem().trim(); }
     foot();
@@ -317,7 +315,8 @@
   }
   if (q.get('done')) applyPending();
   else if (q.get('new')) fromReceipt();
-  else if (q.get('resume') && sessionStorage.getItem('schedPending')) { draft = JSON.parse(sessionStorage.getItem('schedPending')).draft; sessionStorage.removeItem('schedPending'); history.replaceState(null, '', 'Scheduled Payments.html'); if (draft) go('review'); else paint(); }
+  else if (q.get('resume') && sessionStorage.getItem('schedPending')) { draft = JSON.parse(sessionStorage.getItem('schedPending')).draft; sessionStorage.removeItem('schedPending'); history.replaceState(null, '', 'Scheduled Payments.html'); if (draft) go('details'); else paint(); }
+  else if (q.get('screen') === 'confirm') { sessionStorage.removeItem('schedPending'); draft = { type: 'send', person: 'c3', amount: '1500', due: false, freq: 'monthly', start: today, end: '', endOn: false, remind: 1, account: '', holder: '' }; go('details'); askDraft(); }
   else { sessionStorage.removeItem('schedPending'); paint(); }
 </script>
 <script src="figma-export.js"></script>
