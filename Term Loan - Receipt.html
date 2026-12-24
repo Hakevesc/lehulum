@@ -419,8 +419,8 @@
       ['Loan Product', data.product],
       ['Disbursed Amount', fmt(amount) + ' ETB'],
       [`Access Fee (${pct(o.access)}%)`, fmt(data.access) + ' ETB'],
-      [`Maintenance Fee (${pct(o.daily)}%)`, fmt(data.dailyFee) + ' ETB'],
-      [`Penalty Fee (${pct(o.penalty)}%)`, '0.00 ETB'],
+      [`Interest (${TL.interestTxt(o)})`, fmt(data.dailyFee) + ' ETB'],
+      [`Disbursement Fee (${+(TL.DISB_FEE * 100).toFixed(2)}%)`, fmt(data.disb || amount * TL.DISB_FEE) + ' ETB'],
       ['Total Repayment', fmt(data.total) + ' ETB'],
       ['Repayment', n === 1 ? 'One full payment' : n + ' instalments'],
       [n === 1 ? 'Repay By' : 'First Due Date', first ? dstr(first.due) : data.due ? dstr(data.due) : '—'],
@@ -432,16 +432,17 @@
     const l = TL.load().find(x => x.id === data.loanId) || {}, o = TL.offer(l.offer) || {};
     const inst = l.instalments || [], n = inst.length || 1;
     const pen = data.penalty || 0;                                          // late charge inside this payment
-    const fees = l.total ? (amount - pen) * (l.total - l.amount) / l.total : 0;   // the fee share of this payment
     return [
       ["Payer's Name", 'Aster Mequanent'],
       ["Payer's Phone Number", '0712131415'],
       ['Partner Bank', data.lender],
       ['Loan Product', data.product],
-      // Receipt format: Repayment Amount + fees + late charge = Total Repayment
-      ['Repayment Amount', fmt(amount - pen - fees) + ' ETB'],
-      ['Access + Maintenance Fee', fmt(fees) + ' ETB'],
-      [`Penalty Fee (${pct(o.penalty)}%)`, fmt(pen) + ' ETB'],
+      // The loan and its charges, then this payment: Repayment Amount + penalty (only when late) = Total Repayment
+      ['Disbursed Loan Amount', fmt(l.amount || 0) + ' ETB'],
+      [`Interest (${o.daily ? TL.interestTxt(o) : '—'})`, fmt((l.amount || 0) * (o.daily || 0) * (l.days || 0)) + ' ETB'],
+      [`Disbursement Fee (${+(TL.DISB_FEE * 100).toFixed(2)}%)`, fmt((l.amount || 0) * TL.DISB_FEE) + ' ETB'],
+      ['Repayment Amount', fmt(amount - pen) + ' ETB'],
+      ...(pen > 0 ? [[`Penalty Fee (${pct(TL.rateOf(inst.find(i => i.n === data.which) || inst[0] || {}))}% daily)`, fmt(pen) + ' ETB']] : []),
       ['Paid For', data.which === 'all' ? 'Full balance' : `Instalment ${data.which} of ${n}` + (data.part ? ' (part)' : '')],
       ['Last Repayment Date', inst.length ? dstr(inst[n - 1].due) : '—'],
       ['Total Repayment', fmt(amount) + ' ETB'],
@@ -532,7 +533,7 @@
       sections: [
         rowsOf('Borrower', [['Name', 'Aster Mequanent'], ['Phone Number', '0712131415'], ['Credit Score', TL.SCORE ? TL.SCORE.value + ' · ' + TL.SCORE.label : '—'], ['Disbursed To', 'M-PESA Main Account']]),
         rowsOf('Loan', [['Loan Product', data.product || '—'], ['Partner Bank', data.lender || '—'], ['Loan Amount', E(data.amount)], ['Total Repayment', E(data.total || data.amount)],
-          [`Access Fee (${pct(o.access)}%)`, E(data.access || 0)], [`Maintenance Fee (${pct(o.daily)}%)`, E(data.dailyFee || 0)], [`Penalty (${pct(o.penalty)}% daily)`, 'If late'], ['Repay By', data.due ? dstr(data.due) : '—']]),
+          [`Access Fee (${pct(o.access)}%)`, E(data.access || 0)], [`Interest (${o.daily ? TL.interestTxt(o) : '—'})`, E(data.dailyFee || 0)], [`Disbursement Fee (${+(TL.DISB_FEE * 100).toFixed(2)}%)`, E(data.disb || (data.amount || 0) * TL.DISB_FEE)], [`Penalty (${pct(o.penalty)}% daily)`, 'If late'], ['Repay By', data.due ? dstr(data.due) : '—']]),
         rowsOf('Instalments', inst.map(i => [`Instalment ${i.n} of ${inst.length}`, E(i.amount) + ' · ' + dstr(i.due)])),
         rowsOf('This Transaction', [['Transaction Type', isRepay ? 'Loan Repayment' : 'Term Loan Disbursement'], ['Amount', E(amount)], ['Transaction ID', data.ref || '—'], ['Date', new Date().toLocaleString('en-GB')]])
       ],

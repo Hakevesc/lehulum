@@ -269,9 +269,9 @@
   function openConfirm() {
     const o = TL.offer(loan.offer) || {}, i = loan.instalments[0], pct = v => String(+((v || 0) * 100).toFixed(2)), pen = TL.penaltyOf(i);
     const rows = [['From', 'Main account'], ['Disbursed Loan Amount', fmt(loan.amount) + ' ETB'],
-      [`Access Fee (${pct(o.access)}%)`, fmt(loan.amount * (o.access || 0)) + ' ETB'],
-      [`Maintenance Fee (${pct(o.daily)}%)`, fmt(loan.amount * (o.daily || 0) * loan.days) + ' ETB']]
-      .concat(pen ? [[`Late Charge (${TL.daysLate(i)} days)`, fmt(pen) + ' ETB']] : [])
+      [`Interest (${TL.interestTxt(o)})`, fmt(loan.amount * (o.daily || 0) * loan.days) + ' ETB'],
+      [`Disbursement Fee (${+(TL.DISB_FEE * 100).toFixed(2)}%)`, fmt(loan.amount * TL.DISB_FEE) + ' ETB']]
+      .concat(pen ? [[`Penalty Fee (${TL.daysLate(i)} days late)`, fmt(pen) + ' ETB']] : [])
       .concat([['Due Date', TL.dateStr(i.due)], ['Total Repayment', fmt(TL.remainingOf(loan)) + ' ETB']]);
     $('cfLogo').src = loan.logo; $('cfProduct').textContent = loan.product; $('cfBank').textContent = loan.lender;
     $('cfRows').innerHTML = rows.map(([k, v], x) => `<div class="cf-row${x === rows.length - 1 ? ' total' : ''}"><span>${k}:</span><b>${v}</b></div>`).join('');

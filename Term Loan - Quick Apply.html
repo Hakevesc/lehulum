@@ -258,7 +258,7 @@
     // Repay By: "23 Dec 2026", or for instalments "09 Nov & 09 Dec, 2026"
     const ds = q.instalments.map(i => new Date(i.due));
     const due = ds.length > 1 ? ds.map(d => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })).join(' & ') + ', ' + ds[ds.length - 1].getFullYear() : TL.dateStr(q.due);
-    const rows = [['To', 'Main account'], ['Loan Amount', fmt(amount) + ' ETB'], [`Access Fee (${pct(o.access)}%)`, fmt(q.access) + ' ETB'], [`Maintenance Fee (${pct(o.daily)}%)`, fmt(q.dailyFee) + ' ETB']]
+    const rows = [['To', 'Main account'], ['Loan Amount', fmt(amount) + ' ETB'], [`Access Fee (${pct(o.access)}%)`, fmt(q.access) + ' ETB'], [`Interest (${TL.interestTxt(o)})`, fmt(q.dailyFee) + ' ETB'], [`Disbursement Fee (${+(TL.DISB_FEE * 100).toFixed(2)}%)`, fmt(q.disb) + ' ETB']]
       .concat(q.instalments.length === 1 ? [] : q.instalments.map(i => [`Instalment ${i.n} of ${q.instalments.length}`, fmt(i.amount) + ' ETB']))
       .concat([['Repay By', due], ['Total Repayment', fmt(q.total) + ' ETB']]);
     $('cfRows').innerHTML = rows.map(([k, v], i) => `<div class="cf-row${i === rows.length - 1 ? ' total' : ''}"><span>${k}:</span><b>${v}</b></div>`).join('');
@@ -273,7 +273,7 @@
     const { o, d, q } = pick();
     sessionStorage.setItem('termLoanData', JSON.stringify({
       kind: 'apply', offer: o.id, lender: o.lender, logo: o.logo, product: TL.nameFor(o, d),
-      amount, days: d, access: q.access, dailyFee: q.dailyFee, total: q.total, instalments: q.instalments, due: q.due,
+      amount, days: d, access: q.access, dailyFee: q.dailyFee, disb: q.disb, total: q.total, instalments: q.instalments, due: q.due,
       back: `Term Loan - Quick Apply.html?amount=${amount}&days=${d}`, btn: 'Continue'
     }));
     location.href = 'Term Loan - Enter PIN.html';

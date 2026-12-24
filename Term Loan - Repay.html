@@ -223,17 +223,17 @@
   let pending = null;
   function toPin(amount, which, part) {
     pending = { amount, which, part };
-    const days = loan.days, access = offer.access || 0, daily = offer.daily || 0, idx = loan.instalments.indexOf(nx) + 1;
+    const days = loan.days, daily = offer.daily || 0, idx = loan.instalments.indexOf(nx) + 1;
     const pct = v => (v * 100).toFixed(2).replace(/\.?0+$/, '');
     const rows = [['From', 'Main account'], ['Disbursed Loan Amount', fmt(loan.amount) + ' ETB'],
-      [`Access Fee (${pct(access)}%)`, fmt(loan.amount * access) + ' ETB'],
-      [`Maintenance Fee (${pct(daily)}%)`, fmt(loan.amount * daily * days) + ' ETB']];
+      [`Interest (${TL.interestTxt(offer)})`, fmt(loan.amount * daily * days) + ' ETB'],
+      [`Disbursement Fee (${+(TL.DISB_FEE * 100).toFixed(2)}%)`, fmt(loan.amount * TL.DISB_FEE) + ' ETB']];
     if (which === 'all' && unpaid.length > 1) rows.push(['Left on the loan', fmt(total) + ' ETB'], ['Due In', TL.dateStr(unpaid[unpaid.length - 1].due)]);
     else {
       rows.push([`Instalment ${idx} of ${loan.instalments.length}`, fmt(nxLeft) + ' ETB']);
       rows.push(['Due In', TL.dateStr(nx.due)]);
     }
-    if (nx && TL.penaltyOf(nx)) rows.push([`Late Charge (${TL.daysLate(nx)} days)`, fmt(Math.min(amount, TL.penaltyOf(nx))) + ' ETB']);
+    if (nx && TL.penaltyOf(nx)) rows.push([`Penalty Fee (${TL.daysLate(nx)} days late)`, fmt(Math.min(amount, TL.penaltyOf(nx))) + ' ETB']);
     rows.push(['Total Repayment', fmt(amount) + ' ETB']);
     $('cfLogo').src = loan.logo; $('cfBank').textContent = loan.lender; $('cfProduct').textContent = loan.product;
     $('cfRows').innerHTML = rows.map(([k, v], i) => `<div class="cf-row${i === rows.length - 1 ? ' total' : ''}"><span>${k}:</span><b>${v}</b></div>`).join('');

@@ -5,6 +5,8 @@
 <title>Overdraft character creative</title>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
 <style>
+  /* Safe zone: tall phones crop the story's sides (~70px each), and the app puts its own
+     button at the bottom, so text and chips stay 104px in from the edges and there is no CTA. */
   /* Character concept: one presenter offers the solution in every message.
      ?seg=1..5&kind=story → 720×1280   ?seg=1..5&kind=tile → 512×768 (2:3)
      Backgrounds: white, light grey or soft red only. */
@@ -16,23 +18,23 @@
 
   /* ---------- Story ---------- */
   .story { width: 720px; height: 1280px; }
-  .story .logo { position: absolute; left: 56px; top: 118px; height: 34px; z-index: 3; }
-  .story .tag { position: absolute; right: 56px; top: 112px; height: 46px; padding: 0 20px; border-radius: 23px; z-index: 3;
+  .story .logo { position: absolute; left: 104px; top: 118px; height: 34px; z-index: 3; }
+  .story .tag { position: absolute; right: 104px; top: 112px; height: 46px; padding: 0 20px; border-radius: 23px; z-index: 3;
     background: #FFF; box-shadow: 0 6px 18px rgba(15,23,42,0.08); display: flex; align-items: center; gap: 10px;
     font-size: 20px; font-weight: 600; color: #1C1C21; }
   .story .tag i { width: 10px; height: 10px; border-radius: 50%; background: #FE353D; }
-  .story .copy { position: absolute; left: 56px; right: 56px; top: 196px; z-index: 3; }
+  .story .copy { position: absolute; left: 104px; right: 104px; top: 196px; z-index: 3; }
   .story .eyebrow { font-size: 24px; font-weight: 700; letter-spacing: 0.4px; color: #E0262D; }
-  .story h1 { margin-top: 12px; font-size: 70px; font-weight: 800; line-height: 1.0; letter-spacing: -2.4px; color: #1C1C21; }
+  .story h1 { margin-top: 12px; font-size: 54px; font-weight: 800; line-height: 1.04; letter-spacing: -1.6px; color: #1C1C21; }
   .story h1 em { font-style: normal; color: #FE353D; }
 
-  .bubble { position: absolute; z-index: 3; max-width: 330px; padding: 20px 24px; border-radius: 28px; background: #FE353D; color: #FFF;
+  .bubble { position: absolute; z-index: 3; max-width: 300px; padding: 20px 24px; border-radius: 28px; background: #FE353D; color: #FFF;
     font-size: 27px; font-weight: 700; line-height: 1.2; box-shadow: 0 16px 34px rgba(254,53,61,0.28); }
   .bubble::after { content: ''; position: absolute; bottom: -16px; width: 34px; height: 34px; background: #FE353D; border-radius: 0 0 0 6px; transform: rotate(-45deg) skew(10deg, 10deg); }
   .bubble.tl::after { left: 34px; }
   .bubble.tr::after { right: 34px; }
 
-  .story .fade-bot { position: absolute; left: 0; right: 0; bottom: 0; height: 360px; z-index: 2; }
+  .story .fade-bot { position: absolute; left: 0; right: 0; bottom: 0; height: 200px; z-index: 2; }
   .story .cta { position: absolute; left: 56px; right: 56px; bottom: 132px; height: 96px; border-radius: 48px; z-index: 3;
     background: #FE353D; color: #FFF; display: flex; align-items: center; justify-content: center; gap: 14px;
     font-size: 30px; font-weight: 600; box-shadow: 0 16px 34px rgba(254,53,61,0.34); }
@@ -60,23 +62,23 @@
   // pose = character/art/pose-N.png; story: x/top/h place the figure; bubble side follows the head.
   const SEG = {
     1: { bg: 'white', pose: 1, eyebrow: 'New For You', h: 'Short On Balance?<br><em>Pay Anyway.</em>',
-         bubble: 'Your Overdraft Limit Is Ready!', bub: 'right:48px;top:404px', tail: 'tl',
+         bubble: 'Your Overdraft Limit Is Ready!', bub: 'right:104px;top:404px', tail: 'tl',
          st: { left: 130, top: 540, h: 990 }, cta: 'Activate Overdraft',
          tl: { left: 70, top: 96, h: 1000 }, tileS: 'M-PESA Overdraft', tileH: 'Your Limit<br>Is Ready' },
     2: { bg: 'red', pose: 2, eyebrow: 'Welcome Back', h: 'Your Limit<br><em>Just Went Up.</em>',
-         bubble: 'Good News! Your Limit Is Updated.', bub: 'right:48px;top:404px', tail: 'tl',
+         bubble: 'Good News! Your Limit Is Updated.', bub: 'right:104px;top:404px', tail: 'tl',
          st: { left: 20, top: 590, h: 946 }, cta: 'Use My Limit',
          tl: { left: -100, top: 96, h: 1000 }, tileS: 'Welcome Back', tileH: 'Limit<br>Updated' },
     3: { bg: 'grey', pose: 3, eyebrow: 'Never Miss A Payment', h: 'Payment Declined?<br><em>Not Again.</em>',
-         bubble: 'Done! Your Payment Went Through.', bub: 'left:48px;top:404px', tail: 'tr',
+         bubble: 'Done! Your Payment Went Through.', bub: 'left:104px;top:404px', tail: 'tr',
          st: { left: 230, top: 540, h: 990 }, cta: 'Activate Now',
          tl: { left: 60, top: 96, h: 1000 }, tileS: 'M-PESA Overdraft', tileH: 'Never Miss<br>A Payment' },
     4: { bg: 'red', pose: 4, eyebrow: 'Make More Of M-PESA', h: 'Flexibility,<br><em>When You Need It.</em>',
-         bubble: 'Extra Room When Your Balance Falls Short.', bub: 'right:48px;top:404px', tail: 'tl',
+         bubble: 'Extra Room When Your Balance Falls Short.', bub: 'right:104px;top:404px', tail: 'tl',
          st: { left: 100, top: 530, h: 990 }, cta: 'Get Started',
          tl: { left: 70, top: 96, h: 1000 }, tileS: 'M-PESA Overdraft', tileH: 'Extra<br>Flexibility' },
     5: { bg: 'white', pose: 5, eyebrow: 'Here When You Need It', h: 'Borrow Smart,<br><em>Repay On Time.</em>',
-         bubble: 'Always Check Fees And Terms First.', bub: 'right:48px;top:404px', tail: 'tl',
+         bubble: 'Always Check Fees And Terms First.', bub: 'right:104px;top:404px', tail: 'tl',
          st: { left: 110, top: 540, h: 990 }, cta: 'Manage Overdraft',
          tl: { left: 70, top: 96, h: 1000 }, tileS: 'Borrow Smart', tileH: 'Use Your<br>Limit Wisely' }
   };
@@ -101,13 +103,11 @@
       <div class="frame story" style="background:${bg}">
         <div class="disc" style="width:640px;height:640px;left:40px;top:520px;background:${disc}"></div>
         <img class="char" src="${pose}" style="left:${d.st.left}px;top:${d.st.top}px;height:${d.st.h}px">
-        <div class="fade-bot" style="background:linear-gradient(180deg, ${bg}00 0%, ${bg}EE 50%, ${bg} 68%)"></div>
+        <div class="fade-bot" style="background:linear-gradient(180deg, ${bg}00 0%, ${bg}D9 100%)"></div>
         <img class="logo" src="${logo}">
         <div class="tag"><i></i>Overdraft</div>
         <div class="copy"><div class="eyebrow">${d.eyebrow}</div><h1>${d.h}</h1></div>
         <div class="bubble ${d.tail}" style="${d.bub}">${d.bubble}</div>
-        <div class="cta">${d.cta}<svg viewBox="0 0 24 24">${ARROW}</svg></div>
-        <div class="hint">Dial <b>*733#</b> or open the M-PESA App</div>
       </div>`;
   }
 </script>

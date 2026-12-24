@@ -5,6 +5,8 @@
 <title>Overdraft creative</title>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
 <style>
+  /* Safe zone: tall phones crop the story's sides (~70px each), and the app puts its own
+     button at the bottom, so text and chips stay 104px in from the edges and there is no CTA. */
   /* Render target for the campaign images.
      ?seg=1..5&kind=story  → 720×1280 story
      ?seg=1..5&kind=tile   → 512×768 story tile background (2:3) */
@@ -17,18 +19,18 @@
   .story { width: 720px; height: 1280px; }
   .story .art { bottom: 0; width: 720px; height: 1080px; }
   .story .fade-top { position: absolute; left: 0; right: 0; top: 200px; height: 220px; }
-  .story .fade-bot { position: absolute; left: 0; right: 0; bottom: 0; height: 420px;
-    background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.92) 48%, #FFF 66%); }
-  .story .logo { position: absolute; left: 56px; top: 118px; height: 34px; }
-  .story .tag { position: absolute; right: 56px; top: 112px; height: 46px; padding: 0 20px; border-radius: 23px;
+  .story .fade-bot { position: absolute; left: 0; right: 0; bottom: 0; height: 200px;
+    background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.85) 100%); }
+  .story .logo { position: absolute; left: 104px; top: 118px; height: 34px; }
+  .story .tag { position: absolute; right: 104px; top: 112px; height: 46px; padding: 0 20px; border-radius: 23px;
     background: #FFF; box-shadow: 0 6px 18px rgba(15,23,42,0.08); display: flex; align-items: center; gap: 10px;
     font-size: 20px; font-weight: 600; color: #1C1C21; }
   .story .tag i { width: 10px; height: 10px; border-radius: 50%; background: #FE353D; }
-  .story .copy { position: absolute; left: 56px; right: 56px; top: 196px; }
+  .story .copy { position: absolute; left: 104px; right: 104px; top: 196px; }
   .story .eyebrow { font-size: 24px; font-weight: 700; letter-spacing: 0.4px; color: #E0262D; }
-  .story h1 { margin-top: 12px; font-size: 70px; font-weight: 800; line-height: 1.0; letter-spacing: -2.4px; color: #1C1C21; }
+  .story h1 { margin-top: 12px; font-size: 54px; font-weight: 800; line-height: 1.04; letter-spacing: -1.6px; color: #1C1C21; }
   .story h1 em { font-style: normal; color: #FE353D; }
-  .story p { margin-top: 18px; max-width: 540px; font-size: 27px; line-height: 1.35; color: #55555E; font-weight: 500; }
+  .story p { margin-top: 18px; font-size: 26px; line-height: 1.35; color: #55555E; font-weight: 500; }
 
   .chip { position: absolute; display: flex; align-items: center; gap: 16px; padding: 18px 26px 18px 18px;
     border-radius: 24px; background: #FFF; box-shadow: 0 18px 40px rgba(15,23,42,0.16), 0 2px 6px rgba(15,23,42,0.06); }
@@ -73,34 +75,34 @@
   const SEG = {
     1: { top: '#fbf6ee', eyebrow: 'New for you', h: 'Short on balance?<br><em>Pay anyway.</em>',
          p: 'Your M-PESA Overdraft limit is ready for eligible payments.',
-         chip: { ic: CHECK, s: 'Overdraft limit', b: 'Ready to use', x: 'left:40px', y: 'top:830px' },
+         chip: { ic: CHECK, s: 'Overdraft limit', b: 'Ready to use', x: 'left:104px', y: 'top:830px' },
          cta: 'Activate Overdraft', tileS: 'M-PESA Overdraft', tileH: 'Your limit<br>is ready', pos: '50% 50%' },
     2: { top: '#eeeded', eyebrow: 'Welcome back', h: 'Your limit<br><em>just went up.</em>',
          p: 'Your Overdraft limit has been updated. Use it when your balance falls short.',
-         chip: { ic: UP, s: 'Overdraft limit', b: 'Updated', x: 'right:40px', y: 'top:860px' },
+         chip: { ic: UP, s: 'Overdraft limit', b: 'Updated', x: 'right:104px', y: 'top:860px' },
          cta: 'Use my limit', tileS: 'Welcome back', tileH: 'Limit<br>updated', pos: '55% 50%' },
     3: { top: '#f9f8f1', eyebrow: 'Never miss a payment', h: 'Payment declined?<br><em>Not again.</em>',
          p: 'Overdraft completes eligible payments when your balance is low.',
-         chip: { ic: CHECK, s: 'Payment', b: 'Successful', x: 'right:40px', y: 'top:800px' },
+         chip: { ic: CHECK, s: 'Payment', b: 'Successful', x: 'right:104px', y: 'top:800px' },
          cta: 'Activate now', tileS: 'M-PESA Overdraft', tileH: 'Never miss<br>a payment', pos: '50% 50%' },
     // Variant B for segment 3: the declined moment, then Overdraft completes it
     '3b': { top: '#fcf7f0', eyebrow: 'Payment declined?', h: 'Don\'t miss your<br><em>next payment.</em>',
          p: 'Overdraft completes eligible payments when your balance is low.',
-         chip0: { ic: CROSS, s: 'Payment', b: 'Declined', x: 'right:40px', y: 'top:780px' },
-         chip: { ic: CHECK, s: 'With Overdraft', b: 'Payment successful', x: 'right:40px', y: 'top:892px' },
+         chip0: { ic: CROSS, s: 'Payment', b: 'Declined', x: 'right:104px', y: 'top:780px' },
+         chip: { ic: CHECK, s: 'With Overdraft', b: 'Payment successful', x: 'right:104px', y: 'top:892px' },
          cta: 'Activate now', tileS: 'Payment declined?', tileH: 'Not<br>again.', pos: '50% 50%' },
     // Variant C for segment 3: bills piling up, Overdraft gets them paid
     '3c': { top: '#fef6f4', eyebrow: 'Bills due, balance low?', h: 'Pay on time<br><em>with Overdraft.</em>',
          p: 'Complete eligible payments even when your balance falls short.',
-         chip: { ic: CHECK, s: 'Electricity bill', b: 'Paid with Overdraft', x: 'right:40px', y: 'top:910px' },
+         chip: { ic: CHECK, s: 'Electricity bill', b: 'Paid with Overdraft', x: 'right:104px', y: 'top:910px' },
          cta: 'Activate now', tileS: 'Bills due?', tileH: 'Pay on<br>time.', pos: '50% 50%' },
     4: { top: '#c6e7fd', eyebrow: 'Make more of M-PESA', h: 'Flexibility,<br><em>when you need it.</em>',
          p: 'Your Overdraft limit is available for eligible payments.',
-         chip: { ic: BOLT, s: 'Overdraft limit', b: 'Available', x: 'right:40px', y: 'top:820px' },
+         chip: { ic: BOLT, s: 'Overdraft limit', b: 'Available', x: 'right:104px', y: 'top:820px' },
          cta: 'Get started', tileS: 'M-PESA Overdraft', tileH: 'Extra<br>flexibility', pos: '50% 50%' },
     5: { top: '#f3f2f1', eyebrow: 'Here when you need it', h: 'Borrow smart,<br><em>repay on time.</em>',
          p: 'Check fees and repayment terms before you borrow.',
-         chip: { ic: SHIELD, s: 'Fees & terms', b: 'Clear upfront', x: 'left:40px', y: 'top:850px' },
+         chip: { ic: SHIELD, s: 'Fees & terms', b: 'Clear upfront', x: 'left:104px', y: 'top:850px' },
          cta: 'Manage Overdraft', tileS: 'Borrow smart', tileH: 'Use your<br>limit wisely', pos: '50% 50%' }
   };
 
@@ -139,8 +141,6 @@
           <div class="ic">${svg(d.chip.ic)}</div>
           <div><small>${d.chip.s}</small><b>${d.chip.b}</b></div>
         </div>
-        <div class="cta">${d.cta}${svg(ARROW)}</div>
-        <div class="hint">Dial <b>*733#</b> or open the M-PESA App</div>
       </div>`;
   }
 </script>

@@ -69,8 +69,8 @@
   const dateStr = s => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const dueIn = s => { const d = Math.ceil((new Date(s) - Date.now()) / DAY); return d > 1 ? d + ' days' : d === 1 ? '1 day' : d === 0 ? 'Today' : 'Overdue'; };
 
-  // Sample loans: amount + access fee + interest (daily × days) = total; rate = that product's late charge per day
-  const SEED_VERSION = 9;
+  // Sample loans: amount + access fee + interest (daily × days) + 0.5% disbursement fee = total; rate = that product's late charge per day
+  const SEED_VERSION = 10;
   function seed() {
     const B = 'abyssinia', A = 'awash';
     return [
@@ -78,21 +78,21 @@
         amount: 4424.78, total: 5000, days: 60, disbursed: iso(-10), instalments: [
           { n: 1, amount: 2500, due: iso(20), paid: false, rate: 0.005 },
           { n: 2, amount: 2500, due: iso(50), paid: false, rate: 0.005 }] },
-      // 60 Days, 2 instalments, the first partly paid: 4,000 + 4% access (160) + 0.2% × 60 days (480) = 4,640
+      // 60 Days, 2 instalments, the first partly paid: 4,000 + 4% access (160) + 0.2% × 60 days (480) + 0.5% (20) = 4,660
       { id: 'L1004', key: A, offer: 'awash60', lender: 'Awash Bank', logo: BANKS + 'awass-bank.png', product: '60 Days - Salary Advance',
-        amount: 4000, total: 4640, days: 60, disbursed: iso(-10), instalments: [
-          { n: 1, amount: 2320, due: iso(20), paid: false, paidAmt: 800, rate: 0.005 },
-          { n: 2, amount: 2320, due: iso(50), paid: false, rate: 0.005 }] },
-      // 90 Days, 3 instalments, the first paid: 3,000 + 5% access (150) + 0.1% × 90 days (270) = 3,420
+        amount: 4000, total: 4660, days: 60, disbursed: iso(-10), instalments: [
+          { n: 1, amount: 2330, due: iso(20), paid: false, paidAmt: 800, rate: 0.005 },
+          { n: 2, amount: 2330, due: iso(50), paid: false, rate: 0.005 }] },
+      // 90 Days, 3 instalments, the first paid: 3,000 + 5% access (150) + 0.1% × 90 days (270) + 0.5% (15) = 3,435
       { id: 'L1003', key: A, offer: 'awash90', lender: 'Awash Bank', logo: BANKS + 'awass-bank.png', product: '90 Days - Salary Advance',
-        amount: 3000, total: 3420, days: 90, disbursed: iso(-25), instalments: [
-          { n: 1, amount: 1140, due: iso(5), paid: true, rate: 0.002 },
-          { n: 2, amount: 1140, due: iso(35), paid: false, rate: 0.002 },
-          { n: 3, amount: 1140, due: iso(65), paid: false, rate: 0.002 }] },
-      // 30 Days, overdue: 6,000 + 2% access (120) + 0.2% × 30 days (360) = 6,480
+        amount: 3000, total: 3435, days: 90, disbursed: iso(-25), instalments: [
+          { n: 1, amount: 1145, due: iso(5), paid: true, rate: 0.002 },
+          { n: 2, amount: 1145, due: iso(35), paid: false, rate: 0.002 },
+          { n: 3, amount: 1145, due: iso(65), paid: false, rate: 0.002 }] },
+      // 30 Days, overdue: 6,000 + 2% access (120) + 0.2% × 30 days (360) + 0.5% (30) = 6,510
       { id: 'L1002', key: A, offer: 'awash30', lender: 'Awash Bank', logo: BANKS + 'awass-bank.png', product: '30 Days - Salary Advance',
-        amount: 6000, total: 6480, days: 30, disbursed: iso(-33), instalments: [
-          { n: 1, amount: 6480, due: iso(-3), paid: false, rate: 0.005 }] },
+        amount: 6000, total: 6510, days: 30, disbursed: iso(-33), instalments: [
+          { n: 1, amount: 6510, due: iso(-3), paid: false, rate: 0.005 }] },
     ].filter(l => BANK === 'all' || l.key === BANK);
   }
   // Each bank view keeps its own loans ('termLoans', 'termLoans:awash', ...)
@@ -124,16 +124,19 @@
   const outstanding = list => active(list).reduce((a, l) => a + remainingOf(l), 0);
 
   // Repayment quote for an offer, amount and tenure
+  // Disbursement fee: 0.5% of the loan, charged once when it is paid out
+  const DISB_FEE = 0.005;
   function quote(offer, amount, days) {
     const access = amount * offer.access;
     const dailyFee = amount * offer.daily * days;
-    const total = amount + access + dailyFee;
+    const disb = amount * DISB_FEE;
+    const total = amount + access + dailyFee + disb;
     const n = offer.inst;
     const each = Math.round(total / n * 100) / 100;
     const instalments = Array.from({ length: n }, (_, k) => ({
       n: k + 1, amount: k === n - 1 ? Math.round((total - each * (n - 1)) * 100) / 100 : each,
       due: iso(Math.round(days * (k + 1) / n)), paid: false, rate: offer.penalty }));
-    return { amount, access, dailyFee, total, instalments, due: instalments[n - 1].due };
+    return { amount, access, dailyFee, disb, total, instalments, due: instalments[n - 1].due };
   }
 
   // Errif overdraft (sessionStorage 'errif'): covers payments when the balance is
@@ -182,6 +185,6 @@
   // The name follows the chosen period: a 10 / 14 / 30-day offer taken for 14 days is a "14-Day Term Loan"
   const nameFor = (o, d) => o.days.length > 1 ? o.name.replace(/^\d+/, d) : o.name;
 
-  window.TL = { nameFor, LIMIT, SALARY, BANK, LENDERS, ALL_OFFERS, setBank, interestTxt, repayTxt, rateOf, SCORE, setScore, queueScore, scorePending, watchScore, faydaLinked, linkFayda, OFFERS, ERRIF_FEES, ERRIF_LEVELS, errifLevel, errifLoad, errifSave, fmt, dateStr, dueIn, load, save, instPaid, instLeft, LATE_RATE, daysLate, penaltyOf, loanPenalty, paidOf, remainingOf, nextDue, active, outstanding, quote,
+  window.TL = { DISB_FEE, nameFor, LIMIT, SALARY, BANK, LENDERS, ALL_OFFERS, setBank, interestTxt, repayTxt, rateOf, SCORE, setScore, queueScore, scorePending, watchScore, faydaLinked, linkFayda, OFFERS, ERRIF_FEES, ERRIF_LEVELS, errifLevel, errifLoad, errifSave, fmt, dateStr, dueIn, load, save, instPaid, instLeft, LATE_RATE, daysLate, penaltyOf, loanPenalty, paidOf, remainingOf, nextDue, active, outstanding, quote,
     transactions, offer: id => ALL_OFFERS.find(o => o.id === id) };
 })();
