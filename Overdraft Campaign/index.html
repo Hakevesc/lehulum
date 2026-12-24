@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M-PESA Overdraft Campaign — Funnel</title>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
+<style>
+  /* Funnel board: per segment, SMS → Home story tile → Story → Overdraft in the app. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #F4F4F6; font-family: Switzer, sans-serif; color: #1C1C21; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 24px 64px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.6px; }
+  .specs { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .specs span { padding: 6px 12px; border-radius: 999px; background: #FFF; font-size: 12.5px; color: #55555E; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .specs b { color: #1C1C21; font-weight: 600; }
+
+  .sets { margin-top: 22px; display: inline-flex; padding: 4px; border-radius: 14px; background: #E9E9EE; }
+  .sets button { height: 36px; padding: 0 18px; border: 0; border-radius: 10px; background: none; font-family: Switzer, sans-serif; font-size: 14px; font-weight: 600; color: #55555E; cursor: pointer; }
+  .sets button.on { background: #FFF; color: #1C1C21; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .steps { margin: 28px 0 10px; display: grid; grid-template-columns: 260px 1fr 150px 1fr 230px 1fr 180px; align-items: center;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #8A8A94; }
+  .steps .ar { text-align: center; color: #C4C4CC; }
+
+  .seg { margin-top: 16px; padding: 20px; border-radius: 24px; background: #FFF; box-shadow: 0 4px 16px rgba(15,23,42,0.05); }
+  .seg-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .seg-head .n { width: 30px; height: 30px; border-radius: 10px; background: #FE353D; color: #FFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; align-self: center; }
+  .seg-head b { font-size: 17px; font-weight: 700; }
+  .seg-head small { font-size: 13px; color: #7C7C87; }
+  .row { display: grid; grid-template-columns: 260px 1fr 150px 1fr 230px 1fr 180px; align-items: center; }
+  .ar { text-align: center; color: #C4C4CC; font-size: 22px; }
+
+  .sms { padding: 14px 16px; border-radius: 18px 18px 18px 6px; background: #F1F1F4; font-size: 12.5px; line-height: 1.5; color: #33333A; }
+  .sms .from { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; color: #7C7C87; }
+  .sms mark { background: #FFDFE0; color: #C41520; border-radius: 4px; padding: 0 3px; font-weight: 600; }
+
+  .tile { width: 150px; }
+  .tile a { display: block; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 20px rgba(15,23,42,0.12); }
+  .tile img { display: block; width: 100%; aspect-ratio: 2 / 3; }
+  .story a { display: block; width: 230px; border-radius: 22px; overflow: hidden; box-shadow: 0 10px 28px rgba(15,23,42,0.14); }
+  .story img { display: block; width: 100%; aspect-ratio: 9 / 16; }
+  .cap { margin-top: 8px; font-size: 11.5px; color: #8A8A94; text-align: center; }
+
+  .land { display: flex; flex-direction: column; gap: 8px; }
+  .land a { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 14px; background: #FFF6F6; text-decoration: none; color: #1C1C21; font-size: 13px; font-weight: 600; }
+  .land a i { width: 22px; height: 22px; border-radius: 7px; background: #FE353D; color: #FFF; font-style: normal; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .land a:hover { background: #FFECEC; }
+
+  @media (max-width: 1100px) {
+    .steps { display: none; }
+    .row { grid-template-columns: 1fr; gap: 14px; justify-items: center; }
+    .row .ar { transform: rotate(90deg); }
+    .sms { max-width: 420px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>M-PESA Overdraft campaign</h1>
+  <div class="specs">
+    <span>Story <b>720×1280 JPG</b> · max 10 MB</span>
+    <span>Background <b>512×768 JPG</b> · 2:3 · max 256 KB</span>
+    <span>5 segments · 3 has A/B/C variants</span>
+  </div>
+
+  <div class="steps"><span>SMS</span><span class="ar">→</span><span>Story tile</span><span class="ar">→</span><span>Story</span><span class="ar">→</span><span>In the app</span></div>
+  <div class="sets"><button data-set="scenes">Scenes</button><button data-set="character">Character</button></div>
+  <div id="segs"></div>
+</div>
+
+<script>
+  const L = '<mark>ETB [Limit]</mark>';
+  const SEGS = [
+    { id: '1', slug: 'never-borrowed', name: 'Never borrowed', obj: 'Discovery, available limit and first use',
+      sms: `Need extra funds? Your M-PESA Overdraft limit of ${L} is available! Make eligible payments even when your M-PESA balance is insufficient. Dial *733# or open M-PESA App and activate your Overdraft today!`,
+      land: [['Overdraft offer', '../Overdraft.html'], ['Activate', '../Overdraft - Activate.html'], ['Activated', '../Overdraft - Activated.html']] },
+    { id: '2', slug: 'dormant', name: 'Dormant, good repayment', obj: 'Reactivate with the updated limit',
+      sms: `We noticed you haven't used M-PESA Overdraft recently. Good news! Your Overdraft limit has been updated to ${L}. Enjoy convenient access to funds when your balance falls short. Dial *733# or open M-PESA App and use your updated limit today!`,
+      land: [['Overdraft', '../Overdraft.html'], ['How it works', '../Overdraft - Help.html']] },
+    { id: '3', slug: 'failed-payment', name: 'Recent failed payments', obj: 'Recover failed transactions',
+      sms: `Payment declined due to insufficient balance? Don't miss your next payment! Your M-PESA Overdraft limit of ${L} can help you complete eligible transactions. Dial *733# or open M-PESA App and activate your Overdraft now!`,
+      land: [['Overdraft offer', '../Overdraft.html'], ['Activate', '../Overdraft - Activate.html'], ['Pay a bill', '../Bill Payment_Overdraft Offer.html']] },
+    { id: '3b', slug: 'failed-payment', name: 'Recent failed payments · Variant B', obj: 'Declined moment, then relief (A/B test against 3)',
+      sms: `Payment declined due to insufficient balance? Don't miss your next payment! Your M-PESA Overdraft limit of ${L} can help you complete eligible transactions. Dial *733# or open M-PESA App and activate your Overdraft now!`,
+      land: [['Overdraft offer', '../Overdraft.html'], ['Activate', '../Overdraft - Activate.html'], ['Pay a bill', '../Bill Payment_Overdraft Offer.html']] },
+    { id: '3c', slug: 'failed-payment', name: 'Recent failed payments · Variant C', obj: 'Bills piling up, paid on time (A/B test against 3)',
+      sms: `Payment declined due to insufficient balance? Don't miss your next payment! Your M-PESA Overdraft limit of ${L} can help you complete eligible transactions. Dial *733# or open M-PESA App and activate your Overdraft now!`,
+      land: [['Overdraft offer', '../Overdraft.html'], ['Activate', '../Overdraft - Activate.html'], ['Pay a bill', '../Bill Payment_Overdraft Offer.html']] },
+    { id: '4', slug: 'active-strong', name: 'Active, strong profile', obj: 'Convenience and short-term flexibility',
+      sms: `Make more of your M-PESA! You have an Overdraft limit of ${L} available for eligible transactions when your balance falls short. Enjoy added financial flexibility whenever you need it. Dial *733# or open M-PESA App to get started!`,
+      land: [['Overdraft offer', '../Overdraft.html'], ['Activate', '../Overdraft - Activate.html']] },
+    { id: '5', slug: 'existing-borrower', name: 'Existing active borrowers', obj: 'Pricing transparency and responsible use',
+      sms: `Your M-PESA Overdraft is here when you need it! Use your available limit of ${L} for eligible payments. Remember to check the applicable fees and repayment terms before borrowing. Manage your Overdraft responsibly through *733# or M-PESA App.`,
+      land: [['Overdraft', '../Overdraft.html'], ['Fees & terms', '../Tariffs & Fees.html'], ['How it works', '../Overdraft - Help.html']] }
+  ];
+
+  // Two concepts: illustrated scenes (with segment 3 variants) and one presenter character for every message
+  const SETS = {
+    scenes: { list: SEGS, bg: (s) => `backgrounds/overdraft-bg-${s.id}-${s.slug}.jpg`, st: (s) => `stories/overdraft-story-${s.id}-${s.slug}.jpg` },
+    character: { list: SEGS.filter(s => !/b|c/.test(s.id)), bg: (s) => `character/backgrounds/character-bg-${s.id}-${s.slug}.jpg`, st: (s) => `character/stories/character-story-${s.id}-${s.slug}.jpg` }
+  };
+  function draw(set) {
+  document.querySelectorAll('.sets button').forEach(b => b.classList.toggle('on', b.dataset.set === set));
+  const C = SETS[set];
+  document.getElementById('segs').innerHTML = C.list.map((s) => {
+    const n = s.id, bg = C.bg(s), st = C.st(s);
+    return `
+    <section class="seg">
+      <div class="seg-head"><span class="n">${n.toUpperCase()}</span><b>${s.name}</b><small>${s.obj}</small></div>
+      <div class="row">
+        <div class="sms"><span class="from">M-PESA</span>${s.sms}</div>
+        <span class="ar">→</span>
+        <div class="tile"><a href="${bg}" target="_blank"><img src="${bg}" alt=""></a><div class="cap">Background</div></div>
+        <span class="ar">→</span>
+        <div class="story"><a href="${st}" target="_blank"><img src="${st}" alt=""></a><div class="cap">Story</div></div>
+        <span class="ar">→</span>
+        <div class="land">${s.land.map((l, k) => `<a href="${encodeURI(l[1])}"><i>${k + 1}</i>${l[0]}</a>`).join('')}</div>
+      </div>
+    </section>`;
+  }).join('');
+  }
+  document.querySelectorAll('.sets button').forEach(b => b.onclick = () => draw(b.dataset.set));
+  draw(location.hash === '#character' ? 'character' : 'scenes');
+</script>
+</body>
+</html>
