@@ -176,7 +176,6 @@
   if (!KINDS.some(k => k[0] === tab)) tab = 'all';
   const go = q => { location.href = 'Tickets.html' + (q ? '?' + q : ''); };
   const openEv = id => go('event=' + id); TKUI.pick = openEv;
-  const POPULAR_MORE = ['pk5', 'th3', 'pk6', 'tr2', 'pk4'];
   const soon = (a, b) => a.when - b.when;
   const of = t => TK.EVENTS.filter(e => t === 'more' ? !e.type && !e.extra : e.type === t).sort(t === 'cinema' ? (a, b) => b.rate - a.rate : soon);
   function setTab(t) { tab = t; sessionStorage.setItem('tktTab', t); draw(); $('scroll').scrollTop = 0; }
@@ -241,7 +240,8 @@
     concert: () => deck(of('concert').sort((a, b) => (b.top || 0) - (a.top || 0) || soon(a, b))) + up(sec('All concerts', 'cat=Concerts') + TKUI.agenda(of('concert'))),
     cinema: () => deck(of('cinema')) + `<div class="list-up" id="films">${times()}</div>`,
     sport: () => deck(of('sport').sort((a, b) => (b.league === 'National') - (a.league === 'National') || soon(a, b))) + up(sec('All matches', 'cat=Sports') + TKUI.agenda(of('sport'))),
-    more: () => deck(of('more')) + up(kinds4() + sec('Popular') + TKUI.popular(POPULAR_MORE.map(TK.find)))
+    // More: same as the home page, one list by date (parks, theatre, training, trips)
+    more: () => deck(of('more')) + up(kinds4() + sec('All tickets') + TKUI.agenda(of('more')))
   };
   const ICONS = { find: '<svg viewBox="0 0 24 24" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>', x: '<svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' };
   function toggleFind() { finding = !finding; $('search').value = ''; draw(); if (finding) $('search').focus(); }

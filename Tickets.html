@@ -124,7 +124,7 @@
 
   /* ── Navigation ── */
   const q = new URLSearchParams(location.search);
-  let screen = 'list', ev = null, f = { cat: 'All', q: '', when: 'any', city: 'Any' }, sel = {}, openT = null, mineTab = 'up', zoom = 1, cameFromList = false;
+  let screen = 'list', ev = null, f = { cat: 'All', q: '', when: 'any', city: 'Any' }, sel = {}, openT = null, openI = 0, mineTab = 'up', zoom = 1, cameFromList = false;
   let fresh = false;
   function go(s) { screen = s; fresh = true; paint(); $('app').scrollTop = 0; }
   function back() {
@@ -505,9 +505,12 @@
     return `<div class="card done-card"><div class="done-ic">${I.clock}</div><b>Seats released</b><small>The 5-minute hold ended</small></div>`;
   }
 
-  /* ── Digital ticket: one paper ticket per person, swipe for the next ── */
+  /* ── Digital ticket: one paper ticket per person; My tickets lists each one on its own ── */
   const codeOf = (t, i) => t.ref + '-' + (i + 1), people = t => t.seats.length || t.qty;
-  const TI = { qr: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM20 14v2M18 18v2h2M14 20h1"/></svg>', bell: '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>', bus: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 11h16M8 17v2M16 17v2"/></svg>' };
+  const TI = { qr: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM20 14v2M18 18v2h2M14 20h1"/></svg>', bell: '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>', bus: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 11h16M8 17v2M16 17v2"/></svg>',
+    tag: '<svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>',
+    copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>' };
+  function copyId(id) { (navigator.clipboard ? navigator.clipboard.writeText(id) : Promise.reject()).then(() => toast('Ticket ID copied'), () => toast(id)); }
   function passCells(e, t, i, when) {
     const seat = t.seats[i], map = t.section.split(' · Block '), hall = t.section.split(' · '), date = cell('Date', TK.long(when).split(' · ')[0]), time = cell('Time', TK.hr(when));
     if (e.trip) return `<div class="ride"><span><b>${TK.hr(when)}</b><small>${TK.long(when).split(' · ')[0]}</small></span><em><i></i>${e.trip.h}h<i></i></em><span><b>${TK.hr(when + e.trip.h * 36e5)}</b><small>${TK.long(when + e.trip.h * 36e5).split(' · ')[0]}</small></span></div>` + [cell('Company', e.trip.op), cell('Ticket', (i + 1) + ' of ' + t.qty), cell('Paid', money(t.names ? t.names[i][1] : t.total / t.qty))].join('');
@@ -520,18 +523,20 @@
     return `<article class="pass" aria-label="Ticket ${i + 1} of ${people(t)}"><div class="p-top"><div class="p-pic">${TKUI.art(e, 92)}<span class="live${past ? ' off' : ''}">${past ? 'Used' : 'Active'}</span>${past ? '' : `<button class="bell${t.remind ? ' on' : ''}" aria-pressed="${!!t.remind}" aria-label="Remind me" onclick="toggleRemind('${t.id}')">${TI.bell}</button>`}</div>
         ${e.trip ? `<h1 class="route"><span>Addis Ababa<i></i>${TI.bus}</span><span>${e.trip.to}</span></h1><p>${e.venue}</p>` : `<h1>${e.t}</h1><p>${t.place || e.venue}</p>`}</div>
       <div class="p-mid">${passCells(e, t, i, when)}</div>
-      <button class="p-end" onclick="showQR(${i})" aria-label="Show QR code">${TKUI.bars(codeOf(t, i))}<small>${codeOf(t, i)}</small></button></article>`;
+      <div class="p-end"><button class="p-qr-pic" onclick="showQR(${i})" aria-label="Show QR code"><img class="p-qr" data-qr="${qrText(t, i)}" alt=""></button><span class="p-qr-tx"><button class="p-qr-btn" onclick="showQR(${i})">${TI.qr}Show QR Code</button>
+        <span class="p-id">${TI.tag}<b>${codeOf(t, i)}</b><button class="p-copy" onclick="copyId('${codeOf(t, i)}')" aria-label="Copy ticket ID">${TI.copy}</button></span></span></div></article>`;
   }
+  const qrText = (t, i) => 'MPESA-TKT|' + t.id + '|' + codeOf(t, i);
+  // Draw the small QR codes on the tickets (assets/qr.js)
+  function drawQRs(root) { root.querySelectorAll('img.p-qr[data-qr]').forEach(img => { if (!img.src) renderQR(img, img.dataset.qr, 240); }); }
   function ticketScreen() {
-    const t = mine.find(x => x.id === openT), e = TK.find(t.eid), n = people(t);
-    return `<div class="passes${n > 1 ? '' : ' one'}" id="passes" onscroll="passDots()">${Array.from({ length: n }, (_, i) => pass(t, e, i)).join('')}</div>${n > 1 ? `<div class="p-dots" id="passDots" aria-hidden="true">${'<i></i>'.repeat(n)}</div>` : ''}`;
+    const t = mine.find(x => x.id === openT), e = TK.find(t.eid);
+    return `<div class="passes one" id="passes">${pass(t, e, Math.min(openI, people(t) - 1))}</div>`;
   }
-  const passNow = () => { const p = $('passes'), c = p.getBoundingClientRect(), mid = c.left + c.width / 2; return [...p.children].map((x, i) => { const r = x.getBoundingClientRect(); return [Math.abs(r.left + r.width / 2 - mid), i]; }).sort((a, b) => a[0] - b[0])[0][1]; };
-  function passDots() { const d = $('passDots'); if (d) { const n = passNow(); [...d.children].forEach((x, i) => x.classList.toggle('on', i === n)); } }
   // Same QR pop-up as the receipts (assets/qr.js)
-  function showQR(i = passNow()) {
+  function showQR(i = openI) {
     const t = mine.find(x => x.id === openT), e = TK.find(t.eid), img = new Image(), n = people(t);
-    renderQR(img, 'MPESA-TKT|' + t.id + '|' + codeOf(t, i), 400);
+    renderQR(img, qrText(t, i), 400);
     img.dataset.qrzTitle = e.t; img.dataset.qrzHint = t.seats[i] ? 'Seat ' + t.seats[i] : n > 1 ? `Ticket ${i + 1} of ${n}` : 'Show this code at the entrance'; openQrZoom(img);
   }
   function toggleRemind(id) { const t = mine.find(x => x.id === id); t.remind = !t.remind; saveMine(); document.querySelectorAll('.bell').forEach(b => { b.classList.toggle('on', t.remind); b.setAttribute('aria-pressed', t.remind); }); toast(t.remind ? 'Reminder on' : 'Reminder off'); }
@@ -541,7 +546,7 @@
   function paperOnly() {
     let P = $('paper'); if (!P) { P = document.createElement('div'); P.id = 'paper'; document.body.appendChild(P); }
     const t = screen === 'ticket' && mine.find(x => x.id === openT), e = t && TK.find(t.eid);
-    P.innerHTML = t ? Array.from({ length: people(t) }, (_, i) => pass(t, e, i)).join('') : ''; document.body.classList.toggle('paper', !!t);
+    P.innerHTML = t ? pass(t, e, Math.min(openI, people(t) - 1)) : ''; document.body.classList.toggle('paper', !!t); drawQRs(P);
     return e;
   }
   window.addEventListener('beforeprint', paperOnly);
@@ -562,7 +567,7 @@
   function mineScreen() {
     const now = Date.now(), up = mine.filter(t => (t.when || TK.find(t.eid).when) >= now), past = mine.filter(t => !up.includes(t)), L = mineTab === 'up' ? up : past;
     return `<div class="seg"><button class="${mineTab === 'up' ? 'on' : ''}" onclick="mineTab='up';paint()">Upcoming</button><button class="${mineTab === 'past' ? 'on' : ''}" onclick="mineTab='past';paint()">Past</button></div>
-      ${L.length ? L.map(t => { const e = TK.find(t.eid), w = t.when || e.when, d = TK.dayOf(w), n = people(t); return `<button class="my-t${mineTab === 'past' ? ' past' : ''}" onclick="openT='${t.id}';go('ticket')"><span class="mt-pic">${TKUI.art(e, 44)}</span><span class="mt-tx"><b>${e.t}</b><small>${t.place || e.venue}</small><small>${t.seats.length ? (n > 1 ? 'Seats ' : 'Seat ') + t.seats.join(', ') : t.names ? t.section : n + ' × ' + t.section}</small><i class="st ${mineTab === 'past' ? 'ended' : 'active'}">${mineTab === 'past' ? 'Used' : 'Active'}</i></span><span class="mt-day"><b>${d.d}</b><small>${d.mon}</small><small>${TK.hr(w)}</small></span></button>`; }).join('')
+      ${L.length ? L.flatMap(t => Array.from({ length: people(t) }, (_, i) => [t, i])).map(([t, i]) => { const e = TK.find(t.eid), w = t.when || e.when, d = TK.dayOf(w), n = people(t); return `<button class="my-t${mineTab === 'past' ? ' past' : ''}" onclick="openT='${t.id}';openI=${i};go('ticket')"><span class="mt-pic">${TKUI.art(e, 44)}</span><span class="mt-tx"><b>${e.t}</b><small>${t.place || e.venue}</small><small>${t.seats[i] ? 'Seat ' + t.seats[i] : (t.names ? t.names[i][0] : t.section) + (n > 1 ? ` · ${i + 1} of ${n}` : '')}</small><i class="st ${mineTab === 'past' ? 'ended' : 'active'}">${mineTab === 'past' ? 'Used' : 'Active'}</i></span><span class="mt-day"><b>${d.d}</b><small>${d.mon}</small><small>${TK.hr(w)}</small></span></button>`; }).join('')
       : `<div class="card empty-p2">${mineTab === 'up' ? 'No upcoming tickets' : 'No past tickets'}</div>`}`;
   }
 
@@ -572,7 +577,7 @@
     if (screen === 'event') F.innerHTML = !seated() || sel.seats.length ? payRow() : '';
     else if (screen === 'timeout') F.innerHTML = Bt('Choose again', "dropSeats();go('event')");
     else if (screen === 'mine') F.innerHTML = Bt('Browse events', "location.href='Buy Ticket.html'");
-    else if (screen === 'ticket') F.innerHTML = `<div class="tk-foot"><button onclick="savePdf()" aria-label="Download PDF">${I.down}</button><button onclick="calendar()" aria-label="Add to calendar">${I.cal}</button><button class="btn-primary" onclick="showQR()">${TI.qr}Show QR code</button></div>`;
+    else if (screen === 'ticket') F.innerHTML = `<div class="tk-foot"><button onclick="savePdf()">${I.down}Download</button><button onclick="calendar()">${I.cal}Add to Calendar</button></div>`;
     else F.innerHTML = '';
     syncFoot();
   }
@@ -589,7 +594,7 @@
 
     const V = { event: eventScreen, timeout, ticket: ticketScreen, mine: mineScreen };
     $('view').innerHTML = (V[screen] || list)();
-    foot(); TKUI.wire($('app')); if (onTk) passDots();
+    foot(); TKUI.wire($('app')); if (onTk) drawQRs($('view'));
     if (screen === 'event' && ev.seats) zoomUi();
     if (screen === 'event' && ev.seats && fresh) centreMap();
     fresh = false;
@@ -613,12 +618,12 @@
     else {
       const pin = S('termLoanData') || {}, t = { id: 'TK-' + String(Date.now()).slice(-5), eid: hold.eid, section: hold.section, names: hold.names, place: hold.place, when: hold.when, seats: hold.seats, qty: hold.qty, total: hold.total, ref: pin.ref || 'UT' + Date.now().toString(36).toUpperCase(), remind: true };
       mine.unshift(t); saveMine(); sold = sold.concat(hold.keys); W('tktSold', sold); releaseHold();
-      openT = t.id; go('ticket'); setTimeout(() => toast('Ticket confirmed · SMS sent'), 300);
+      openT = t.id; openI = 0; go('ticket'); setTimeout(() => toast('Ticket confirmed · SMS sent'), 300);
     }
   } else if (q.get('checkout') && hold) { history.replaceState(null, '', 'Tickets.html'); ev = TK.find(hold.eid); sel = hold.sel; const live = hold.exp > Date.now(); releaseHold(); go(live ? 'event' : 'timeout'); if (live && seated()) { if (ev.seats) centreMap(); openSeats(); } }
   else {
     if (hold) releaseHold();
-    if (q.get('view') === 'ticket') { openT = (mine.find(t => t.eid === q.get('event')) || mine[0]).id; go('ticket'); }
+    if (q.get('view') === 'ticket') { openT = (mine.find(t => t.eid === q.get('event')) || mine[0]).id; openI = 0; go('ticket'); }
     else if (q.get('event') && TK.find(q.get('event'))) { openEvent(q.get('event')); if (q.get('show')) openShow(q.get('show')); else if (q.get('screen')) jump(); }
     else if (q.get('view') === 'mine') go('mine');
     else { if (q.get('cat')) f.cat = q.get('cat'); if (q.get('q')) f.q = q.get('q'); go('list'); if (q.get('filters')) filters(); }
