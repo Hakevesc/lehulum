@@ -100,9 +100,12 @@
   function sheetDown(px) { return "$('sheet').scrollTop=" + px + ";"; }
   var UP = "document.querySelector('.list-up').scrollIntoView();";
   var KEYS = "['1','2','3','4'].forEach(function(k){kp(k)});";
+  var FAMILY = "sel.n=[1,1];paint();";
+  /* the pages up to a paid ticket */
+  function paid(page, fill) { return [[page, fill + "confirmPay();"], [null, KEYS + "submitPin();"]]; }
   /* order = [page, action that fills it in]; gives Confirmation → PIN → PIN entered → Ticket */
   function buy(page, fill) {
-    var toPin = [[page, fill + "confirmPay();"]], toTicket = toPin.concat([[null, KEYS + "submitPin();"]]);
+    var toTicket = paid(page, fill), toPin = toTicket.slice(0, 1);
     return [['Confirmation', page, fill + "pay();", 900], ['Enter PIN', null, '', 0, { via: toPin }], ['PIN entered', null, KEYS, 0, { via: toPin }], ['Your ticket', null, '', 0, { via: toTicket }]];
   }
   var ZONE = "pickSection(ev.seats[1].name);centreMap();", PICK = ZONE + "bestSeats(2);";
@@ -112,16 +115,17 @@
   var FLOWS = [
     { title: 'Buy Ticket · browse & search', steps: [
       ['All tickets', tab('all'), ''], ['Dates and tickets', tab('all'), UP], ['Concerts', tab('concert'), ''], ['Cinema', tab('cinema'), ''],
-      ['Sport', tab('sport'), ''], ['More', tab('more'), ''], ['Search', tab('all'), "toggleFind();"],
+      ['Sport', tab('sport'), ''], ['More', tab('more'), ''], ['More · dates and tickets', tab('more'), UP], ['Search', tab('all'), "toggleFind();"],
       ['Search results', tab('all'), "toggleFind();$('search').value='addis';draw();"], ['No results', tab('all'), "toggleFind();$('search').value='opera';draw();"],
-      ['All events', TK + '?list=1', ''], ['Filters', TK + '?list=1', "filters();", 900] ] },
+      ['All events', TK + '?list=1', ''], ['Filters', TK + '?list=1', "filters();", 900],
+      ['Filtered list', TK + '?list=1', "f.when='week';f.city='Addis Ababa';paint();"], ['No events found', TK + '?list=1', "f.q='opera';paint();"] ] },
     { title: 'Concert ticket', steps: [
-      ['Concerts', tab('concert'), ''], ['Event and hall map', ev('ev1'), ''], ['Areas and prices', ev('ev1'), down(9999)], ['About the place', ev('ev1'), place('Millennium Hall'), 900],
-      ['Pick seats', ev('ev1'), ZONE, 900], ['Seats picked', ev('ev1'), PICK, 900], ['Seats picked · pay', ev('ev1'), PICK + sheetDown(9999), 900] ].concat(buy(ev('ev1'), PICK)) },
+      ['Concerts', tab('concert'), ''], ['All concerts', TK + '?cat=Concerts', ''], ['Event and hall map', ev('ev1'), ''], ['Areas and prices', ev('ev1'), down(9999)], ['About the place', ev('ev1'), place('Millennium Hall'), 900],
+      ['Pick seats', ev('ev1'), ZONE, 900], ['Seats picked', ev('ev1'), PICK, 900] ].concat(buy(ev('ev1'), PICK)) },
     { title: 'Concert without seats', steps: [
       ['Event', ev('ev3'), ''], ['Ticket types', ev('ev3'), down(9999)], ['Two VIP tickets', ev('ev3'), "sel.n=[0,2];paint();" + down(9999)] ].concat(buy(ev('ev3'), "sel.n=[0,2];paint();")) },
     { title: 'Cinema ticket', steps: [
-      ['Cinema', tab('cinema'), ''], ['Showtimes', tab('cinema'), UP], ['Film', ev('ev2'), ''], ['Film · cinemas and times', ev('ev2'), "sel.day=1;paint();" + down(9999)],
+      ['Cinema', tab('cinema'), ''], ['Showtimes', tab('cinema'), UP], ['Film', ev('ev2'), ''], ['Film · cinemas and times', ev('ev2'), "sel.day=1;paint();" + down(9999)], ['IMAX only', ev('ev2'), "sel.day=1;setFmt('IMAX');" + down(9999)],
       ['About the cinema', ev('ev2'), place('Edna Mall Cinema'), 900], ['Pick seats', ev('ev2'), FILM, 900], ['Seats picked', ev('ev2'), FILM2, 900] ].concat(buy(ev('ev2'), FILM2)) },
     { title: 'Match ticket', steps: [
       ['Sport', tab('sport'), ''], ['Stadium map', ev('ev4'), ''], ['Whole stadium', ev('ev4'), "sizeMap(1);"], ['Areas and prices', ev('ev4'), down(9999)],
@@ -129,17 +133,19 @@
     { title: 'League match ticket', steps: [
       ['All matches', TK + '?cat=Sports', ''], ['Stadium map', ev('ev12'), ''], ['Seats picked', ev('ev12'), PICK, 900] ].concat(buy(ev('ev12'), PICK)) },
     { title: 'Bus ticket', steps: [
-      ['More', tab('more'), UP], ['Buses', TK + '?cat=Transport', "busDay=1;paint();"], ['Another city', TK + '?cat=Transport', "busTo='Bahir Dar';busDay=1;paint();"], ['Bus and tickets', ev('ev5'), ''], ['Two tickets', ev('ev5'), "sel.n=[2];paint();"] ].concat(buy(ev('ev5'), "sel.n=[2];paint();")) },
+      ['More', tab('more'), UP], ['Buses', TK + '?cat=Transport', "busDay=1;paint();"], ['Another city', TK + '?cat=Transport', "busTo='Bahir Dar';busDay=1;paint();"], ['Bus and tickets', ev('ev5'), ''], ['About the bus company', ev('ev5'), place('Sky Bus'), 900], ['Two tickets', ev('ev5'), "sel.n=[2];paint();"] ].concat(buy(ev('ev5'), "sel.n=[2];paint();")) },
     { title: 'Tour & park ticket', steps: [
-      ['Trips', TK + '?cat=Tour%20%26%20Park', ''], ['More trips', TK + '?cat=Tour%20%26%20Park', down(340)], ['Trip', ev('pk5'), ''], ['Day and tickets', ev('pk5'), down(9999)] ].concat(buy(ev('pk5'), '')) },
+      ['Trips', TK + '?cat=Tour%20%26%20Park', ''], ['More trips', TK + '?cat=Tour%20%26%20Park', down(340)], ['Trip', ev('pk5'), ''], ['About the place', ev('pk5'), place('Lalibela'), 900], ['Day and tickets', ev('pk5'), down(9999)],
+      ['Adult and child', ev('pk5'), FAMILY + down(9999)] ].concat(buy(ev('pk5'), FAMILY), [['Child ticket', null, "openI=1;paint();", 700, { via: paid(ev('pk5'), FAMILY) }]]) },
     { title: 'Theatre ticket', steps: [
-      ['Plays', TK + '?cat=Theatre', ''], ['Play', ev('th1'), ''], ['Ticket types', ev('th1'), down(9999)] ].concat(buy(ev('th1'), '')) },
+      ['Plays', TK + '?cat=Theatre', ''], ['Play', ev('th1'), ''], ['Stalls and balcony', ev('th1'), FAMILY] ].concat(buy(ev('th1'), FAMILY)) },
     { title: 'Training ticket', steps: [
-      ['Courses', TK + '?cat=Training', ''], ['Course', ev('tr2'), ''], ['Tickets', ev('tr2'), down(9999)] ].concat(buy(ev('tr2'), '')) },
+      ['Courses', TK + '?cat=Training', ''], ['Course', ev('tr2'), ''], ['Two places', ev('tr2'), "sel.n=[2];paint();"] ].concat(buy(ev('tr2'), "sel.n=[2];paint();")) },
     { title: 'My tickets', steps: [
       ['Upcoming', TK + '?view=mine', ''], ['Past', TK + '?view=mine', "mineTab='past';paint();"], ['Ticket', TK + '?view=ticket&event=ev4', ''],
-      ['Second ticket', TK + '?view=ticket&event=ev4', "var p=$('passes');p.style.scrollSnapType='none';p.scrollLeft=9999;passDots();"],
-      ['QR code', TK + '?view=ticket&event=ev4', "showQR(0);var o=document.querySelector('.qrz-overlay');o.style.position='absolute';o.style.zIndex=400;document.querySelector('.phone-frame').appendChild(o);", 1200], ['Used ticket', TK + '?view=ticket&event=ev2', ''],
+      ['Second ticket', TK + '?view=ticket&event=ev4', "openI=1;paint();"],
+      ['QR code', TK + '?view=ticket&event=ev4', "showQR(0);var o=document.querySelector('.qrz-overlay');o.style.position='absolute';o.style.zIndex=400;document.querySelector('.phone-frame').appendChild(o);", 1200], ['Reminder off', TK + '?view=ticket&event=ev4', "toggleRemind('TK-40388');"], ['Used ticket', TK + '?view=ticket&event=ev2', ''],
+      ['No upcoming tickets', TK + '?view=mine', "mine=[];paint();"],
       ['No past tickets', TK + '?view=mine', "mine=[];mineTab='past';paint();"] ] },
     { title: 'Help & time up', steps: [
       ['Help & FAQ', ev('ev1'), "help();", 900], ['Question open', ev('ev1'), "help();document.querySelector('.faq').open=true;", 900],
