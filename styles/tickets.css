@@ -359,7 +359,7 @@ path.b.off { cursor: default; }
   -webkit-mask: radial-gradient(circle at calc(100% - 78px) 0, #0000 var(--r), #000 calc(var(--r) + .5px)) 0 0/100% 51% no-repeat, radial-gradient(circle at calc(100% - 78px) 100%, #0000 var(--r), #000 calc(var(--r) + .5px)) 0 100%/100% 51% no-repeat;
   mask: radial-gradient(circle at calc(100% - 78px) 0, #0000 var(--r), #000 calc(var(--r) + .5px)) 0 0/100% 51% no-repeat, radial-gradient(circle at calc(100% - 78px) 100%, #0000 var(--r), #000 calc(var(--r) + .5px)) 0 100%/100% 51% no-repeat; }
 .mt-pic { position: relative; width: 78px; height: 92px; border-radius: 14px; overflow: hidden; flex-shrink: 0; } .mt-pic > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; } .mt-pic .duel { gap: 0; } .mt-pic .crest + .crest { margin-left: -14px; }
-.mt-tx { flex: 1; min-width: 0; padding: 0 10px 0 13px; } .mt-tx b { display: block; margin-bottom: 2px; font-size: 15.5px; font-weight: 700; line-height: 1.2; } .my-t small { display: block; margin-top: 3px; font-size: 12.5px; color: #55555E; }
+.mt-tx { flex: 1; min-width: 0; padding: 0 10px 0 13px; } .mt-tx b { display: block; margin-bottom: 2px; font-size: 15.5px; font-weight: 700; line-height: 1.2; } .my-t small { display: block; margin-top: 3px; font-size: 12.5px; color: #55555E; } .mt-tx .st { display: inline-block; margin-top: 7px; font-style: normal; }
 .mt-day { align-self: stretch; width: 78px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; margin: 4px 0; border-left: 2px dashed #D3D3DA; text-align: center; } .mt-day b { font-size: 25px; font-weight: 800; line-height: 1; } .my-t.past .mt-pic { filter: grayscale(1); }
 
 /* Other times for the same hall, above the seats */

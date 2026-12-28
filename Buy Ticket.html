@@ -45,37 +45,32 @@
   .dark .words button { border-color: #33333B; background: #26262D; color: #FFF; }
   .dark .words button.on { border-color: #FFF; background: #FFF; color: #1C1C21; }
 
-  /* A deck of paper tickets: poster on top, red stub to tear off */
-  .deck { position: relative; height: 310px; margin: 0 -16px; touch-action: pan-y; user-select: none; }
-  .tix { position: absolute; left: 50%; top: 4px; width: 296px; height: 290px; margin-left: -148px; padding: 0; border: none; background: none; text-align: left; font-family: Switzer, sans-serif; color: #FFF; cursor: pointer; transform-origin: 50% 85%; transition: transform .32s cubic-bezier(.2,.8,.2,1), filter .32s; filter: drop-shadow(0 10px 14px rgba(28,28,33,.2)); }
-  .tix.p1 { transform: rotate(5deg) translate(7px,2px) scale(.96); filter: brightness(.82); }
-  .tix.p2 { transform: rotate(-5deg) translate(-7px,2px) scale(.96); filter: brightness(.66); }
-  .tix.far { transform: scale(.9); visibility: hidden; }
-  .tix.drag { transition: none; }
+  /* A slider of wide paper tickets: poster on the left, red stub to tear off on the right */
+  .deck { position: relative; display: flex; gap: 12px; height: 184px; margin: 0 -16px; padding: 4px 16px 0; box-sizing: border-box; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; user-select: none; }
+  .deck::-webkit-scrollbar { display: none; }
+  .deck.grab { scroll-snap-type: none; cursor: grabbing; }
+  .tix { position: relative; flex: 0 0 100%; display: flex; height: 168px; padding: 0; border: none; background: none; text-align: left; font-family: Switzer, sans-serif; color: #FFF; cursor: pointer; scroll-snap-align: center; }
   .tix img { -webkit-user-drag: none; pointer-events: none; }
-  .pst { position: relative; display: block; height: 232px; overflow: hidden; border-radius: 24px 24px 0 0; background: #1C1C21;
-    -webkit-mask: radial-gradient(circle at 0 100%, #0000 11px, #000 11.5px) 0 0/51% 100% no-repeat, radial-gradient(circle at 100% 100%, #0000 11px, #000 11.5px) 100% 0/51% 100% no-repeat;
-    mask: radial-gradient(circle at 0 100%, #0000 11px, #000 11.5px) 0 0/51% 100% no-repeat, radial-gradient(circle at 100% 100%, #0000 11px, #000 11.5px) 100% 0/51% 100% no-repeat; }
-  .pst > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
-  .film .pst > img { object-position: 50% 0; }
+  .pst { position: relative; display: block; flex: 1; min-width: 0; height: 168px; overflow: hidden; border-radius: 24px 0 0 24px; background: #1C1C21;
+    -webkit-mask: radial-gradient(circle at 100% 0, #0000 11px, #000 11.5px) 0 0/100% 51% no-repeat, radial-gradient(circle at 100% 100%, #0000 11px, #000 11.5px) 0 100%/100% 51% no-repeat;
+    mask: radial-gradient(circle at 100% 0, #0000 11px, #000 11.5px) 0 0/100% 51% no-repeat, radial-gradient(circle at 100% 100%, #0000 11px, #000 11.5px) 0 100%/100% 51% no-repeat; }
+  .pst > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block; }
   .pst .fade { position: absolute; inset: 0; background: radial-gradient(190px 170px at 0 12%, rgba(13,13,16,.78), rgba(13,13,16,0)), linear-gradient(rgba(13,13,16,0) 45%, rgba(13,13,16,.88)); }
-  .num { position: absolute; left: 18px; top: 14px; }
-  .num b { display: block; font-size: 48px; font-weight: 800; letter-spacing: -2.5px; line-height: 1; padding-right: 3px; }
-  .num small { display: block; margin: 5px 0 0 3px; font-size: 14px; font-weight: 600; line-height: 1.3; }
-  .num em { margin-left: 5px; vertical-align: 19px; letter-spacing: 0; font-style: normal; font-size: 19px; line-height: 1; color: #FFC53D; }
-  .name { position: absolute; left: 20px; right: 20px; bottom: 16px; }
-  .name b { display: block; font-size: 25px; font-weight: 800; letter-spacing: -.6px; line-height: 1.08; text-wrap: balance; }
-  .name small { display: block; margin-top: 7px; font-size: 14.5px; font-weight: 500; }
-  .stub { position: relative; display: flex; align-items: center; justify-content: space-between; height: 58px; padding: 0 20px; border-radius: 0 0 24px 24px; background: var(--Primary); font-size: 16px; font-weight: 600; transform-origin: 0 0;
-    -webkit-mask: radial-gradient(circle at 0 0, #0000 11px, #000 11.5px) 0 0/51% 100% no-repeat, radial-gradient(circle at 100% 0, #0000 11px, #000 11.5px) 100% 0/51% 100% no-repeat;
-    mask: radial-gradient(circle at 0 0, #0000 11px, #000 11.5px) 0 0/51% 100% no-repeat, radial-gradient(circle at 100% 0, #0000 11px, #000 11.5px) 100% 0/51% 100% no-repeat; }
-  .stub::before { content: ''; position: absolute; left: 18px; right: 18px; top: -1px; border-top: 2.5px dotted #FFF; }
-  .stub b { font-size: 18px; font-weight: 800; }
-  .stub b small { margin-right: 5px; font-size: 13px; font-weight: 500; }
-  /* Punched notches, solid so the tickets behind don't show through */
-  .tix.p0::before, .tix.p0::after { content: ''; position: absolute; z-index: 1; top: 221px; width: 11px; height: 22px; background: var(--Background); }
-  .tix.p0::before { left: 0; border-radius: 0 11px 11px 0; } .tix.p0::after { right: 0; border-radius: 11px 0 0 11px; }
-  .torn .stub { transform: translate(8px,20px) rotate(9deg); opacity: 0; transition: transform .3s cubic-bezier(.4,0,.7,1), opacity .12s .2s; }
+  .num { position: absolute; left: 16px; top: 12px; display: flex; align-items: center; gap: 8px; }
+  .num b { font-size: 36px; font-weight: 800; letter-spacing: -1.5px; line-height: 1; padding-right: 3px; }
+  .num small { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+  .num em { margin-left: 4px; vertical-align: 14px; letter-spacing: 0; font-style: normal; font-size: 15px; line-height: 1; color: #FFC53D; }
+  .name { position: absolute; left: 16px; right: 14px; bottom: 14px; }
+  .name b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.6px; line-height: 1.08; text-wrap: balance; }
+  .name small { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; }
+  .stub { position: relative; flex: 0 0 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; height: 168px; border-radius: 0 24px 24px 0; background: var(--Primary); white-space: nowrap; transform-origin: 0 100%;
+    -webkit-mask: radial-gradient(circle at 0 0, #0000 11px, #000 11.5px) 0 0/100% 51% no-repeat, radial-gradient(circle at 0 100%, #0000 11px, #000 11.5px) 0 100%/100% 51% no-repeat;
+    mask: radial-gradient(circle at 0 0, #0000 11px, #000 11.5px) 0 0/100% 51% no-repeat, radial-gradient(circle at 0 100%, #0000 11px, #000 11.5px) 0 100%/100% 51% no-repeat; }
+  .stub::before { content: ''; position: absolute; left: -1px; top: 18px; bottom: 18px; border-left: 2.5px dotted #FFF; }
+  .stub b { order: -1; text-align: center; font-size: 17px; font-weight: 800; line-height: 1.2; }
+  .stub b small { display: block; font-size: 12.5px; font-weight: 500; }
+  .stub > span { padding: 8px 11px; border-radius: 999px; background: #FFF; color: var(--Primary); font-size: 12.5px; font-weight: 700; }
+  .torn .stub { transform: translate(14px,6px) rotate(9deg); opacity: 0; transition: transform .3s cubic-bezier(.4,0,.7,1), opacity .12s .2s; }
 
   /* Matches without a photo: the two shirts meet */
   .clash + .fade { background: linear-gradient(rgba(13,13,16,.3), rgba(13,13,16,0) 30%, rgba(13,13,16,0) 64%, rgba(13,13,16,.72)) !important; }
@@ -83,7 +78,7 @@
   .clash i { position: absolute; inset: 0; }
   .clash i + i { clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 84%, 100% 34%); }
   .clash .crest { position: absolute; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
-  .clash .crest { width: 84px; height: 84px; } .clash .crest:nth-of-type(1) { left: 112px; top: 18px; } .clash .crest:nth-of-type(2) { right: 14px; top: 62px; }
+  .clash .crest { width: 54px; height: 54px; } .clash .crest:nth-of-type(1) { right: 60px; top: 10px; } .clash .crest:nth-of-type(2) { right: 12px; top: 36px; }
 
   .dots { display: flex; justify-content: center; gap: 6px; height: 6px; margin-bottom: 18px; }
   .dots i { width: 6px; height: 6px; border-radius: 3px; background: #C9C9D0; transition: width .25s, background .25s; }
@@ -109,7 +104,7 @@
   /* The deck stays put while the white list slides up over it */
   .decked .words { position: sticky; top: 0; }
   .decked .deck { position: sticky; top: 52px; isolation: isolate; }
-  .decked .dots { position: sticky; top: 362px; }
+  .decked .dots { position: sticky; top: 236px; }
   .list-up { position: relative; z-index: 5; margin: 0 -16px -28px; padding: 22px 16px 28px; border-radius: 28px 28px 0 0; background: #FFF; box-shadow: 0 -6px 20px rgba(28,28,33,.07); color: #1C1C21; --On-Surface: #1C1C21; }
   .phone-frame.docked { --Background: #FFF; background: #FFF; }
   .docked .list-up { border-radius: 0; box-shadow: none; }
@@ -132,7 +127,7 @@
   @media (prefers-reduced-motion: reduce) { .tix, .torn .stub, .dots i { transition: none; } }
 
 </style>
-<link rel="stylesheet" href="styles/tickets.css?v=32">
+<link rel="stylesheet" href="styles/tickets.css?v=33">
 <link rel="stylesheet" href="styles/device.css?v=2">
 </head>
 <body>
@@ -173,7 +168,7 @@
 <script>
   const $ = id => document.getElementById(id);
 
-  /* Front page: a deck of tickets per category. Flick to the next one, tap to tear off the stub and open it.
+  /* Front page: a slider of tickets per category. Swipe to the next one, tap to tear off the stub and open it.
      ?tab=all · concert · cinema · sport · more */
   const KINDS = [['all', 'All'], ['concert', 'Concert'], ['cinema', 'Cinema'], ['sport', 'Sport'], ['more', 'More']];
   const FEATURED = ['ev1', 'ev9', 'ev4', 'ev6', 'ev8'];
@@ -181,7 +176,7 @@
   if (!KINDS.some(k => k[0] === tab)) tab = 'all';
   const go = q => { location.href = 'Tickets.html' + (q ? '?' + q : ''); };
   const openEv = id => go('event=' + id); TKUI.pick = openEv;
-  const POPULAR = ['pk5', 'ev2', 'ev15', 'th1', 'pk4'], POPULAR_MORE = ['pk5', 'th3', 'pk6', 'tr2', 'pk4'];
+  const POPULAR_MORE = ['pk5', 'th3', 'pk6', 'tr2', 'pk4'];
   const soon = (a, b) => a.when - b.when;
   const of = t => TK.EVENTS.filter(e => t === 'more' ? !e.type && !e.extra : e.type === t).sort(t === 'cinema' ? (a, b) => b.rate - a.rate : soon);
   function setTab(t) { tab = t; sessionStorage.setItem('tktTab', t); draw(); $('scroll').scrollTop = 0; }
@@ -197,26 +192,28 @@
   }
   const deck = L => `<div class="deck" id="deck">${L.map(ticket).join('')}</div><div class="dots" aria-hidden="true">${L.map(() => '<i></i>').join('')}</div>`;
   let cards = [], cur = 0, auto = 0;
-  function place() {
-    const n = cards.length;
-    cards.forEach((c, i) => { const p = (i - cur + n) % n; c.style.transform = ''; c.style.zIndex = n - p; c.className = c.className.replace(/ (p\d|far|drag|torn)/g, '') + (p > 2 ? ' far' : ' p' + p); c.tabIndex = p ? -1 : 0; c.setAttribute('aria-hidden', !!p); });
-    document.querySelectorAll('.dots i').forEach((x, i) => x.classList.toggle('on', i === cur));
-  }
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   function wireDeck() {
-    const D = $('deck'); cards = [...D.children]; cur = 0; place();
-    let x0 = null, dx = 0, moved = false, busy = false;
-    // The top ticket flies off and slides in at the back
-    const next = way => { busy = true; const c = cards[cur]; c.classList.remove('drag'); c.style.transform = `translate(${way * 390}px,20px) rotate(${way * 16}deg)`; setTimeout(() => { cur = (cur + 1) % cards.length; place(); busy = false; }, 210); };
+    const D = $('deck'), n = D.children.length; cards = [...D.children];
+    let x0 = null, s0 = 0, from = 0, moved = false, held = false;
+    const left = i => cards[i].offsetLeft - (D.clientWidth - cards[i].offsetWidth) / 2;
+    const mark = i => { cur = i; cards.forEach((c, k) => { c.classList.toggle('on', k === i); c.tabIndex = k === i ? 0 : -1; }); document.querySelectorAll('.dots i').forEach((x, k) => x.classList.toggle('on', k === i)); };
+    const show = i => D.scrollTo({ left: left(i), behavior: calm.matches ? 'auto' : 'smooth' });
     // Changes by itself every 4 seconds; waits while it is held, opened, scrolled away or off screen
-    const play = () => { clearInterval(auto); auto = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : setInterval(() => {
-      if (busy || x0 !== null || document.hidden || $('scroll').scrollTop > 200 || D.querySelector('.torn, :focus-visible')) return; next(-1); }, 4000); };
-    play();
-    D.onpointerdown = e => { if (busy) return; clearInterval(auto); x0 = e.clientX; dx = 0; moved = false; };
-    D.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; if (!moved && Math.abs(dx) < 7) return; if (!moved) { moved = true; D.setPointerCapture(e.pointerId); }
-      cards[cur].classList.add('drag'); cards[cur].style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`; };
-    D.onpointerup = D.onpointercancel = () => { if (x0 === null) return; x0 = null; play(); if (!moved) return; Math.abs(dx) > 60 ? next(Math.sign(dx)) : place(); };
-    D.onkeydown = e => { if (!busy && /Arrow(Left|Right)/.test(e.key)) { next(e.key === 'ArrowLeft' ? -1 : 1); setTimeout(() => cards[cur].focus(), 230); } };
-    D.onclick = () => { if (moved || busy) { moved = false; return; } tear(cards[cur]); };
+    const play = () => { clearInterval(auto); auto = calm.matches ? 0 : setInterval(() => {
+      if (held || document.hidden || $('scroll').scrollTop > 110 || D.querySelector('.torn, :focus-visible')) return; show((cur + 1) % n); }, 4000); };
+    mark(0); play();
+    D.addEventListener('scroll', () => { let b = 0; cards.forEach((_, i) => { if (Math.abs(left(i) - D.scrollLeft) < Math.abs(left(b) - D.scrollLeft)) b = i; }); if (b !== cur) mark(b); }, { passive: true });
+    D.addEventListener('touchstart', () => { held = true; }, { passive: true });
+    D.ontouchend = D.ontouchcancel = () => { held = false; play(); };
+    // Fingers scroll it natively; this is the same swipe with a mouse
+    D.onpointerdown = e => { moved = false; if (e.pointerType !== 'mouse') return; x0 = e.clientX; s0 = D.scrollLeft; from = cur; held = true; };
+    D.onpointermove = e => { if (x0 === null) return; const dx = e.clientX - x0; if (!moved && Math.abs(dx) < 7) return; if (!moved) { moved = true; D.classList.add('grab'); D.setPointerCapture(e.pointerId); } D.scrollLeft = s0 - dx; };
+    D.onpointerup = D.onpointercancel = e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; held = false; play(); if (!moved) return;
+      show(Math.max(0, Math.min(n - 1, from + (dx < -40 ? 1 : dx > 40 ? -1 : 0)))); setTimeout(() => D.classList.remove('grab'), 450); };
+    D.ondragstart = () => false;
+    D.onkeydown = e => { if (!/Arrow(Left|Right)/.test(e.key)) return; e.preventDefault(); const i = Math.max(0, Math.min(n - 1, cur + (e.key === 'ArrowRight' ? 1 : -1))); mark(i); cards[i].focus({ preventScroll: true }); show(i); };
+    D.onclick = e => { if (moved) { moved = false; return; } const c = e.target.closest('.tix'); if (!c) return; const i = cards.indexOf(c); i === cur ? tear(c) : show(i); };
   }
   function tear(c) {
     c.classList.add('torn'); const im = c.querySelector('.pst > img'); if (im) im.style.viewTransitionName = 'poster';
@@ -240,7 +237,7 @@
   const kinds4 = () => `<div class="kinds4">${TK.CATS.filter(c => !['Concerts', 'Cinema', 'Sports', 'All'].includes(c.name)).map(c => `<button onclick="go('cat=${encodeURIComponent(c.name)}')"><i>${TK.ICON[c.kind]}</i>${c.name}</button>`).join('')}</div>`;
   const up = h => `<div class="list-up">${h}</div>`;
   const PAGES = {
-    all: () => deck(FEATURED.map(TK.find)) + up(sec('Popular') + TKUI.popular(POPULAR.map(TK.find)) + sec('All tickets', 'list=1') + TKUI.agenda(TK.EVENTS.filter(e => !e.extra))),
+    all: () => deck(FEATURED.map(TK.find)) + up(sec('All tickets', 'list=1') + TKUI.agenda(TK.EVENTS.filter(e => !e.extra))),
     concert: () => deck(of('concert').sort((a, b) => (b.top || 0) - (a.top || 0) || soon(a, b))) + up(sec('All concerts', 'cat=Concerts') + TKUI.agenda(of('concert'))),
     cinema: () => deck(of('cinema')) + `<div class="list-up" id="films">${times()}</div>`,
     sport: () => deck(of('sport').sort((a, b) => (b.league === 'National') - (a.league === 'National') || soon(a, b))) + up(sec('All matches', 'cat=Sports') + TKUI.agenda(of('sport'))),

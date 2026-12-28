@@ -4,3 +4,6 @@ nul
 .next/
 .vercel
 next-smart-ui-designer/
+
+# Temporary headless Chrome profiles from rendering
+.chrome-*/

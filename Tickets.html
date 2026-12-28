@@ -71,7 +71,7 @@
   .faq b { display: block; font-size: 13.5px; font-weight: 600; }
   .faq small { display: block; margin-top: 3px; font-size: 12.5px; color: #55555E; }
 </style>
-<link rel="stylesheet" href="styles/tickets.css?v=32">
+<link rel="stylesheet" href="styles/tickets.css?v=33">
 <link rel="stylesheet" href="styles/confirm-sheet.css?v=1">
 <link rel="stylesheet" href="styles/device.css?v=2">
 <style>@page { size: 360px 690px; margin: 0; }</style>
@@ -562,7 +562,7 @@
   function mineScreen() {
     const now = Date.now(), up = mine.filter(t => (t.when || TK.find(t.eid).when) >= now), past = mine.filter(t => !up.includes(t)), L = mineTab === 'up' ? up : past;
     return `<div class="seg"><button class="${mineTab === 'up' ? 'on' : ''}" onclick="mineTab='up';paint()">Upcoming</button><button class="${mineTab === 'past' ? 'on' : ''}" onclick="mineTab='past';paint()">Past</button></div>
-      ${L.length ? L.map(t => { const e = TK.find(t.eid), w = t.when || e.when, d = TK.dayOf(w), n = people(t); return `<button class="my-t${mineTab === 'past' ? ' past' : ''}" onclick="openT='${t.id}';go('ticket')"><span class="mt-pic">${TKUI.art(e, 44)}</span><span class="mt-tx"><b>${e.t}</b><small>${t.place || e.venue}</small><small>${t.seats.length ? (n > 1 ? 'Seats ' : 'Seat ') + t.seats.join(', ') : t.names ? t.section : n + ' × ' + t.section}</small></span><span class="mt-day"><b>${d.d}</b><small>${d.mon}</small><small>${TK.hr(w)}</small></span></button>`; }).join('')
+      ${L.length ? L.map(t => { const e = TK.find(t.eid), w = t.when || e.when, d = TK.dayOf(w), n = people(t); return `<button class="my-t${mineTab === 'past' ? ' past' : ''}" onclick="openT='${t.id}';go('ticket')"><span class="mt-pic">${TKUI.art(e, 44)}</span><span class="mt-tx"><b>${e.t}</b><small>${t.place || e.venue}</small><small>${t.seats.length ? (n > 1 ? 'Seats ' : 'Seat ') + t.seats.join(', ') : t.names ? t.section : n + ' × ' + t.section}</small><i class="st ${mineTab === 'past' ? 'ended' : 'active'}">${mineTab === 'past' ? 'Used' : 'Active'}</i></span><span class="mt-day"><b>${d.d}</b><small>${d.mon}</small><small>${TK.hr(w)}</small></span></button>`; }).join('')
       : `<div class="card empty-p2">${mineTab === 'up' ? 'No upcoming tickets' : 'No past tickets'}</div>`}`;
   }
 
