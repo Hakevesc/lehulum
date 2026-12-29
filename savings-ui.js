@@ -25,14 +25,18 @@
 
   function pocketCard(p) {
     const bal = SV.balanceOf(p), st = SV.statusOf(p), pct = SV.pctOf(p), d = SV.daysLeft(p);
+    // Individual (Figma): the one account, so the card reads "Individual Saving · 7% Interest · Flexible" with
+    // balance and interest, also before the first deposit (no "Not started" / "+ Deposit")
+    if (!p.target) return `<div class="pocket" onclick="location.href='Savings - Pocket.html?id=${p.id}'">
+      <div class="p-top"><span class="p-ic">${IC[p.kind]}</span><span class="p-info"><b>Individual Saving</b><small>${SV.RATE}% Interest</small></span><span class="chip flex">Flexible</span></div>
+      <div class="p-amt"><b>${fmt(bal)}<small>ETB</small></b><span>+${fmt(SV.interestOf(p))} interest</span></div>
+    </div>`;
     return `<div class="pocket" onclick="location.href='Savings - Pocket.html?id=${p.id}'">
-      <div class="p-top"><span class="p-ic">${IC[p.kind]}</span><span class="p-info"><b>${p.name}</b><small>${p.kind === 'target' ? 'Target Saving' : 'Individual Saving'} · ${SV.RATE}% Interest</small></span>
-        ${!p.txns.length ? '<span class="chip none">Not started</span>' : st ? `<span class="chip ${st.key}">${st.label}</span>` : '<span class="chip flex">Flexible</span>'}</div>
+      <div class="p-top"><span class="p-ic">${IC[p.kind]}</span><span class="p-info"><b>${p.name}</b><small>Target Saving · ${SV.RATE}% Interest</small></span>
+        ${!p.txns.length ? '<span class="chip none">Not started</span>' : `<span class="chip ${st.key}">${st.label}</span>`}</div>
       ${!p.txns.length
         ? `<div class="p-amt"><b>0.00<small>ETB</small></b><button type="button" class="dep-pill" onclick="event.stopPropagation(); location.href='Savings - Amount.html?id=${p.id}&kind=deposit'">+ Deposit</button></div>`
-        : p.target
-        ? `<div class="p-row"><span class="l">${IC.cal}<span>${d ? d + ' days left · by ' + SV.dateStr(p.target.by) : 'Target date reached'}</span></span><span class="r">${pct}% of <b>${fmt(p.target.amount)}</b></span></div>`
-        : `<div class="p-amt"><b>${fmt(bal)}<small>ETB</small></b><span>+${fmt(SV.interestOf(p))} interest</span></div>`}
+        : `<div class="p-row"><span class="l">${IC.cal}<span>${d ? d + ' days left · by ' + SV.dateStr(p.target.by) : 'Target date reached'}</span></span><span class="r">${pct}% of <b>${fmt(p.target.amount)}</b></span></div>`}
     </div>`;
   }
 

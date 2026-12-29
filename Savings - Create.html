@@ -102,7 +102,7 @@
 
 </div>
 
-<script src="savings-store.js?v=20261229a"></script>
+<script src="savings-store.js?v=20261229b"></script>
 <script>
   const $ = id => document.getElementById(id);
   const fmt = SV.fmt;
@@ -122,8 +122,11 @@
     document.querySelectorAll('#autoFreq button').forEach(x => x.classList.toggle('on', x === b)); check(); });
   const autoAmount = () => parseFloat(($('autoAmt').value || '').replace(/,/g, '')) || 0;
   const S = SV.load();
+  const previewForm = new URLSearchParams(location.search).get('form') === '1';   // App Hub: show the parked form
   // One Individual and one Target per customer: an open account of this type opens instead of a new form
-  if (!SV.FEATURES.multiplePerType && SV.accountOf(S, type)) location.replace(SV.newSavingHref(S, type));
+  if (!previewForm && !SV.FEATURES.multiplePerType && SV.accountOf(S, type)) location.replace(SV.newSavingHref(S, type));
+  // Individual: no form (Figma) — create the account and open it on "Your saving is ready"
+  else if (!previewForm && type === 'individual' && !SV.FEATURES.individualForm) location.replace(SV.openIndividual(S));
   // Auto Recurring Deposit is Phase 2 ("descoped for this release" in Figma): hidden, not removed.
   // Switch SV.FEATURES.autoRecurring on to bring the toggle and its fields back.
   if (!SV.FEATURES.autoRecurring) $('autoRow').closest('.card').style.display = 'none';

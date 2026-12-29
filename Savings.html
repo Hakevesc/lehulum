@@ -69,6 +69,9 @@
     .oi-note { min-height: 56px; }
   }
   .phone-frame.saving-optin #newSavingBar { display: none !important; }
+  /* No "New Saving" button on the main screen: the four tiles open each saving (one account per type).
+     Kept in the markup and script; delete this rule to bring it back. */
+  #newSavingBar { display: none !important; }
   /* Product tiles: 2×2 outlined, as on Saving & Credit */
   .actions.actions-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px; margin-bottom: 0; }
   .actions.actions-4 .primary-action { position: relative; min-height: 88px; border: 1px solid #E8E8EC; border-radius: 16px; background: #FFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
@@ -312,8 +315,8 @@
   <div class="ok-toast" id="optToast" role="status"><span class="ok-ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>Successfully Opted-In!</b><small>You have successfully opted in to M-PESA Saving</small></span></div>
 </div>
 
-<script src="savings-store.js?v=20261229a"></script>
-<script src="savings-ui.js?v=20261229a"></script>
+<script src="savings-store.js?v=20261229b"></script>
+<script src="savings-ui.js?v=20261229c"></script>
 <script>
   const $ = id => document.getElementById(id);
   const fmt = SV.fmt;

@@ -72,7 +72,9 @@
   .is-fresh .phone-frame, .is-fresh .app-content, .is-fresh .ready-bar { background: #FFF; }
   .is-fresh .ready { box-shadow: none; padding-top: 28px; }
   .is-fresh #hero { box-shadow: 0 4px 16px rgba(15,23,42,0.08); }
-  .is-fresh .ready-bar { display: block; }
+  /* No Close button on the ready page (not in Figma; the back arrow leaves). Kept in the markup:
+     change display back to block to bring it back. */
+  .is-fresh .ready-bar { display: none; }
   .r-dep { margin-top: 18px; height: 48px; padding: 0 36px; border: none; border-radius: 999px; background: var(--Primary); color: #FFF; font-family: Switzer, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 16px rgba(254,53,61,0.28); }
   .r-dep:active { transform: scale(0.97); }
   /* Not now: back to M-PESA Savings, the saving stays (empty) */
@@ -97,6 +99,19 @@
   .cl-ack input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--Primary); flex-shrink: 0; }
   .cl-ack b { color: var(--On-Surface); }
   #clGo:disabled { background: #E0E0E0; color: #7C7C87; box-shadow: none; }
+  /* Individual hero (Figma): Mudaye with a "Deposit now" bubble, as on the Savings home card */
+  #hero .sv-mudaye { position: absolute; top: 44px; right: 22px; width: 88px; height: 88px; object-fit: contain; cursor: pointer; z-index: 1; display: none; }
+  #hero .sv-bubble { position: absolute; top: 14px; right: 14px; z-index: 2; display: none; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border: none; border-radius: 999px; background: var(--Primary, #FE353D); color: #FFF; font-family: Switzer, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; }
+  #hero .sv-bubble::after { content: ''; position: absolute; left: 22px; bottom: -5px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
+  #hero .sv-bubble svg { width: 13px; height: 13px; stroke: #FFF; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  #hero.indiv .sv-mudaye { display: block; }
+  #hero.indiv .sv-bubble { display: inline-flex; }
+  #hero.indiv #pocketMudayeBox { display: none !important; }
+  #hero.indiv { min-height: 150px; }
+  #hero.indiv .s-amount { padding-right: 110px; }
+  /* Fresh individual: keep the grey page and the hero's Mudaye, like the Figma "Your saving is ready" screen */
+  .is-fresh.indiv-page .phone-frame, .is-fresh.indiv-page .app-content, .is-fresh.indiv-page .ready-bar { background: var(--Background, #F5F5F5); }
+  .is-fresh.indiv-page .ready { box-shadow: 0 2px 12px rgba(0,0,0,0.04); flex: 1; justify-content: center; }
 </style>
 <link rel="stylesheet" href="styles/device.css?v=2">
 </head>
@@ -124,6 +139,8 @@
       <div class="mudaye-art-box state-waving" id="pocketMudayeBox" style="top:10px;bottom:auto;right:10px;width:115px;height:115px">
         <img id="pocketMudayeImg" src="assets/Mudaye/mudaye-hi.webp" alt="Mudaye" style="width:100%;height:100%;object-fit:contain">
       </div>
+      <button class="sv-bubble" type="button" onclick="move('deposit')">Deposit now<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <img class="sv-mudaye" src="assets/Mudaye/mudaye-hi.webp" alt="Mudaye" onclick="move('deposit')">
       <div class="s-label"><span id="pName"></span></div>
       <div class="s-amount"><span id="pBal"></span><small>ETB</small></div>
       <div id="pGoal"></div>
@@ -178,8 +195,8 @@
   <div class="toast" id="toast"></div>
 </div>
 
-<script src="savings-store.js?v=20261229a"></script>
-<script src="savings-ui.js?v=20261229a"></script>
+<script src="savings-store.js?v=20261229b"></script>
+<script src="savings-ui.js?v=20261229c"></script>
 <script>
   const $ = id => document.getElementById(id);
   const fmt = SV.fmt;
@@ -199,9 +216,10 @@
 
   // Configure Mudaye mascot in pocket hero
   const mBox = $('pocketMudayeBox'), mImg = $('pocketMudayeImg');
+  // Money Saved! / Save Now / Deposit Now for this saving (SV.mudaye rules); a new, empty saving waves "Deposit Now"
+  const pocketMd = !p.txns.length ? SV.MUDAYE.hi : SV.mudaye(SV.load(), { pocket: p.id });
   if (mBox && mImg) {
-    // Money Saved! / Save Now / Deposit Now for this saving (SV.mudaye rules)
-    const st = SV.mudaye(SV.load(), { pocket: p.id });
+    const st = pocketMd;
     SV.paintMudaye(st, mImg);
     mBox.className = 'mudaye-art-box ' + ({ coin: 'state-saved', sad: 'state-sad', hi: 'state-waving' }[st.key]);
     if ($('readyMudaye')) $('readyMudaye').src = SV.MUDAYE.hi.img;
@@ -231,7 +249,13 @@
     ? `<div class="s-row"><div><span>Goal</span><b>${fmt(p.target.amount)}<small>ETB</small></b></div><span class="chip ${st.key}">${st.label}</span></div>
        <div class="s-bar"><i style="width:${Math.max(2, SV.pctOf(p))}%"></i></div>
        <p class="s-note">${SV.daysLeft(p)} days left · by ${SV.dateStr(p.target.by)} · +${fmt(intr)} ETB interest</p>`
-    : `<div class="s-stats"><div class="s-stat"><small>Interest earned</small><b class="up">+${fmt(intr)}</b></div><div class="s-stat"><span class="split" data-shape="line" data-name="line"></span><small>Rate</small><b>${SV.RATE}% Interest</b></div></div>`;
+    // Individual (Figma): Accrued interest only (the Rate column is no longer shown)
+    : `<div class="s-stats"><div class="s-stat"><small>Accrued interest</small><b class="up">+${fmt(intr)}</b></div></div>`;
+  // Individual hero: Mudaye + "Deposit now" bubble (message follows the SV.mudaye rules)
+  if (!p.target) {
+    $('hero').classList.add('indiv'); document.body.classList.add('indiv-page');
+    SV.paintMudaye(pocketMd, document.querySelector('#hero .sv-mudaye'), document.querySelector('#hero .sv-bubble'));
+  }
   // Target card: a general "Upgrade Target" (no amount), or an invitation to set one — both open Savings - Target
   const suggestedTarget = p.target ? Math.max(p.target.amount + 10000, Math.ceil((bal + 1) / 10000) * 10000) : 0;
   $('goalCard').innerHTML = (p.target

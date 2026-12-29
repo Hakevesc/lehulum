@@ -16,7 +16,9 @@
   //   streak           Deposit streak card (HTML only, not in Figma)
   //   multiplePerType  Off = one Individual and one Target account per customer (no list page;
   //                    Savings - Type.html is kept but unlinked)
-  const FEATURES = { groupSaving: false, autoRecurring: false, streak: false, multiplePerType: false };
+  //   individualForm   Off = no "New Individual Saving" form: opening Individual Saving creates the account
+  //                    and shows "Your saving is ready" (Figma). The form is kept: Savings - Create.html?type=individual&form=1
+  const FEATURES = { groupSaving: false, autoRecurring: false, streak: false, multiplePerType: false, individualForm: false };
   const COMING_SOON = back => 'Coming Soon.html?back=' + encodeURIComponent(back || location.pathname.split('/').pop() + location.search);
   const iso = d => new Date(Date.now() + d * DAY).toISOString();
   const addMonths = (s, m) => { const d = new Date(s); d.setMonth(d.getMonth() + m); return d.toISOString(); };
@@ -92,6 +94,13 @@
       if (park.length) { s.pockets = keep; s.parked = (s.parked || []).concat(park); save(s); }
     } else if (s.parked && s.parked.length) { s.pockets = s.pockets.concat(s.parked); s.parked = []; save(s); }
     return s;
+  }
+  // Figma: Individual Saving has no form. Opening it creates the account (empty, no goal) and lands on
+  // its page with "Your saving is ready" and the Successfully Created toast.
+  function openIndividual(s) {
+    const p = { id: newId(), kind: 'individual', name: 'Individual Savings', opened: new Date().toISOString(), target: null, auto: null, txns: [] };
+    s.pockets.push(p); save(s);
+    return 'Savings - Pocket.html?id=' + p.id + '&done=create';
   }
   // The customer's one account of a kind ('individual' | 'target'), or null
   const accountOf = (s, kind) => s.pockets.find(p => p.kind === kind) || null;
@@ -283,5 +292,5 @@
     maturityOf, termDays, fdStatus, elapsed, accrued, maturedTotal, daysToMaturity, projected, history,
     person, fmtPhone, memberTotal, memberInterest, leavePayout, joined, membersLine, canWithdraw, groupsOf, allGroupsOf, openDeposits,
     AUTO_MIN, FREQS, nextRun, runsUntil, suggested, reachesOn, autoLine, applyAuto, notice, takeNotices,
-    FEATURES, COMING_SOON, accountOf, newSavingHref };
+    FEATURES, COMING_SOON, accountOf, newSavingHref, openIndividual };
 })();
