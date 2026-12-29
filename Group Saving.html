@@ -128,8 +128,8 @@
   <div class="toast" id="toast"></div>
 </div>
 
-<script src="savings-store.js?v=20261202w"></script>
-<script src="savings-ui.js?v=20261125e"></script>
+<script src="savings-store.js?v=20261229a"></script>
+<script src="savings-ui.js?v=20261229a"></script>
 <script>
   const $ = id => document.getElementById(id);
   const fmt = SV.fmt, IC = SVUI.IC;
@@ -162,7 +162,7 @@
       ${mine ? '' : withGroup ? `<div class="lv-btns one"><button class="yes" onclick="location.href='Group Saving - Group.html?id=${g.id}'">Review Request</button></div>`
         : `<div class="lv-btns${g.admin === 'me' ? '' : ' one'}">${g.admin === 'me' ? '<button onclick="askDecline()">Decline</button>' : ''}<button class="yes" onclick="approve()">Approve</button></div>`}</div>`;
   }
-  const S = SV.load(), G = SV.groupsOf(S);
+  const S = SV.load(), G = SV.allGroupsOf(S);
   SV.paintMudaye(SV.mudaye(S, 'group'), document.querySelector('.sv-mudaye'), document.querySelector('.sv-bubble'));
   $('tTotal').dataset.mask = fmt(G.reduce((s, g) => s + SV.balanceOf(g), 0));
   $('tMine').textContent = fmt(G.reduce((s, g) => s + SV.memberTotal(g, 'me'), 0));

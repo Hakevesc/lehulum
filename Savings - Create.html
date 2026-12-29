@@ -102,7 +102,7 @@
 
 </div>
 
-<script src="savings-store.js?v=20261202w"></script>
+<script src="savings-store.js?v=20261229a"></script>
 <script>
   const $ = id => document.getElementById(id);
   const fmt = SV.fmt;
@@ -122,6 +122,11 @@
     document.querySelectorAll('#autoFreq button').forEach(x => x.classList.toggle('on', x === b)); check(); });
   const autoAmount = () => parseFloat(($('autoAmt').value || '').replace(/,/g, '')) || 0;
   const S = SV.load();
+  // One Individual and one Target per customer: an open account of this type opens instead of a new form
+  if (!SV.FEATURES.multiplePerType && SV.accountOf(S, type)) location.replace(SV.newSavingHref(S, type));
+  // Auto Recurring Deposit is Phase 2 ("descoped for this release" in Figma): hidden, not removed.
+  // Switch SV.FEATURES.autoRecurring on to bring the toggle and its fields back.
+  if (!SV.FEATURES.autoRecurring) $('autoRow').closest('.card').style.display = 'none';
   $('tIc').innerHTML = IC[type];
   $('tName').textContent = type === 'target' ? 'Target Saving' : 'Individual Saving';
   $('tSub').textContent = type === 'target' ? 'Save toward a goal by a date · 7% Interest' : 'Save any amount, any time · 7% Interest';

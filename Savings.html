@@ -196,11 +196,11 @@
 
       <!-- Four outlined savings products (same as the Saving & Credit quick actions) -->
       <div class="actions actions-4">
-        <div class="primary-action" onclick="location.href='Savings - Account.html?type=individual'">
+        <div class="primary-action" onclick="location.href=SV.newSavingHref(S, 'individual')">
           <div class="icon-container ic-svg"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
           <span class="label">Individual Saving</span>
         </div>
-        <div class="primary-action" onclick="location.href='Savings - Account.html?type=target'">
+        <div class="primary-action" onclick="location.href=SV.newSavingHref(S, 'target')">
           <div class="icon-container"><img src="assets/Target Saving.svg" alt="Target Saving"></div>
           <span class="label">Target Saving</span>
         </div>
@@ -208,7 +208,7 @@
           <div class="icon-container"><img src="assets/Fixed Deposit.svg" alt="Fixed Deposit"></div>
           <span class="label">Fixed Deposit</span>
         </div>
-        <div class="primary-action" onclick="location.href='Group Saving.html'">
+        <div class="primary-action" onclick="openGroupSaving()">
           <div class="icon-container"><img src="assets/Group Saving.svg" alt="Group Saving"></div>
           <span class="label">Group Saving</span>
         </div>
@@ -234,8 +234,8 @@
             <svg viewBox="0 0 24 24"><path d="M19 9.5a6 6 0 0 0-6-4H10a6 6 0 0 0-6 6c0 2 1 3.6 2.5 4.6V19h3v-2h3.5v2h3v-2.6A5.6 5.6 0 0 0 19 14h2v-4z"/><circle cx="15.5" cy="10" r="1"/></svg>
           </div>
           <div class="empty-saving-title">No Active Saving Account</div>
-          <div class="empty-saving-sub">Loan instalments and Errif repayments</div>
-          <button class="btn-primary" type="button" onclick="location.href='Savings - Create.html?type=target'" style="margin-top:4px">New Target Saving</button>
+          <div class="empty-saving-sub">Open your first saving to start earning interest</div>
+          <button class="btn-primary" type="button" onclick="location.href=SV.newSavingHref(S, 'target')" style="margin-top:4px">New Target Saving</button>
         </div>
       </div>
     </section>
@@ -250,10 +250,10 @@
   <div class="sheet" id="pickSheet" role="dialog" aria-label="New saving">
     <div class="sheet-grip"></div>
     <p class="sheet-title">New saving</p>
-    <button class="pick" onclick="location.href='Savings - Create.html?type=individual'"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i><span><b>Individual Saving</b><small>Save any amount, any time · 7% interest</small></span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button class="pick" onclick="location.href='Savings - Create.html?type=target'"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></i><span><b>Target Saving</b><small>Set a goal and a date, and save toward it</small></span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="pick" onclick="location.href=SV.newSavingHref(S, 'individual')"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i><span><b>Individual Saving</b><small>Save any amount, any time · 7% interest</small></span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="pick" onclick="location.href=SV.newSavingHref(S, 'target')"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></i><span><b>Target Saving</b><small>Set a goal and a date, and save toward it</small></span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <button class="pick" onclick="location.href='Fixed Deposit - Plans.html'"><i><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg></i><span><b>Fixed Deposit</b><small>Lock money for 3–12 months · up to 10% interest</small></span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button class="pick" onclick="location.href='Group Saving - Create.html'"><i><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2A5 5 0 0 1 21.5 19"/></svg></i><span><b>Group Saving</b><small>Save toward a goal with family or friends</small></span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="pick" onclick="openGroupSaving('Group Saving - Create.html')"><i><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2A5 5 0 0 1 21.5 19"/></svg></i><span><b>Group Saving</b><small>Save toward a goal with family or friends</small></span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
 
   <div class="sheet" id="learnSheet" role="dialog" aria-label="About M-PESA Savings">
@@ -312,8 +312,8 @@
   <div class="ok-toast" id="optToast" role="status"><span class="ok-ic"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span><b>Successfully Opted-In!</b><small>You have successfully opted in to M-PESA Saving</small></span></div>
 </div>
 
-<script src="savings-store.js?v=20261202w"></script>
-<script src="savings-ui.js?v=20261125e"></script>
+<script src="savings-store.js?v=20261229a"></script>
+<script src="savings-ui.js?v=20261229a"></script>
 <script>
   const $ = id => document.getElementById(id);
   const fmt = SV.fmt;
@@ -419,7 +419,7 @@
     $('cnt').textContent = T.count + ' active';
     $('rBtn').textContent = 'Deposit Now';
     const firstNeed = S.pockets[0];
-    $('rBtn').onclick = () => location.href = firstNeed ? `Savings - Amount.html?id=${firstNeed.id}&kind=deposit` : 'Savings - Create.html?type=target';
+    $('rBtn').onclick = () => location.href = firstNeed ? `Savings - Amount.html?id=${firstNeed.id}&kind=deposit` : SV.newSavingHref(S, 'target');
     $('accIntVal').textContent = '+' + fmt(fdInterest) + ' ETB';
     // Show fixed "New Saving" bar only on active state
     if ($('newSavingBar')) $('newSavingBar').style.display = '';
@@ -459,6 +459,9 @@
       location.href = 'Fixed Deposit.html?menu=20261119c&action=rollover';
     }, 600);
   }
+
+  // Group Saving: Coming Soon until SV.FEATURES.groupSaving is switched on (the full feature is kept)
+  function openGroupSaving(page) { location.href = SV.FEATURES.groupSaving ? (page || 'Group Saving.html') : SV.COMING_SOON('Savings.html?menu=20261119d'); }
 
   // Deposit now → Deposit, where the customer picks the saving
   function depositNow() { if (isEmptyState) return openSheet('pickSheet'); location.href = 'Savings - Amount.html?kind=deposit&pick=1'; }

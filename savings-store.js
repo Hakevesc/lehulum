@@ -8,6 +8,16 @@
   const WALLET = 75000;        // M-PESA main balance used by the prototype
   const DAY = 864e5;
   const VERSION = 6;
+
+  // ── Release switches (Figma "04. Saving Service" scope) ──
+  // Nothing behind a switch is deleted: set it to true to bring the feature back.
+  //   groupSaving      Group Saving shows the Coming Soon screen while off (full feature kept in Group Saving*.html)
+  //   autoRecurring    Phase 2: Auto Recurring toggle on Create, the Recurring chip opens Coming Soon while off
+  //   streak           Deposit streak card (HTML only, not in Figma)
+  //   multiplePerType  Off = one Individual and one Target account per customer (no list page;
+  //                    Savings - Type.html is kept but unlinked)
+  const FEATURES = { groupSaving: false, autoRecurring: false, streak: false, multiplePerType: false };
+  const COMING_SOON = back => 'Coming Soon.html?back=' + encodeURIComponent(back || location.pathname.split('/').pop() + location.search);
   const iso = d => new Date(Date.now() + d * DAY).toISOString();
   const addMonths = (s, m) => { const d = new Date(s); d.setMonth(d.getMonth() + m); return d.toISOString(); };
   const days = (a, b) => (new Date(b) - new Date(a)) / DAY;
@@ -72,7 +82,25 @@
   function deposit(id, plan, principal, opened) {
     return { id, name: plan.months + ' Months Lock', months: plan.months, rate: plan.rate, principal, opened, closed: null, txns: [{ type: 'DEPOSIT', amount: principal, on: opened }] };
   }
+  // One Individual and one Target per customer while multiplePerType is off: the first of each
+  // kind stays, any extra demo pocket is set aside in s.parked (restored when the switch is on).
   function load() {
+    const s = loadStored();
+    if (!FEATURES.multiplePerType) {
+      const seen = {}, keep = [], park = [];
+      s.pockets.forEach(p => (seen[p.kind] ? park : keep).push(p) && (seen[p.kind] = true));
+      if (park.length) { s.pockets = keep; s.parked = (s.parked || []).concat(park); save(s); }
+    } else if (s.parked && s.parked.length) { s.pockets = s.pockets.concat(s.parked); s.parked = []; save(s); }
+    return s;
+  }
+  // The customer's one account of a kind ('individual' | 'target'), or null
+  const accountOf = (s, kind) => s.pockets.find(p => p.kind === kind) || null;
+  // Where "New Individual/Target Saving" goes: Create, or the existing account when one is open
+  const newSavingHref = (s, kind) => {
+    const p = !FEATURES.multiplePerType && accountOf(s, kind);
+    return p ? 'Savings - Pocket.html?id=' + p.id : 'Savings - Create.html?type=' + kind;
+  };
+  function loadStored() {
     try {
       const s = JSON.parse(sessionStorage.getItem('mpSavings') || 'null');
       const storedVersion = +sessionStorage.getItem('mpSavingsV');
@@ -146,7 +174,7 @@
         a.next = nextRun(a.next, a.freq); changed = true;
       }
     };
-    s.pockets.forEach(p => run(p, 'auto'));
+    if (FEATURES.autoRecurring) s.pockets.forEach(p => run(p, 'auto'));   // Phase 2: no recurring deposits run while off
     (s.groups || []).filter(g => !g.closed && g.members.some(m => m.id === 'me' && !m.pending)).forEach(g => run(g, 'me'));
     return changed;
   }
@@ -182,7 +210,10 @@
   const joined = g => g.members.filter(m => !m.pending);
   const membersLine = g => { const j = joined(g).length, p = g.members.length - j; return j + ' members' + (p ? ' · ' + p + ' invited' : ''); };
   const canWithdraw = g => g.admin === 'me' && !g.closed && balanceOf(g) > 0 && (balanceOf(g) >= g.target.amount || Date.now() >= new Date(g.target.by));
-  const groupsOf = s => (s.groups || []).filter(g => !g.closed);
+  // Open groups. While groupSaving is off the Savings screens list none (Group Saving is Coming Soon);
+  // the Group Saving pages themselves use allGroupsOf so the full feature can still be previewed.
+  const allGroupsOf = s => (s.groups || []).filter(g => !g.closed);
+  const groupsOf = s => FEATURES.groupSaving ? allGroupsOf(s) : [];
   const openDeposits = s => (s.deposits || []).filter(a => !a.closed);
 
   const totals = s => ({
@@ -250,6 +281,7 @@
 
   window.SV = { MUDAYE, mudaye, paintMudaye, RATE, TARGET_MIN, PARTNER, PLANS, ME, CONTACTS, LEAVE_NEEDED, fmt, dateStr, iso, addMonths, load, save, balanceOf, interestOf, daysLeft, pctOf, statusOf, monthlyNeeded, newId, totals,
     maturityOf, termDays, fdStatus, elapsed, accrued, maturedTotal, daysToMaturity, projected, history,
-    person, fmtPhone, memberTotal, memberInterest, leavePayout, joined, membersLine, canWithdraw, groupsOf, openDeposits,
-    AUTO_MIN, FREQS, nextRun, runsUntil, suggested, reachesOn, autoLine, applyAuto, notice, takeNotices };
+    person, fmtPhone, memberTotal, memberInterest, leavePayout, joined, membersLine, canWithdraw, groupsOf, allGroupsOf, openDeposits,
+    AUTO_MIN, FREQS, nextRun, runsUntil, suggested, reachesOn, autoLine, applyAuto, notice, takeNotices,
+    FEATURES, COMING_SOON, accountOf, newSavingHref };
 })();

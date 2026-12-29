@@ -158,14 +158,17 @@
   <div class="toast" id="toast"></div>
 </div>
 
-<script src="savings-store.js?v=20261202w"></script>
-<script src="savings-ui.js?v=20261125e"></script>
+<script src="savings-store.js?v=20261229a"></script>
+<script src="savings-ui.js?v=20261229a"></script>
 <script>
   const $ = id => document.getElementById(id);
   const fmt = SV.fmt;
   const q = new URLSearchParams(location.search);
   const type = q.get('type') === 'target' ? 'target' : 'individual', tgt = type === 'target';
   const S = SV.load();
+  // Merged into Savings - Pocket.html (the one account page, as in Figma). This page is kept for the
+  // App Hub previews only: ?empty=1 (ready state) and ?streak=… (streak card, off for this release).
+  if (!q.has('empty') && !q.has('streak')) location.replace(SV.newSavingHref(S, type));
   // The one account of this type (none yet → empty state)
   const p = S.pockets.find(x => x.kind === type) || null;
   const bal = p ? SV.balanceOf(p) : 0, intr = p ? SV.interestOf(p) : 0;
@@ -230,6 +233,8 @@
   // Demo: ?streak=5 (saved this week) · ?streak=risk (4 weeks, not yet this week)
   (function () {
     if (fresh || !p) return;
+    // Streak is not in the Figma release: hidden unless SV.FEATURES.streak is on or a ?streak= demo asks for it
+    if (!SV.FEATURES.streak && !q.has('streak')) { $('streak').style.display = 'none'; return; }
     const FLAME = '<svg viewBox="0 0 24 24"><path d="M12 2.5c.6 3.2 4.8 5.4 4.8 10.3a4.8 4.8 0 0 1-9.6 0c0-2.4 1.3-3.9 2.4-4.9.1 1.7.9 2.9 2.1 3.2-.5-2.9-.2-5.9.3-8.6z"/></svg>';
     const monday = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getTime(); };
     const WEEK = 7 * 86400000, thisWk = monday(new Date());

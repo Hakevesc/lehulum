@@ -69,8 +69,8 @@
   <div class="toast" id="toast"></div>
 </div>
 
-<script src="savings-store.js?v=20261202w"></script>
-<script src="savings-ui.js?v=20261125e"></script>
+<script src="savings-store.js?v=20261229a"></script>
+<script src="savings-ui.js?v=20261229a"></script>
 <script>
   const $ = id => document.getElementById(id);
   const fmt = SV.fmt, IC = SVUI.IC;
@@ -83,7 +83,7 @@
   function toPin(data) { sessionStorage.setItem('termLoanData', JSON.stringify(Object.assign({ next: 'Savings - Done.html', back: location.pathname.split('/').pop() + location.search }, data))); location.href = 'Term Loan - Enter PIN.html'; }
 
   const q = new URLSearchParams(location.search), S = SV.load();
-  const grp = q.get('group') ? SV.groupsOf(S).find(g => g.id === q.get('group')) : null;
+  const grp = q.get('group') ? SV.allGroupsOf(S).find(g => g.id === q.get('group')) : null;
   const acc = grp || S.pockets.find(p => p.id === q.get('id')) || S.pockets[0];
   const goal = acc.target, saved = grp ? SV.balanceOf(grp) : SV.balanceOf(acc);
   const ymd = d => new Date(d).toISOString().slice(0, 10);

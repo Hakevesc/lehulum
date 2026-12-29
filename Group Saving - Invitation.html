@@ -111,8 +111,8 @@
   <div class="toast" id="toast"></div>
 </div>
 
-<script src="savings-store.js?v=20261202w"></script>
-<script src="savings-ui.js?v=20261125e"></script>
+<script src="savings-store.js?v=20261229a"></script>
+<script src="savings-ui.js?v=20261229a"></script>
 <script>
   const $ = id => document.getElementById(id);
   const fmt = SV.fmt, IC = SVUI.IC;
@@ -127,7 +127,7 @@
   const q = new URLSearchParams(location.search), S = SV.load();
   const asId = q.get('as') || 'c4', me = SV.person(asId);
   // The invitation: the named group, or the first one that has this person pending
-  const g = SV.groupsOf(S).find(x => (!q.get('group') || x.id === q.get('group')) && x.members.some(m => m.id === asId && m.pending));
+  const g = SV.allGroupsOf(S).find(x => (!q.get('group') || x.id === q.get('group')) && x.members.some(m => m.id === asId && m.pending));
   $('as').innerHTML = SVUI.av(me) + 'Viewing as ' + me.name;
   const show = v => ['vInvite', 'vDone', 'vNone'].forEach(id => $(id).classList.toggle('show', id === v));
   if (!g) { $('noneIc').innerHTML = IC.group; $('noneT').textContent = 'No invitation for ' + me.name + ' yet'; show('vNone'); }

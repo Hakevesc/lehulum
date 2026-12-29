@@ -68,7 +68,7 @@
   // No account of this kind yet → a create step for it (Savings list tabs pass cta = true)
   const NEW = { all: ['New Saving', "openSheet('pickSheet')"], individual: ['New Individual Saving', "location.href='Savings - Create.html?type=individual'"],
     target: ['New Target Saving', "location.href='Savings - Create.html?type=target'"], fixed: ['New Fixed Deposit', "location.href='Fixed Deposit - Plans.html'"],
-    group: ['New Group Saving', "location.href='Group Saving - Create.html'"] };
+    group: ['New Group Saving', "location.href=SV.FEATURES.groupSaving ? 'Group Saving - Create.html' : SV.COMING_SOON()"] };
   const empty = (k, cta) => { const [ic, t, s] = EMPTY[k] || EMPTY.all, n = NEW[k] || NEW.all;
     return `<div class="empty"><i>${IC[ic]}</i><b>${t}</b><small>${s}</small>${cta ? `<button class="empty-cta" type="button" onclick="${n[1]}">+ ${n[0]}</button>` : ''}</div>`; };
 
@@ -131,7 +131,8 @@
     : `<button class="tile ${a.kind === 'on' ? 'on' : ''}" type="button" onclick="${a.onclick}"${a.disabled ? ' disabled' : ''}><span class="t-ic">${RB[a.ic] || IC[a.ic] || a.ic}</span><span class="t-txt"><b>${a.label}</b></span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
   // The Recurring Transfer button: grey when off, a green dot when on (label only)
   // Opens Recurring Deposits for this saving / group (its own deposits only: edit · pause · delete · new)
-  const recurring = (auto, href) => ({ label: 'Recurring', ic: 'repeat', kind: auto ? 'on' : 'off', onclick: `location.href='Savings - Recurring.html?${(href.split('?')[1] || '')}&back=' + encodeURIComponent(location.pathname.split('/').pop() + location.search)` });
+  // Phase 2: while SV.FEATURES.autoRecurring is off the button opens Coming Soon (as in Figma); the pages stay
+  const recurring = (auto, href) => ({ label: 'Recurring', ic: 'repeat', kind: auto && SV.FEATURES.autoRecurring ? 'on' : 'off', onclick: !SV.FEATURES.autoRecurring ? "location.href=SV.COMING_SOON()" : `location.href='Savings - Recurring.html?${(href.split('?')[1] || '')}&back=' + encodeURIComponent(location.pathname.split('/').pop() + location.search)` });
 
 
   /* ── Mini Statement and Close for any saving ──

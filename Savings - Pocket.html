@@ -178,8 +178,8 @@
   <div class="toast" id="toast"></div>
 </div>
 
-<script src="savings-store.js?v=20261202w"></script>
-<script src="savings-ui.js?v=20261125e"></script>
+<script src="savings-store.js?v=20261229a"></script>
+<script src="savings-ui.js?v=20261229a"></script>
 <script>
   const $ = id => document.getElementById(id);
   const fmt = SV.fmt;
@@ -235,7 +235,7 @@
   // Target card: a general "Upgrade Target" (no amount), or an invitation to set one — both open Savings - Target
   const suggestedTarget = p.target ? Math.max(p.target.amount + 10000, Math.ceil((bal + 1) / 10000) * 10000) : 0;
   $('goalCard').innerHTML = (p.target
-    ? `<i>${IC.target}</i><span><b>Upgrade Your Target</b><small>Upgrade your goal amount or date</small></span>`
+    ? `<i>${IC.target}</i><span><b>Target · ${fmt(p.target.amount)} ETB</b><small>By ${SV.dateStr(p.target.by)} · Tap to change it</small></span>`
     : `<i>${IC.target}</i><span><b>It's easier with a target</b><small>Set up a goal and achieve your results faster</small></span>`)
     + '<svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
   $('goalCard').setAttribute('role', 'button');
@@ -244,8 +244,9 @@
     ? `Increase target from ${fmt(p.target.amount)} to ${fmt(suggestedTarget)} ETB by ${SV.dateStr(p.target.by)}`
     : 'Set a savings target');
   $('goalCard').onclick = () => location.href = `Savings - Target.html?id=${p.id}`;
-  // Upgraded already this session → hide "Upgrade Your Target" (it comes back next session)
-  try { if (p.target && sessionStorage.getItem('svUpgraded_' + p.id)) $('goalCard').style.display = 'none'; } catch (e) {}
+  // (Figma keeps the Target row on screen after a change, so it is no longer hidden after an upgrade.)
+  // Individual: the "It's easier with a target" upsell is not in the Figma release: hidden, not removed.
+  if (!p.target) $('goalCard').style.display = 'none';
   $('goalCard').onkeydown = e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('goalCard').click(); }
   };
