@@ -353,6 +353,7 @@
     { group: 'Home', label: 'First Visit',           file: 'first-visit-1.html',              icon: 'star' },
     { group: 'Home', label: 'Lehulum Home',         file: 'Lehulum Home.html',               icon: 'home' },
     { group: 'Home', label: 'App Walkthrough',       file: 'App Walkthrough.html',             icon: 'help' },
+    { group: 'Home', label: 'Icon Library',          file: 'Icon Library.html',                icon: 'grid' },
 
     { group: 'QR Payment', label: 'Scan QR',                     file: 'Scan QR.html',                       icon: 'scan' },
     { group: 'QR Payment', label: 'Pay Merchant',                file: 'Pay Merchant.html',                  icon: 'money' },
@@ -734,7 +735,7 @@
 
   function loadPage(btn, file, label) {
     // Figma flow exporters need the whole window (controls + a 390px screen) — open them in a new tab
-    if (/flow-export|Flow Export/i.test(file)) { window.open(file, '_blank'); closeSidebar(); return; }
+    if (/flow-export|Flow Export|Icon Library/i.test(file)) { window.open(file, '_blank'); closeSidebar(); return; }
     document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('pageIframe').src = file;

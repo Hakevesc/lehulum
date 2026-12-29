@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icon Library</title>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap">
+<style>
+  :root { --Primary: #FE353D; --Ink: #1C1C21; --Low: #6C6C77; --Line: #E8E8EC; --Bg: #F5F5F5; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--Bg); color: var(--Ink); font-family: Switzer, sans-serif; -webkit-font-smoothing: antialiased; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--Primary); outline-offset: 2px; }
+  .top { position: sticky; top: 0; z-index: 5; background: var(--Bg); padding: 20px 32px 12px; border-bottom: 1px solid transparent; }
+  .top.stuck { border-color: var(--Line); }
+  .bar { display: flex; align-items: center; gap: 12px; }
+  h1 { margin: 0 auto 0 0; font-size: 24px; font-weight: 700; letter-spacing: -.4px; white-space: nowrap; }
+  h1 span { margin-left: 6px; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--Low); }
+  .find { position: relative; flex: 0 1 380px; }
+  .find svg { position: absolute; left: 14px; top: 13px; pointer-events: none; }
+  .find input { width: 100%; height: 44px; padding: 0 16px 0 42px; border: 1px solid var(--Line); border-radius: 12px; background: #FFF; font-size: 15px; outline-offset: 0; }
+  .find input::placeholder { color: var(--Low); }
+  .btn { height: 44px; padding: 0 18px; border: none; border-radius: 12px; background: var(--Primary); color: #FFF; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .btn:hover { background: #E5303A; }
+  .btn.alt { background: #FFF; color: var(--Ink); border: 1px solid var(--Line); }
+  .btn.alt:hover { background: #F0F0F3; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chips button { flex-shrink: 0; height: 34px; padding: 0 13px; border: 1px solid var(--Line); border-radius: 999px; background: #FFF; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .chips button small { margin-left: 5px; font-size: 12px; color: var(--Low); }
+  .chips button[aria-pressed=true] { background: var(--Ink); border-color: var(--Ink); color: #FFF; }
+  .chips button[aria-pressed=true] small { color: #C6C6D0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px; padding: 12px 32px 48px; }
+  .card { display: flex; flex-direction: column; min-width: 0; padding: 8px 8px 12px; border: none; border-radius: 18px; background: #FFF; text-align: left; transition: box-shadow .15s; }
+  .card:hover { box-shadow: 0 6px 20px rgba(28,28,33,.09); }
+  .pic { position: relative; display: flex; align-items: center; justify-content: center; height: 108px; border-radius: 12px; background: #F5F5F5; }
+  .pic.dark { background: var(--Ink); }
+  .pic img { width: 44px; height: 44px; object-fit: contain; }
+  .card .pic.wide { padding-bottom: 24px; }
+  .pic.wide img { width: 56px; height: 56px; }
+  .tag { position: absolute; left: 6px; bottom: 6px; padding: 3px 7px; border-radius: 999px; background: #FFF; color: var(--Ink); font-size: 11px; font-weight: 500; }
+  .card b { margin: 10px 4px 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; line-height: 1.25; }
+  .card > small { margin: 3px 4px 0; font-size: 12px; line-height: 1.35; color: var(--Low); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .none { padding: 80px 24px; text-align: center; font-size: 16px; font-weight: 600; }
+
+  .veil { position: fixed; inset: 0; z-index: 10; background: rgba(13,13,16,.4); }
+  .panel { position: fixed; z-index: 11; top: 0; right: 0; bottom: 0; width: 420px; max-width: 100%; overflow-y: auto; padding: 20px 24px 32px; background: #FFF; box-shadow: -8px 0 32px rgba(28,28,33,.12); }
+  .panel .x { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: 0 -8px 8px auto; border: none; border-radius: 50%; background: none; }
+  .panel .x:hover { background: #F5F5F5; }
+  .panel .pic { height: 240px; border-radius: 18px; }
+  .panel .pic img { width: 144px; height: 144px; }
+  .panel .tag { left: 12px; bottom: 12px; padding: 5px 10px; font-size: 12px; }
+  .looks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; max-height: 164px; overflow-y: auto; padding: 2px; }
+  .looks button { width: 46px; height: 46px; padding: 0; border: 2px solid transparent; border-radius: 12px; background: #F5F5F5; }
+  .looks button.dark { background: var(--Ink); }
+  .looks button[aria-pressed=true] { border-color: var(--Primary); }
+  .looks img { display: block; width: 22px; height: 22px; margin: auto; object-fit: contain; }
+  .panel label { display: block; margin: 18px 0 6px; font-size: 13px; font-weight: 600; }
+  .panel input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #D5D5DB; border-radius: 12px; background: #FFF; font-size: 16px; }
+  .err { margin-top: 6px; font-size: 13px; color: #C41520; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .duo .btn { height: 48px; padding: 0 8px; }
+  .uses { margin-top: 24px; }
+  .uses h2 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+  .uses details { border-bottom: 1px solid var(--Line); }
+  .uses summary { display: flex; justify-content: space-between; padding: 12px 0; font-size: 14px; font-weight: 500; cursor: pointer; list-style: none; }
+  .uses summary::-webkit-details-marker { display: none; }
+  .uses summary span { color: var(--Low); }
+  .uses a { display: block; padding: 6px 0 6px 12px; font-size: 13px; color: var(--Ink); text-decoration: none; }
+  .uses a:last-child { padding-bottom: 14px; }
+  .uses a:hover { color: var(--Primary); }
+
+  .brew { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; background: #FFF; text-align: center; }
+  .brew h2 { margin: 20px 0 22px; font-size: 24px; font-weight: 700; letter-spacing: -.4px; }
+  .track { width: min(340px, 82vw); height: 8px; border-radius: 99px; background: #F0F0F3; overflow: hidden; }
+  .track i { display: block; width: 0; height: 100%; border-radius: 99px; background: var(--Primary); transition: width .3s; }
+  .brew p { width: min(340px, 82vw); margin: 14px 0 0; font-size: 14px; color: var(--Low); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .brew b { margin-top: 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .steam path { animation: steam 2.4s ease-in-out infinite; opacity: 0; }
+  .steam path:nth-child(2) { animation-delay: .5s; } .steam path:nth-child(3) { animation-delay: 1s; }
+  @keyframes steam { 0% { opacity: 0; transform: translateY(8px); } 45% { opacity: .8; } 100% { opacity: 0; transform: translateY(-10px); } }
+  .coffee { animation: sip 4s ease-in-out infinite; }
+  @keyframes sip { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+  .toast { position: fixed; z-index: 30; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 13px 20px; border-radius: 12px; background: var(--Ink); color: #FFF; font-size: 14px; font-weight: 500; max-width: 90vw; }
+  @media (prefers-reduced-motion: reduce) { .steam path { animation: none; opacity: .5; } .coffee { animation: none; } }
+  @media (max-width: 760px) {
+    .top { padding: 14px 16px 10px; }
+    .bar { flex-wrap: wrap; gap: 8px; }
+    h1 { font-size: 20px; }
+    h1 span { display: none; }
+    .find { order: 3; flex: 1 0 100%; }
+    .find input { font-size: 16px; }
+    .bar .btn { height: 38px; padding: 0 12px; font-size: 13px; }
+    .long { display: none; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 10px -16px 0; padding: 2px 16px; }
+    .chips::-webkit-scrollbar { display: none; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 8px 16px 40px; }
+    .panel { top: auto; left: 0; width: 100%; max-height: 92dvh; border-radius: 24px 24px 0 0; padding: 10px 16px 28px; }
+    .panel .pic { height: 180px; } .panel .pic img { width: 104px; height: 104px; }
+  }
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="bar">
+    <h1>Icon Library<span id="count" aria-live="polite"></span></h1>
+    <div class="find"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6C6C77" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search icon, service or screen" aria-label="Search icon, service or screen" autocomplete="off"></div>
+    <button class="btn alt" id="again">Rescan</button>
+    <button class="btn" id="zip">Download <span class="long">SVGs </span>(.zip)</button>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Services"></div>
+</header>
+<main><div class="grid" id="grid"></div><div class="none" id="none" hidden>No icons found</div></main>
+
+<div class="veil" id="veil" hidden></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Icon" hidden></aside>
+
+<div class="brew" id="brew" hidden>
+  <svg width="150" height="150" viewBox="0 0 150 150" fill="none" aria-hidden="true">
+    <g class="steam" stroke="#C6C6D0" stroke-width="5" stroke-linecap="round"><path d="M52 44c-6-8 6-12 0-22"/><path d="M70 40c-6-8 6-12 0-22"/><path d="M88 44c-6-8 6-12 0-22"/></g>
+    <path d="M104 72h9a16 16 0 0 1 0 32h-12" stroke="#FE353D" stroke-width="8"/>
+    <clipPath id="cup"><path d="M34 60h72v38a28 28 0 0 1-28 28H62a28 28 0 0 1-28-28z"/></clipPath>
+    <g clip-path="url(#cup)"><path d="M34 60h72v70H34z" fill="#FFDFE0"/><g class="coffee"><path d="M30 76c10-5 20 5 40 0s30 5 40 0v60H30z" fill="#6B3E26"/></g></g>
+    <path d="M34 60h72v38a28 28 0 0 1-28 28H62a28 28 0 0 1-28-28z" stroke="#FE353D" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M26 138h88" stroke="#1C1C21" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+  <h2>Grab a coffee</h2>
+  <div class="track" role="progressbar" aria-label="Scanning screens" aria-valuemin="0" aria-valuemax="100" id="track"><i id="fill"></i></div>
+  <b id="pct">0%</b>
+  <p id="now"></p>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="figma-flow/zip.js?v=1"></script>
+<script src="icon-library-names.js?v=1"></script>
+<script src="icon-library-scan.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var lib = null, icons = [], services = [], service = '', shown = [], opened = null, look = 0, back = null, busy = false;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /* white and very light icons get a dark background; one with any stronger colour in it, or a photo-like logo, does not need it */
+  function pale(l) {
+    if (l.dark == null) l.dark = l.light > 190 && !/<image/.test(l.svg) && !(l.svg.match(/(?:fill|stroke|stop-color)="#[0-9A-Fa-f]{6}"/g) || []).some(function (c) { var n = parseInt(c.slice(-7, -1), 16); return .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255) < 150; });
+    return l.dark;
+  }
+  function slug(s) { return s.normalize('NFKD').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function src(svg) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
+  function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { $('toast').hidden = true; }, 2400); }
+
+  /* ---------- The saved result: this browser's last scan, or the one that ships with the project ---------- */
+  function db(mode, fn) {
+    return new Promise(function (ok, no) {
+      var r = indexedDB.open('iconLibrary', 1); r.onupgradeneeded = function () { r.result.createObjectStore('scan'); }; r.onerror = no;
+      r.onsuccess = function () { var q = fn(r.result.transaction('scan', mode).objectStore('scan')); q.onsuccess = function () { ok(q.result); r.result.close(); }; q.onerror = no; };
+    });
+  }
+  function mine() { return db('readonly', function (s) { return s.get('last'); }).catch(function () { return null; }); }
+  function shipped() { return fetch('icon-library-data.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function renamed() { try { return JSON.parse(localStorage.getItem('iconLibrary.names')) || {}; } catch (e) { return {}; } }
+
+  /* ---------- From drawings to icons: drawings with the same name are one icon with several versions ---------- */
+  function autoName(r) {
+    var bad = /^(ic|ico|icon|svg|lucide|img|btn|wrap|item|t-ic|logo)$/i, order = ['file', 'lucide', 'title', 'button', 'text', 'near', 'id'];
+    for (var i = 0; i < order.length; i++) for (var j = 0; j < r.labels.length; j++) {
+      var p = r.labels[j][0], k = p.indexOf(':'), v = slug(p.slice(k + 1)).split('-').slice(0, 5).join('-');
+      if (p.slice(0, k) === order[i] && v && /[a-z]{2}/.test(v) && !bad.test(v)) return (order[i] === 'file' && r.image ? 'logo-' : '') + v.replace(/^logo-(.*)-logo$/, 'logo-$1');
+    }
+    return 'icon-' + slug((lib.screens[r.looks[0].on[0]] || ['', 'screen'])[1]);
+  }
+  function build(data) {
+    lib = data; var by = {}, code = {}, skip = (window.ICON_SKIP || '').split(' '), own = renamed();
+    Object.keys(window.ICON_NAMES || {}).forEach(function (n) { ICON_NAMES[n].split(' ').forEach(function (h) { code[h] = n; }); });
+    data.icons.forEach(function (r) {
+      if (r.ids.some(function (h) { return skip.indexOf(h) >= 0; })) return;
+      var known = r.ids.map(function (h) { return code[h]; }).filter(Boolean)[0], name = known || autoName(r), key = name, n = 2;
+      if (!known) while (by[key] || window.ICON_NAMES[key]) key = name + '-' + n++;
+      var ic = by[key] || (by[key] = { key: key, image: false, font: false, looks: [] });
+      ic.image = ic.image || r.image; ic.font = ic.font || r.font; ic.looks = ic.looks.concat(r.looks);
+    });
+    icons = Object.keys(by).map(function (k) {
+      var ic = by[k], all = {}, sv = {}; ic.name = own[k] || k;
+      ic.looks.sort(function (a, b) { return b.on.length - a.on.length; });
+      ic.looks.forEach(function (l) { l.on.forEach(function (i) { all[i] = 1; }); });
+      ic.on = Object.keys(all).map(Number); ic.on.forEach(function (i) { var s = data.screens[i]; (sv[s[0]] = sv[s[0]] || []).push(i); });
+      ic.sv = sv; ic.services = Object.keys(sv).sort(function (a, b) { return sv[b].length - sv[a].length; });
+      ic.words = ic.on.map(function (i) { return data.screens[i][1]; }).join(' | ').toLowerCase() + ' | ' + ic.services.join(' | ').toLowerCase();
+      return ic;
+    });
+    services = []; data.screens.forEach(function (s) { if (services.indexOf(s[0]) < 0) services.push(s[0]); });
+    services = services.filter(function (s) { return icons.some(function (i) { return i.sv[s]; }); });
+    if (service && services.indexOf(service) < 0) service = '';
+    draw();
+  }
+  /* the version a service uses most */
+  function lookFor(ic, s) {
+    if (!s) return 0; var best = 0, most = -1;
+    ic.looks.forEach(function (l, i) { var n = l.on.filter(function (x) { return lib.screens[x][0] === s; }).length; if (n > most) { most = n; best = i; } });
+    return best;
+  }
+  function hits() {
+    var q = $('q').value.trim().toLowerCase(), t = q.split(/[\s-]+/).filter(Boolean);
+    return icons.filter(function (ic) { var n = ic.name.replace(/-/g, ' '); return !q || t.every(function (w) { return n.indexOf(w) >= 0; }) || ic.words.indexOf(q) >= 0; });
+  }
+  function draw() {
+    var found = hits(), q = $('q').value.trim().toLowerCase();
+    shown = found.filter(function (ic) { return !service || ic.sv[service]; });
+    /* icons whose own name matches come before icons found through a screen */
+    function rank(ic) { var n = ic.name.replace(/-/g, ' '); return !q ? 0 : n === q ? 0 : n.indexOf(q) === 0 ? 1 : n.indexOf(q) > 0 ? 2 : 3; }
+    shown.sort(function (a, b) { return rank(a) - rank(b) || (a.name < b.name ? -1 : 1); });
+    $('count').textContent = shown.length;
+    $('chips').innerHTML = [''].concat(services).map(function (s) {
+      return '<button data-s="' + esc(s) + '" aria-pressed="' + (s === service) + '">' + esc(s || 'All') + '<small>' + (s ? found.filter(function (i) { return i.sv[s]; }).length : found.length) + '</small></button>';
+    }).join('');
+    $('grid').innerHTML = shown.map(function (ic) {
+      var l = ic.looks[lookFor(ic, service)], names = ic.services.slice(0, 2).join(', ') + (ic.services.length > 2 ? ' +' + (ic.services.length - 2) : '');
+      return '<button class="card" data-k="' + esc(ic.key) + '"><span class="pic' + (pale(l) ? ' dark' : '') + (ic.image ? ' wide' : '') + '"><img alt="" loading="lazy" src="' + src(l.svg) + '">' + (ic.image ? '<span class="tag">Image inside SVG</span>' : '') + '</span><b>' + esc(ic.name) + '</b><small title="' + esc(ic.services.join(', ')) + '">' + esc(names) + '</small></button>';
+    }).join('');
+    $('none').hidden = shown.length > 0; $('zip').disabled = !shown.length;
+  }
+
+  /* ---------- Panel ---------- */
+  function openIcon(ic) { opened = ic; look = lookFor(ic, service); back = document.activeElement; paint(); $('veil').hidden = $('panel').hidden = false; document.body.style.overflow = 'hidden'; $('panel').scrollTop = 0; $('panel').querySelector('.x').focus({ preventScroll: true }); }
+  function shut() { if (!opened) return; var k = opened.key; opened = null; $('veil').hidden = $('panel').hidden = true; document.body.style.overflow = ''; var c = $('grid').querySelector('[data-k="' + CSS.escape(k) + '"]') || back; if (c) c.focus({ preventScroll: true }); }
+  function paint() {
+    var ic = opened, l = ic.looks[look];
+    $('panel').innerHTML = '<button class="x" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+      '<div class="pic' + (pale(l) ? ' dark' : '') + '"><img alt="' + esc(ic.name) + '" src="' + src(l.svg) + '">' + (ic.image ? '<span class="tag">Image inside SVG</span>' : ic.font ? '<span class="tag">Traced from icon font</span>' : '') + '</div>' +
+      (ic.looks.length > 1 ? '<div class="looks" role="group" aria-label="Versions">' + ic.looks.map(function (v, i) { return '<button data-l="' + i + '" aria-label="Version ' + (i + 1) + '" aria-pressed="' + (i === look) + '"' + (pale(v) ? ' class="dark"' : '') + '><img alt="" src="' + src(v.svg) + '"></button>'; }).join('') + '</div>' : '') +
+      '<label for="nm">Name</label><input id="nm" value="' + esc(ic.name) + '" autocomplete="off" spellcheck="false"><div class="err" id="err" role="alert" hidden></div>' +
+      '<div class="duo"><button class="btn" id="save">Download SVG</button><button class="btn alt" id="copy">Copy SVG code</button></div>' +
+      '<div class="uses"><h2>Used in</h2>' + ic.services.map(function (s) { return '<details><summary>' + esc(s) + '<span>' + ic.sv[s].length + '</span></summary>' + ic.sv[s].map(function (i) { var p = lib.screens[i]; return '<a target="_blank" rel="noopener" href="' + esc(encodeURI(p[2])) + '">' + esc(p[1]) + '</a>'; }).join('') + '</details>'; }).join('') + '</div>';
+    $('nm').onchange = function () { rename(this.value); };
+    $('nm').onkeydown = function (e) { if (e.key === 'Enter') this.blur(); };
+    $('save').onclick = function () { save(new Blob([l.svg], { type: 'image/svg+xml' }), ic.name + '.svg'); };
+    $('copy').onclick = function () { copy(l.svg); };
+  }
+  function rename(v) {
+    var n = slug(v), e = $('err'); e.hidden = true;
+    if (!n) { $('nm').value = opened.name; return; }
+    if (icons.some(function (i) { return i !== opened && i.name === n; })) { e.textContent = 'This name is already used'; e.hidden = false; return; }
+    opened.name = $('nm').value = n; var o = renamed(); if (n === opened.key) delete o[opened.key]; else o[opened.key] = n;
+    try { localStorage.setItem('iconLibrary.names', JSON.stringify(o)); } catch (x) {}
+    draw();
+  }
+  function copy(t) {
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(function () {
+      var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); var ok = document.execCommand('copy'); a.remove(); if (!ok) throw 0;
+    }).then(function () { toast('SVG code copied'); }, function () { toast('Could not copy'); });
+  }
+  function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); }
+  function zip() {
+    var z = new JSZip();
+    (service ? [service] : services).forEach(function (s) { shown.forEach(function (ic) { if (ic.sv[s]) z.file(slug(s) + '/' + ic.name + '.svg', ic.looks[lookFor(ic, s)].svg); }); });
+    $('zip').disabled = true;
+    z.generateAsync({ type: 'blob' }).then(function (b) { save(b, 'icons' + (service ? '-' + slug(service) : '') + '.zip'); }, function () { toast('Could not make the .zip'); }).then(function () { $('zip').disabled = false; });
+  }
+
+  /* ---------- Scan ---------- */
+  function rescan() {
+    if (busy) return; busy = true; shut(); $('brew').hidden = false; document.body.style.overflow = 'hidden'; progress(0, 1, '');
+    return IconScan.scan(progress).then(function (d) {
+      if (!d.icons.length) throw new Error('No icons');
+      build(d); return db('readwrite', function (s) { return s.put(d, 'last'); }).catch(function () {});
+    }).catch(function (e) { console.warn(e); toast(lib ? 'Scan failed. Showing the last result' : 'Scan failed'); }).then(function () { busy = false; $('brew').hidden = true; document.body.style.overflow = ''; });
+  }
+  function progress(a, b, name) { var p = Math.round(a / b * 100); $('fill').style.width = p + '%'; $('pct').textContent = p + '%'; $('track').setAttribute('aria-valuenow', p); $('now').textContent = name || '\u00a0'; }
+
+  $('q').oninput = draw;
+  $('chips').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; service = b.dataset.s; var x = $('chips').scrollLeft; draw(); $('chips').scrollLeft = x; window.scrollTo(0, 0); };
+  $('grid').onclick = function (e) { var b = e.target.closest('.card'); if (b) openIcon(icons.filter(function (i) { return i.key === b.dataset.k; })[0]); };
+  $('panel').onclick = function (e) { if (e.target.closest('.x')) return shut(); var b = e.target.closest('[data-l]'); if (b) { var y = $('panel').querySelector('.looks').scrollTop; look = +b.dataset.l; paint(); $('panel').querySelector('.looks').scrollTop = y; $('panel').querySelector('[data-l="' + look + '"]').focus({ preventScroll: true }); } };
+  $('veil').onclick = shut; $('again').onclick = rescan; $('zip').onclick = zip;
+  window.addEventListener('scroll', function () { $('top').classList.toggle('stuck', scrollY > 4); }, { passive: true });
+  document.addEventListener('keydown', function (e) {
+    if (!opened) return; if (e.key === 'Escape') return shut();
+    if (e.key === 'Tab') { var f = Array.from($('panel').querySelectorAll('button,input,summary,a')).filter(function (x) { return x.offsetParent; }), a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+  });
+
+  if (location.protocol === 'file:') { $('none').textContent = 'Open this page through the local server'; $('none').hidden = false; $('zip').disabled = $('again').disabled = true; return; }
+  /* Show the saved icons at once, then check whether the screens or the scanner have changed since */
+  mine().then(function (own) {
+    if (own) build(own);
+    return IconScan.screens().then(IconScan.fingerprint).then(function (now) {
+      if (own && own.fingerprint === now) return;
+      return shipped().then(function (d) { if (d) { if (!own || d.fingerprint === now) build(d); if (d.fingerprint === now) return; } return rescan(); });
+    });
+  }).catch(function (e) { console.warn(e); if (!lib) shipped().then(function (d) { if (d) build(d); else toast('Could not load the icons'); }); });
+})();
+</script>
+</body>
+</html>
