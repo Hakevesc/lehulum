@@ -63,7 +63,10 @@
   .dots i { width: 6px; height: 6px; border-radius: 3px; background: #E2E2E7; transition: width 0.25s, background 0.25s; }
   .dots i.on { width: 16px; background: var(--Primary, #FE353D); }
 
-  /* Static Repay Loan and Deposit Now shortcuts (the same on both slides) */
+  /* Static Quick Apply and Deposit Now shortcuts (the same on both slides); Quick Apply is solid red, like Term Loan's footer button */
+  .tile.hot { background: var(--Primary, #FE353D); box-shadow: 0 4px 14px rgba(254,53,61,0.25); }
+  .tile.hot .t-ic svg, .tile.hot .cv { stroke: #FFF; }
+  .tile.hot .t-txt b { color: #FFF; }
   .tiles .set { display: contents; }
   .tiles .set[hidden] { display: none; }
   .tiles .tile { cursor: pointer; }
@@ -163,9 +166,9 @@
     <!-- Static shortcuts -->
     <div class="tiles">
       <div class="set" data-set="0">
-        <div class="tile" onclick="repayLoan()">
-          <span class="t-ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></span>
-          <span class="t-txt"><b>Repay Loan</b></span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        <div class="tile hot" onclick="quickApply()">
+          <span class="t-ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+          <span class="t-txt"><b>Quick Apply</b></span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
         </div>
         <div class="tile" onclick="depositNow()">
           <span class="t-ic"><svg viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
@@ -232,9 +235,8 @@
       : '<p class="up-empty">Nothing due right now.</p>';
   })();
 
-  // Repay Loan: the loan with the soonest unpaid instalment; no loans → Term Loan
-  // Repay Loan: every active credit account, each with its own Repay
-  function repayLoan() { location.href = 'Term Loan - Repay Loan.html'; }
+  // Quick Apply: straight to Term Loan's Quick Apply (Term Loan activation first if it isn't on yet)
+  function quickApply() { location.href = sessionStorage.getItem('termLoanActive') ? 'Term Loan - Quick Apply.html' : 'Term Loan - Activate.html'; }
 
   // A statement upload finishes in the background: tell the customer when the score lands
   TL.watchScore(up => {
