@@ -159,8 +159,15 @@
 
   .field-error { margin-top: 10px; }
 
-  .main .keypad { margin-top: 20px; padding: 16px 16px; row-gap: 8px; }
-  .main .key { font-weight: 400; color: #55555E; }
+  /* Keypad sits at the bottom, just above the footer links, and everything fits one screen (no scroll).
+     Spare height is shared: 2/3 makes the keys bigger (up to a 420px keypad), 1/3 is the gap above it.
+     On short screens the keys shrink instead (about 34px on the shortest). */
+  .main { min-height: 0; }
+  .kp-gap { flex: 1 1 0; min-height: 12px; }
+  .main .keypad { margin-top: 0; padding: 18px 16px; row-gap: 10px;
+    flex: 2 1 342px; min-height: 200px; max-height: 420px; grid-template-rows: repeat(4, minmax(0, 1fr)); }
+  .main .key { height: auto; min-height: 0; font-size: 28px; font-weight: 400; color: #55555E; }
+  .footer { flex-shrink: 0; }
 
   .continue-btn {
     width: 100%; height: 48px; margin-top: auto; margin-bottom: 0;
@@ -249,7 +256,12 @@
 
   @media (max-height: 700px) {
     .pin-box { height: 54px; }
-    .main .key { height: 44px; }
+  }
+  /* Short phones: a shorter red header so the keypad and footer still fit without scrolling */
+  @media (max-height: 680px) {
+    .header { height: 202px; }
+    .logo { top: 54px; }
+    .user { bottom: 18px; }
   }
 </style>
 <link rel="stylesheet" href="styles/field-error.css">
@@ -313,6 +325,7 @@
       </div>
       <div class="field-error" id="pinError"><span class="fe-ic"><svg viewBox="0 0 24 24"><path d="M17 7 7 17M7 7l10 10"/></svg></span><span class="fe-txt"></span></div>
 
+      <div class="kp-gap"></div>
       <div class="keypad">
         <button class="key" onclick="kp('1')">1</button>
         <button class="key" onclick="kp('2')">2</button>
@@ -332,7 +345,8 @@
         </button>
       </div>
 
-      <button class="continue-btn" id="continueBtn" disabled>Continue</button>
+      <!-- No Continue button: the PIN goes on by itself once the 4th digit is entered (kept hidden, not removed) -->
+      <button class="continue-btn" id="continueBtn" hidden disabled>Continue</button>
 
       <div class="footer">
         <a class="forgot" href="Forgot-PIN.html">Forgot PIN?</a>
@@ -410,6 +424,8 @@
     pin += d;
     pinError.classList.remove('show');
     refresh();
+    // 4th digit: check the PIN straight away (short pause so the last dot shows)
+    if (pin.length === 4) setTimeout(submitPin, 180);
   }
 
   function kpDel() {
