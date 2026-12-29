@@ -81,7 +81,8 @@
   .r-close { display: block; width: 100%; height: 50px; margin-top: 0; border: 1.5px solid #F2A5A9; border-radius: 14px; background: #FFF; color: var(--Primary); font-family: Switzer, sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; }
   .r-link { margin-top: 10px; border: none; background: none; color: var(--Primary); font-family: Switzer, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; }
   /* Success toast at the top */
-  .ok-toast { position: absolute; left: 16px; right: 16px; bottom: 88px; z-index: 400; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #1C1C21; box-shadow: 0 10px 28px rgba(16,24,40,0.25); opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity 0.3s, transform 0.3s cubic-bezier(.2,.9,.3,1.2); }
+  /* Toast at the very bottom of the screen (it sat above the Close button, which is now hidden) */
+  .ok-toast { position: absolute; left: 16px; right: 16px; bottom: 20px; z-index: 400; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #1C1C21; box-shadow: 0 10px 28px rgba(16,24,40,0.25); opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity 0.3s, transform 0.3s cubic-bezier(.2,.9,.3,1.2); }
   .ok-toast.show { opacity: 1; transform: none; }
   .ok-ic { width: 34px; height: 34px; border-radius: 10px; background: #22C55E; display: grid; place-items: center; flex-shrink: 0; }
   .ok-ic svg { width: 18px; height: 18px; stroke: #FFF; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
