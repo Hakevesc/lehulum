@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Term Loan — Flow Export</title>
+<style>
+  /* Flow export for Term Loan (activate, eligibility, credit score, offers, apply, quick apply, repay, details, opt-out, help): pick a flow, check its screens, export one .zip.
+     Import it in Figma with "M-PESA Flow Import (Lehulum)" (figma-flow/plugin/manifest.json):
+     one row per flow, every screen as editable layers, icons and images in assets/. */
+  @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Switzer,Inter,Arial,sans-serif;background:#f4f5f7;color:#16181d;min-height:100vh;display:flex;gap:28px;padding:28px}
+  aside{width:340px;flex-shrink:0;display:flex;flex-direction:column;gap:14px}
+  h1{font-size:20px;font-weight:800}
+  .lead{font-size:13px;color:#6b7280;line-height:1.5}
+  label.k{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#4b5563}
+  select{width:100%;height:46px;margin-top:6px;padding:0 12px;border:1px solid #e3e5e9;border-radius:12px;background:#fff;font:inherit;font-size:14px;font-weight:600}
+  ol{list-style:none;background:#fff;border-radius:16px;border:1px solid #eceef2;max-height:calc(100vh - 470px);overflow:auto}
+  li button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border:none;background:none;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+  li + li button{border-top:1px solid #f0f1f3}
+  li button:hover{background:#f7f8fa}
+  li button.on{background:#FFF1F2;color:#C90F18;font-weight:700}
+  li .n{width:22px;height:22px;border-radius:50%;background:#f1f2f4;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  li button.on .n{background:#FE353D;color:#fff}
+  li .ok{margin-left:auto;color:#16A34A;font-weight:800}
+  .btns{display:flex;gap:10px}
+  .btn{flex:1;height:46px;border:none;border-radius:23px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+  .btn.main{background:linear-gradient(135deg,#E5141E,#FE353D);color:#fff}
+  .btn.ghost{background:#fff;border:1.5px solid #d7dbe0;color:#16181d}
+  .btn:disabled{opacity:.5;cursor:default}
+  .status{font-size:12.5px;color:#4b5563;min-height:18px}
+  .bar{height:6px;border-radius:3px;background:#e5e7eb;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#FE353D;transition:width .2s}
+  .steps{font-size:12px;color:#4b5563;line-height:1.6;background:#fff;border:1px solid #eceef2;border-radius:14px;padding:12px 14px}
+  .steps b{color:#16181d}
+  .seg{display:flex;gap:4px;margin-top:6px;background:#e9ebee;border-radius:12px;padding:4px}
+  .seg button{flex:1;height:36px;border:none;border-radius:9px;background:none;font:inherit;font-size:13px;font-weight:700;color:#4b5563;cursor:pointer}
+  .seg button.on{background:#fff;color:#16181d;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .check{position:relative;overflow:hidden;outline:2px solid #a259ff}
+  .check-tag{position:absolute;z-index:5;top:-1px;right:16px;background:#a259ff;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:0 0 8px 8px}
+  #checkHost{position:absolute;inset:0}
+  .dd{position:relative;margin-top:6px}
+  .dd-btn{display:flex;align-items:center;justify-content:space-between;width:100%;height:46px;padding:0 12px 0 14px;border:1px solid #e3e5e9;border-radius:12px;background:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .dd-btn svg{width:18px;height:18px;stroke:#4b5563;stroke-width:2.2;fill:none}
+  .dd-list{position:absolute;z-index:20;left:0;right:0;top:52px;max-height:440px;overflow:auto;background:#fff;border:1px solid #e3e5e9;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.14)}
+  .dd-top{position:sticky;top:0;display:flex;gap:6px;padding:8px;background:#fff;border-bottom:1px solid #f0f1f3}
+  .dd-top button{flex:1;height:30px;border:1px solid #e3e5e9;border-radius:8px;background:#f7f8fa;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .dd-row{display:flex;align-items:center;gap:10px;padding:9px 12px}
+  .dd-row + .dd-row{border-top:1px solid #f4f5f7}
+  .dd-row input{width:18px;height:18px;accent-color:#FE353D;flex-shrink:0;cursor:pointer}
+  .dd-row .nm{flex:1;font-size:13px;font-weight:600;cursor:pointer}
+  .dd-row .nm:hover{color:#C90F18}
+  .dd-row.on .nm{color:#C90F18}
+  .dd-row small{font-size:11.5px;color:#9aa0a6}
+  .viewing{font-size:12px;color:#6b7280;margin-top:-6px}
+  .viewing b{color:#16181d}
+  .preview-slot{position:relative;width:390px;height:844px;flex-shrink:0}
+  .preview-stage{position:relative;width:390px;height:844px;transform-origin:top left}
+  .phone{position:absolute;inset:0;width:390px;height:844px;border:none;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.18);background:#fff;flex-shrink:0}
+  .phone.check{z-index:2}
+  @media(max-width:850px){body{flex-direction:column;align-items:stretch;gap:16px;padding:16px;overflow-x:hidden}aside{width:100%;max-width:520px;align-self:center}ol{max-height:160px}}
+</style>
+</head>
+<body>
+<aside>
+  <div><h1>Term Loan · Flow Export</h1><p class="lead">Tick the flows you want, check their screens, export. One <b>.zip</b> for Figma: editable layers, every icon and image in <b>assets/</b>.</p></div>
+  <div><label class="k">Flows</label>
+    <div class="dd" id="dd"><button type="button" class="dd-btn" id="ddBtn"><span id="ddTxt"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="dd-list" id="ddList" hidden><div class="dd-top"><button type="button" id="ddAll">Select all</button><button type="button" id="ddNone">Clear</button></div><div id="ddRows"></div></div></div></div>
+  <div class="viewing" id="viewing"></div>
+  <div><label class="k">Format</label>
+    <div class="seg" id="fmt"><button type="button" class="on" data-v="design">Design (editable)</button><button type="button" data-v="png">Images (PNG)</button></div></div>
+  <ol id="list"></ol>
+  <button class="btn ghost" id="checkBtn" style="flex:none;height:40px">Check design of this screen</button>
+  <div class="btns"><button class="btn ghost" id="expOne">Export this screen</button><button class="btn main" id="exp">Export selected</button></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="status" id="status"></div>
+  <div class="steps"><b>In Figma:</b> Plugins → Development → Import plugin from manifest → <code>figma-flow/plugin/manifest.json</code>. Run <b>M-PESA Flow Import (Lehulum)</b> — the window must say <b>v6</b> — drop the .zip, turn <b>PIN pages</b> on or off, Import. Install <b>Switzer</b> in Figma first.</div>
+</aside>
+<div class="preview-slot" id="previewSlot"><div class="preview-stage" id="previewStage">
+  <iframe class="phone" id="frame" title="Screen preview"></iframe>
+  <div class="phone check" id="check" hidden><div class="check-tag">Design preview</div><div id="checkHost"></div></div>
+</div></div>
+
+<script src="figma-flow/zip.js?v=1"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var LIB = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
+  var W = 390, H = 844;
+
+  /* ---------- Flows ----------
+     A step: [label, page, actions run in the page, wait ms, opts]
+     opts.via  — pages to walk through first: [[page, action, next page], …]; each action opens the next page, so the
+                 PIN page and the receipt carry the real loan. With a page as well, that page opens after them.
+     opts.s    — the customer's saved state for this screen (null = not set), on top of the usual one: Term Loan active, Fayda linked
+     opts.tall — one tall frame with the whole page, nothing hidden behind the bottom buttons */
+  var TLH = 'Term Loan.html', P = 'Term Loan - ', PIN = P + 'Enter PIN.html', RCPT = P + 'Receipt.html', QA = P + 'Quick Apply.html', SUB = P + 'Activation Submitted.html',
+    HOME = 'Lehulum Home.html', CS = 'Credit & Saving.html', SCORE = 'Credit Score.html', UPL = 'Credit Score - Upload Statement.html', TX = 'Loan Transactions.html';
+  var TALL = { tall: true };
+  /* Fayda not linked: the Activate page asks for it, then the Fayda site in the browser */
+  var ACT0 = P + 'Activate.html?first=1&fayda=0', FY = 'Fayda Steps.html?web=1&next=x', FAN = "document.getElementById('fanInput').value='123456789012';handleFanInput(document.getElementById('fanInput'));goToOtp();", FCODE = "lineBoxes.forEach(function(b,i){b.value='482915'[i]});checkOtp();";
+  function apply(id) { return P + 'Apply.html?offer=' + id; }
+  function loan(id) { return P + 'Details.html?id=' + id; }
+  function repay(id, all) { return P + 'Repay.html?id=' + id + (all ? '&mode=all' : ''); }
+  function keys(pin) { return pin.split('').map(function (k) { return "kp('" + k + "');"; }).join(''); }
+  /* the message at the bottom hides itself: keep a copy on screen */
+  var TOAST = "(function(){var t=document.getElementById('toast'),c=t.cloneNode(true);c.id='toastShown';c.classList.add('show');t.replaceWith(c)})();";
+  var STOP = "for(var t=setTimeout(function(){},0);t>0;t--)clearTimeout(t);";
+  /* go = the button on the confirmation; gives Enter PIN → PIN entered → what follows */
+  function pin(page, go, code, end, opts) {
+    var toPin = [[page, go, PIN]], done = toPin.concat([[null, keys(code) + "submitPin();", end[1]]]);
+    return [['Enter PIN', null, '', 0, { via: toPin, s: opts && opts.s }], ['PIN entered', null, keys(code), 0, { via: toPin, s: opts && opts.s }], [end[0], null, '', 0, { via: done, s: opts && opts.s, tall: true }]];
+  }
+  function paid(page, go, code, next) { return [[page, go, PIN], [null, keys(code || '1234') + "submitPin();", next || RCPT]]; }
+  function amount(v) { return "$('amount').value='" + v + "';update();"; }
+  var AGREE = "$('agree').checked=true;update();", QAGREE = "$('agree').checked=true;ready();";
+  function qa(v, days) { return "$('amt').value='" + v + "';typed();" + (days ? "document.querySelector('.term[data-d=\"" + days + "\"]').click();" : ''); }
+  function pay(v) { return "$('amt').value='" + v + "';paint();"; }
+  var OPEN = "openConfirm();", LOAN = "openConfirm();confirmLoan();";
+  var NEW = { termLoanActive: null }, NOSCORE = { tlNoScore: '1' };
+  var A30 = amount('3,000') + AGREE, A90 = amount('12,000') + AGREE, Q = qa('5,000', 30) + QAGREE;
+  /* a statement upload that is done at once */
+  var FILE = "Math.random=function(){return 50};setFile('Awash statement.pdf',1258291);";
+
+  var FLOWS = [
+    { title: 'Activate Term Loan', steps: [
+      ['Activate', P + 'Activate.html?first=1', '', 0, { s: NEW }] ].concat(pin(P + 'Activate.html?first=1', "activate();", '1234', ['Request submitted', SUB], { s: NEW }), [
+      ['Credit score · no score yet', 'Credit Score - No Score.html', '', 0, { s: NOSCORE, tall: true }], ['Term Loan · no limit yet', TLH, '', 0, { s: NOSCORE, tall: true }] ]) },
+    { title: 'Activation declined', steps: [
+      ['Activate', P + 'Activate.html?first=1', '', 0, { s: NEW }] ].concat(pin(P + 'Activate.html?first=1', "activate();", '0000', ['Activation declined', SUB + '?state=declined'], { s: NEW }), [
+      ['Update Credit Score', UPL, '', 0, TALL] ]) },
+    { title: 'Term Loan not eligible', empty: true, steps: [
+      ['You are not eligible', SUB + '?state=ineligible', '', 0, TALL] ] },
+    { title: 'Term Loan unavailable', empty: true, steps: [
+      ['Activate', ACT0, "document.getElementById('tlAgree').click();", 0, { s: NEW }], ['Activate your Fayda ID', ACT0, "document.getElementById('tlAgree').click();activate();", 0, { s: NEW }],
+      ['Fayda number', FY, ''], ['Fayda code', FY, FAN + FCODE], ['Fayda consent', FY, FAN + FCODE + "verifyOtp();"], ['Almost done', FY, FAN + FCODE + "verifyOtp();acceptConsent();"],
+      ['Confirm your profile', 'Confirm Profile.html?next=x', '', 0, TALL] ] },
+    { title: 'How to qualify', steps: [
+      ['How to qualify', SUB + '?state=qualify', '', 0, TALL], ['Update Credit Score', UPL, '', 0, TALL] ] },
+    { title: 'Update credit score', steps: [
+      ['Credit score', SCORE, '', 0, TALL], ['What affects it · open', SCORE, "document.querySelectorAll('.qa').forEach(function(q){q.classList.add('open')});", 0, TALL],
+      ['Link Fayda ID first', UPL, '', 900, { s: { faydaLinked: null } }], ['Update Credit Score', UPL, '', 0, TALL], ['Select bank', UPL, "openBanks();", 900],
+      ['Search bank', UPL, "openBanks();$('bankQ').value='awash';renderBanks();", 900], ['Bank not found', UPL, "openBanks();$('bankQ').value='xyz';renderBanks();", 900],
+      ['Uploading statement', UPL, "pickBank(1);setFile('Awash statement.pdf',1258291);" + STOP + "$('fBar').style.width='46%';", 0, TALL],
+      ['Ready to send', UPL, "pickBank(1);" + FILE + "$('consent').classList.add('on');", 1800, TALL], ['Statement in review', UPL, "submit();", 900],
+      ['Score updating', SCORE, '', 0, { tall: true, s: { scorePending: function () { return JSON.stringify({ points: 30, at: Date.now() + 9e8 }); } } }],
+      ['Score updated', SCORE + '?updated=30', TOAST, 0, { s: { creditScore: '750' } }] ] },
+    { title: 'Loan offers', steps: [
+      ['Term Loan', TLH, ''], ['Term Loan · all offers', TLH, '', 0, TALL], ['Balances shown', TLH, "$('eyeBtn').click();"], ['Loan conditions', TLH, "document.querySelector('.of').classList.add('open');", 0, TALL],
+      ['Choose bank', TLH, "openPick('bank');document.querySelector('.drops').scrollIntoView();"], ['Choose loan type', TLH, "openPick('type');document.querySelector('.drops').scrollIntoView();"],
+      ['BNPL · no offers yet', TLH + '?type=bnpl', '', 0, TALL], ['No offers available', TLH + '?offers=none', '', 0, TALL],
+      ['Bank offers', P + 'Offers.html', '', 0, TALL], ['Bank offers · conditions', P + 'Offers.html', "document.querySelector('.offer').classList.add('open');", 0, TALL], ['Menu', TLH, "openMenu();", 900] ] },
+    { title: 'Apply · one repayment', steps: [
+      ['Term Loan', TLH, ''], ['Apply', apply('awash30'), ''], ['Amount and terms', apply('awash30'), A30, 0, TALL], ['Confirmation', apply('awash30'), A30 + OPEN, 900] ].concat(pin(apply('awash30'), A30 + LOAN, '1234', ['Loan received', RCPT]), [
+      ['Share receipt', null, "openShareSheet();", 900, { via: paid(apply('awash30'), A30 + LOAN) }], ['Loan sent', TLH + '?done=apply', TOAST, 0, { via: paid(apply('awash30'), A30 + LOAN) }] ]) },
+    { title: 'Apply · instalments', steps: [
+      ['Apply', apply('awash90'), ''], ['Three instalments', apply('awash90'), A90, 0, TALL], ['Confirmation', apply('awash90'), A90 + OPEN, 900] ].concat(pin(apply('awash90'), A90 + LOAN, '1234', ['Loan received', RCPT])) },
+    { title: 'Apply · amount limits', steps: [
+      ['Below the minimum', apply('awash30'), amount('200')], ['Above the limit', apply('awash30'), amount('20,000')], ['Terms not accepted', apply('awash30'), amount('3,000'), 0, TALL] ] },
+    { title: 'Quick Apply', steps: [
+      ['Quick Apply', QA, ''], ['Amount and period', QA, qa('5,000', 90)], ['Offer and terms', QA, Q, 0, TALL], ['Menu', QA, "openMenu();", 900], ['Confirmation', QA, Q + OPEN, 900] ].concat(pin(QA, Q + LOAN, '1234', ['Loan received', RCPT])) },
+    { title: 'Quick Apply · amount limits', steps: [
+      ['Below the minimum', QA + '?amount=50', ''], ['Above the limit', QA + '?amount=100000', ''], ['No offer for this period', QA, qa('20,000', 30)] ] },
+    { title: 'Loan failed', steps: [
+      ['Quick Apply', QA, Q, 0, TALL], ['Confirmation', QA, Q + OPEN, 900] ].concat(pin(QA, Q + LOAN, '0000', ['Loan failed', P + 'Failed.html'])) },
+    { title: 'Loan still processing', steps: [
+      ['Quick Apply', QA, Q, 0, TALL], ['Confirmation', QA, Q + OPEN, 900] ].concat(pin(QA, Q + LOAN, '9999', ['Still processing', P + 'Failed.html?state=timeout']), [
+      ['Checking status', null, "$('mainBtn').click();" + STOP, 0, { via: paid(QA, Q + LOAN, '9999', P + 'Failed.html?state=timeout') }],
+      ['Loan received', null, '', 0, { tall: true, via: paid(QA, Q + LOAN, '9999', P + 'Failed.html?state=timeout').concat([[null, "$('mainBtn').click();", RCPT]]) }] ]) },
+    { title: 'Repay an instalment', steps: [
+      ['Loans to repay', P + 'Repay Loan.html', '', 0, TALL], ['Loan details', loan('L1003'), '', 0, TALL], ['Repay', repay('L1003'), ''], ['Amount entered', repay('L1003'), pay('1,145')], ['Confirmation', repay('L1003'), pay('1,145') + "next();", 900] ].concat(
+      pin(repay('L1003'), pay('1,145') + "next();confirmPay();", '1234', ['Repayment successful', RCPT]), [
+      ['Repayment received', TLH + '?done=repay', TOAST, 0, { via: paid(repay('L1003'), pay('1,145') + "next();confirmPay();") }] ]) },
+    { title: 'Repay part of an instalment', steps: [
+      ['Loan details · partly paid', loan('L1004'), '', 0, TALL], ['Repay', repay('L1004'), ''], ['Part amount', repay('L1004'), pay('500')], ['More than the instalment', repay('L1004'), pay('2,000')], ['Confirmation', repay('L1004'), pay('500') + "next();", 900] ].concat(
+      pin(repay('L1004'), pay('500') + "next();confirmPay();", '1234', ['Part payment successful', RCPT])) },
+    { title: 'Settle the whole loan', steps: [
+      ['Loan details', loan('L1004'), '', 0, TALL], ['Repay All', repay('L1004', 1), ''], ['Confirmation', repay('L1004', 1), "next();", 900] ].concat(
+      pin(repay('L1004', 1), "next();confirmPay();", '1234', ['Repayment successful', RCPT]), [
+      ['Loan paid off', loan('L1004'), '', 0, { tall: true, via: paid(repay('L1004', 1), "next();confirmPay();") }] ]) },
+    { title: 'Repay an overdue loan', steps: [
+      ['Loan details · overdue', loan('L1002'), '', 0, TALL], ['Confirmation', loan('L1002'), OPEN, 900] ].concat(pin(loan('L1002'), OPEN + "confirmPay();", '1234', ['Repayment successful', RCPT])) },
+    { title: 'Loans & transactions', steps: [
+      ['Loans to repay', P + 'Repay Loan.html', '', 0, TALL], ['No loans to repay', P + 'Repay Loan.html', '', 0, { s: { 'termLoans:awash': '[]', 'termLoans:awashV': '10' } }],
+      ['Transactions', TX + '?type=loan', '', 0, TALL], ['Search', TX + '?type=loan', "$('q').value='repay';render();"], ['No match', TX + '?type=loan', "$('q').value='salary';render();"] ] },
+    { title: 'Opt out', steps: [
+      ['Menu', TLH, "openMenu();", 900], ['Opt-Out', P + 'Opt Out.html?owed=0', '', 0, TALL], ['Confirm', P + 'Opt Out.html?owed=0', "ask();", 900] ].concat(
+      pin(P + 'Opt Out.html?owed=0', "ask();toPin();", '1234', ['Opted out', P + 'Activate.html?optedout=1'])) },
+    { title: 'Opt out · repay first', steps: [
+      ['Opt-Out', P + 'Opt Out.html?owed=1', '', 0, TALL], ['Repay to opt out', P + 'Opt Out.html?owed=1', "ask();", 900], ['Loans to repay', P + 'Repay Loan.html', '', 0, TALL] ] },
+    { title: 'FAQ & terms', steps: [
+      ['Menu', TLH, "openMenu();", 900], ['FAQ', P + 'Help.html?view=faq', '', 0, TALL], ['FAQ · all answers', P + 'Help.html?view=faq', "document.querySelectorAll('.qa').forEach(function(q){q.classList.add('open')});", 0, TALL], ['Terms & Conditions', P + 'Help.html?view=terms', '', 0, TALL] ] }
+  ];
+  /* the opted-out message shows on the last screen */
+  FLOWS.forEach(function (f) { f.steps.forEach(function (s) { if (s[0] === 'Opted out') { s[2] = TOAST; s[4].tall = false; } }); });
+
+  /* Every journey starts where the customer starts: Home → Credit & Saving. */
+  FLOWS.forEach(function (flow) {
+    flow.steps.unshift(['Credit & Saving', flow.empty ? 'Credit & Saving - Empty.html' : CS, '']);   /* empty = a customer with no loans or savings */
+    flow.steps.unshift(['Home', HOME, '']);
+  });
+
+  /* Before each screen: signed in, sample loans only, nothing left over from the last step.
+     Loans are the Awash ones (the app's default bank view); the App Hub's own choice is put back after each screen. */
+  var bankWas = null;
+  try { bankWas = localStorage.getItem('tlBank'); } catch (e) {}
+  function bankBack() { try { bankWas == null ? localStorage.removeItem('tlBank') : localStorage.setItem('tlBank', bankWas); } catch (e) {} }
+  window.addEventListener('pagehide', bankBack);
+  function prepare(own) {
+    try {
+      localStorage.setItem('tlBank', 'awash');
+      sessionStorage.setItem('lehulumAuth', '1'); sessionStorage.setItem('mpesa.annPopupSeen', '1');   /* Home without its pop-up */
+      ['termLoanData', 'termLoans', 'termLoansV', 'termLoans:awash', 'termLoans:awashV', 'tlNoScore', 'tlOptOut', 'creditScore', 'scorePending', 'faydaLater', 'errif', 'pinAttempts'].forEach(function (k) { sessionStorage.removeItem(k); });
+      var st = Object.assign({ termLoanActive: '1', faydaLinked: '1' }, own);
+      Object.keys(st).forEach(function (k) { var v = typeof st[k] === 'function' ? st[k]() : st[k]; v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); });
+    } catch (e) {}
+  }
+  /* tall: the page grows to its full content instead of scrolling under the bottom buttons */
+  var TALLCSS = 'html,body{height:auto!important;overflow:visible!important}#phoneFrame,.phone-frame{height:auto!important;min-height:' + H + 'px!important}' +
+    '.phone-frame .app-content,.phone-frame .scroll,.phone-frame .scrollable-content{height:auto!important;max-height:none!important;overflow:visible!important;flex:1 0 auto!important}';
+  /* The pages are drawn as a phone mock-up on a backdrop: make each a flat 390×844 screen. */
+  var FLAT = 'html,body{background:#fff!important}body{padding:0!important;margin:0!important;min-height:0!important;display:block!important}' +
+    '#phoneFrame,.phone-frame{width:' + W + 'px!important;height:' + H + 'px!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;margin:0!important}' +
+    /* room for the phone's status bar: a real phone draws it, a Figma screen needs the space */
+    '.status-bar{height:24px!important}' +
+    '#figma-export-btn,.test-fab,#fpk,#toast,#annTip{display:none!important}.caret{animation:none!important}*{scroll-behavior:auto!important}';
+
+  var frame = $('frame'), flowIdx = 0, cur = 0, busy = false;   /* cur = the screen on view */
+  function fitPreview() {
+    var narrow = document.documentElement.clientWidth <= 850;
+    var scale = narrow ? Math.min(1, Math.max(0.5, (document.documentElement.clientWidth - 32) / W)) : 1;
+    $('previewStage').style.transform = 'scale(' + scale + ')';
+    $('previewSlot').style.width = Math.round(W * scale) + 'px';
+    $('previewSlot').style.height = Math.round(H * scale) + 'px';
+    $('previewSlot').style.margin = narrow ? '0 auto' : '';
+  }
+  window.addEventListener('resize', fitPreview);
+  fitPreview();
+  /* Flow picker: a dropdown with a checkbox per flow. Name = preview it; tick = include it in the export. */
+  var picked = {}; picked[0] = true;
+  function pickedList() { return FLOWS.filter(function (f, i) { return picked[i]; }); }
+  function renderFlows() {
+    $('ddRows').innerHTML = FLOWS.map(function (f, i) {
+      return '<div class="dd-row' + (i === flowIdx ? ' on' : '') + '"><input type="checkbox" data-i="' + i + '"' + (picked[i] ? ' checked' : '') + '><span class="nm" data-i="' + i + '">' + (i + 1) + '. ' + f.title + '</span><small>' + f.steps.length + '</small></div>';
+    }).join('');
+    var list = pickedList(), screens = list.reduce(function (t, f) { return t + f.steps.length; }, 0);
+    $('ddTxt').textContent = list.length ? list.length + ' of ' + FLOWS.length + ' flows selected · ' + screens + ' screens' : 'Choose flows';
+    $('exp').textContent = list.length ? 'Export selected (' + list.length + ')' : 'Export selected';
+    $('exp').disabled = busy || !list.length;
+    $('expOne').disabled = busy || location.protocol === 'file:';
+    $('viewing').innerHTML = 'Viewing: <b>' + (flowIdx + 1) + '. ' + FLOWS[flowIdx].title + '</b>';
+    $('ddRows').querySelectorAll('input').forEach(function (c) { c.onchange = function () { picked[+c.dataset.i] = c.checked; renderFlows(); }; });
+    $('ddRows').querySelectorAll('.nm').forEach(function (n) { n.onclick = function () { if (busy) return; flowIdx = +n.dataset.i; $('ddList').hidden = true; renderFlows(); renderSteps(); preview(0); }; });
+    renderSteps();
+  }
+  $('ddBtn').onclick = function () { $('ddList').hidden = !$('ddList').hidden; };
+  document.addEventListener('click', function (e) { if (!e.target.closest('#dd')) $('ddList').hidden = true; });
+  $('ddAll').onclick = function () { FLOWS.forEach(function (f, i) { picked[i] = true; }); renderFlows(); };
+  $('ddNone').onclick = function () { picked = {}; renderFlows(); };
+  function renderSteps(done) {
+    var f = FLOWS[flowIdx];
+    $('list').innerHTML = f.steps.map(function (s, i) {
+      return '<li><button data-i="' + i + '"><span class="n">' + (i + 1) + '</span>' + s[0] + (done && done > i ? '<span class="ok">✓</span>' : '') + '</button></li>';
+    }).join('');
+    $('list').querySelectorAll('button').forEach(function (b) { b.onclick = function () { if (!busy) preview(+b.dataset.i); }; });
+    mark(cur);
+  }
+  function mark(i) { cur = i; $('list').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); }); }
+  /* A busy server can refuse a file; a page without one of its scripts or styles stays empty */
+  function lost(win) {
+    var got = {}; win.performance.getEntriesByType('resource').forEach(function (e) { got[e.name] = e.responseStatus; });
+    return [].filter.call(win.document.querySelectorAll('script[src], link[rel=stylesheet]'), function (el) {
+      var u = el.src || el.href; return u.indexOf(location.origin) === 0 && (got[u] === 0 || got[u] >= 400);
+    }).map(function (el) { return el.src || el.href; });
+  }
+  /* ask for one file until it comes, so the reload finds it ready */
+  function ask(u, n) { return fetch(u, { cache: 'reload' }).then(function (r) { return r.blob(); }).catch(function () { return n ? wait(250).then(function () { return ask(u, n - 1); }) : null; }); }
+  /* Wait for the next page in the frame, flat and ready. start = what brings it there, goal = its address.
+     Files or pages the server refused are asked for again; a newer arrive() makes this one step aside. */
+  function arrive(start, goal) {
+    return new Promise(function (res, rej) {
+      var tries = 0, dog;
+      function live() { return frame.onload === ready; }
+      function watch() { clearTimeout(dog); dog = setTimeout(function () { if (live()) fresh(); }, 30000); }
+      function enough() { if (++tries <= 8) return false; clearTimeout(dog); rej(new Error('A screen did not load fully. Try again.')); return true; }
+      /* a frame that showed an error page stays stuck: use a new one */
+      function fresh() {
+        if (enough()) return;
+        setTimeout(function () {
+          if (!live()) return;
+          var f = frame.cloneNode(false); f.removeAttribute('src'); f.onload = ready; frame.onload = null; frame.replaceWith(f); frame = f; f.src = goal; watch();
+        }, 300);
+      }
+      function ready() {
+        if (!live()) return;
+        var win = frame.contentWindow, gone;
+        try { if (win.location.href === 'about:blank') return; gone = lost(win); } catch (e) { return fresh(); }
+        if (gone.length) {
+          if (enough()) return;
+          return Promise.all(gone.map(function (u) { return ask(u, 8); })).then(function () { if (live()) { win.location.reload(); watch(); } });
+        }
+        clearTimeout(dog);
+        var doc = win.document, st = doc.createElement('style');
+        st.textContent = FLAT; doc.head.appendChild(st); setTimeout(res, 500);
+      }
+      frame.onload = ready; watch(); start();
+    });
+  }
+  function open(page) { var u = page + (/\?/.test(page) ? '&' : '?') + 'export=' + Date.now(); return arrive(function () { frame.src = u; }, u); }
+  function run(js) { try { frame.contentWindow.eval('try{clearInterval(auto)}catch(e){}' + js); } catch (e) { console.warn('step', js, e); } }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  /* tapping another screen before this one is ready drops this one */
+  var turn = 0;
+  function load(step) {
+    var mine = ++turn;
+    function still(v) { return mine === turn ? v : new Promise(function () {}); }
+    var via = step[4] && step[4].via;
+    prepare(step[4] && step[4].s);
+    return (via || []).reduce(function (p, hop) {
+      return p.then(function () { return hop[0] ? open(hop[0]) : null; }).then(still).then(function () { return arrive(function () { run(hop[1]); }, hop[2]); }).then(still);
+    }, Promise.resolve()).then(function () { return step[1] ? open(step[1]) : null; }).then(still).then(function () {
+      if (step[4] && step[4].tall) { var grow = frame.contentDocument.createElement('style'); grow.textContent = TALLCSS; frame.contentDocument.head.appendChild(grow); }
+      run(step[2] || '');
+      return wait(step[3] || 700);
+    }).then(still).then(function () {
+      var doc = frame.contentWindow.document;
+      /* finish one-off animations (sheets sliding up, pop-ins) so the end state is captured */
+      try { doc.getAnimations().forEach(function (an) { if (an.effect && an.effect.getTiming().iterations !== Infinity) an.finish(); }); } catch (e) {}
+      /* photos ready, focus rings off */
+      if (doc.activeElement) doc.activeElement.blur();
+      return Promise.all([].map.call(doc.images, function (im) { im.loading = 'eager'; return im.complete ? null : new Promise(function (r) { im.onload = im.onerror = r; });   /* not decode(): it never ends in a hidden tab */ }));
+    }).then(function () { return wait(80); }).then(function () { bankBack(); });
+  }
+  function onPin() { return /Enter PIN\.html$/.test(decodeURIComponent(frame.contentWindow.location.pathname)); }   /* marks the PIN pages, so the importer can leave them out */
+  function preview(i) { $('check').hidden = true; mark(i); $('status').textContent = ''; load(FLOWS[flowIdx].steps[i]).catch(function (e) { $('status').textContent = e.message; }); }
+
+  /* ---------- Capture ---------- */
+  function root() { var d = frame.contentDocument; return d.getElementById('phoneFrame') || d.querySelector('.phone-frame') || d.body; }
+  function ensureLib(win) {
+    if (win.htmlToImage) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = win.document.createElement('script'); s.src = LIB; s.onload = res; s.onerror = function () { rej(new Error('Could not load html-to-image')); };
+      win.document.head.appendChild(s);
+    });
+  }
+  function capturePng() {
+    var win = frame.contentWindow;
+    return ensureLib(win).then(function () { return win.document.fonts && win.document.fonts.ready; })
+      .then(function () { var r = root(), b = r.getBoundingClientRect(), w = Math.round(b.width), h = Math.max(H, Math.round(b.height)); return win.htmlToImage.toBlob(r, { width: w, height: h, pixelRatio: 2, cacheBust: true }).then(function (blob) { return { blob: blob, w: w, h: h }; }); });
+  }
+  function ensureCapture(win, left) {
+    if (win.FigmaCapture) return Promise.resolve();
+    return new Promise(function (res, rej) {
+      var s = win.document.createElement('script'); s.src = 'figma-flow/figma-capture.js?v=19'; s.onload = res; s.onerror = function () { left = left == null ? 5 : left; if (left) setTimeout(function () { ensureCapture(win, left - 1).then(res, rej); }, 300); else rej(new Error('Could not load figma-capture.js')); };
+      win.document.head.appendChild(s);
+    });
+  }
+  function captureDesign() { var win = frame.contentWindow; return ensureCapture(win).then(function () { return win.FigmaCapture.capture(root()); }); }
+
+  var format = 'design';
+  $('fmt').querySelectorAll('button').forEach(function (b) {
+    b.onclick = function () { if (busy) return; format = b.dataset.v; $('fmt').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+  });
+  function slug(t) { return t.replace(/[^\w]+/g, '-').replace(/^-|-$/g, ''); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* zip layout:
+       flow.json                       — flows, steps, which assets each screen uses
+       02-Activation-declined/03-Activate.json (or .png)
+       assets/icons/<id>.svg           — every icon, once
+       assets/images/<id>.png          — every photo / raster, once                */
+  /* only = export just this step of the one flow in list */
+  function exportFlows(list, only) {
+    if (busy) return; busy = true;
+    var one = only != null, png = null;
+    $('exp').disabled = $('expOne').disabled = true; $('check').hidden = true; $('bar').style.width = 0;
+    var mode = format, zip = new JSZip(), manifest = { product: 'Term Loan', mode: mode, needs: 5, plugin: 'M-PESA Flow Import · Lehulum v6 (figma-flow/plugin)', exported: new Date().toISOString(), size: { w: W, h: H }, fonts: ['Switzer'], flows: [] }, saved = {};
+    var total = one ? 1 : list.reduce(function (t, f) { return t + f.steps.length; }, 0), n = 0, chain = Promise.resolve();
+    list.forEach(function (f, fi) {
+      var folder = pad(FLOWS.indexOf(f) + 1) + '-' + slug(f.title), entry = { title: f.title, folder: folder, steps: [] };
+      manifest.flows.push(entry);
+      chain = chain.then(function () { flowIdx = FLOWS.indexOf(f); renderFlows(); });
+      f.steps.forEach(function (s, si) {
+        if (one && si !== only) return;
+        chain = chain.then(function () {
+          mark(si); $('status').textContent = f.title + ' · ' + (si + 1) + '/' + f.steps.length + ' · ' + s[0];
+          return load(s);
+        }).then(mode === 'design' ? captureDesign : capturePng).then(function (out) {
+          var base = folder + '/' + pad(si + 1) + '-' + slug(s[0]);
+          if (mode === 'design') {
+            Object.keys(out.assets).forEach(function (id) {
+              if (saved[id]) return; saved[id] = 1;
+              var a = out.assets[id];
+              zip.file(a.kind === 'svg' ? 'assets/icons/' + id + '.svg' : 'assets/images/' + id + '.png', a.kind === 'svg' ? String(a.text) : new Uint8Array(a.bytes));
+            });
+            zip.file(base + '.json', JSON.stringify(out.tree));
+            entry.steps.push({ label: s[0], design: base + '.json', assets: Object.keys(out.assets), w: Math.round(out.w) || W, h: Math.round(out.h) || H, pin: onPin() });
+          } else {
+            png = out.blob; zip.file(base + '.png', out.blob); entry.steps.push({ label: s[0], file: base + '.png', w: out.w, h: out.h, pin: onPin() });
+          }
+          n++; $('bar').style.width = Math.round(n / total * 100) + '%'; renderSteps(one ? 0 : si + 1); mark(si);
+        });
+      });
+    });
+    chain.then(function () {
+      if (one && mode === 'png') return png;   /* one image needs no zip */
+      zip.file('flow.json', JSON.stringify(manifest, null, 2));
+      $('status').textContent = 'Building zip…';
+      return zip.generateAsync({ type: 'blob' });
+    }).then(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = one ? 'Term-Loan-' + slug(list[0].title) + '-' + pad(only + 1) + '-' + slug(list[0].steps[only][0]) + (mode === 'design' ? '-design.zip' : '.png') : 'Term-Loan' + (list.length === 1 ? '-' + slug(list[0].title) : list.length === FLOWS.length ? '-all-flows' : '-' + list.length + '-flows') + (mode === 'design' ? '-design' : '') + '.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      $('status').textContent = one ? 'Done: ' + list[0].steps[only][0] + '.' : 'Done: ' + n + ' screens in ' + list.length + ' flow' + (list.length > 1 ? 's' : '') + '.';
+    }).catch(function (e) {
+      $('status').textContent = 'Export failed: ' + (e && e.message || e);
+    }).then(function () { busy = false; renderFlows(); });
+  }
+  $('exp').onclick = function () { exportFlows(pickedList()); };
+  $('expOne').onclick = function () { exportFlows([FLOWS[flowIdx]], cur); };
+
+  if (location.protocol === 'file:') {
+    $('exp').disabled = true;
+    $('status').innerHTML = '<b style="color:#c41e2a">Export needs a local server or the Vercel link</b> (the browser blocks reading screens from disk).';
+  }
+  $('checkBtn').onclick = function () {
+    if (busy) return;
+    var b = this; b.disabled = true; b.textContent = 'Capturing…';
+    captureDesign().then(function (out) {
+      frame.contentWindow.FigmaCapture.render(out, $('checkHost'));
+      $('check').hidden = false; b.textContent = 'Check design of this screen';
+    }).catch(function (e) { b.textContent = 'Check failed: ' + e.message; }).then(function () { b.disabled = false; });
+  };
+  window.__flowExport = { captureDesign: captureDesign, load: load, flows: FLOWS };
+  /* Opened inside the App Hub frame? It's too small there and the progress can't be seen. */
+  if (window.top !== window) {
+    $('status').innerHTML = '<b style="color:#c41e2a">Open this page full screen to export:</b> <a href="' + location.href.split('#')[0] + '" target="_blank" rel="noopener">open in a new tab</a>';
+  }
+  renderFlows(); preview(0);
+})();
+</script>
+</body>
+</html>

@@ -64,6 +64,17 @@
   .toast i svg { width: 16px; height: 16px; stroke: #FFF; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .toast b { display: block; font-size: 14px; font-weight: 500; }
   .toast small { display: block; margin-top: 2px; font-size: 11px; color: #A0A0AA; }
+  /* Fayda not linked (?fayda=0): asked before Term Loan can be activated */
+  .fy-scrim { position: absolute; inset: 0; z-index: 120; display: none; align-items: center; justify-content: center; padding: 0 20px; background: rgba(15,15,20,0.55); }
+  .fy-scrim.show { display: flex; }
+  .fy { width: 100%; padding: 24px 18px 18px; border-radius: 22px; background: #FFF; text-align: center; }
+  .fy img { width: 64px; height: 64px; border-radius: 50%; display: block; margin: 0 auto 14px; }
+  .fy h3 { font-size: 22px; font-weight: 500; color: #1C1C21; }
+  .fy p { margin: 8px 4px 18px; font-size: 14px; line-height: 1.45; color: #55555E; }
+  .fy button { width: 100%; height: 46px; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 12px; font-family: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; }
+  .fy .go { background: #FE353D; color: #FFF; }
+  .fy .go svg { width: 17px; height: 17px; stroke: #FFF; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .fy .again { margin-top: 10px; background: #F1F1F4; color: #55555E; }
 </style>
 <link rel="stylesheet" href="styles/device.css?v=2">
 </head>
@@ -116,6 +127,14 @@
       <button class="btn-outline" onclick="notNow()">Not now</button>
     </div>
   </div>
+  <!-- Fayda ID not linked -->
+  <div class="fy-scrim" id="fayda" role="dialog" aria-label="Activate your Fayda ID"><div class="fy">
+    <img src="assets/fayda-logo-hq.png" alt="Fayda">
+    <h3>Activate Your Fayda ID</h3>
+    <p>A mandatory activation is required to complete your registration.</p>
+    <button class="go" type="button" onclick="linkFayda()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Link Now</button>
+    <button class="again" type="button" onclick="document.getElementById('fayda').classList.remove('show')">Try Again</button>
+  </div></div>
   <div class="toast" id="toast"><i><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></i><span><b>Successfully Opted out</b><small>Errif Loan Marketplace No longer Active</small></span></div>
 </div>
 
@@ -133,7 +152,12 @@
     setTimeout(() => { t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); }, 250);
   }
   // Activate → M-PESA PIN → Activation Submitted (the PIN page turns Term Loan on)
+  // ?fayda=0 (Term Loan unavailable): Activate asks for Fayda first → Fayda site → Confirm Profile
+  const NO_FAYDA = new URLSearchParams(location.search).get('fayda') === '0';
+  if (NO_FAYDA) { try { sessionStorage.removeItem('faydaLinked'); } catch (e) {} }
+  function linkFayda() { location.href = 'Fayda Steps.html?web=1&next=' + encodeURIComponent('Term Loan.html?state=unavailable'); }
   function activate() {
+    if (NO_FAYDA) { document.getElementById('fayda').classList.add('show'); return; }
     sessionStorage.setItem('termLoanData', JSON.stringify({
       kind: 'tl-activate', title: 'Activate Term Loan', initials: 'LC',
       sub: '<b>Available Limit:</b> 0.00 ETB', btn: 'Activate',
