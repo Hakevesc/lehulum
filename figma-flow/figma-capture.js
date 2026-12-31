@@ -758,9 +758,28 @@
       return [{ t: 'F', n: nameOf(el), x: u.left - rootRect.left, y: u.top - rootRect.top, w: u.width, h: u.height, fills: [], c: list, tf: tf, z: z }];
     });
   }
+  /* The browser gives the slider's own style when asked for its thumb: read the page's thumb rule through a stand-in instead */
+  function thumbStyle(el) {
+    var css = '', out = {}, i = document.createElement('i');
+    [].forEach.call(document.styleSheets, function (sh) {
+      try { [].forEach.call(sh.cssRules, function (ru) {
+        if (ru.selectorText && /::-webkit-slider-thumb/.test(ru.selectorText) && el.matches(ru.selectorText.replace(/::-webkit-slider-thumb/g, ''))) css += ru.style.cssText + ';';
+      }); } catch (e) {}
+    });
+    i.style.cssText = 'box-sizing:border-box;' + css + ';position:absolute;display:block;transition:none;animation:none';
+    el.parentNode.appendChild(i);
+    var cs = getComputedStyle(i);
+    ['width', 'height', 'backgroundColor', 'boxShadow', 'accentColor'].forEach(function (k) { out[k] = cs[k]; });
+    ['Top', 'Right', 'Bottom', 'Left'].forEach(function (k) { ['Style', 'Width', 'Color'].forEach(function (q) { out['border' + k + q] = cs['border' + k + q]; }); });
+    i.remove();
+    return out;
+  }
   function walkBox(el) {
     if (el.nodeType !== 1 || /^(SCRIPT|STYLE|LINK|META|TEMPLATE|NOSCRIPT)$/.test(el.tagName)) return Promise.resolve([]);
     var st = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (st.display === 'contents') return [].slice.call(el.children).reduce(function (acc, ch) {   /* no box of its own: its children sit straight in the parent */
+      return acc.then(function (arr) { return walk(ch).then(function (k) { return arr.concat(k); }); });
+    }, Promise.resolve([]));
     if (!visible(st, r) || el.checkVisibility && !el.checkVisibility()) return Promise.resolve([]);
     var tag = el.tagName.toLowerCase(), z = zOf(st);
     function tagZ(list) { list.forEach(function (n) { if (n.z == null) n.z = z; }); return list; }
@@ -777,6 +796,18 @@
         if (parts.length > 1) return tagZ([{ t: 'F', n: el.getAttribute('aria-label') || nameOf(el) || 'drawing', x: box.x, y: box.y, w: box.w, h: box.h, fills: [], c: parts, clip: st.overflow !== 'visible', o: so < 1 ? so : undefined }]);
         if (so < 1) parts[0].o = so;
         return tagZ(parts);
+      });
+    }
+    /* an SVG picture on its own background / padding (the M-PESA logo on its white pill): the picture inside a frame */
+    if (tag === 'img' && /\.svg(\?|#|$)/i.test(el.currentSrc || el.src) && hasBox(st)) {
+      var ql = px(st.paddingLeft) + px(st.borderLeftWidth), qt = px(st.paddingTop) + px(st.borderTopWidth);
+      var qw = r.width - ql - px(st.paddingRight) - px(st.borderRightWidth), qh = r.height - qt - px(st.paddingBottom) - px(st.borderBottomWidth);
+      return imgAsset(el, qw, qh).then(function (a) {
+        return frameFor(el, st, r).then(function (bg) {
+          bg.n = (el.alt || 'image') + ' bg';
+          bg.c = a && a.svg ? [{ t: 'S', n: el.alt || 'image', x: r.left - rootRect.left + ql, y: r.top - rootRect.top + qt, w: qw, h: qh, asset: a.svg }] : [];
+          return tagZ([bg]);
+        });
       });
     }
     if (tag === 'img') {
@@ -807,7 +838,7 @@
       var kids = [];
       if (tag === 'input' && el.type === 'range') {
         /* the track is the input's own background; add the thumb where the value sits */
-        var ts = getComputedStyle(el, '::-webkit-slider-thumb'), tw = px(ts.width) || 18, th = px(ts.height) || tw;
+        var ts = thumbStyle(el), tw = px(ts.width) || 18, th = px(ts.height) || tw;
         var mn = +el.min || 0, mx = el.max === '' ? 100 : +el.max, ratio = mx > mn ? (+el.value - mn) / (mx - mn) : 0;
         var tx = r.left - rootRect.left + ratio * (r.width - tw), ty = r.top - rootRect.top + (r.height - th) / 2;
         var thumb = { t: 'F', n: 'thumb', x: tx, y: ty, w: tw, h: th, fills: [], c: [], r: [tw / 2, tw / 2, tw / 2, tw / 2] };
@@ -990,10 +1021,11 @@
     var gone = [].filter.call(document.querySelectorAll('script[src], link[rel=stylesheet]'), function (el) { var u = el.src || el.href; return u.indexOf(location.origin) === 0 && (got[u] === 0 || got[u] >= 400); });
     if (gone.length) return Promise.reject(new Error('"' + document.title + '" did not load fully. Export again.'));
     /* not decode(): it never ends in a hidden tab */
-    function seen(im) { return im.complete ? Promise.resolve() : new Promise(function (r) { im.addEventListener('load', r); im.addEventListener('error', r); }); }
+    function seen(im) { if (im.loading === 'lazy') im.loading = 'eager';   /* a picture off screen would never load, and never finish waiting */
+      return im.complete ? Promise.resolve() : new Promise(function (r) { im.addEventListener('load', r); im.addEventListener('error', r); }); }
     function fetchAgain(im, n) {
       var src = im.src;
-      if (!src || im.naturalWidth || im.getClientRects().length === 0 || /\.svg(\?|#|$)|^data:|^blob:/i.test(src)) return null;
+      if (!src || !im.getAttribute('src') || im.naturalWidth || im.getClientRects().length === 0 || /\.svg(\?|#|$)|^data:|^blob:/i.test(src)) return null;
       if (!n) throw new Error('a picture in "' + document.title + '" did not load (' + decodeURI(src.split('/').pop()) + '). Export again.');
       return new Promise(function (r) { setTimeout(r, 300); }).then(function () { im.src = src.replace(/[?&]again=\d+/, '') + (/\?/.test(src.replace(/[?&]again=\d+/, '')) ? '&' : '?') + 'again=' + n;   /* a new address: the browser remembers the failed one */ return seen(im); }).then(function () { return fetchAgain(im, n - 1); });
     }

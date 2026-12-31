@@ -7,25 +7,58 @@
   <style>
     .scroll-area::-webkit-scrollbar { display: none; }
     .scroll-area { -ms-overflow-style: none; scrollbar-width: none; }
+    /* ?web=1 (Term Loan): the Fayda site in the phone's browser, ending with "Almost Done!" → Confirm Profile */
+    .fw { display: none; }
+    html.web .fw { display: flex; }
+    html.web .fw-old { display: none !important; }
+    html.web #fyPhone { width: 390px !important; height: 844px !important; }
+    html.web .fw-status { height: 24px; padding: 0 !important; background: #FFF !important; }
+    .fw-bar { align-items: center; gap: 14px; height: 52px; padding: 0 16px; background: #FFF; color: #3C4043; flex-shrink: 0; }
+    .fw-bar svg { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .fw-url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 18px; background: #F1F3F4; font-size: 13.5px; color: #202124; }
+    .fw-url svg { width: 15px; height: 15px; }
+    .fw-nav { align-items: center; justify-content: space-between; height: 52px; padding: 0 16px; background: #1a5568; color: #FFF; font-size: 15px; font-weight: 600; flex-shrink: 0; }
+    .fw-nav button { display: flex; align-items: center; gap: 6px; padding: 0; border: none; background: none; color: #FFF; font: inherit; cursor: pointer; }
+    .fw-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .fw-done { position: absolute; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 0 20px; background: rgba(15,15,20,0.6); }
+    .fw-done.show { display: flex; }
+    .fw-done > div { width: 100%; padding: 24px 18px 18px; border-radius: 22px; background: #FFF; text-align: center; box-sizing: border-box; }
+    .fw-done img { width: 64px; height: 64px; display: block; margin: 0 auto 14px; border-radius: 50%; }
+    .fw-done h3 { margin: 0; font-size: 22px; font-weight: 500; color: #1C1C21; }
+    .fw-done p { margin: 8px 4px 18px; font-size: 14px; line-height: 1.45; color: #55555E; }
+    .fw-done button { width: 100%; height: 46px; border: none; border-radius: 12px; background: #FE353D; color: #FFF; font-family: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; }
   </style>
+  <script>if (new URLSearchParams(location.search).get('web') === '1') document.documentElement.classList.add('web');</script>
   <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/field-error.css" />
 </head>
 <body style="margin:0;padding:0;font-family:Switzer, sans-serif;background: transparent;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px;box-sizing:border-box;">
 
-<div style="width:360px;height:780px;background:#1e5f6e;border-radius:30px;box-shadow:0 20px 60px rgba(0,0,0,0.15);overflow:hidden;position:relative;display:flex;flex-direction:column;">
+<div id="fyPhone" style="width:360px;height:780px;background:#1e5f6e;border-radius:30px;box-shadow:0 20px 60px rgba(0,0,0,0.15);overflow:hidden;position:relative;display:flex;flex-direction:column;">
 
   <!-- Status Bar -->
-  <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 28px 8px;font-size:13px;font-weight:700;color:rgba(255,255,255,0.90);background:#1a5568;flex-shrink:0;">
-    <span id="statusTime">10:00</span>
-    <div style="display:flex;gap:6px;align-items:center;">
+  <div class="fw-status" style="display:flex;justify-content:space-between;align-items:center;padding:16px 28px 8px;font-size:13px;font-weight:700;color:rgba(255,255,255,0.90);background:#1a5568;flex-shrink:0;">
+    <span id="statusTime" class="fw-old">10:00</span>
+    <div class="fw-old" style="display:flex;gap:6px;align-items:center;">
       <svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:currentColor;"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
       <svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:currentColor;"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
     </div>
   </div>
 
+  <!-- Browser bar and site header (?web=1) -->
+  <div class="fw fw-bar">
+    <span class="fw-url"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>https://id.gov.et/connect</span>
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    <svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="m10.5 9.5 1.8-1v7"/></svg>
+    <svg viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></g></svg>
+  </div>
+  <div class="fw fw-nav">
+    <button onclick="goBack()"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Verification</button>
+    <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18"/></svg>EN</button>
+  </div>
+
   <!-- Nav -->
-  <div style="background:#fff;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;">
+  <div class="fw-old" style="background:#fff;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;">
     <div style="display:flex;align-items:center;gap:8px;">
       <button onclick="goBack()" aria-label="Back" style="width:34px;height:34px;border:none;background:transparent;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;">
         <svg viewBox="0 0 24 24" fill="none" stroke="#1e5f6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
@@ -203,6 +236,13 @@
     <span style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.55);">2.0</span>
   </div>
 
+  <!-- Consent given (?web=1): back to the app -->
+  <div class="fw-done" id="almostDone" role="dialog" aria-label="Almost done"><div>
+    <img src="assets/fayda-logo-hq.png" alt="Fayda">
+    <h3>Almost Done!</h3>
+    <p>Close this tab and open M-PESA to confirm your profile.</p>
+    <button onclick="toProfile()">Continue to M-PESA</button>
+  </div></div>
 </div>
 
 <!-- Success overlay -->
@@ -366,8 +406,11 @@
       setFieldError('consentError', '');
     }
   }
+  if (document.documentElement.classList.contains('web')) document.getElementById('fyPhone').classList.add('phone-frame');
+  function toProfile() { window.location.href = 'Confirm Profile.html' + (FY_NEXT ? '?next=' + encodeURIComponent(FY_NEXT) : ''); }
   function acceptConsent() {
     clearInterval(consentTimerInterval);
+    if (document.documentElement.classList.contains('web')) { document.getElementById('almostDone').classList.add('show'); return; }
     if (FY_NEXT) { try { sessionStorage.setItem('faydaLinked', '1'); } catch (e) {} window.location.href = FY_NEXT; return; }
     window.location.href = 'Confirm Profile.html';
   }

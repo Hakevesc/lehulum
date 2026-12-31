@@ -49,8 +49,7 @@
   .sv-bubble::after { content: ''; position: absolute; left: 22px; bottom: -5px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
   .sv-bubble svg { width: 13px; height: 13px; stroke: #FFF; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   @keyframes svPop { from { opacity: 0; transform: scale(0.6) translateY(6px); } to { opacity: 1; transform: none; } }
-  .sv-stats { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: 58px; }
-  .sv-stats > div + div { padding-left: 16px; border-left: 1px solid #E6E6EA; }
+  .sv-stats { position: relative; margin-top: 58px; }
   .sv-stats span { display: block; font-size: 12px; color: var(--On-Surface-Low, #7C7C87); }
   .sv-stats b { display: block; margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--On-Surface, #1C1C21); }
   .sv-stats b.gain { color: #16A34A; }
@@ -135,7 +134,6 @@
           <div class="s-amount"><span class="mask" id="svTotal" data-value="30,000.00">******</span><small>ETB</small></div>
           <div class="sv-stats">
             <div><span>Accrued interest</span><b class="gain" id="svInt">+0.00</b></div>
-            <div><span>Active accounts</span><b id="svCount">0</b></div>
           </div>
         </div>
         <div class="slide sc-card">
@@ -157,7 +155,7 @@
           <div class="s-amount"><span class="mask" data-value="10,000.00">******</span><small>ETB</small></div>
           <div class="s-row"><div><span>Total Repaid</span><b>4,000.00<small>of 14,000 ETB</small></b></div><span class="s-pct">29%</span></div>
           <div class="s-bar"><i style="width:29%"></i></div>
-          <p class="s-note">2 active credits · next repayment 2,500 ETB on 12 Nov</p>
+          <p class="s-note">Next repayment 2,500 ETB on 12 Nov</p>
         </div>
       </div>
       <div class="dots" id="dots"><i class="on"></i><i></i></div>
@@ -251,7 +249,6 @@
     SV.paintMudaye(SV.mudaye(SVS, 'all'), document.querySelector('.sv-mudaye'), document.querySelector('.sv-bubble'));
     document.getElementById('svTotal').dataset.value = SV.fmt(SVT.saved);
     document.getElementById('svInt').textContent = '+' + SV.fmt(SVT.interest);
-    document.getElementById('svCount').textContent = SVT.count;
     window.depositNow = () => { location.href = SVS.optedIn && (SVS.pockets.length || SV.groupsOf(SVS).length) ? 'Savings - Amount.html?kind=deposit&pick=1' : 'Savings.html'; };
     const eyes = document.querySelectorAll('[data-eye]'), vals = document.querySelectorAll('.mask');
     const on = eyes[0].innerHTML;

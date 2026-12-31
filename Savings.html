@@ -14,7 +14,7 @@
   @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
 
   /* M-PESA Savings home. Not opted in: the opt-in (benefits → Opt-In → PIN).
-     Opted in: total card (saved, accrued interest, active accounts), product
+     Opted in: total card (saved, accrued interest), product
      tiles (Individual, Target live; Fixed Deposit, Group soon), the accounts list
      with an All / Individual / Target filter, and New Saving (choose a type). */
   .view { display: none; flex-direction: column; gap: 12px; flex: 1 1 auto; }
@@ -190,7 +190,6 @@
             <div class="s-amount"><span class="mask" id="tSaved" data-value="">******</span><small>ETB</small></div>
             <div class="s-stats">
               <div class="s-stat"><small>Accrued interest</small><b class="up" id="tInt"></b></div>
-              <div class="s-stat"><span class="split" data-shape="line" data-name="line"></span><small>Active accounts</small><b id="tCount"></b></div>
             </div>
           </div>
         </div>
@@ -220,7 +219,7 @@
       <div class="list" id="notices"></div>
       
       <!-- Section header -->
-      <div class="sec-head"><b>My Savings</b><small id="cnt"></small></div>
+      <div class="sec-head"><b>My Savings</b></div>
 
       <!-- Active container: filters & list -->
       <div id="activeSection">
@@ -410,7 +409,6 @@
     $('totalCard').style.display = 'block';
     $('remindSlide').style.display = 'none';
     $('dots').style.display = 'none';
-    $('cnt').textContent = '0 active';
     $('tSaved').classList.add('zero');
     if ($('newSavingBar')) $('newSavingBar').style.display = '';
   } else {
@@ -419,7 +417,6 @@
     $('totalCard').style.display = 'block';
     $('remindSlide').style.display = 'none';   // one card: the balance card only
     $('dots').style.display = 'none';
-    $('cnt').textContent = T.count + ' active';
     $('rBtn').textContent = 'Deposit Now';
     const firstNeed = S.pockets[0];
     $('rBtn').onclick = () => location.href = firstNeed ? `Savings - Amount.html?id=${firstNeed.id}&kind=deposit` : SV.newSavingHref(S, 'target');
@@ -430,9 +427,8 @@
 
   // Totals
   $('tSaved').dataset.value = fmt(isEmptyState ? 0 : T.saved);
-  if (isEmptyState) { $('tSaved').textContent = '0.00'; $('tInt').textContent = '0.00'; $('tCount').textContent = '0'; }
+  if (isEmptyState) { $('tSaved').textContent = '0.00'; $('tInt').textContent = '0.00'; }
   $('tInt').textContent = '+' + fmt(T.interest);
-  $('tCount').textContent = T.count;
   (function () {
     const btn = $('eyeBtn'), on = btn ? btn.innerHTML : '', v = $('tSaved');
     if (!btn) return;
@@ -498,7 +494,6 @@
       pockets.filter(p => filter === 'all' || p.kind === filter).map(SVUI.pocketCard),
       filter === 'all' || filter === 'fixed' ? SV.openDeposits(S).map(SVUI.depositCard) : [],
       filter === 'all' || filter === 'group' ? SV.groupsOf(S).map(SVUI.groupCard) : []);
-    $('cnt').textContent = T.count + ' active';
     $('list').innerHTML = items.length ? items.join('') : SVUI.empty(filter);   // New Saving is always at the bottom
     document.querySelectorAll('#filters button').forEach(b => b.classList.toggle('on', b.dataset.f === filter));
   }

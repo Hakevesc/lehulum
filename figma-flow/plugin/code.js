@@ -1,7 +1,7 @@
 // M-PESA Flow Import (Lehulum): places exported screens as one row per flow.
 // Design zips rebuild every screen as editable layers. Text layers are fixed-width,
 // auto-height boxes that never re-wrap; shadows are left out unless asked for.
-// v5: ticket shapes (a mask layer inside the frame) and tilted cards.
+// v5: ticket shapes (a mask layer inside the frame) and tilted cards. v6: PIN pages on or off (ui.html leaves them out).
 // Row = title card (white: red product name, black flow title) + steps in order.
 figma.showUI(__html__, { width: 400, height: 720 });
 

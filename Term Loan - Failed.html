@@ -89,7 +89,7 @@
   let d = {}; try { d = JSON.parse(sessionStorage.getItem('termLoanData') || '{}'); } catch (e) {}
   // Opened without a loan request (App Hub): show a sample one
   if (d.kind !== 'apply' || d.recorded) {
-    const o = TL.offer('awash30c'), q = TL.quote(o, 3000, 30);
+    const o = TL.offer('awash30'), q = TL.quote(o, 3000, 30);
     d = { kind: 'apply', offer: o.id, lender: o.lender, logo: o.logo, product: o.name, amount: 3000, days: 30, access: q.access, dailyFee: q.dailyFee,
       total: q.total, instalments: q.instalments, due: q.due, back: 'Term Loan - Quick Apply.html', ref: 'UK4M7PZ2QX' };
   }

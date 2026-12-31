@@ -12,6 +12,7 @@ Same pipeline as the Merchant Lite App export (M-PESA Por), set up for Lehulum.
 | `../Manage Income Protection/flow-export.html` | The Income Protection flows (steps and the actions that reach each state) and the Export buttons. |
 | `../Voucher Promo - Flow Export.html` | The Merchant Payment voucher promo flows. |
 | `../Tickets - Flow Export.html` | The Buy Ticket flows: browse, concert, cinema, match, bus, trips, theatre, training, My tickets. |
+| `../Term Loan - Flow Export.html` | The Term Loan flows: activate, eligibility, credit score, offers, apply, Quick Apply, failed / pending, repay, details, opt-out, FAQ. Awash offers. |
 | `zip.js` | Writes and reads the `.zip`, so no page waits for another site. `plugin/ui.html` has the same code inline: change both. |
 
 ## Zip layout
@@ -29,13 +30,14 @@ assets/images/<id>.png                 every photo / raster once
 2. Pick a flow (or **Export all flows**), keep **Design (editable)**, export.
 3. In Figma desktop: install **Switzer** first (free, fontshare.com/fonts/switzer) and restart Figma.
 4. Plugins → Development → Import plugin from manifest → `figma-flow/plugin/manifest.json`.
-5. Run the plugin, drop the zip, Import.
+5. Run the plugin (the window says **v6**), drop the zip, tick or untick **PIN pages**, Import.
 
 ## Import rules
 
 - Text layers are fixed-width, auto-height boxes, never narrower than the text, so lines break exactly where they do in the browser.
 - Ticket notches are a mask layer named `ticket shape` at the bottom of the ticket's frame: move or delete it to change the cut. Needs plugin **v5** (the window says so).
 - Words inside maps and crests are text layers on top of the drawing.
+- **PIN pages** (on by default): untick to leave every PIN screen out of the flows; the screens after it close up and renumber. `flow.json` marks them with `"pin": true`; zips without marks go by the screen name.
 - No shadows unless **Keep shadows** is ticked.
 - If a screen font isn't installed in Figma, the plugin says which one before importing.
 

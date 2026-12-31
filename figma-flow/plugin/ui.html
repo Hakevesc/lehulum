@@ -29,12 +29,13 @@
   .clr.sel{color:#16181d}
 </style>
 
-<h1>M-PESA Flow Import · Lehulum <span style="color:#FE353D">v5</span></h1>
+<h1>M-PESA Flow Import · Lehulum <span style="color:#FE353D">v6</span></h1>
 <p>Drop the <b>.zip</b> from Flow Export (or PNG screens). Each flow becomes a row: title card, then its screens in order. <b>Design</b> zips import as editable layers, with every icon and image included.</p>
 <div class="drop" id="drop"><b>Drop .zip or PNGs here</b>or click to choose<input type="file" id="file" accept=".zip,.png,image/png" multiple hidden></div>
 <div><label class="k" for="product">Product</label><input type="text" id="product" value="Income Protection"></div>
 <div class="flh"><label class="k">Flows</label><span class="fla"><button type="button" class="clr sel" id="selAll" disabled>Select all</button><button type="button" class="clr" id="clear" disabled>Clear list</button></span></div>
 <div class="flows" id="flows"><div class="empty">No screens yet.</div></div>
+<label class="opt"><input type="checkbox" id="pins" checked> <span>PIN pages<span id="pinCount"></span></span></label>
 <label class="opt"><input type="checkbox" id="section" checked> Put each flow in a section</label>
 <label class="opt"><input type="checkbox" id="shadows"> Keep shadows</label>
 <div class="status err" id="fontMsg"></div>
@@ -111,14 +112,23 @@
 
   function say(t, err) { $('msg').textContent = t; $('msg').className = 'status' + (err ? ' err' : ''); }
   function nice(name) { return name.replace(/\.png$/i, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ').trim(); }
+  // PIN pages: marked in flow.json (pin: true / false); older zips have no mark, so their names tell
+  function isPin(s) { return s.pin == null ? /\bPIN\b/i.test(s.label) && !/success/i.test(s.label) : !!s.pin; }
+  function stepsOf(f) { return $('pins').checked ? f.steps : f.steps.filter(function (s) { return !isPin(s); }); }
+  function counts() {
+    var n = flows.reduce(function (t, f) { return t + f.steps.filter(isPin).length; }, 0);
+    $('pinCount').textContent = !flows.length ? '' : n ? ' (' + n + ')' : ' (none here)';
+    document.querySelectorAll('#flows small').forEach(function (el, i) { el.textContent = stepsOf(flows[i]).length + (mode === 'design' ? ' editable' : '') + ' screens'; });
+  }
+  $('pins').onchange = counts;
   function render() {
     $('flows').innerHTML = flows.length ? flows.map(function (f, i) {
-      return '<label><input type="checkbox" data-i="' + i + '" checked> ' + f.title + '<small>' + f.steps.length + (mode === 'design' ? ' editable' : '') + ' screens</small></label>';
+      return '<label><input type="checkbox" data-i="' + i + '" checked> ' + f.title + '<small></small></label>';
     }).join('') : '<div class="empty">No screens yet.</div>';
     $('go').disabled = !flows.length;
     $('clear').disabled = !flows.length;
     $('selAll').disabled = !flows.length;
-    syncSel();
+    counts(); syncSel();
     document.querySelectorAll('#flows input').forEach(function (c) { c.onchange = syncSel; });
   }
   // One button: Select all when anything is unticked, Deselect all when everything is ticked.
@@ -142,7 +152,7 @@
     if (mf) {
       var m = JSON.parse(await mf.async('string'));
       if (m.product) $('product').value = m.product;
-      if (m.needs && m.needs > 5) say('This zip needs plugin v' + m.needs + ' — re-import figma-flow/plugin/manifest.json from the repo.', true);
+      if (m.needs && m.needs > 6) say('This zip needs plugin v' + m.needs + ' — re-import figma-flow/plugin/manifest.json from the repo.', true);
       if (m.mode === 'design') {
         if (flows.length && mode !== 'design') throw new Error('Mixing PNG and design zips: import them one at a time.');
         mode = 'design';
@@ -158,11 +168,11 @@
           var st0 = f.steps[s];
           if (st0.design) {
             var dj = z.file(st0.design);
-            if (dj) steps.push({ label: st0.label, tree: JSON.parse(await dj.async('string')), w: st0.w, h: st0.h });
+            if (dj) steps.push({ label: st0.label, tree: JSON.parse(await dj.async('string')), w: st0.w, h: st0.h, pin: st0.pin });
             continue;
           }
           var entry = z.file(st0.file);
-          if (entry) steps.push({ label: st0.label, bytes: await entry.async('uint8array'), w: st0.w, h: st0.h });
+          if (entry) steps.push({ label: st0.label, bytes: await entry.async('uint8array'), w: st0.w, h: st0.h, pin: st0.pin });
         }
         flows.push({ title: f.title, steps: steps });
       }
@@ -220,6 +230,8 @@
   $('go').onclick = function () {
     var pick = Array.prototype.slice.call(document.querySelectorAll('#flows input:checked')).map(function (c) { return flows[+c.dataset.i]; });
     if (!pick.length) return say('Tick at least one flow.', true);
+    pick = pick.map(function (f) { return { title: f.title, steps: stepsOf(f) }; }).filter(function (f) { return f.steps.length; });
+    if (!pick.length) return say('Only PIN pages in there. Turn PIN pages on.', true);
     $('go').disabled = true; say('Placing screens…');
     parent.postMessage({ pluginMessage: { type: 'import', shadows: $('shadows').checked, mode: mode, assets: mode === 'design' ? assets : null, product: $('product').value.trim() || 'Flows', section: $('section').checked, flows: pick } }, '*');
   };
