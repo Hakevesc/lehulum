@@ -1,0 +1,5 @@
+ddu-logo.png
+Dire-Dawa University logo, by Lawfulbanana, Wikimedia Commons.
+Source: https://commons.wikimedia.org/wiki/File:Dire-Dawa_University_Logo.jpg
+Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Changed: cropped to a circle, background removed, made smaller.
