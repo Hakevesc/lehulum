@@ -120,7 +120,7 @@
     const s = U.students().filter(x => U.has(q, x.id, x.name));
     if (s.length === 1 && can('students')) return P.go('students', s[0].id);
     const pay = can('payments') && U.payments().filter(p => U.has(q, p.id, p.providerRef, p.obligationId && U.ob(p.obligationId).ref));
-    if (pay && pay.length && !s.length) { P.filters('payments').q = q; return P.go('payments'); }
+    if (pay && pay.length && !s.length) { P.filters('payments').q = q; delete P.state.filters['date.payments']; return P.go('payments'); }
     if (!s.length) return P.toast('No match for “' + q + '”', 'err');
     if (can('students')) { P.filters('students').q = q; P.go('students'); }
   }

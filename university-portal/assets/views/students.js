@@ -3,6 +3,8 @@
   'use strict';
   const P = window.Portal, U = window.Uni, ui = P.ui, fmt = P.fmt, D = P.data, esc = ui.esc;
   const canEdit = () => ['ICT Admin', 'Registrar'].includes(U.role());
+  /* Every office with a student list can add students, inside its own type or department */
+  const canAdd = () => canEdit() || ['Finance', 'Department', 'Postgraduate', 'CEP/CPE'].includes(U.role());
   const TYPES = ['Regular', 'Postgraduate', 'CEP/CPE', 'Remedial'];
   /* New students get the compulsory fees of their type, at today's price */
   function bill(s) {
@@ -21,7 +23,7 @@
       if (role !== 'Department') sel.push(['dept', 'All departments', D.departments]);
       if (!['Postgraduate', 'CEP/CPE'].includes(role)) sel.push(['type', 'All types', TYPES]);
       sel.push(['pay', 'Any payment', ['Paid', 'Unpaid', 'Overdue']], ['account', 'Any account', ['Active', 'Not activated', 'Deactivated']]);
-      return U.head('Students', canEdit() ? U.act('Import', 'stu.import', { variant: 'ghost', icon: 'upload' }) + U.act('Add student', 'stu.new', { icon: 'plus' }) : '') +
+      return U.head('Students', (canEdit() ? U.act('Import', 'stu.import', { variant: 'ghost', icon: 'upload' }) : '') + (canAdd() ? U.act('Add student', 'stu.new', { icon: 'plus' }) : '')) +
         U.listCard({ key: 'students', search: 'Name, ID or phone', selects: sel, cols: ['Student', 'Department', 'Type', 'Year', 'Account', 'Payment', '>Owes'],
           rows: list.map(s => ({ go: 'students', id: s.id, cells: [U.who(s.id), esc(s.dept), s.type, s.year, ui.statusBadge(s.account), ui.statusBadge(payState(s)), '<b>' + fmt.etb(U.owed(s)) + '</b>'] })) });
     }
@@ -43,7 +45,9 @@
         buttons: (e ? [{ label: 'Edit', icon: 'edit', data: { act: 'stu.edit', id: s.id } }] : []).concat(['Registrar', 'Department'].includes(U.role()) ? [{ label: 'Adjust fee', icon: 'swap', data: { act: 'adj.new', id: s.id } }] : []) } });
   }
 
-  const form = s => '<div class="form-grid">' + ui.field({ label: 'Student ID', id: 'sId', value: s.id, placeholder: 'DDU1900000' }) + ui.field({ label: 'Full name', id: 'sName', value: s.name }) + ui.field({ label: 'Type', id: 'sType', value: s.type, options: TYPES }) + ui.field({ label: 'Department', id: 'sDept', value: s.dept, options: D.departments }) + ui.field({ label: 'Year', id: 'sYear', type: 'number', min: 1, value: s.year || 1 }) + ui.field({ label: 'Phone', id: 'sPhone', type: 'tel', value: s.phone }) + ui.field({ label: 'Email', id: 'sEmail', type: 'email', value: s.email }) + '</div>';
+  const myTypes = () => ['Postgraduate', 'CEP/CPE'].includes(U.role()) ? [U.role()] : TYPES;
+  const myDepts = () => U.role() === 'Department' ? [P.state.user.scope] : D.departments;
+  const form = s => '<div class="form-grid">' + ui.field({ label: 'Student ID', id: 'sId', value: s.id, placeholder: 'DDU1900000' }) + ui.field({ label: 'Full name', id: 'sName', value: s.name }) + ui.field({ label: 'Type', id: 'sType', value: s.type, options: myTypes() }) + ui.field({ label: 'Department', id: 'sDept', value: s.dept, options: myDepts() }) + ui.field({ label: 'Year', id: 'sYear', type: 'number', min: 1, value: s.year || 1 }) + ui.field({ label: 'Phone', id: 'sPhone', type: 'tel', value: s.phone }) + ui.field({ label: 'Email', id: 'sEmail', type: 'email', value: s.email }) + '</div>';
   P.action('stu.new', () => U.form('Add student', form({}), 'stu.save', 'Add student', { wide: true }));
   P.action('stu.edit', d => U.form('Edit student', form(U.student(d.id)), 'stu.save', 'Save', { wide: true, data: { id: d.id }, onMount(el) { el.querySelector('#sId').disabled = true; el.querySelector('#sType').disabled = true; } }));
   P.action('stu.save', function (d) {
@@ -55,7 +59,8 @@
     if (!/^0[79]\d{8}$/.test(v.phone)) return U.bad('sPhone', 'Enter 10 digits starting with 07 or 09');
     if (v.email && !/^\S+@\S+\.\S+$/.test(v.email)) return U.bad('sEmail', 'Check the email');
     if (d.id) { Object.assign(U.student(d.id), v); U.log('Edited student', 'student', id); } else add(Object.assign({ id }, v), 'Registered');
-    P.closeModal(); P.render(); P.toast(d.id ? 'Student saved' : 'Student added');
+    P.closeModal(); if (d.id) P.render(); else P.go('students', id);
+    P.toast(d.id ? 'Student saved' : 'Student added');
   });
   function add(v, source) {
     const PRE = { Regular: 'BSc ', Postgraduate: 'MSc ', 'CEP/CPE': 'BSc extension ', Remedial: 'Remedial ' };

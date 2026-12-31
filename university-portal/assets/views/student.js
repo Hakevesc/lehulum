@@ -121,9 +121,9 @@
   P.views.history = {
     title: 'Payments',
     render() {
-      const f = P.filters('history');
-      const rows = D.payments.filter(p => p.studentId === P.state.user.id && (!f.status || p.status === f.status) && U.has(f.q, p.name, p.id, p.providerRef)).sort((a, b) => a.at < b.at ? 1 : -1);
-      return U.head('Payments') + U.listCard({ key: 'history', search: 'Fee or reference', selects: [['status', 'All statuses', ['Successful', 'Pending', 'Under review', 'Failed', 'Reversed', 'Refunded']]],
+      const f = P.filters('history'), dt = U.dates('history');
+      const rows = D.payments.filter(p => p.studentId === P.state.user.id && dt.has(p.at) && (!f.status || p.status === f.status) && U.has(f.q, p.name, p.id, p.providerRef)).sort((a, b) => a.at < b.at ? 1 : -1);
+      return U.head('Payments', dt.html(D.payments.filter(p => p.studentId === P.state.user.id).map(p => p.at))) + U.listCard({ key: 'history', search: 'Fee or reference', selects: [['status', 'All statuses', ['Successful', 'Pending', 'Under review', 'Failed', 'Reversed', 'Refunded']]],
         cols: ['Fee', 'Date', 'Paid with', 'Status', '>Amount', '>'], empty: 'No payments yet',
         rows: rows.map(p => ({ cells: ['<b>' + esc(p.name) + '</b><small class="u-sub">' + (p.providerRef || p.id) + '</small>', fmt.dateTime(p.at), U.chan(p.channelId), ui.statusBadge(p.status) + (p.reason && p.status !== 'Successful' ? '<small class="u-sub">' + esc(p.reason) + '</small>' : ''), '<b>' + fmt.etb(p.amount) + '</b>',
           ['Successful', 'Refunded', 'Reversed'].includes(p.status) ? U.act('Receipt', 'receipt.open', { variant: 'ghost', size: 'sm', icon: 'file', data: { id: p.id } })
@@ -136,7 +136,7 @@
     title: 'My account',
     render() {
       const s = me();
-      return U.head('My account', U.act('Change password', 'pw.open', { icon: 'lock' })) + ui.card({ title: 'Details', body: ui.rdGrid([['Name', esc(s.name)], ['Student ID', s.id], ['Program', esc(s.program)], ['Department', esc(s.dept)], ['Year', s.year], ['Student type', s.type], ['Phone', s.phone], ['Email', s.email], ['Status', ui.statusBadge(s.enrolled)]]) }) +
+      return U.head('My account', U.act('Change password', 'pw.open', { icon: 'lock' })) + ui.card({ title: 'Details', body: ui.rdGrid([['Name', esc(s.name)], ['Student ID', s.id], ['Program', esc(s.program)], ['Department', esc(s.dept)], ['Year', s.year], ['Student type', s.type], ['Phone', s.phone], ['Email', s.email], ['Semester', D.periods[0].name], ['Registration', ui.statusBadge(U.cleared(s) ? 'Cleared' : 'Not cleared')], ['Status', ui.statusBadge(s.enrolled)]]) }) +
         '<div class="u-gap">' + ui.card({ title: 'Wrong details?', body: 'Ask the Registrar to correct them.' }) + '</div>';
     }
   };

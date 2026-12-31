@@ -6,7 +6,10 @@
   const sw = (on, label, act, data, off) => '<button type="button" role="switch" aria-checked="' + !!on + '" aria-label="' + esc(label) + '" class="u-switch"' + (off ? ' disabled' : '') + ' data-act="' + act + '"' + Object.keys(data).map(k => ' data-' + k + '="' + esc(data[k]) + '"').join('') + '><i></i></button>';
   const word = v => v ? 'On' : 'Off';
   /* Unit teams manage only their own categories; ICT manages all; Finance approves */
-  const mayEdit = catId => U.role() === 'ICT Admin' || (U.role() === 'Postgraduate' && catId === 'PG') || (U.role() === 'CEP/CPE' && catId === 'CEP');
+  const UNIT = { Postgraduate: 'Postgraduate Directorate', 'CEP/CPE': 'CEP/CPE' };
+  const mayEdit = catId => U.role() === 'ICT Admin' || (!!UNIT[U.role()] && U.category(catId).unit === UNIT[U.role()]);
+  /* Finance also sets up categories, but not their fees: it approves the prices */
+  const mayCat = catId => U.role() === 'Finance' || mayEdit(catId);
   const cats = () => D.categories.filter(c => ['ICT Admin', 'Finance'].includes(U.role()) || mayEdit(c.id));
   const done = msg => { P.closeModal(); P.closeDrawer(); P.render(); P.toast(msg); };
   const waiting = f => D.changes.find(c => c.feeId === f.id && c.status === 'Waiting');
@@ -20,9 +23,9 @@
       let body;
       if (tab === 'fees') body = U.listCard({ key: 'fees', per: 20, search: 'Fee name', selects: mine.length > 1 ? [['cat', 'All categories', U.opt(mine)]] : [], cols: ['Fee', 'Category', 'Price type', 'Deadline', 'Status', '>Price'],
         rows: D.fees.filter(x => ids.includes(x.categoryId) && (!f.cat || x.categoryId === f.cat) && U.has(f.q, x.name)).map(x => { const w = waiting(x), next = x.history.find(h => h.effective > D.TODAY); return { act: 'fee.view', id: x.id, cells: ['<b>' + esc(x.name) + '</b>' + (x.parts > 1 ? '<small class="u-sub">Can be paid in ' + x.parts + ' parts</small>' : ''), esc(U.category(x.categoryId).name), x.kind, fmt.date(x.due), ui.statusBadge(word(x.on)), '<b>' + fmt.etb(x.amount) + '</b>' + (w ? '<small class="u-sub">' + fmt.money(w.to) + ' waiting</small>' : next ? '<small class="u-sub">' + fmt.money(next.amount) + ' from ' + fmt.date(next.effective) + '</small>' : '')] }; }) });
-      else if (tab === 'cats') body = '<section class="card"><div class="card-body tight">' + U.table(['Category', 'For', 'Managed by', 'Account', '>Fees', 'On', '>'], mine.map(c => ({ cells: ['<b>' + esc(c.name) + '</b>', c.types.join(', '), esc(c.unit), esc(U.account(c.accountId).name), D.fees.filter(x => x.categoryId === c.id).length, sw(c.on, c.name, 'cat.toggle', { id: c.id }, !mayEdit(c.id)), mayEdit(c.id) ? '<div class="btn-row u-end">' + U.act('Edit', 'cat.edit', { variant: 'ghost', size: 'sm', data: { id: c.id } }) + U.act('Delete', 'cat.del', { variant: 'quiet', size: 'sm', data: { id: c.id } }) + '</div>' : ''] }))) + '</div></section>';
+      else if (tab === 'cats') body = '<section class="card"><div class="card-body tight">' + U.table(['Category', 'For', 'Managed by', 'Account', '>Fees', 'On', '>'], mine.map(c => ({ cells: ['<b>' + esc(c.name) + '</b>', c.types.join(', '), esc(c.unit), esc(U.account(c.accountId).name), D.fees.filter(x => x.categoryId === c.id).length, sw(c.on, c.name, 'cat.toggle', { id: c.id }, !mayCat(c.id)), mayCat(c.id) ? '<div class="btn-row u-end">' + U.act('Edit', 'cat.edit', { variant: 'ghost', size: 'sm', data: { id: c.id } }) + U.act('Delete', 'cat.del', { variant: 'quiet', size: 'sm', data: { id: c.id } }) + '</div>' : ''] }))) + '</div></section>';
       else body = '<section class="card"><div class="card-body tight">' + U.table(['Fee', '>From', '>To', 'Starts', 'Asked by', 'Status', '>'], ch.map(c => ({ cells: ['<b>' + esc(U.fee(c.feeId).name) + '</b><small class="u-sub">' + esc(U.category(U.fee(c.feeId).categoryId).name) + '</small>', fmt.money(c.from), '<b>' + fmt.money(c.to) + '</b>', fmt.date(c.effective), esc(c.by) + '<small class="u-sub">' + fmt.dateTime(c.at) + '</small>', ui.statusBadge(c.status), c.status === 'Waiting' && U.role() === 'Finance' ? '<div class="btn-row u-end">' + U.act('Reject', 'chg.no', { variant: 'ghost', size: 'sm', data: { id: c.id } }) + U.act('Approve', 'chg.ok', { size: 'sm', data: { id: c.id } }) + '</div>' : ''] })), 'No price changes') + '</div></section>';
-      return U.head('Fees & categories', create ? (U.role() === 'ICT Admin' ? U.act('New category', 'cat.edit', { variant: 'ghost', icon: 'plus' }) : '') + U.act('New fee', 'fee.edit', { icon: 'plus' }) : '') +
+      return U.head('Fees & categories', U.act('New category', 'cat.edit', { variant: tab === 'cats' || !create ? '' : 'ghost', icon: 'plus' }) + (create ? U.act('New fee', 'fee.edit', { variant: tab === 'cats' ? 'ghost' : '', icon: 'plus' }) : '')) +
         U.tabbed([{ key: 'fees', label: 'Fees' }, { key: 'cats', label: 'Categories' }, { key: 'changes', label: 'Price changes', count: wait || undefined }], tab, 'fees', body);
     }
   };
@@ -63,15 +66,17 @@
 
   P.action('cat.toggle', d => { const c = U.category(d.id); c.on = !c.on; U.log('Turned category ' + word(c.on).toLowerCase(), 'category', c.id, word(!c.on), word(c.on)); done(c.name + ' is ' + word(c.on).toLowerCase()); });
   P.action('cat.edit', function (d) {
-    const c = d.id ? U.category(d.id) : { types: [], accountId: 'ACC-REG' };
-    U.form(d.id ? 'Edit category' : 'New category', '<div class="stack">' + ui.field({ label: 'Name', id: 'kName', value: c.name }) + '<div class="field"><label>For</label><div class="u-checks">' + TYPES.map(t => '<label class="u-check"><input type="checkbox" name="kType" value="' + t + '"' + (c.types.includes(t) ? ' checked' : '') + '> ' + t + '</label>').join('') + '</div></div>' + ui.field({ label: 'Managed by', id: 'kUnit', value: c.unit, options: ['Finance', 'Registrar', 'Postgraduate Directorate', 'CEP/CPE'] }) + ui.field({ label: 'Money goes to', id: 'kAcc', value: c.accountId, options: U.opt(D.accounts) }) + '</div>', 'cat.save', 'Save', { data: d.id ? { id: d.id } : {} });
+    const own = UNIT[U.role()], c = d.id ? U.category(d.id) : { types: own ? [U.role()] : [], accountId: U.role() === 'CEP/CPE' ? 'ACC-CEP' : 'ACC-REG' };
+    U.form(d.id ? 'Edit category' : 'New category', '<div class="stack">' + ui.field({ label: 'Name', id: 'kName', value: c.name }) + '<div class="field"><label>For</label><div class="u-checks">' + (own ? [U.role()] : TYPES).map(t => '<label class="u-check"><input type="checkbox" name="kType" value="' + t + '"' + (c.types.includes(t) ? ' checked' : '') + '> ' + t + '</label>').join('') + '</div></div>' + ui.field({ label: 'Managed by', id: 'kUnit', value: c.unit, options: own ? [own] : ['Finance', 'Registrar', 'Postgraduate Directorate', 'CEP/CPE'] }) + ui.field({ label: 'Money goes to', id: 'kAcc', value: c.accountId, options: U.opt(D.accounts) }) + '</div>', 'cat.save', 'Save', { data: d.id ? { id: d.id } : {} });
   });
   P.action('cat.save', function (d) {
     const v = { name: U.val('kName'), types: Array.from(document.querySelectorAll('[name=kType]:checked')).map(x => x.value), unit: U.val('kUnit'), accountId: U.val('kAcc') };
-    if (!v.name) return U.bad('kName', 'Enter a name'); if (!v.types.length) return P.toast('Pick at least one student type', 'err');
+    if (!v.name) return U.bad('kName', 'Enter a name');
+    if (D.categories.some(x => x.id !== d.id && x.name.toLowerCase() === v.name.toLowerCase())) return U.bad('kName', 'This category already exists');
+    if (!v.types.length) return P.toast('Pick at least one student type', 'err');
     if (d.id) { const c = U.category(d.id), b = U.account(c.accountId).name; Object.assign(c, v); U.log('Edited category', 'category', c.id, b, U.account(v.accountId).name); }
-    else { const c = Object.assign({ id: 'CAT-' + (1 + D.categories.length), channels: ['MPESA'], on: true }, v); D.categories.push(c); U.log('Created category', 'category', c.id, '—', c.name); }
-    done('Category saved');
+    else { const c = Object.assign({ id: 'CAT-' + Date.now().toString(36).toUpperCase(), channels: ['MPESA'], on: true }, v); D.categories.push(c); U.log('Created category', 'category', c.id, '—', c.name); P._tabs.fees = 'cats'; }
+    done(d.id ? 'Category saved' : 'Category created');
   });
   P.action('cat.del', function (d) {
     const c = U.category(d.id);
@@ -156,13 +161,14 @@
   P.action('crs.save', d => { const c = U.get('courses', d.id), cr = Number(U.val('cCr')), fee = Number(U.val('cFee')); if (!(cr > 0)) return U.bad('cCr', 'Enter the credits'); if (!(fee > 0)) return U.bad('cFee', 'Enter a fee'); U.log('Edited course', 'course', c.id, fmt.money(c.fee), fmt.money(fee)); c.credits = cr; c.fee = fee; done('Course saved'); });
 
   /* ---- Audit ---- */
+  function trail() { const f = P.filters('audit'), dt = U.dates('audit'); return D.audit.filter(a => dt.has(a.at) && (!f.role || a.role === f.role) && (!f.entity || a.entity === f.entity) && U.has(f.q, a.actor, a.action, a.entityId)); }
   P.views.audit = {
     title: 'Audit trail',
     render() {
-      const f = P.filters('audit'), list = D.audit.filter(a => (!f.role || a.role === f.role) && (!f.entity || a.entity === f.entity) && U.has(f.q, a.actor, a.action, a.entityId));
-      return U.head('Audit trail', U.act('Export', 'audit.csv', { variant: 'ghost', icon: 'download' })) + U.listCard({ key: 'audit', per: 12, search: 'Person, action or record', selects: [['role', 'All roles', Array.from(new Set(D.audit.map(a => a.role)))], ['entity', 'All records', Array.from(new Set(D.audit.map(a => a.entity)))]], cols: ['When', 'Who', 'What', 'Record', 'Before', 'After'],
+      const f = P.filters('audit'), dt = U.dates('audit'), list = trail();
+      return U.head('Audit trail', dt.html(D.audit.map(a => a.at)) + U.act('Export', 'audit.csv', { variant: 'ghost', icon: 'download' })) + U.listCard({ key: 'audit', per: 12, search: 'Person, action or record', selects: [['role', 'All roles', Array.from(new Set(D.audit.map(a => a.role)))], ['entity', 'All records', Array.from(new Set(D.audit.map(a => a.entity)))]], cols: ['When', 'Who', 'What', 'Record', 'Before', 'After'],
         rows: list.map(a => ({ cells: [fmt.dateTime(a.at), '<b>' + esc(a.actor) + '</b><small class="u-sub">' + esc(a.role) + '</small>', esc(a.action), esc(a.entity) + '<small class="u-sub">' + esc(a.entityId) + '</small>', esc(a.before), esc(a.after)] })) });
     }
   };
-  P.action('audit.csv', () => U.csv('audit', ['When', 'Who', 'Role', 'What', 'Record', 'ID', 'Before', 'After'], D.audit.map(a => [a.at, a.actor, a.role, a.action, a.entity, a.entityId, a.before, a.after].map(esc))));
+  P.action('audit.csv', () => U.csv('audit', ['When', 'Who', 'Role', 'What', 'Record', 'ID', 'Before', 'After'], trail().map(a => [a.at, a.actor, a.role, a.action, a.entity, a.entityId, a.before, a.after].map(esc))));
 })();

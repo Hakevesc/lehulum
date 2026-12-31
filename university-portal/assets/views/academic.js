@@ -26,8 +26,8 @@
   P.views.adjustments = {
     title: 'Fee adjustments',
     render() {
-      const f = P.filters('adj'), list = D.adjustments.filter(a => U.inScope(U.student(a.studentId)) && (!f.status || a.status === f.status) && (!f.type || a.type === f.type) && U.has(f.q, a.studentId, U.student(a.studentId).name, a.item));
-      return U.head('Fee adjustments', '<span class="dash-date">' + P.icon('calendar') + 'Add/drop ends ' + fmt.date(D.periods[0].addDropEnd) + '</span>' + U.act('New adjustment', 'adj.new', { icon: 'plus' })) +
+      const f = P.filters('adj'), dt = U.dates('adj'), list = D.adjustments.filter(a => dt.has(a.at) && U.inScope(U.student(a.studentId)) && (!f.status || a.status === f.status) && (!f.type || a.type === f.type) && U.has(f.q, a.studentId, U.student(a.studentId).name, a.item));
+      return U.head('Fee adjustments', '<span class="u-note">Add/drop ends ' + fmt.date(D.periods[0].addDropEnd) + '</span>' + dt.html(D.adjustments.map(a => a.at)) + U.act('New adjustment', 'adj.new', { icon: 'plus' })) +
         U.listCard({ key: 'adj', search: 'Student or course', selects: [['type', 'All types', ['Add course', 'Drop course', 'Withdrawal', 'No-grade (NG) fee']], ['status', 'All statuses', ['Waiting', 'Approved', 'Rejected']]], cols: ['Student', 'Type', 'Course or period', 'Asked by', 'Status', '>Change', '>'],
           rows: list.map(a => ({ cells: [U.who(a.studentId), a.type, esc(a.item), esc(a.by) + '<small class="u-sub">' + fmt.dateTime(a.at) + '</small>', ui.statusBadge(a.status), '<b>' + (a.change > 0 ? '+' : '') + fmt.money(a.change) + '</b>', a.status === 'Waiting' && approver() ? '<div class="btn-row u-end">' + U.act('Reject', 'adj.no', { variant: 'ghost', size: 'sm', data: { id: a.id } }) + U.act('Approve', 'adj.ok', { size: 'sm', data: { id: a.id } }) + '</div>' : ''] })) });
     }

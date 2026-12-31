@@ -9,12 +9,12 @@
   P.views.recon = {
     title: 'Reconciliation',
     render() {
-      const base = D.payments.filter(p => p.recon), open = base.filter(p => ['Missing', 'Variance'].includes(p.recon)), left = base.filter(p => p.recon === 'Not run');
-      return U.head('Reconciliation', U.act('Import bank statement', 'stmt.open', { variant: 'ghost', icon: 'upload' }) + U.act('Run now', 'recon.run', { icon: 'refresh' })) +
-        U.kpis([{ label: 'Matched', value: base.filter(p => p.recon === 'Matched' || p.recon === 'Solved').length, icon: 'checkCircle', tint: 'green' }, { label: 'Differences', value: open.length, icon: 'alert', tint: 'red' }, { label: 'Not checked yet', value: left.length, icon: 'clock', tint: 'amber' }, { label: 'No student', value: D.payments.filter(p => p.status === 'Unmatched').length, icon: 'users', tint: 'blue', go: 'verify' }]) +
+      const dt = U.dates('recon'), base = D.payments.filter(p => p.recon && dt.has(p.confirmedAt || p.at)), open = base.filter(p => ['Missing', 'Variance'].includes(p.recon)), left = base.filter(p => p.recon === 'Not run');
+      return U.head('Reconciliation', dt.html(D.payments.filter(p => p.recon).map(p => p.confirmedAt)) + U.act('Import bank statement', 'stmt.open', { variant: 'ghost', icon: 'upload' }) + U.act('Run now', 'recon.run', { icon: 'refresh' })) +
+        U.kpis([{ label: 'Matched', value: base.filter(p => p.recon === 'Matched' || p.recon === 'Solved').length, icon: 'checkCircle', tint: 'green' }, { label: 'Differences', value: open.length, icon: 'alert', tint: 'red' }, { label: 'Not checked yet', value: left.length, icon: 'clock', tint: 'amber' }, { label: 'No student', value: D.payments.filter(p => p.status === 'Unmatched' && dt.has(p.at)).length, icon: 'users', tint: 'blue', go: 'verify' }]) +
         '<div class="stack u-gap">' + ui.card({ title: 'Differences', tight: true, body: U.table(['Student', 'Paid with', 'Reference', '>Our record', '>Provider', 'Problem', '>'], open.map(p => ({ act: 'pay.view', id: p.id, cells: [U.who(p.studentId), U.chan(p.channelId), '<span class="mono">' + esc(p.providerRef) + '</span>', fmt.money(p.amount), fmt.money(provider(p)), ui.badge(p.recon === 'Missing' ? 'Not in provider file' : 'Amount differs', 'danger'), U.act('Solve', 'recon.solve', { size: 'sm', data: { id: p.id } })] })), 'No differences') }) +
         ui.card({ title: 'By channel', tight: true, body: U.table(['Channel', '>Payments', '>Our records', '>Provider records', '>Difference', '>Not checked'], D.channels.map(c => { const l = base.filter(p => p.channelId === c.id && p.recon !== 'Not run'), a = sum(l, p => p.amount), b = sum(l, provider); return { cells: [U.chan(c.id), l.length, fmt.money(a), fmt.money(b), a - b ? '<b class="u-red">' + fmt.money(a - b) + '</b>' : '0.00', left.filter(p => p.channelId === c.id).length] }; })) }) +
-        ui.card({ title: 'Imported statements', tight: true, body: U.table(['File', 'Imported by', 'Date', '>Rows', '>Matched'], D.imports.map(i => ({ cells: ['<b>' + esc(i.file) + '</b>', esc(i.by), fmt.dateTime(i.at), i.rows, i.matched] }))) }) + '</div>';
+        ui.card({ title: 'Imported statements', tight: true, body: U.table(['File', 'Imported by', 'Date', '>Rows', '>Matched'], D.imports.filter(i => dt.has(i.at)).map(i => ({ cells: ['<b>' + esc(i.file) + '</b>', esc(i.by), fmt.dateTime(i.at), i.rows, i.matched] })), 'No statements on these dates') }) + '</div>';
     }
   };
   P.action('recon.run', function () {
@@ -33,9 +33,9 @@
     title: 'Settlements',
     render() {
       const f = P.filters('settle'), only = U.role() === 'CEP/CPE' ? 'ACC-CEP' : null;
-      const accs = D.accounts.filter(a => !only || a.id === only), mine = D.settlements.filter(s => !only || s.accountId === only);
+      const accs = D.accounts.filter(a => !only || a.id === only), dt = U.dates('settle'), every = D.settlements.filter(s => !only || s.accountId === only), mine = every.filter(s => dt.has(s.to));
       const list = mine.filter(s => (!f.account || s.accountId === f.account) && (!f.status || s.status === f.status)).sort((a, b) => a.to < b.to ? 1 : -1);
-      return U.head('Settlements') + '<div class="grid c2">' + accs.map(a => {
+      return U.head('Settlements', dt.html(every.map(s => s.to))) + '<div class="grid c2">' + accs.map(a => {
         const l = mine.filter(s => s.accountId === a.id), w = sum(l.filter(s => s.status === 'Waiting'), s => s.gross), done = sum(l.filter(s => s.status === 'Settled'), s => s.gross - s.charges);
         return ui.card({ title: esc(a.name), sub: esc(a.use), body: '<div class="u-split"><div><small>Settled</small><b>' + fmt.etb(done) + '</b></div><div><small>Waiting</small><b>' + fmt.etb(w) + '</b></div></div>' + ui.progRow(done + w ? done / (done + w) * 100 : 0) });
       }).join('') + '</div><div class="u-gap">' + U.listCard({ key: 'settle', selects: (only ? [] : [['account', 'All accounts', U.opt(D.accounts)]]).concat([['status', 'All statuses', ['Waiting', 'Settled']]]),
@@ -58,9 +58,9 @@
   P.views.refunds = {
     title: 'Refunds',
     render() {
-      const f = P.filters('refunds'), list = D.refunds.filter(r => U.inScope(U.student(r.studentId)) && (!f.status || r.status === f.status) && U.has(f.q, r.id, r.studentId, U.student(r.studentId).name, r.paymentId));
-      return U.head('Refunds', finance() ? U.act('New refund', 'refund.new', { icon: 'plus' }) : '') + U.listCard({ key: 'refunds', search: 'Student or reference', selects: [['status', 'All statuses', ['In approval', 'Refunded', 'Rejected']]],
-        cols: ['Student', 'Reason', 'Payment', 'Now with', 'Status', '>Amount'], rows: list.map(r => ({ act: 'refund.view', id: r.id, cells: [U.who(r.studentId), esc(r.reason), r.paymentId, r.status === 'In approval' ? U.STAGES[r.stage] : '—', ui.statusBadge(r.status), '<b>' + fmt.etb(r.amount) + '</b>'] })), empty: 'No refunds' });
+      const f = P.filters('refunds'), dt = U.dates('refunds'), list = D.refunds.filter(r => dt.has(r.at) && U.inScope(U.student(r.studentId)) && (!f.status || r.status === f.status) && U.has(f.q, r.id, r.studentId, U.student(r.studentId).name, r.paymentId));
+      return U.head('Refunds', dt.html(D.refunds.map(r => r.at)) + (finance() ? U.act('New refund', 'refund.new', { icon: 'plus' }) : '')) + U.listCard({ key: 'refunds', search: 'Student or reference', selects: [['status', 'All statuses', ['In approval', 'Refunded', 'Rejected']]],
+        cols: ['Student', 'Reason', 'Asked on', 'Payment', 'Now with', 'Status', '>Amount'], rows: list.map(r => ({ act: 'refund.view', id: r.id, cells: [U.who(r.studentId), esc(r.reason), fmt.date(r.at), r.paymentId, r.status === 'In approval' ? U.STAGES[r.stage] : '—', ui.statusBadge(r.status), '<b>' + fmt.etb(r.amount) + '</b>'] })), empty: 'No refunds' });
     }
   };
   P.action('refund.view', function (d) {

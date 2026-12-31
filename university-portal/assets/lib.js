@@ -79,6 +79,7 @@
       Object.assign(p, { status: 'Successful', how, confirmedAt: U.now(), by: how === 'Finance check' ? P.state.user.name : '', recon: 'Not run', reason: '' });
       U.log('Confirmed payment', 'payment', p.id, before, 'Successful');
       U.notify(p.studentId, p.name + ' payment confirmed', 'history', 'checkCircle');
+      if (how === 'Automatic') U.notify('Finance', U.student(p.studentId).name.split(' ').slice(0, 2).join(' ') + ' paid ' + fmt.etb(p.amount), 'payments', 'wallet');
       const cur = D.settlements.find(s => s.accountId === p.accountId && s.channelId === p.channelId && s.status === 'Waiting');
       if (cur) { cur.count++; cur.gross += p.amount; p.settlementId = cur.id; }
       else { const s = { id: 'STL-' + (301 + D.settlements.length), accountId: p.accountId, channelId: p.channelId, to: D.TODAY, count: 1, gross: p.amount, charges: 0, status: 'Waiting', ref: '', settledAt: null }; D.settlements.push(s); p.settlementId = s.id; }

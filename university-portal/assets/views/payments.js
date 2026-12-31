@@ -5,20 +5,25 @@
   const finance = () => U.role() === 'Finance';
   const newest = l => l.slice().sort((a, b) => a.at < b.at ? 1 : -1);
 
+  /* What the list shows is also what Export saves */
+  function found() {
+    const f = P.filters('payments'), dt = U.dates('payments');
+    return newest(U.payments().filter(p => dt.has(p.at) && (!f.status || p.status === f.status) && (!f.channel || p.channelId === f.channel) && (!f.category || p.categoryId === f.category) && (!f.how || p.how === f.how) &&
+      U.has(f.q, p.id, p.providerRef, p.studentId, p.studentId && U.student(p.studentId).name, p.obligationId && U.ob(p.obligationId).ref, p.amount, p.at.slice(0, 10))));
+  }
+
   P.views.payments = {
     title: 'Payments',
     render() {
-      const f = P.filters('payments'), all = U.payments();
-      const list = newest(all.filter(p => (!f.status || p.status === f.status) && (!f.channel || p.channelId === f.channel) && (!f.category || p.categoryId === f.category) && (!f.how || p.how === f.how) &&
-        U.has(f.q, p.id, p.providerRef, p.studentId, p.studentId && U.student(p.studentId).name, p.obligationId && U.ob(p.obligationId).ref, p.amount, p.at.slice(0, 10))));
-      return U.head('Payments', U.act('Export', 'payments.csv', { variant: 'ghost', icon: 'download' })) + U.listCard({
+      const f = P.filters('payments'), dt = U.dates('payments'), list = found();
+      return U.head('Payments', dt.html(U.payments().map(p => p.at)) + U.act('Export', 'payments.csv', { variant: 'ghost', icon: 'download' })) + U.listCard({
         key: 'payments', search: 'Student, reference, amount or date', selects: [['status', 'All statuses', ['Initiated', 'Pending', 'Under review', 'Unmatched', 'Successful', 'Failed', 'Reversed', 'Refunded']], ['channel', 'All channels', U.opt(D.channels)], ['category', 'All categories', U.opt(D.categories)], ['how', 'Any confirmation', ['Automatic', 'Finance check']]],
         cols: ['Student', 'Fee', 'Paid with', 'Confirmed by', 'Date', 'Status', '>Amount'],
         rows: list.map(p => ({ act: 'pay.view', id: p.id, cells: [U.who(p.studentId), esc(p.name) + '<small class="u-sub">' + p.id + '</small>', U.chan(p.channelId), p.how || '—', fmt.dateTime(p.at), ui.statusBadge(p.status), '<b>' + fmt.etb(p.amount) + '</b>'] })) });
     }
   };
   P.action('payments.csv', () => U.csv('payments', ['Payment', 'Student ID', 'Student', 'Fee', 'Channel', 'Bank or wallet reference', 'Confirmed by', 'Date', 'Status', 'Amount'],
-    newest(U.payments()).map(p => [p.id, p.studentId || '', p.studentId ? esc(U.student(p.studentId).name) : '', esc(p.name), U.channel(p.channelId).name, esc(p.providerRef), p.how, p.at, p.status, p.amount])));
+    found().map(p => [p.id, p.studentId || '', p.studentId ? esc(U.student(p.studentId).name) : '', esc(p.name), U.channel(p.channelId).name, esc(p.providerRef), p.how, p.at, p.status, p.amount])));
 
   /* ---- One payment ---- */
   P.action('pay.view', d => view(U.get('payments', d.id)));

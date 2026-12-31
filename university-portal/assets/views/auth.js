@@ -9,7 +9,7 @@
   const maskName = n => n.split(' ').slice(0, 2).map(w => w[0] + '•••').join(' ');
   const cleanId = v => v.toUpperCase().replace(/[\s/-]/g, '');
 
-  const frame = (title, body, foot) => '<section class="u-auth-side"><img src="../assets/M-PESA-white-logo.svg" alt="M-PESA"><div><img class="u-logo" src="assets/ddu-logo.png" alt=""><h2>Dire Dawa University</h2><p>Payment Portal</p></div></section>' +
+  const frame = (title, body, foot) => '<section class="u-auth-side"><img src="../assets/M-PESA-white-logo.svg" alt="M-PESA"><div><img class="u-logo" src="assets/ddu-logo.png" alt=""><p>Dire Dawa University</p><h2>Pay Your University Fees</h2></div></section>' +
     '<section class="u-auth-main"><div class="u-auth-box" data-enter="1"><h1>' + title + '</h1>' + body + (foot ? '<div class="u-auth-foot">' + foot + '</div>' : '') + '</div></section>';
   const demo = t => '<div class="u-demo"><b>Demo</b> ' + t + '</div>';
   const link = (label, go) => '<button type="button" class="link" data-go="' + go + '">' + label + '</button>';
@@ -31,10 +31,11 @@
         ui.field({ label: 'Password', id: 'pw', type: 'password', value: DEMO }) +
         (st ? '<div class="u-right">' + link('Forgot password?', 'forgot') + '</div>' : '') +
         U.act('Sign in', 'signin.go', { size: 'lg', block: true }) +
-        (st ? ui.btn('Activate my account', { variant: 'ghost', size: 'lg', block: true, data: { go: 'activate' } }) : '') + demo('Password is filled in for you.'),
+        (st ? ui.btn('Activate my account', { variant: 'ghost', size: 'lg', block: true, data: { go: 'activate' } }) : '') + demo('Password is filled in for you. <button type="button" class="link" data-act="demo.reset">Reset demo</button>'),
         st ? 'Parent or sponsor? ' + link('Pay for a student', 'sponsor') : '');
     }
   };
+  P.action('demo.reset', () => P.resetDemo());
   P.action('signin.go', function () {
     const st = P.tab('signin') === 'student', id = st ? cleanId(U.val('uid')) : U.val('uid');
     if (!id) return U.bad('uid', 'Enter your Student ID');
