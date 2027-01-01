@@ -1,4 +1,4 @@
-/* Figma pages "III. Home", "V. App Walkthrough", "VII. Announcement", "VIII. App Update" */
+/* Figma pages "III. Home", "V. App Walkthrough", "VII. Announcement", "VIII. App Update", and the Safaricom app pop-up */
 (function () {
   var A = AppFlow, H = A.home, NC = '>Notification Center.html', BELL = "location.href='Notification Center.html'";
   A.add('home', 'Home', [
@@ -27,6 +27,12 @@
     ['Announcement detail · airtime', [['Announcements', 'Announcement.html'], ['10% bonus airtime', ONE, "openDetail('airtime-bonus')", 900, { tall: true }], ['Buy airtime', '>Airtime_Buy.html', "location.href='Airtime_Buy.html'"]]],
     ['Announcement detail · notice', [['Announcements', 'Announcement.html'], ['Scheduled maintenance', ONE, "openDetail('sys-maintenance')", 900, { tall: true }]]],
     ['No announcements', [['Empty', 'Announcement Empty.html']]]
+  ]);
+  /* Pop-up in the Safaricom app that invites people to explore M-PESA; the floating icons stand still for the capture */
+  var SAF = 'Safaricom App - Explore M-PESA Popup.html', STILL = "document.querySelectorAll('.orb').forEach(function(o){o.style.animation='none'})";
+  A.add('safaricom-app', 'Safaricom App Pop-up', [
+    ['Explore M-PESA pop-up', [['Pop-up', SAF, STILL, 900], ['All services', '>All Services.html', "_tap('Explore M-PESA')", 900, { tall: true }]]],
+    ['Explore M-PESA pop-up · not now', [['Pop-up', SAF, STILL, 900], ['Closed', '', "_tap('Not Now')", 600]]]
   ]);
   A.add('app-update', 'App Update', [
     ['Automatic update notice', [['Update notice', 'Update Notice PopUp.html', '', 900]]],
