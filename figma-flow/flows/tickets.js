@@ -16,10 +16,17 @@ FlowServices.push((function () {
   /* the pages up to a paid ticket */
   function paid(page, fill) { return [[page, fill + "confirmPay();"], [null, KEYS + "submitPin();"]]; }
   /* order = [page, action that fills it in]; gives Confirmation → PIN → PIN entered → Ticket */
-  function buy(page, fill) {
+  function buy(page, fill, checkout) {
     var toTicket = paid(page, fill), toPin = toTicket.slice(0, 1);
-    return [['Confirmation', page, fill + "pay();", 900], ['Enter PIN', null, '', 0, { via: toPin }], ['PIN entered', null, KEYS, 0, { via: toPin }], ['Your ticket', null, '', 0, { via: toTicket }]];
+    return (checkout || [['Confirmation', page, fill + "pay();", 900]]).concat([['Enter PIN', null, '', 0, { via: toPin }], ['PIN entered', null, KEYS, 0, { via: toPin }], ['Your ticket', null, '', 0, { via: toTicket }]]);
   }
+  /* concerts: quantity per ticket type, then a checkout page in place of the confirmation */
+  var AGREE = "$('agree').click();";
+  function concert(id, fill) {
+    var open = fill + "pay();";
+    return buy(ev(id), fill, [['Checkout', ev(id), open], ['Checkout · terms', ev(id), open + down(9999)], ['All terms and conditions', ev(id), open + "terms();", 900], ['Terms accepted', ev(id), open + AGREE + down(9999)]]);
+  }
+  var VIP2 = "sel.n=[0,2,0,0];paint();", MIX = "sel.n=[1,2];paint();";
   var ZONE = "pickSection(ev.seats[1].name);centreMap();", PICK = ZONE + "bestSeats(2);";
   var FILM = "sel.day=1;pickShow(showsOn(1).find(function(x){return !x.off&&x.full<60}).key);", FILM2 = FILM + "bestSeats(2);";
   function place(n) { return "TKPlace.open('" + n + "');"; }
@@ -32,10 +39,10 @@ FlowServices.push((function () {
       ['All events', TK + '?list=1', ''], ['Filters', TK + '?list=1', "filters();", 900],
       ['Filtered list', TK + '?list=1', "f.when='week';f.city='Addis Ababa';paint();"], ['No events found', TK + '?list=1', "f.q='opera';paint();"] ] },
     { title: 'Concert ticket', steps: [
-      ['Concerts', tab('concert'), ''], ['All concerts', TK + '?cat=Concerts', ''], ['Event and hall map', ev('ev1'), ''], ['Areas and prices', ev('ev1'), down(9999)], ['About the place', ev('ev1'), place('Millennium Hall'), 900],
-      ['Pick seats', ev('ev1'), ZONE, 900], ['Seats picked', ev('ev1'), PICK, 900] ].concat(buy(ev('ev1'), PICK)) },
-    { title: 'Concert without seats', steps: [
-      ['Event', ev('ev3'), ''], ['Ticket types', ev('ev3'), down(9999)], ['Two VIP tickets', ev('ev3'), "sel.n=[0,2];paint();" + down(9999)] ].concat(buy(ev('ev3'), "sel.n=[0,2];paint();")) },
+      ['Concerts', tab('concert'), ''], ['All concerts', TK + '?cat=Concerts', ''], ['Event', ev('ev1'), ''], ['About the place', ev('ev1'), place('Millennium Hall'), 900], ['Ticket types', ev('ev1'), down(9999)],
+      ['Two VIP tickets', ev('ev1'), VIP2 + down(9999)] ].concat(concert('ev1', VIP2)) },
+    { title: 'Concert ticket · VIP and Regular', steps: [
+      ['Event', ev('ev3'), ''], ['VIP and Regular tickets', ev('ev3'), MIX + down(9999)] ].concat(concert('ev3', MIX)) },
     { title: 'Cinema ticket', steps: [
       ['Cinema', tab('cinema'), ''], ['Showtimes', tab('cinema'), UP], ['Film', ev('ev2'), ''], ['Film · cinemas and times', ev('ev2'), "sel.day=1;paint();" + down(9999)], ['IMAX only', ev('ev2'), "sel.day=1;setFmt('IMAX');" + down(9999)],
       ['About the cinema', ev('ev2'), place('Edna Mall Cinema'), 900], ['Pick seats', ev('ev2'), FILM, 900], ['Seats picked', ev('ev2'), FILM2, 900] ].concat(buy(ev('ev2'), FILM2)) },
@@ -61,7 +68,7 @@ FlowServices.push((function () {
       ['No past tickets', TK + '?view=mine', "mine=[];mineTab='past';paint();"] ] },
     { title: 'Help & time up', steps: [
       ['Help & FAQ', ev('ev1'), "help();", 900], ['Question open', ev('ev1'), "help();document.querySelector('.faq').open=true;", 900],
-      ['Seats released', ev('ev1'), "go('timeout');"] ] }
+      ['Seats released', ev('ev4'), "go('timeout');"] ] }
   ];
 
   /* Every journey starts where the customer starts: Home → More Services → Buy Ticket. */

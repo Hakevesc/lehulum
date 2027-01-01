@@ -91,17 +91,9 @@
 .times button:disabled i { visibility: hidden; }
 
 /* Arena map */
-.arena { position: relative; border-radius: 22px; background: #FFF; box-shadow: 0 4px 16px rgba(15,23,42,.06); overflow: hidden; }
-.arena .pan { height: 262px; overflow: auto; scrollbar-width: none; display: flex; }
-.arena .pan::-webkit-scrollbar { display: none; }
-.arena .pan svg { display: block; flex-shrink: 0; margin: auto; }
 path.b { cursor: pointer; stroke-linejoin: round; }
 path.b.off { cursor: default; }
 #pan { cursor: grab; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
-.arena.sport { padding-bottom: 44px; }
-.arena .zoom { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: row-reverse; border-radius: 12px; background: #1C1C21; overflow: hidden; }
-.arena .zoom button { width: 38px; height: 38px; border: none; background: none; color: #FFF; font-size: 20px; line-height: 1; cursor: pointer; font-family: Switzer, sans-serif; }
-.arena .zoom button:disabled { color: #6B6B75; }
 
 /* Sport: match page, booking map, view from the stand */
 .lg { height: 30px; padding: 0 14px; border-radius: 999px; background: #FFF; color: #1C1C21; font-size: 12.5px; font-weight: 700; display: inline-grid; place-items: center; }
@@ -198,15 +190,11 @@ path.b.off { cursor: default; }
 .mini-img { width: 58px; height: 58px; border-radius: 13px; object-fit: cover; flex-shrink: 0; }
 
 /* Concert hall map: dark room, lit stage, a dot per seat */
-.arena.hall { background: #121216; }
-.arena.hall .pan { height: 298px; }
 .blk { -webkit-tap-highlight-color: transparent; transition: opacity .2s; }
 .blk[data-no] { cursor: pointer; }
 .blk.dim { opacity: .45; }
 .blk .side { filter: brightness(.42); }
 .blk .dots { fill: none; stroke-width: 2.7; stroke-linecap: round; }
-.arena.hall .zoom { top: 10px; bottom: auto; flex-direction: column; background: rgba(60,60,70,.92); }
-.arena.hall .zoom button:disabled { color: rgba(255,255,255,.4); }
 
 /* The chosen block, close up */
 .near { position: relative; height: 154px; margin-top: 2px; border-radius: 18px; overflow: hidden; background: #121216; pointer-events: none; }
@@ -310,14 +298,16 @@ path.b.off { cursor: default; }
 .ag-rail b { display: block; font-size: 17px; font-weight: 700; line-height: 1.1; } .ag-rail small { display: block; margin-top: 2px; font-size: 12px; color: #6B6B76; }
 .ag-rail .on { background: #1C1C21; color: #FFF; } .ag-rail .on small { color: #FFF; }
 .ag-list { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.ag-card { position: relative; display: block; flex-shrink: 0; width: 100%; height: 116px; padding: 0; border: none; border-radius: 24px; overflow: hidden; background: #1C1C21; font-family: Switzer, sans-serif; text-align: left; color: #FFF; cursor: pointer; }
-.ag-card > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
-.ag-card::after { content: ''; position: absolute; inset: 15% 0 0; background: linear-gradient(rgba(13,13,16,0), rgba(13,13,16,.88)); }
-.ag-card > em { position: absolute; z-index: 1; left: 10px; top: 10px; height: 26px; padding: 0 11px; border-radius: 999px; background: #1C1C21; font-style: normal; font-size: 12.5px; font-weight: 600; line-height: 26px; }
-.ag-card > span:not(.duel) { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 11px; }
-.ag-card span b { display: block; font-size: 17px; font-weight: 700; letter-spacing: -.2px; line-height: 1.15; }
-.ag-card span small { display: flex; justify-content: space-between; gap: 10px; margin-top: 3px; font-size: 13px; } .ag-card small i { font-style: normal; font-weight: 600; white-space: nowrap; }
-.ag-card .duel { align-items: flex-start; justify-content: flex-end; gap: 8px; padding: 9px 13px; } .ag-card .crest { width: 48px; height: 48px; }
+/* One event per row: picture, time, name, place and the lowest price */
+.ag-card { display: flex; align-items: stretch; gap: 12px; flex-shrink: 0; width: 100%; padding: 8px; border: 1px solid #ECECF0; border-radius: 20px; background: #FFF; box-shadow: 0 4px 14px rgba(15,23,42,.05); font-family: Switzer, sans-serif; text-align: left; color: #1C1C21; cursor: pointer; }
+.ag-pic { position: relative; flex: 0 0 84px; min-height: 100px; border-radius: 14px; overflow: hidden; background: #1C1C21; }
+.ag-pic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.ag-pic .duel { gap: 2px; } .ag-pic .crest { width: 36px; height: 36px; }
+.ag-card > span { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 3px 4px 3px 0; }
+.ag-card em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--Primary, #FE353D); }
+.ag-card b { margin-top: 2px; font-size: 15px; font-weight: 700; letter-spacing: -.2px; line-height: 1.2; }
+.ag-card span > small { margin-top: 3px; font-size: 12.5px; color: #6B6B76; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag-card strong { margin-top: auto; padding-top: 6px; font-size: 14px; font-weight: 700; } .ag-card strong small { font-size: 12px; font-weight: 500; color: #6B6B76; }
 .list-up .days { margin: 12px 0 4px; } .list-up .days button:not(.on) { background: #F2F2F4; }
 
 /* Paper ticket: picture, facts and a barcode, with real holes where it tears */
@@ -413,3 +403,33 @@ path.b.off { cursor: default; }
   #paper .pass:last-child { break-after: auto; }
   #paper .bell { display: none; }
 }
+
+/* ── Ticket types: one paper ticket per type, − and + on its stub ── */
+.tts { display: flex; flex-direction: column; gap: 10px; }
+.tt { position: relative; display: flex; align-items: center; min-height: 82px; border-radius: 18px; background: #FFF; filter: drop-shadow(0 4px 9px rgba(15,23,42,.07)); -webkit-mask: none; }
+.tt::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 5px; border-radius: 0 5px 5px 0; background: var(--c, var(--Primary)); }
+.tt.on { box-shadow: inset 0 0 0 1.5px var(--Primary); }
+.tt > span { flex: 1; min-width: 0; padding: 13px 10px 13px 18px; }
+.tt b { display: block; font-size: 15.5px; font-weight: 700; color: #1C1C21; }
+.tt small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.3; color: #6B6B76; }
+.tt strong { display: block; margin-top: 5px; font-size: 14.5px; font-weight: 700; color: #1C1C21; }
+.tt .stepper { flex: 0 0 auto; align-self: stretch; gap: 8px; margin: 12px 0; padding: 0 13px; border-left: 2px dotted #DCDCE2; }
+.tt .stepper span { min-width: 20px; }
+.tt .stepper button:not(:disabled):last-child { border-color: var(--Primary); background: var(--Primary); color: #FFF; }
+.sec .cap { font-size: 12.5px; font-weight: 500; color: #6B6B76; }
+
+/* ── Concert checkout ── */
+.co-ev { border-radius: 20px; overflow: hidden; background: #FFF; box-shadow: 0 4px 16px rgba(15,23,42,.06); }
+.co-ev > img { display: block; width: 100%; height: 150px; object-fit: cover; object-position: 50% 22%; }
+.co-ev > div { padding: 14px 16px 16px; }
+.co-ev h1 { font-size: 19px; font-weight: 700; line-height: 1.2; color: #1C1C21; }
+.co-ev p { display: flex; align-items: center; gap: 9px; margin-top: 10px; font-size: 13.5px; font-weight: 500; color: #1C1C21; }
+.co-ev p svg { width: 18px; height: 18px; stroke: var(--Primary); stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.co-card { padding: 4px 16px; border-radius: 20px; background: #FFF; box-shadow: 0 4px 16px rgba(15,23,42,.06); }
+.co-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; font-size: 13.5px; color: #55555E; }
+.co-row + .co-row { border-top: 1px solid #F1F1F4; }
+.co-row b { font-weight: 600; color: #1C1C21; text-align: right; white-space: nowrap; }
+.co-row.total { font-size: 15px; font-weight: 600; color: #1C1C21; } .co-row.total b { font-weight: 700; color: var(--Primary); }
+.co-terms { margin: 0; padding: 10px 0 10px 17px; } .co-terms li { padding: 4px 0; font-size: 13px; line-height: 1.4; color: #55555E; } .co-terms li::marker { color: var(--Primary); }
+.co-agree { display: flex; align-items: center; gap: 11px; padding: 2px 4px 6px; font-size: 13.5px; font-weight: 500; color: #1C1C21; cursor: pointer; }
+.co-agree input { width: 21px; height: 21px; margin: 0; accent-color: var(--Primary); flex-shrink: 0; }

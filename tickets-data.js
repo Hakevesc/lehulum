@@ -22,23 +22,23 @@
   const IMG = 'assets/tickets/';
   /* Three designed types (type: concert | cinema | sport); the rest use the plain event page.
      seats: sections, each with a price, map colour and its blocks on the arena map.
-     types: ticket types with a price (general admission). */
+     types: ticket types with a price (no seats; every concert). Concerts list VIP first. */
   const EVENTS = [
     { id: 'ev1', tint: '#2B0709', type: 'concert', t: 'Big Live Music Festival', cat: 'Concerts', kind: 'music', bg: '#C41520', img: IMG + 'concert-live.webp', top: 1, venue: 'Millennium Hall', city: 'Addis Ababa', when: at(3, 22),
       lineup: [['Selam Tesfa', 1], ['DJ Natty', 2], ['Abebe Sax', 3], ['Hana Gold', 4]],
-      seats: [{ name: 'VVIP', price: 1500, rows: 3, color: '#FE353D' }, { name: 'VIP', price: 800, rows: 4, color: '#F5A524' }, { name: 'East', price: 400, rows: 5, color: '#2F80ED' }, { name: 'West', price: 400, rows: 5, color: '#1FA971' }, { name: 'Balcony', price: 250, rows: 5, color: '#8B7CF6' }] },
+      types: [{ name: 'VVIP', price: 1500, perk: 'Front of stage, free drinks', color: '#FE353D' }, { name: 'VIP', price: 800, perk: 'Near the stage, own entrance', color: '#F5A524' }, { name: 'Regular', price: 400, perk: 'Standing area', color: '#2F80ED' }, { name: 'Balcony', price: 250, perk: 'Upper level', color: '#8B7CF6' }] },
     { id: 'ev3', tint: '#0B1730', type: 'concert', t: 'Addis Jazz Night', cat: 'Concerts', kind: 'music', bg: '#1B2A4A', img: IMG + 'concert-jazz.webp', venue: 'African Union Hall', city: 'Addis Ababa', when: at(4, 19),
       lineup: [['Abebe Sax', 3], ['Hana Gold', 4]],
-      types: [{ name: 'Regular', price: 300 }, { name: 'VIP', price: 650 }] },
+      types: [{ name: 'VIP', price: 650, perk: 'Front tables, own entrance', color: '#F5A524' }, { name: 'Regular', price: 300, perk: 'Main hall', color: '#2F80ED' }] },
     { id: 'ev8', tint: '#2B1320', type: 'concert', t: 'Hawassa Lake Festival', cat: 'Concerts', kind: 'music', bg: '#9B5B10', img: IMG + 'concert-lake.webp', top: 1, venue: 'Lake Hawassa Park', city: 'Hawassa', when: at(20, 17),
       lineup: [['Hana Gold', 4], ['DJ Natty', 2], ['Selam Tesfa', 1]],
-      types: [{ name: 'Regular', price: 250 }, { name: 'VIP', price: 500 }] },
+      types: [{ name: 'VIP', price: 500, perk: 'Near the stage, own entrance', color: '#F5A524' }, { name: 'Regular', price: 250, perk: 'Lakeside lawn', color: '#2F80ED' }] },
     { id: 'ev15', tint: '#23104A', type: 'concert', t: 'Hana Gold Live', cat: 'Concerts', kind: 'music', bg: '#5B2FB0', img: IMG + 'concert-hana.webp', venue: 'Ghion Garden', city: 'Addis Ababa', when: at(8, 20),
       lineup: [['Hana Gold', 4]],
-      types: [{ name: 'Regular', price: 350 }, { name: 'VIP', price: 700 }] },
+      types: [{ name: 'VIP', price: 700, perk: 'Near the stage, own entrance', color: '#F5A524' }, { name: 'Regular', price: 350, perk: 'Garden area', color: '#2F80ED' }] },
     { id: 'ev16', tint: '#0A2148', type: 'concert', t: 'DJ Natty Open Air', cat: 'Concerts', kind: 'music', bg: '#1456B8', img: IMG + 'concert-natty.webp', venue: 'Bole Rooftop', city: 'Addis Ababa', when: at(14, 21),
       lineup: [['DJ Natty', 2]],
-      types: [{ name: 'Regular', price: 200 }] },
+      types: [{ name: 'Regular', price: 200, perk: 'Rooftop area', color: '#2F80ED' }] },
 
     { id: 'ev2', tint: '#0D0D10', glow: ['#FF4A2E', '#FFB03A'], type: 'cinema', t: 'Mission Galore', cat: 'Cinema', kind: 'cinema', bg: '#1C1C21', img: IMG + 'film-mission.webp', genre: ['Action', 'Thriller'], mins: 124, age: '13+', rate: 8.4, venue: 'Edna Mall Cinema', city: 'Addis Ababa', when: at(0, 20), price: 180,
       story: 'One agent, one night, and a city that wants her gone.' },

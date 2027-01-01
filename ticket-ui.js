@@ -12,7 +12,7 @@
   function agenda(L) {
     L = L.slice().sort((a, b) => a.when - b.when); let mon = '';
     const days = [...new Set(L.map(e => key(e.when)))].map(k => { const d = TK.dayOf(k), m = d.mon !== mon ? `<em>${mon = d.mon}</em>` : ''; return `${m}<button data-day="${k}" onclick="TKUI.jump('${k}')" aria-label="${d.dow} ${d.d} ${d.mon}"><b>${d.d}</b><small>${d.dow}</small></button>`; });
-    return `<div class="ag"><div class="ag-rail">${days.join('')}</div><div class="ag-list">${L.map(e => `<button class="ag-card" data-day="${key(e.when)}" onclick="TKUI.pick('${e.id}')">${art(e, 78)}<em>From ${from(e)}</em><span><b>${e.t}</b><small>${e.venue}<i>${e.type === 'cinema' ? '★ ' + e.rate : TK.hr(e.when)}</i></small></span></button>`).join('')}</div></div>`;
+    return `<div class="ag"><div class="ag-rail">${days.join('')}</div><div class="ag-list">${L.map(e => `<button class="ag-card" data-day="${key(e.when)}" onclick="TKUI.pick('${e.id}')"><i class="ag-pic">${art(e, 46)}</i><span><em>${e.type === 'cinema' ? '★ ' + e.rate : TK.hr(e.when)}</em><b>${e.t}</b><small>${e.venue}</small><strong><small>From</small> ${from(e)}</strong></span></button>`).join('')}</div></div>`;
   }
   let box = null, held = '', gliding = 0;
   const top = () => { const h = box.querySelector('.header-nav'); return (h && getComputedStyle(h).position === 'sticky' ? h.offsetHeight : 0) + 12; };

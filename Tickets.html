@@ -14,9 +14,9 @@
   @import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700,800&display=swap');
   /* Tickets: everything after Buy Ticket.html (browse).
      One screen per event, seats slide up over it, and payment starts from there:
-     Concert: event + arena map. Cinema (black): film + showtimes. Sport: stadium map.
+     Concert: ticket types with − / +, then a checkout page (no seats). Cinema (black): film + showtimes. Sport: stadium map.
      First seat picked starts the 5:00 hold → PIN → digital ticket. My tickets.
-     ?event=ID (&screen=seats) · ?cat=Name · ?q=text · ?list=1 · ?filters=1
+     ?event=ID (&screen=seats, concert: &screen=checkout) · ?cat=Name · ?q=text · ?list=1 · ?filters=1
      ?view=mine · ?view=ticket&event=ID */
   /* Same look as Buy Ticket */
   .search-field { height: 54px; background: #F8F8F9; border: 1px solid #EFEFF1; border-radius: 12px; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 12px; }
@@ -71,7 +71,7 @@
   .faq b { display: block; font-size: 13.5px; font-weight: 600; }
   .faq small { display: block; margin-top: 3px; font-size: 12.5px; color: #55555E; }
 </style>
-<link rel="stylesheet" href="styles/tickets.css?v=33">
+<link rel="stylesheet" href="styles/tickets.css?v=35">
 <link rel="stylesheet" href="styles/confirm-sheet.css?v=1">
 <link rel="stylesheet" href="styles/device.css?v=2">
 <style>@page { size: 360px 690px; margin: 0; }</style>
@@ -105,9 +105,9 @@
 <script src="assets/qrcode.min.js"></script>
 <script src="assets/qr.js?v=2"></script>
 <script src="p2-kit.js?v=1"></script>
-<script src="tickets-data.js?v=6"></script>
+<script src="tickets-data.js?v=7"></script>
 <script src="ticket-place.js?v=4"></script>
-<script src="ticket-ui.js?v=4"></script>
+<script src="ticket-ui.js?v=5"></script>
 <script src="confirm-sheet.js?v=1"></script>
 <script>
   var { $, toast, openSheet, closeSheets, sheet, syncFoot, toPin, esc, fmt, I } = P2;
@@ -130,11 +130,12 @@
   function back() {
     if (screen === 'event' && cameFromList) return go('list');
     if (screen === 'ticket') return go('mine');
+    if (screen === 'checkout') return go('event');
     location.href = 'Buy Ticket.html';
   }
   function openEvent(id, fromList, when) {
     ev = TK.find(id); cameFromList = !!fromList; zoom = homeZoom();
-    sel = { section: '', block: '', seats: [], n: ev.types ? ev.types.map((t, i) => i ? 0 : 1) : [], day: 0, fmt: 'All', show: null, exp: 0, when: when || 0 };
+    sel = { section: '', block: '', seats: [], n: ev.types ? ev.types.map((t, i) => i || ev.type === 'concert' ? 0 : 1) : [], day: 0, fmt: 'All', show: null, exp: 0, when: when || 0 };
     if (ev.type === 'cinema' && !showsOn(0).some(x => !x.off)) sel.day = 1;
     go('event');
   }
@@ -205,7 +206,7 @@
   // Trips and parks open every day: pick one from the first free week
   const pickDate = e => e.kind !== 'park' ? '' : `<div class="days">${[0, 1, 2, 3, 4, 5, 6].map(n => { const x = new Date(e.when); x.setDate(x.getDate() + n); const w = +x, d = TK.dayOf(w), on = (sel.when || e.when) === w; return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="sel.when=${w};paint()"><small>${d.dow}</small><b>${d.d}</b></button>`; }).join('')}</div>`;
   const helpRow = () => `<div class="card" style="padding:2px 14px"><button class="menu-item" onclick="help()"><i>${I.help}</i><b>Help & FAQ</b>${I.cv}</button></div>`;
-  const typeRows = e => `<div class="sec-head"><b>Tickets</b></div><div class="card" style="padding:4px 14px">${e.types.map((t, i) => `<div class="opt"><span><b>${t.name}</b><small>${money(t.price)}</small></span><div class="stepper"><button ${sel.n[i] ? '' : 'disabled'} onclick="addType(${i},-1)" aria-label="Fewer ${t.name}">−</button><span aria-live="polite">${sel.n[i]}</span><button ${count() >= MAX_SEATS ? 'disabled' : ''} onclick="addType(${i},1)" aria-label="More ${t.name}">+</button></div></div>`).join('')}</div>`;
+  const typeRows = e => `<div class="sec"><b>Tickets</b><span class="cap">Up to ${MAX_SEATS}</span></div><div class="tts">${e.types.map((t, i) => `<div class="tt${sel.n[i] ? ' on' : ''}" style="--c:${t.color || ''}"><span><b>${t.name}</b>${t.perk ? `<small>${t.perk}</small>` : ''}<strong>${money(t.price)}</strong></span><div class="stepper"><button ${sel.n[i] ? '' : 'disabled'} onclick="addType(${i},-1)" aria-label="Fewer ${t.name}">−</button><span aria-live="polite">${sel.n[i]}</span><button ${count() >= MAX_SEATS ? 'disabled' : ''} onclick="addType(${i},1)" aria-label="More ${t.name}">+</button></div></div>`).join('')}</div>`;
   // Every ticket type has its own count; together up to MAX_SEATS
   const count = () => sel.n.reduce((a, b) => a + b, 0), typed = () => ev.types.map((t, i) => [sel.n[i], t.price, t.name]).filter(x => x[0]), typeText = () => typed().map(([n, , t]) => n + ' × ' + t).join(', ');
   function addType(i, d) { const n = sel.n[i] + d; if (n < 0 || d > 0 && count() >= MAX_SEATS) return; sel.n[i] = n; paint(); }
@@ -213,15 +214,15 @@
     const e = ev;
     if (e.type === 'cinema') return filmScreen();
     if (e.type === 'sport') return booking();
-    if (e.img) return `<div class="photo${e.seats ? ' short' : ''}"><img class="bgi" src="${e.img}" alt=""></div>
-      <div class="over"><h1>${e.t}</h1>${facts(e)}${e.seats ? '<div class="sec"><b>Pick a block</b>' + mapKey() + '</div>' + arena() : pickDate(e) + typeRows(e)}${e.lineup ? `<div class="sec"><b>Lineup</b></div><div class="lineup">${e.lineup.map(([n, i]) => `<span><img src="assets/tickets/artist-${i}.webp" alt="">${n}</span>`).join('')}</div>` : ''}${helpRow()}</div>`;
+    if (e.img) return `<div class="photo"><img class="bgi" src="${e.img}" alt=""></div>
+      <div class="over"><h1>${e.t}</h1>${facts(e)}${e.lineup ? `<div class="sec"><b>Lineup</b></div><div class="lineup">${e.lineup.map(([n, i]) => `<span><img src="assets/tickets/artist-${i}.webp" alt="">${n}</span>`).join('')}</div>` : ''}${pickDate(e) + typeRows(e)}${helpRow()}</div>`;
     return `<div class="promo-hero" style="background:linear-gradient(135deg,#1C1C21 -40%,${e.bg} 100%)"><span class="art">${TK.ICON[e.kind]}</span><span class="promo-tag">${e.cat}</span><div class="promo-title">${e.t}</div><div class="promo-sub">${TK.long(e.when)}</div></div>
       ${facts(e)}${typeRows(e)}${helpRow()}`;
   }
 
   function help() {
     $('sheet').classList.remove('seat-sheet', 'film');
-    sheet(`<p class="sheet-title">Help & FAQ</p>${[['How long are seats held?', '5 minutes from your first seat.'], ['How do I get in?', 'Show the ticket QR at the entrance.'], ['Where are my tickets?', 'In My tickets, on this phone.']].map(([a, b]) => `<details class="faq"><summary>${a}${I.cv}</summary><p>${b}</p></details>`).join('')}`);
+    sheet(`<p class="sheet-title">Help & FAQ</p>${[...(ev.type === 'concert' ? [] : [['How long are seats held?', '5 minutes from your first seat.']]), ['How do I get in?', 'Show the ticket QR at the entrance.'], ['Where are my tickets?', 'In My tickets, on this phone.']].map(([a, b]) => `<details class="faq"><summary>${a}${I.cv}</summary><p>${b}</p></details>`).join('')}`);
   }
 
   /* ── Cinema: film + showtimes ── */
@@ -242,13 +243,12 @@
   function setFmt(m) { sel.fmt = m; if (sel.show && m !== 'All' && sel.show.m !== m) { sel.show = null; dropSeats(); } paint(); }
   function pickShow(key) { const same = sel.show && sel.show.key === key; sel.show = showsOn(sel.day).find(x => x.key === key); if (!same) dropSeats(); paint(); openSeats(); }
 
-  /* ── Concert and sport: arena map ── */
+  /* ── Sport: stadium map ── */
   // Point on a rounded-rectangle-like ring (n > 2 squares the ellipse)
   const ringPt = (a, cx, cy, rx, ry, n) => { const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), k = 2 / n; return (cx + rx * Math.sign(c) * Math.abs(c) ** k).toFixed(1) + ' ' + (cy + ry * Math.sign(s) * Math.abs(s) ** k).toFixed(1); };
   let made = {};
   function blocks() { return made[ev.id] || (made[ev.id] = makeBlocks()); }
-  // Both maps are seen from the near end, tilted: far = narrower, z = height of the stand
-  const tiltHall = (x, y, z) => { const k = .8 + .2 * (y - 90) / 170; return [170 + (x - 170) * k, 98 + (y - 98) * .92 - z]; };
+  // The stadium is seen from the near end, tilted: far = narrower, z = height of the stand
   const tiltPitch = (x, y, z) => [170 + (x - 170) * (.86 + .14 * y / 280), 8 + y * .92 - z];
   // Walks a ring at an even pace, so every block and seat is the same width (t 0-1 → angle)
   function evenly(rx, ry, n) {
@@ -257,54 +257,35 @@
     return t => { const want = ((t % 1) + 1) % 1 * L[720], i = L.findIndex(l => l >= want); return i < 1 ? 0 : (i - (L[i] - want) / (L[i] - L[i - 1] || 1)) / 2; };
   }
   function makeBlocks() {
-    const out = [], sport = ev.type === 'sport', tilt = sport ? tiltPitch : tiltHall;
+    const out = [], tilt = tiltPitch;
     // seat(u, v): u across the block (seat 1 to 8), v from the front row to the back
     const put = (section, no, z, seat) => {
       const line = (a, b) => [0, .25, .5, .75, 1].map(t => seat(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t));
       const edge = [].concat(line([0, 0], [1, 0]), line([1, 0], [1, 1]), line([1, 1], [0, 1]), line([0, 1], [0, 0]));
       const path = dz => 'M' + edge.map(([x, y]) => { const q = tilt(x, y, z - dz); return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L') + 'Z', c = tilt(...seat(.5, .5), z), h = hash(ev.id + 'b' + no) % 100;
-      out.push({ section, no: String(no), d: path(0), side: path(sport ? 7 : 9), x: c[0], y: c[1], off: h < 9, few: h > 74, dot: (u, v) => tilt(...seat(u, v), z) });
+      out.push({ section, no: String(no), d: path(0), side: path(7), x: c[0], y: c[1], off: h < 9, few: h > 74, dot: (u, v) => tilt(...seat(u, v), z) });
     };
     const mix = (r1, r2, v) => [r1[0] + (r2[0] - r1[0]) * v, r1[1] + (r2[1] - r1[1]) * v];
-    if (sport) {
-      [['VIP', [88, 56], [107, 75], 20], ['Lower', [112, 80], [135, 103], 24], ['Upper', [141, 109], [167, 135], 28]].forEach(([name, r1, r2, n], t) => {
-        const m = mix(r1, r2, .5), even = evenly(m[0], m[1], 2.7), gap = .035;
-        for (let i = 0; i < n; i++) put(name, (t + 1) * 100 + i + 1, t * 4, (u, v) => ringPt(even((i + gap + (1 - u) * (1 - gap * 2)) / n), 170, 140, ...mix(r1, r2, v), 2.7).split(' ').map(Number));
-      });
-    } else {
-      const box = (x, y, w, h) => (u, v) => [x + w * u, y + h * v];
-      [0, 1, 2].forEach(i => put('VVIP', i + 1, 0, box(100 + i * 48, 106, 44, 26)));
-      [0, 1, 2].forEach(i => put('VIP', i + 11, 0, box(100 + i * 48, 138, 44, 34)));
-      [[[98, 82], [126, 110], 3], [[131, 117], [164, 150], 11]].forEach(([r1, r2, z], t) => { for (let i = 0; i < 12; i++) put(i < 4 ? 'East' : i < 8 ? 'Balcony' : 'West', (t + 1) * 100 + i + 1, z, (u, v) => ringPt(i * 15 + .8 + (1 - u) * 13.4, 170, 112, ...mix(r1, r2, v), 2.4).split(' ').map(Number)); });
-    }
+    [['VIP', [88, 56], [107, 75], 20], ['Lower', [112, 80], [135, 103], 24], ['Upper', [141, 109], [167, 135], 28]].forEach(([name, r1, r2, n], t) => {
+      const m = mix(r1, r2, .5), even = evenly(m[0], m[1], 2.7), gap = .035;
+      for (let i = 0; i < n; i++) put(name, (t + 1) * 100 + i + 1, t * 4, (u, v) => ringPt(even((i + gap + (1 - u) * (1 - gap * 2)) / n), 170, 140, ...mix(r1, r2, v), 2.7).split(' ').map(Number));
+    });
     return out;
   }
   // The white tag that hangs on the chosen block
-  const blockTag = b => { const m = ev.type === 'sport' ? 24 : 46, x = Math.max(m, Math.min(340 - m, b.x)), up = b.y > 150, y = up ? b.y - 50 : b.y + 8; return `<g transform="rotate(${b.x < 170 ? 14 : -14} ${b.x} ${b.y})" style="pointer-events:none"><rect x="${x - 19}" y="${y + 2}" width="38" height="44" rx="6" fill="#000" opacity=".14"/><rect x="${x - 19}" y="${y}" width="38" height="44" rx="6" fill="#FFF"/><text x="${x}" y="${y + 18}" text-anchor="middle" font-size="13" font-weight="800" fill="#1C1C21" font-family="Switzer, sans-serif">${b.no}</text><text x="${x}" y="${y + 28}" text-anchor="middle" font-size="7" font-weight="500" fill="#7C7C87" font-family="Switzer, sans-serif">Block</text><circle cx="${x}" cy="${y + 36}" r="2.500" fill="${ev.seats.find(s => s.name === b.section).color}"/></g>`; };
+  const blockTag = b => { const m = 24, x = Math.max(m, Math.min(340 - m, b.x)), up = b.y > 150, y = up ? b.y - 50 : b.y + 8; return `<g transform="rotate(${b.x < 170 ? 14 : -14} ${b.x} ${b.y})" style="pointer-events:none"><rect x="${x - 19}" y="${y + 2}" width="38" height="44" rx="6" fill="#000" opacity=".14"/><rect x="${x - 19}" y="${y}" width="38" height="44" rx="6" fill="#FFF"/><text x="${x}" y="${y + 18}" text-anchor="middle" font-size="13" font-weight="800" fill="#1C1C21" font-family="Switzer, sans-serif">${b.no}</text><text x="${x}" y="${y + 28}" text-anchor="middle" font-size="7" font-weight="500" fill="#7C7C87" font-family="Switzer, sans-serif">Block</text><circle cx="${x}" cy="${y + 36}" r="2.500" fill="${ev.seats.find(s => s.name === b.section).color}"/></g>`; };
   // One stand: its wall, its floor and a dot per seat (faint = taken)
   function drawBlock(b) {
     const on = b.no === sel.block, sec = ev.seats.find(s => s.name === b.section), c = sec.color, free = [], gone = [], R = sec.rows;
     for (let r = 0; r < R; r++) for (let n = 0; n < 8; n++) { const q = b.dot((n + .5) / 8, (r + .5) / R); (taken(b, 'ABCDEF'[r] + (n + 1)) ? gone : free).push(`M${q[0].toFixed(1)} ${q[1].toFixed(1)}h0`); }
     const g = `<g class="blk${b.off ? ' off' : ''}${sel.section && sel.section !== b.section ? ' dim' : ''}" ${b.off ? '' : `data-no="${b.no}"`}>`, dots = (p, col, op) => `<path d="${p.join('')}" stroke="${col}" opacity="${op}" class="dots"/>`;
-    // Stadium by day: solid stands, white seats. Hall by night: dark stands, lit seats
-    if (ev.type === 'sport') { const f = on ? '#1C1C21' : b.off ? '#DADAE0' : c; return `${g}<path d="${b.side}" fill="${f}" class="side"/><path d="${b.d}" fill="${f}"/>${b.off ? '' : dots(gone, on ? '#FFF' : '#1C1C21', .24) + dots(free, '#FFF', 1)}</g>`; }
-    return `${g}<path d="${b.side}" fill="${b.off ? '#1E1E23' : c}" class="side"/><path d="${b.d}" fill="#22222A"/><path d="${b.d}" fill="${b.off ? '#2A2A31' : c}" opacity="${on ? 1 : b.off ? 1 : .45}"/>
-      ${dots(gone, on ? '#1C1C21' : '#FFF', on ? .35 : .16)}${dots(free, on ? '#FFF' : c, 1)}</g>`;
+    const f = on ? '#1C1C21' : b.off ? '#DADAE0' : c;
+    return `${g}<path d="${b.side}" fill="${f}" class="side"/><path d="${b.d}" fill="${f}"/>${b.off ? '' : dots(gone, on ? '#FFF' : '#1C1C21', .24) + dots(free, '#FFF', 1)}</g>`;
   }
   const stands = () => blocks().slice().sort((a, b) => a.y - b.y).map(drawBlock).join('');
   const myDots = r => { const b = blocks().find(x => x.no === sel.block), R = ev.seats.find(s => s.name === b.section).rows;
     return sel.seats.map(id => { const q = b.dot((id.slice(1) - .5) / 8, ('ABCDEF'.indexOf(id[0]) + .5) / R); return `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r}" fill="#FE353D" stroke="#FFF" stroke-width="${r * .44}"/>`; }).join(''); };
-  // near = the same place, close up on the picked block with your seats lit
-  function hallSvg(W, near) {
-    const cur = blocks().find(b => b.no === sel.block);
-    const beam = (x, a, b, o) => `<path d="M${x} 6L${a} 250H${b}Z" fill="url(#lite)" opacity="${o}"/>`;
-    return `<svg ${near ? `viewBox="${(cur.x - 72).toFixed(1)} ${(cur.y - 32).toFixed(1)} 144 64" preserveAspectRatio="xMidYMid slice"` : `width="${W}" height="${Math.round(W * 254 / 292)}" viewBox="24 2 292 254"`}><defs><linearGradient id="lite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF" stop-opacity=".5"/><stop offset=".75" stop-color="${ev.bg}" stop-opacity="0"/></linearGradient><radialGradient id="haze"><stop offset="0" stop-color="${ev.bg}" stop-opacity=".75"/><stop offset="1" stop-color="${ev.bg}" stop-opacity="0"/></radialGradient><clipPath id="scr"><path d="M104 14Q170 7 236 14V76Q170 71 104 76Z"/></clipPath></defs>
-      <ellipse cx="170" cy="72" rx="165" ry="84" fill="url(#haze)"/>${stands()}
-      <g style="pointer-events:none">${beam(112, 20, 96, .5)}${beam(228, 244, 320, .5)}${beam(140, 90, 150, .3)}${beam(200, 190, 250, .3)}
-        <path d="M94 84H246L254 96H86Z" fill="#3A3A44"/><path d="M86 96H254V101H86Z" fill="#FFF"/><image href="${ev.img}" x="104" y="4" width="132" height="165" clip-path="url(#scr)"/><path d="M104 14Q170 7 236 14V76Q170 71 104 76Z" fill="none" stroke="#FFF" stroke-width="1.500"/></g>
-      ${near ? myDots(2.3) : cur ? blockTag(cur) : ''}</svg>`;
-  }
-  // Match day: green pitch inside three rings of stands
+  // Match day: green pitch inside three rings of stands. near = close up on the picked block with your seats lit
   function pitchSvg(W, near) {
     const cur = blocks().find(b => b.no === sel.block), P = (x, y) => tiltPitch(x, y, 0).map(n => n.toFixed(1)).join(' ');
     const shape = pts => 'M' + pts.map(p => P(...p)).join('L'), rect = (x, y, w, h) => shape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]) + 'Z';
@@ -315,8 +296,7 @@
       <path d="${rect(108, 105, 124, 70) + shape([[170, 105], [170, 175]]) + rect(108, 122, 17, 36) + rect(215, 122, 17, 36) + rect(108, 131, 7, 18) + rect(225, 131, 7, 18) + shape(ring)}" fill="none" stroke="#FFF" stroke-width="1.100"/>
       ${stands()}${near ? myDots(1.6) : cur ? blockTag(cur) : ''}</svg>`;
   }
-  const mapSvg = (W, near) => ev.type === 'sport' ? pitchSvg(W, near) : hallSvg(W, near);
-  const mapKey = () => ev.type === 'sport' ? '<div class="map-key day"><span><i></i>Free</span><span><i></i>Taken</span></div>' : `<div class="map-key"><span><i style="background:conic-gradient(${ev.seats.map((s, i, a) => `${s.color} ${i * 100 / a.length}% ${(i + 1) * 100 / a.length}%`).join(',')})"></i>Free</span><span><i></i>Taken</span></div>`;
+  const mapKey = () => '<div class="map-key day"><span><i></i>Free</span><span><i></i>Taken</span></div>';
   // Each area as a small ticket: name and seats left, the price on a stub in its map colour
   const leftIn = n => blocks().filter(b => b.section === n && !b.off).reduce((k, b) => { const R = ev.seats.find(s => s.name === n).rows; for (let r = 0; r < R; r++) for (let c = 1; c < 9; c++) if (!taken(b, 'ABCDEF'[r] + c)) k++; return k; }, 0);
   const areas = () => `<div class="${ev.seats.length > 3 ? 'pops ' : ''}areas">${ev.seats.map(s => `<button class="${sel.section === s.name ? 'on' : ''}" aria-pressed="${sel.section === s.name}" onclick="pickSection('${s.name}')"><span><b>${s.name}</b><small>${leftIn(s.name)} left</small></span><strong class="${s.color === '#F5A524' ? 'ink' : ''}" style="background-color:${s.color}">${s.price.toLocaleString('en-US')} <small>ETB</small></strong></button>`).join('')}</div>`;
@@ -325,12 +305,7 @@
     const d = TK.dayOf(ev.when), h = TK.hr(ev.when).split(' ');
     return `<h1 class="match">${ev.t}</h1><div class="booking"><div class="rail-info"><span><b>${d.d}</b><small>${d.mon}, ${d.dow}</small></span><i>${TK.crest(ev.home, 36)}</i><u></u><i>${TK.crest(ev.away, 36)}</i><span><b>${h[0]}</b><small>${h[1]}</small></span>
         <button id="zoomBtn" onclick="easeZoom(zoom > 1.05 ? 1 : homeZoom())"></button></div>
-      <div class="pan" id="pan">${mapSvg(mapW())}</div></div><div class="sec"><b>${sel.block ? sel.section + ' · Block ' + sel.block : 'Tap a block or a price'}</b>${mapKey()}</div>${areas()}${atPlace(ev)}`;
-  }
-  function arena() {
-    return `<div class="arena hall"><div class="pan" id="pan">${mapSvg(mapW())}</div>
-      <div class="zoom"><button id="zoomIn" onclick="easeZoom(zoom + .6)" aria-label="Zoom in">+</button><button id="zoomOut" onclick="easeZoom(zoom - .6)" aria-label="Zoom out">−</button></div></div>
-      ${areas()}`;
+      <div class="pan" id="pan">${pitchSvg(mapW())}</div></div><div class="sec"><b>${sel.block ? sel.section + ' · Block ' + sel.block : 'Tap a block or a price'}</b>${mapKey()}</div>${areas()}${atPlace(ev)}`;
   }
   // Drag the map with a mouse; touch scrolls by itself
   let drag = null, dragged = false;
@@ -348,8 +323,8 @@
   });
 
   /* Zoom: two fingers, trackpad pinch (or Ctrl + wheel) and the buttons */
-  const homeZoom = () => ev.type === 'sport' ? 2.14 : 1, maxZoom = () => ev.type === 'sport' ? 5 : 4;
-  const mapW = () => Math.round((ev.type === 'sport' ? 286 : 328) * zoom);
+  const homeZoom = () => ev.type === 'sport' ? 2.14 : 1, maxZoom = () => 5;
+  const mapW = () => Math.round(286 * zoom);
   function sizeMap(z) {
     zoom = Math.max(1, Math.min(maxZoom(), z)); const svg = $('pan').firstElementChild, V = svg.viewBox.baseVal, W = mapW();
     svg.setAttribute('width', W); svg.setAttribute('height', Math.round(W * V.height / V.width)); zoomUi();
@@ -357,7 +332,6 @@
   function zoomUi() {
     const out = zoom > 1.05, z = $('zoomBtn');
     if (z) { z.setAttribute('aria-label', out ? 'Show whole stadium' : 'Zoom in'); z.innerHTML = `<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500M8 11h6${out ? '' : 'M11 8v6'}"/></svg>`; }
-    if ($('zoomIn')) { $('zoomIn').disabled = zoom >= maxZoom(); $('zoomOut').disabled = !out; }
   }
   // Zoom while the point under the fingers stays under the fingers (to = where that point should be now)
   function zoomAt(z, x, y, toX = x, toY = y) {
@@ -374,7 +348,7 @@
   function easeZoom(to) { const from = zoom, r = $('pan').getBoundingClientRect(); glide(t => zoomAt(from + (to - from) * t, r.left + r.width / 2, r.top + r.height / 2)); }
   function homeMap() {
     const p = $('pan'), from = zoom, x = p.scrollLeft, y = p.scrollTop, w = mapW() / zoom * homeZoom(), V = p.firstElementChild.viewBox.baseVal;
-    const X = ev.type === 'sport' ? 0 : Math.max(0, (w - p.clientWidth) / 2), Y = Math.max(0, (w * V.height / V.width - p.clientHeight) / 2);
+    const X = 0, Y = Math.max(0, (w * V.height / V.width - p.clientHeight) / 2);
     glide(t => { sizeMap(from + (homeZoom() - from) * t); p.scrollLeft = x + (X - x) * t; p.scrollTop = y + (Y - y) * t; });
   }
   let pinch = null, pinchEnd = 0;
@@ -391,7 +365,7 @@
   function centreMap() {
     const n = $('pan'), svg = n && n.firstElementChild; if (!svg) return;
     const b = sel.block && blocks().find(x => x.no === sel.block), V = svg.viewBox.baseVal, k = svg.clientWidth / V.width;
-    n.scrollLeft = (b ? (b.x - V.x) * k : ev.type === 'sport' ? 0 : svg.clientWidth / 2) - n.clientWidth / 2;
+    n.scrollLeft = (b ? (b.x - V.x) * k : 0) - n.clientWidth / 2;
     n.scrollTop = (b ? (b.y - V.y) * k : svg.clientHeight / 2) - n.clientHeight / 2;
   }
   /* ── Seats ── */
@@ -403,8 +377,8 @@
   }
   // Where the block is: the map close up, with an arrow to the stage or pitch
   function closeUp() {
-    const b = blocks().find(x => x.no === sel.block), sport = ev.type === 'sport', turn = Math.round(Math.atan2(b.x - 170, b.y - (sport ? 137 : 92)) * -180 / Math.PI);
-    return `<div class="near${sport ? ' wide' : ''}" role="img" aria-label="Where block ${b.no} is">${mapSvg(0, true)}<span><svg viewBox="0 0 24 24" style="transform:rotate(${turn}deg)"><path d="M12 20V4M5 11l7-7 7 7"/></svg>${sport ? 'Pitch' : 'Stage'}</span></div>`;
+    const b = blocks().find(x => x.no === sel.block), turn = Math.round(Math.atan2(b.x - 170, b.y - 137) * -180 / Math.PI);
+    return `<div class="near wide" role="img" aria-label="Where block ${b.no} is">${pitchSvg(0, true)}<span><svg viewBox="0 0 24 24" style="transform:rotate(${turn}deg)"><path d="M12 20V4M5 11l7-7 7 7"/></svg>Pitch</span></div>`;
   }
   const isVip = id => 'GH'.includes(id[0]);
   const seatPrice = id => ev.type === 'cinema' ? fmtPrice(sel.show.m) + (isVip(id) ? TK.VIP_EXTRA : 0) : ev.seats.find(s => s.name === sel.section).price;
@@ -446,7 +420,6 @@
         const id = r + n, st = seatState(id), on = sel.seats.includes(id);
         return `<button class="seat ${on ? 'sel' : st}" ${st && !on ? 'disabled' : ''} onclick="toggleSeat('${id}')" aria-label="Seat ${id}">${id}</button>`; }).join('')}</div></div>`).join('')}
       <div class="legend" style="justify-content:center;gap:22px"><span><i></i>Free</span><span><i class="sel"></i>Yours</span><span><i class="sold"></i>Taken</span></div>`;
-    if (ev.type !== 'sport') return `<p class="sheet-title">${sel.section} · Block ${sel.block}</p>${closeUp()}${bestRow()}<div style="height:12px"></div>${grid}`;
     return `${closeUp()}
       <div class="seat-stub"><span class="cr">${TK.crest(ev.home, 30)}<u></u>${TK.crest(ev.away, 30)}</span><span class="stub-tx"><b>Block ${sel.block}</b><small>${n0(sel.seats)}</small><em style="background:${sec.color}">${sec.name}</em></span><span class="cut"></span>${barcode(ev.id + sel.block)}</div>
       ${bestRow()}<div class="seats-card">${grid}</div>`;
@@ -474,7 +447,7 @@
   function payRow() {
     const o = order();
     if (!o.qty) return `<div class="foot-sum"><span>Pick your ${seated() ? 'seats' : 'tickets'}</span></div><button class="btn-primary" disabled>Pay</button>`;
-    return `<div class="foot-sum"><span>${o.lines.map(([q, p, t]) => t && ev.types.length > 1 ? q + ' ' + t : q + ' × ' + p.toLocaleString('en-US')).join(' + ')} + ${FEE * o.qty} fee</span>${sel.exp ? `<em class="clock">${I.clock}<b class="cd">${mmss(sel.exp - Date.now())}</b></em>` : ''}</div><button class="btn-primary" onclick="pay()">Pay ${money(o.total)}</button>`;
+    return `<div class="foot-sum"><span>${o.lines.map(([q, p, t]) => t && ev.types.length > 1 ? q + ' ' + t : q + ' × ' + p.toLocaleString('en-US')).join(' + ')} + ${FEE * o.qty} fee</span>${sel.exp ? `<em class="clock">${I.clock}<b class="cd">${mmss(sel.exp - Date.now())}</b></em>` : ''}</div><button class="btn-primary" onclick="pay()">${ev.type === 'concert' ? 'Checkout · ' : 'Pay '}${money(o.total)}</button>`;
   }
   function releaseHold() { W('tktHold', null); }
   const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -485,8 +458,25 @@
     document.querySelectorAll('.cd').forEach(x => { x.textContent = mmss(sel.exp - Date.now()); });
   }
   setInterval(tick, 1000);
-  /* Same Confirmation sheet as the other payments, then the PIN */
+  /* Concert: a checkout page. Terms are samples until the organisers send theirs. */
+  const TERMS = ['Tickets can’t be refunded or changed.', 'One ticket lets in one person, one time.', 'If the event is cancelled, you get your money back.', 'Show the ticket QR code at the entrance.', 'The organiser may check your ID and bags.', 'Tickets can’t be sold again.', 'The fee is paid once per ticket.'];
+  const BALANCE = 12580;
+  const termList = L => `<ul class="co-terms">${L.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  function terms() { $('sheet').classList.remove('seat-sheet', 'film'); sheet(`<p class="sheet-title">Terms & Conditions</p>${termList(TERMS)}`); }
+  function checkout() {
+    const o = order(), row = (k, v, c = '') => `<div class="co-row${c}"><span>${k}</span><b>${v}</b></div>`, etb = n => fmt(n) + ' ETB';
+    return `<div class="co-ev"><img src="${ev.img}" alt=""><div><h1>${ev.t}</h1><p>${I.cal}${TK.long(ev.when).replace(' · ', ', ')}</p><p>${I.pin}${ev.venue}, ${ev.city}</p></div></div>
+      <div class="sec"><b>Your tickets</b><button onclick="go('event')">Edit</button></div>
+      <div class="co-card">${o.lines.map(([n, p, t]) => row(n + ' × ' + t, etb(n * p))).join('')}${row('Fee', etb(FEE * o.qty))}${row('Total', etb(o.total), ' total')}</div>
+      <div class="sec"><b>Pay from</b></div>
+      <div class="co-card">${row('Main account', etb(BALANCE))}</div>
+      <div class="sec"><b>Terms & Conditions</b><button onclick="terms()">See all</button></div>
+      <div class="co-card">${termList(TERMS.slice(0, 3))}</div>
+      <label class="co-agree"><input type="checkbox" id="agree" ${sel.agree ? 'checked' : ''} onchange="sel.agree=this.checked;foot()">I agree to the Terms & Conditions</label>`;
+  }
+  /* The others: same Confirmation sheet as the other payments, then the PIN */
   function pay() {
+    if (ev.type === 'concert') return go('checkout');
     const o = order(), film = ev.type === 'cinema', when = film ? sel.show.when : sel.when || ev.when, fee = FEE * o.qty;
     confirmSheet({ badge: o.qty > 1 ? o.qty + ' TICKETS' : 'TICKET', art: TKUI.art(ev, 26), name: ev.t, sub: film ? sel.show.place : ev.venue, go: confirmPay, rows: [
       ['Date', TK.long(when).replace(' · ', ', ')],
@@ -502,7 +492,7 @@
     toPin({ kind: 'tickets', header: 'Buy Ticket', title: ev.t, amount: h.total, initials: ev.t.split(' ').filter(w => w !== 'vs').slice(0, 2).map(w => w[0].toUpperCase()).join(''), sub: '<b>Amount:</b> ' + fmt(h.total) + ' ETB', btn: 'Pay', next: 'Tickets.html?paid=1', back: 'Tickets.html?checkout=1' });
   }
   function timeout() {
-    return `<div class="card done-card"><div class="done-ic">${I.clock}</div><b>Seats released</b><small>The 5-minute hold ended</small></div>`;
+    return `<div class="card done-card"><div class="done-ic">${I.clock}</div><b>${seated() ? 'Seats' : 'Tickets'} released</b><small>The 5-minute hold ended</small></div>`;
   }
 
   /* ── Digital ticket: one paper ticket per person; My tickets lists each one on its own ── */
@@ -574,14 +564,15 @@
   /* ── Render ── */
   function foot() {
     const F = $('foot'), Bt = (t, fn, dis) => `<button class="btn-primary" ${dis ? 'disabled' : ''} onclick="${fn}">${t}</button>`;
-    if (screen === 'event') F.innerHTML = !seated() || sel.seats.length ? payRow() : '';
+    if (screen === 'checkout') F.innerHTML = Bt('Pay ' + money(order().total), 'confirmPay()', !sel.agree);
+    else if (screen === 'event') F.innerHTML = !seated() || sel.seats.length ? payRow() : '';
     else if (screen === 'timeout') F.innerHTML = Bt('Choose again', "dropSeats();go('event')");
     else if (screen === 'mine') F.innerHTML = Bt('Browse events', "location.href='Buy Ticket.html'");
     else if (screen === 'ticket') F.innerHTML = `<div class="tk-foot"><button onclick="savePdf()">${I.down}Download</button><button onclick="calendar()">${I.cal}Add to Calendar</button></div>`;
     else F.innerHTML = '';
     syncFoot();
   }
-  const TITLES = { list: 'Events', event: 'Event', timeout: 'Time is up', ticket: 'Ticket', mine: 'My tickets' };
+  const TITLES = { list: 'Events', event: 'Event', checkout: 'Checkout', timeout: 'Time is up', ticket: 'Ticket', mine: 'My tickets' };
   function paint() {
     $('hTitle').textContent = screen === 'event' ? '' : screen === 'list' && f.cat !== 'All' ? { Transport: 'Bus from Addis' }[f.cat] || f.cat : TITLES[screen];
     const R = $('rightBtn'), onTk = screen === 'ticket', toMine = screen === 'list' || screen === 'event', about = screen === 'event' && ev.type !== 'cinema' && (ev.trip ? ev.trip.op : ev.venue);
@@ -592,7 +583,7 @@
     const cl = document.querySelector('.phone-frame').classList;
     cl.toggle('dark', !!paper && paper.type === 'cinema'); cl.toggle('hero', screen === 'event' && !!ev.img && ev.type !== 'sport'); cl.toggle('on-ticket', onTk);
 
-    const V = { event: eventScreen, timeout, ticket: ticketScreen, mine: mineScreen };
+    const V = { event: eventScreen, checkout, timeout, ticket: ticketScreen, mine: mineScreen };
     $('view').innerHTML = (V[screen] || list)();
     foot(); TKUI.wire($('app')); if (onTk) drawQRs($('view'));
     if (screen === 'event' && ev.seats) zoomUi();
@@ -604,6 +595,7 @@
   function openShow(key) { [0, 1, 2, 3, 4, 5, 6].forEach(d => { if (showsOn(d).some(x => x.key === key && !x.off)) { sel.day = d; pickShow(key); } }); }
   // App Hub link that opens the seats with sample choices
   function jump() {
+    if (ev.type === 'concert') { sel.n = ev.types.map(t => t.name === 'VIP' ? 2 : 0); return pay(); }
     if (ev.type === 'cinema') { sel.day = 1; pickShow(showsOn(1).find(x => !x.off && x.full < 60).key); }
     else if (ev.seats) { pickSection(ev.seats[1].name); centreMap(); } else return;
     bestSeats(2); if (q.get('screen') === 'confirm') pay();
@@ -620,7 +612,7 @@
       mine.unshift(t); saveMine(); sold = sold.concat(hold.keys); W('tktSold', sold); releaseHold();
       openT = t.id; openI = 0; go('ticket'); setTimeout(() => toast('Ticket confirmed · SMS sent'), 300);
     }
-  } else if (q.get('checkout') && hold) { history.replaceState(null, '', 'Tickets.html'); ev = TK.find(hold.eid); sel = hold.sel; const live = hold.exp > Date.now(); releaseHold(); go(live ? 'event' : 'timeout'); if (live && seated()) { if (ev.seats) centreMap(); openSeats(); } }
+  } else if (q.get('checkout') && hold) { history.replaceState(null, '', 'Tickets.html'); ev = TK.find(hold.eid); sel = hold.sel; const live = hold.exp > Date.now(); releaseHold(); go(!live ? 'timeout' : ev.type === 'concert' ? 'checkout' : 'event'); if (live && seated()) { if (ev.seats) centreMap(); openSeats(); } }
   else {
     if (hold) releaseHold();
     if (q.get('view') === 'ticket') { openT = (mine.find(t => t.eid === q.get('event')) || mine[0]).id; openI = 0; go('ticket'); }

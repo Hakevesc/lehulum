@@ -45,7 +45,7 @@
     ['Tickets', 'Tickets.html?event=tr2', 'Course'],
     ['Tickets', 'Tickets.html?event=th1', 'Play'],
     ['Tickets', 'Tickets.html?event=ev1', 'About the place', "TKPlace.open('Millennium Hall');", 300],
-    ['Tickets', 'Tickets.html?event=ev1', 'Seats released', "go('timeout');"],
+    ['Tickets', 'Tickets.html?event=ev4', 'Seats released', "go('timeout');"],
     ['Tickets', 'Buy Ticket.html?tab=all', 'Search · no results', "toggleFind();$('search').value='opera';draw();"],
     ['Merchant Payment', 'Pay Merchant.html?vms=1', 'Merchant found', "switchTab('qr');simulateScan();", 1200],
     ['Add Money', 'Add Money - Visa Card.html', 'Visa Card · euro', "$('curSel').value='EUR';$('curSel').dispatchEvent(new Event('change',{bubbles:true}));"],
