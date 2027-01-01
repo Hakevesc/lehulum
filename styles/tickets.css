@@ -40,7 +40,7 @@
 .phone-frame.hero .header-title { visibility: hidden; }
 .photo { position: relative; margin: 0 -15px; height: 340px; overflow: hidden; background: #1C1C21; }
 .photo img.bgi { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
-.photo.short { height: 250px; }
+.photo.short { height: 225px; }
 .photo.film { height: 350px; }
 .photo.film img.bgi { object-position: 50% 0; }
 .photo .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 55%; background: linear-gradient(rgba(13,13,16,0), rgba(13,13,16,.8)); }
@@ -423,13 +423,9 @@ path.b.off { cursor: default; }
 .co-ev > img { display: block; width: 100%; height: 150px; object-fit: cover; object-position: 50% 22%; }
 .co-ev > div { padding: 14px 16px 16px; }
 .co-ev h1 { font-size: 19px; font-weight: 700; line-height: 1.2; color: #1C1C21; }
-.co-ev p { display: flex; align-items: center; gap: 9px; margin-top: 10px; font-size: 13.5px; font-weight: 500; color: #1C1C21; }
-.co-ev p svg { width: 18px; height: 18px; stroke: var(--Primary); stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .co-card { padding: 4px 16px; border-radius: 20px; background: #FFF; box-shadow: 0 4px 16px rgba(15,23,42,.06); }
 .co-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; font-size: 13.5px; color: #55555E; }
 .co-row + .co-row { border-top: 1px solid #F1F1F4; }
 .co-row b { font-weight: 600; color: #1C1C21; text-align: right; white-space: nowrap; }
 .co-row.total { font-size: 15px; font-weight: 600; color: #1C1C21; } .co-row.total b { font-weight: 700; color: var(--Primary); }
-.co-terms { margin: 0; padding: 10px 0 10px 17px; } .co-terms li { padding: 4px 0; font-size: 13px; line-height: 1.4; color: #55555E; } .co-terms li::marker { color: var(--Primary); }
-.co-agree { display: flex; align-items: center; gap: 11px; padding: 2px 4px 6px; font-size: 13.5px; font-weight: 500; color: #1C1C21; cursor: pointer; }
-.co-agree input { width: 21px; height: 21px; margin: 0; accent-color: var(--Primary); flex-shrink: 0; }
+.co-terms { margin: 0; padding: 2px 4px 16px 21px; } .co-terms li { padding: 4px 0; font-size: 13px; line-height: 1.4; color: #55555E; } .co-terms li::marker { color: var(--Primary); }

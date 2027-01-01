@@ -21,10 +21,9 @@ FlowServices.push((function () {
     return (checkout || [['Confirmation', page, fill + "pay();", 900]]).concat([['Enter PIN', null, '', 0, { via: toPin }], ['PIN entered', null, KEYS, 0, { via: toPin }], ['Your ticket', null, '', 0, { via: toTicket }]]);
   }
   /* concerts: quantity per ticket type, then a checkout page in place of the confirmation */
-  var AGREE = "$('agree').click();";
   function concert(id, fill) {
     var open = fill + "pay();";
-    return buy(ev(id), fill, [['Checkout', ev(id), open], ['Checkout · terms', ev(id), open + down(9999)], ['All terms and conditions', ev(id), open + "terms();", 900], ['Terms accepted', ev(id), open + AGREE + down(9999)]]);
+    return buy(ev(id), fill, [['Checkout', ev(id), open], ['Terms & Conditions', ev(id), open + "payNow();", 900]]);
   }
   var VIP2 = "sel.n=[0,2,0,0];paint();", MIX = "sel.n=[1,2];paint();";
   var ZONE = "pickSection(ev.seats[1].name);centreMap();", PICK = ZONE + "bestSeats(2);";
@@ -81,7 +80,7 @@ FlowServices.push((function () {
   function prepare() {
     try {
       sessionStorage.setItem('lehulumAuth', '1'); sessionStorage.setItem('mpesa.annPopupSeen', '1');   /* Home without its pop-up */
-      ['tktMine', 'tktSold', 'tktHold', 'tktTab', 'tktLikes', 'termLoanData', 'pinAttempts'].forEach(function (k) { sessionStorage.removeItem(k); });
+      ['tktMine', 'tktSold', 'tktHold', 'tktTab', 'tktLikes', 'tktTerms', 'termLoanData', 'pinAttempts'].forEach(function (k) { sessionStorage.removeItem(k); });
     } catch (e) {}
   }
   /* The live Google map can't be read by the exporter: a drawn street map takes its place. */

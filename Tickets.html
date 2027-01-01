@@ -71,7 +71,7 @@
   .faq b { display: block; font-size: 13.5px; font-weight: 600; }
   .faq small { display: block; margin-top: 3px; font-size: 12.5px; color: #55555E; }
 </style>
-<link rel="stylesheet" href="styles/tickets.css?v=35">
+<link rel="stylesheet" href="styles/tickets.css?v=38">
 <link rel="stylesheet" href="styles/confirm-sheet.css?v=1">
 <link rel="stylesheet" href="styles/device.css?v=2">
 <style>@page { size: 360px 690px; margin: 0; }</style>
@@ -214,7 +214,7 @@
     const e = ev;
     if (e.type === 'cinema') return filmScreen();
     if (e.type === 'sport') return booking();
-    if (e.img) return `<div class="photo"><img class="bgi" src="${e.img}" alt=""></div>
+    if (e.img) return `<div class="photo${e.type === 'concert' ? ' short' : ''}"><img class="bgi" src="${e.img}" alt=""></div>
       <div class="over"><h1>${e.t}</h1>${facts(e)}${e.lineup ? `<div class="sec"><b>Lineup</b></div><div class="lineup">${e.lineup.map(([n, i]) => `<span><img src="assets/tickets/artist-${i}.webp" alt="">${n}</span>`).join('')}</div>` : ''}${pickDate(e) + typeRows(e)}${helpRow()}</div>`;
     return `<div class="promo-hero" style="background:linear-gradient(135deg,#1C1C21 -40%,${e.bg} 100%)"><span class="art">${TK.ICON[e.kind]}</span><span class="promo-tag">${e.cat}</span><div class="promo-title">${e.t}</div><div class="promo-sub">${TK.long(e.when)}</div></div>
       ${facts(e)}${typeRows(e)}${helpRow()}`;
@@ -460,19 +460,15 @@
   setInterval(tick, 1000);
   /* Concert: a checkout page. Terms are samples until the organisers send theirs. */
   const TERMS = ['Tickets can’t be refunded or changed.', 'One ticket lets in one person, one time.', 'If the event is cancelled, you get your money back.', 'Show the ticket QR code at the entrance.', 'The organiser may check your ID and bags.', 'Tickets can’t be sold again.', 'The fee is paid once per ticket.'];
-  const BALANCE = 12580;
-  const termList = L => `<ul class="co-terms">${L.map(x => `<li>${x}</li>`).join('')}</ul>`;
-  function terms() { $('sheet').classList.remove('seat-sheet', 'film'); sheet(`<p class="sheet-title">Terms & Conditions</p>${termList(TERMS)}`); }
+  function terms() { $('sheet').classList.remove('seat-sheet', 'film'); sheet(`<p class="sheet-title">Terms & Conditions</p><ul class="co-terms">${TERMS.map(x => `<li>${x}</li>`).join('')}</ul><button class="btn-primary" onclick="agree()">I agree</button>`); }
+  // Shown on the first Pay only; the answer is kept for the session
+  function agree() { W('tktTerms', 1); closeSheets(); confirmPay(); }
+  const payNow = () => S('tktTerms') ? confirmPay() : terms();
   function checkout() {
     const o = order(), row = (k, v, c = '') => `<div class="co-row${c}"><span>${k}</span><b>${v}</b></div>`, etb = n => fmt(n) + ' ETB';
-    return `<div class="co-ev"><img src="${ev.img}" alt=""><div><h1>${ev.t}</h1><p>${I.cal}${TK.long(ev.when).replace(' · ', ', ')}</p><p>${I.pin}${ev.venue}, ${ev.city}</p></div></div>
+    return `<div class="co-ev"><img src="${ev.img}" alt=""><div><h1>${ev.t}</h1></div></div>
       <div class="sec"><b>Your tickets</b><button onclick="go('event')">Edit</button></div>
-      <div class="co-card">${o.lines.map(([n, p, t]) => row(n + ' × ' + t, etb(n * p))).join('')}${row('Fee', etb(FEE * o.qty))}${row('Total', etb(o.total), ' total')}</div>
-      <div class="sec"><b>Pay from</b></div>
-      <div class="co-card">${row('Main account', etb(BALANCE))}</div>
-      <div class="sec"><b>Terms & Conditions</b><button onclick="terms()">See all</button></div>
-      <div class="co-card">${termList(TERMS.slice(0, 3))}</div>
-      <label class="co-agree"><input type="checkbox" id="agree" ${sel.agree ? 'checked' : ''} onchange="sel.agree=this.checked;foot()">I agree to the Terms & Conditions</label>`;
+      <div class="co-card">${row('Date', TK.long(ev.when).replace(' · ', ', '))}${row('Location', ev.venue + ', ' + ev.city)}${o.lines.map(([n, p, t]) => row(n + ' × ' + t, etb(n * p))).join('')}${row('Fee', etb(FEE * o.qty))}${row('Total', etb(o.total), ' total')}</div>`;
   }
   /* The others: same Confirmation sheet as the other payments, then the PIN */
   function pay() {
@@ -564,7 +560,7 @@
   /* ── Render ── */
   function foot() {
     const F = $('foot'), Bt = (t, fn, dis) => `<button class="btn-primary" ${dis ? 'disabled' : ''} onclick="${fn}">${t}</button>`;
-    if (screen === 'checkout') F.innerHTML = Bt('Pay ' + money(order().total), 'confirmPay()', !sel.agree);
+    if (screen === 'checkout') F.innerHTML = Bt('Pay ' + money(order().total), 'payNow()');
     else if (screen === 'event') F.innerHTML = !seated() || sel.seats.length ? payRow() : '';
     else if (screen === 'timeout') F.innerHTML = Bt('Choose again', "dropSeats();go('event')");
     else if (screen === 'mine') F.innerHTML = Bt('Browse events', "location.href='Buy Ticket.html'");
