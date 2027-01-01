@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore M-PESA — Safaricom App</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* General pop-up inside the Safaricom app: tells people M-PESA has more services
+     and invites them to explore. Not tied to a purchase or a low balance.
+     Explore M-PESA → All Services; a service tile → that service; Close or Not Now → the app. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root { --Red: #FE353D; --Ink: #161D33; --Grey: #66727F; --Green: #00B84A; }
+  body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #FFF; font-family: Montserrat, sans-serif; color: var(--Ink); }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  button:focus-visible { outline: 3px solid rgba(254,53,61,0.35); outline-offset: 2px; }
+  .phone-frame { position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 36px; background: #F4F5F6; box-shadow: 0 20px 60px rgba(0,0,0,0.12); }
+
+  /* The Safaricom home behind: greeting, balance card, shortcuts */
+  .hi { position: absolute; top: 54px; left: 24px; right: 24px; display: flex; align-items: center; gap: 12px; }
+  .hi i { width: 42px; height: 42px; border-radius: 50%; background: #DDE7E1; }
+  .hi span { font-size: 13px; color: var(--Grey); } .hi b { display: block; font-size: 18px; color: #2B3038; }
+  .bal { position: absolute; top: 122px; left: 20px; right: 20px; height: 150px; border-radius: 24px; background: linear-gradient(135deg, #00B84A, #00873A); }
+  .bal::before, .bal::after { content: ''; position: absolute; left: 22px; border-radius: 6px; background: rgba(255,255,255,0.5); }
+  .bal::before { top: 26px; width: 110px; height: 12px; } .bal::after { top: 52px; width: 170px; height: 24px; background: rgba(255,255,255,0.8); }
+  .grid { position: absolute; top: 296px; left: 20px; right: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 10px; }
+  .grid i { display: block; height: 66px; border-radius: 18px; background: #FFF; }
+  .rows { position: absolute; top: 470px; left: 20px; right: 20px; }
+  .rows i { display: block; height: 78px; margin-bottom: 12px; border-radius: 20px; background: #FFF; }
+
+  /* The pop-up */
+  .scrim { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 20px; background: rgba(22,29,51,0.5); transition: opacity 0.2s, visibility 0.2s; }
+  .scrim.off { opacity: 0; visibility: hidden; }
+  .pop { position: relative; width: 100%; padding: 0 20px 12px; border-radius: 30px; background: #FFF; text-align: center; animation: in 0.4s cubic-bezier(.2,1.1,.4,1); }
+  @keyframes in { from { transform: translateY(24px) scale(0.95); opacity: 0; } }
+  .round { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #F1F3F4; color: var(--Grey); }
+  .round svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .pop .close { position: absolute; top: 14px; right: 14px; z-index: 2; background: #FFF; }
+
+  /* Stage: the M-PESA mark with services floating round it */
+  .stage { position: relative; height: 168px; margin: 0 -20px; border-radius: 30px 30px 0 0; background: linear-gradient(180deg, #FFE4E5 0%, #FFF4F4 62%, #FFF 100%); overflow: hidden; }
+  .halo { position: absolute; left: 50%; top: 14px; width: 150px; height: 150px; margin-left: -75px; border-radius: 50%; background: rgba(255,255,255,0.7); }
+  .mark { position: absolute; left: 50%; top: 38px; width: 100px; height: 100px; margin-left: -50px; display: grid; place-items: center; border-radius: 30px; background: linear-gradient(160deg, #FF5F66, var(--Red) 60%); box-shadow: 0 14px 30px rgba(254,53,61,0.28); }
+  .mark svg { width: 54px; height: 54px; fill: none; stroke: #FFF; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .orb { position: absolute; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 15px; background: #FFF; box-shadow: 0 6px 18px rgba(160,30,40,0.14); animation: bob 3.2s ease-in-out infinite; }
+  .orb img { width: 26px; height: 26px; }
+  .orb.a { left: 34px; top: 30px; transform: rotate(-8deg); }
+  .orb.b { left: 58px; top: 104px; transform: rotate(6deg); animation-delay: -1s; }
+  .orb.c { right: 66px; top: 36px; transform: rotate(7deg); animation-delay: -2s; }
+  .orb.d { right: 40px; top: 106px; transform: rotate(-6deg); animation-delay: -.5s; }
+  @keyframes bob { 50% { translate: 0 -5px; } }
+
+  .logo { display: block; height: 22px; margin: 2px auto 12px; }
+  .pop h1 { font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.4px; }
+  .pop h1 em { font-style: normal; color: var(--Red); }
+  .pop p { max-width: 310px; margin: 10px auto 0; font-size: 14px; line-height: 21px; color: var(--Grey); }
+
+  .go { width: 100%; height: 54px; margin-top: 22px; border-radius: 27px; background: var(--Red); color: #FFF; font-size: 15px; font-weight: 700; }
+  .go:active { background: #E0262D; }
+  .later { width: 100%; height: 46px; margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--Grey); }
+  @media (prefers-reduced-motion: reduce) { .pop, .orb { animation: none; } .scrim { transition: none; } }
+  @media (max-width: 480px) { body { padding: 0; } .phone-frame { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="phone-frame" id="phoneFrame">
+  <div class="hi"><i></i><div><span>Good morning</span><b>Aster</b></div></div>
+  <div class="bal"></div>
+  <div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="rows"><i></i><i></i><i></i></div>
+
+  <div class="scrim" id="scrim">
+    <div class="pop" role="dialog" aria-modal="true" aria-labelledby="popTitle">
+      <button class="round close" type="button" aria-label="Close" onclick="show(false)"><svg viewBox="0 0 24 24"><path d="M19 5 5 19M5 5l14 14"/></svg></button>
+      <div class="stage" aria-hidden="true">
+        <div class="halo"></div>
+        <div class="mark"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><path d="M17 13.5v7M13.5 17h7"/></svg></div>
+        <span class="orb a"><img src="assets/Transfer Money.svg" alt=""></span>
+        <span class="orb b"><img src="assets/Bill Payment.svg" alt=""></span>
+        <span class="orb c"><img src="assets/Credit Saving.svg" alt=""></span>
+        <span class="orb d"><img src="assets/Airtime Package.svg" alt=""></span>
+      </div>
+      <img class="logo" src="assets/M-PESA-red-logo.svg" alt="M-PESA">
+      <h1 id="popTitle">Explore More<br><em>On M-PESA</em></h1>
+      <p>Send Money, Pay Bills, Save And Borrow.<br>Discover More With <span style="white-space:nowrap">M-PESA</span>.</p>
+      <button class="go" type="button" onclick="go('All Services.html')">Explore M-PESA</button>
+      <button class="later" type="button" onclick="show(false)">Not Now</button>
+    </div>
+  </div>
+</div>
+<script>
+  function show(on) { document.getElementById('scrim').classList.toggle('off', !on); }
+  function go(page) { location.href = page; }
+  document.getElementById('scrim').addEventListener('click', function (e) { if (e.target === this) show(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') show(false); });
+</script>
+<!-- Export to Figma button (shared exporter) -->
+<script src="figma-export.js"></script>
+</body>
+</html>
