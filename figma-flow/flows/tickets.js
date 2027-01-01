@@ -62,7 +62,7 @@ FlowServices.push((function () {
     { title: 'My tickets', steps: [
       ['Upcoming', TK + '?view=mine', ''], ['Past', TK + '?view=mine', "mineTab='past';paint();"], ['Ticket', TK + '?view=ticket&event=ev4', ''],
       ['Second ticket', TK + '?view=ticket&event=ev4', "openI=1;paint();"],
-      ['QR code', TK + '?view=ticket&event=ev4', "showQR(0);var o=document.querySelector('.qrz-overlay');o.style.position='absolute';o.style.zIndex=400;document.querySelector('.phone-frame').appendChild(o);", 1200], ['Reminder off', TK + '?view=ticket&event=ev4', "toggleRemind('TK-40388');"], ['Used ticket', TK + '?view=ticket&event=ev2', ''],
+      ['QR code', TK + '?view=ticket&event=ev4', "showQR(0);var o=document.querySelector('.qrz-overlay');o.style.position='absolute';o.style.zIndex=400;document.querySelector('.phone-frame').appendChild(o);", 1200], ['Reminder off', TK + '?view=ticket&event=ev4', "toggleRemind('TK-40388');"], ['Redeemed ticket', TK + '?view=ticket&event=ev2', ''], ['Expired ticket', TK + '?view=ticket&event=ev16', ''], ['Cancelled ticket', TK + '?view=ticket&event=ev12', ''],
       ['No upcoming tickets', TK + '?view=mine', "mine=[];paint();"],
       ['No past tickets', TK + '?view=mine', "mine=[];mineTab='past';paint();"] ] },
     { title: 'Help & time up', steps: [
@@ -80,7 +80,7 @@ FlowServices.push((function () {
   function prepare() {
     try {
       sessionStorage.setItem('lehulumAuth', '1'); sessionStorage.setItem('mpesa.annPopupSeen', '1');   /* Home without its pop-up */
-      ['tktMine', 'tktSold', 'tktHold', 'tktTab', 'tktLikes', 'tktTerms', 'termLoanData', 'pinAttempts'].forEach(function (k) { sessionStorage.removeItem(k); });
+      ['tktMine2', 'tktSold', 'tktHold', 'tktTab', 'tktLikes', 'tktTerms', 'termLoanData', 'pinAttempts'].forEach(function (k) { sessionStorage.removeItem(k); });
     } catch (e) {}
   }
   /* The live Google map can't be read by the exporter: a drawn street map takes its place. */

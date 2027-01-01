@@ -330,7 +330,9 @@ path.b.off { cursor: default; }
 .p-pic { position: relative; height: 216px; border-radius: 22px; overflow: hidden; background: #1C1C21; }
 .p-pic > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; }
 .p-pic .live { position: absolute; left: 11px; top: 11px; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; background: #FFF; font-size: 13px; font-weight: 700; color: #12834F; }
-.live::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #1FA971; } .live.off { color: #55555E !important; } .live.off::before { background: #A5A5AE; }
+.live::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #1FA971; } .p-pic .live.redeemed { color: #1D5FD1; } .live.redeemed::before { background: #2F80ED; } .p-pic .live.expired { color: #55555E; } .live.expired::before { background: #A5A5AE; } .p-pic .live.cancelled { color: #D3202A; } .live.cancelled::before { background: var(--Primary); }
+.p-end.dead .p-qr { opacity: .18; } .p-end.dead .p-qr-btn { background: #E6E6EA; color: #6B6B76; } .p-end.dead .p-qr-btn svg { stroke: #6B6B76; } .p-end.dead button:disabled { cursor: default; }
+.mt-tx .st.redeemed { background: #E8F1FE; color: #1D5FD1; } .mt-tx .st.cancelled { background: #FFF1F2; color: #D3202A; }
 .p-pic .bell { position: absolute; right: 9px; top: 9px; width: 40px; height: 40px; border: none; border-radius: 50%; background: #FFF; display: grid; place-items: center; cursor: pointer; }
 .bell svg { width: 20px; height: 20px; stroke: #1C1C21; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; } .bell.on { background: var(--Primary) !important; } .bell.on svg { stroke: #FFF; }
 .p-top h1 { padding: 16px 13px 0; font-size: 25px; font-weight: 800; letter-spacing: -.6px; line-height: 1.1; text-wrap: balance; color: #1C1C21; }
@@ -363,7 +365,7 @@ path.b.off { cursor: default; }
   mask: radial-gradient(circle at calc(100% - 78px) 0, #0000 var(--r), #000 calc(var(--r) + .5px)) 0 0/100% 51% no-repeat, radial-gradient(circle at calc(100% - 78px) 100%, #0000 var(--r), #000 calc(var(--r) + .5px)) 0 100%/100% 51% no-repeat; }
 .mt-pic { position: relative; width: 78px; height: 92px; border-radius: 14px; overflow: hidden; flex-shrink: 0; } .mt-pic > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; } .mt-pic .duel { gap: 0; } .mt-pic .crest + .crest { margin-left: -14px; }
 .mt-tx { flex: 1; min-width: 0; padding: 0 10px 0 13px; } .mt-tx b { display: block; margin-bottom: 2px; font-size: 15.5px; font-weight: 700; line-height: 1.2; } .my-t small { display: block; margin-top: 3px; font-size: 12.5px; color: #55555E; } .mt-tx .st { display: inline-block; margin-top: 7px; font-style: normal; }
-.mt-day { align-self: stretch; width: 78px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; margin: 4px 0; border-left: 2px dashed #D3D3DA; text-align: center; } .mt-day b { font-size: 25px; font-weight: 800; line-height: 1; } .my-t.past .mt-pic { filter: grayscale(1); }
+.mt-day { align-self: stretch; width: 78px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; margin: -8px 0; background: linear-gradient(#FFF 60%, #0000 0) 0 0/2px 10px repeat-y var(--Primary); color: #FFF; text-align: center; } .my-t .mt-day small { color: #FFF; } .my-t.past .mt-day { background-color: #6B6B76; } .mt-day b { font-size: 25px; font-weight: 800; line-height: 1; } .my-t.past .mt-pic { filter: grayscale(1); }
 
 /* Other times for the same hall, above the seats */
 .room .at-times { display: flex; justify-content: center; gap: 8px; margin: 2px 0 10px; } .at-times button { height: 34px; padding: 0 13px; border: none; border-radius: 11px; background: #33333B; font-family: Switzer, sans-serif; font-size: 13px; font-weight: 700; color: #FFF; cursor: pointer; }

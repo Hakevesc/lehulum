@@ -71,7 +71,7 @@
   .faq b { display: block; font-size: 13.5px; font-weight: 600; }
   .faq small { display: block; margin-top: 3px; font-size: 12.5px; color: #55555E; }
 </style>
-<link rel="stylesheet" href="styles/tickets.css?v=38">
+<link rel="stylesheet" href="styles/tickets.css?v=40">
 <link rel="stylesheet" href="styles/confirm-sheet.css?v=1">
 <link rel="stylesheet" href="styles/device.css?v=2">
 <style>@page { size: 360px 690px; margin: 0; }</style>
@@ -118,9 +118,14 @@
   /* ── Data (kept for the session) ── */
   const S = k => JSON.parse(sessionStorage.getItem(k) || 'null');
   const W = (k, v) => v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v));
-  let mine = S('tktMine') || [{ id: 'TK-40388', eid: 'ev4', section: 'Lower · Block 207', seats: ['C3', 'C4'], qty: 2, total: 610, ref: 'UCK9T4X7MB', remind: true }, { id: 'TK-40211', eid: 'ev2', section: 'Hall 1 · 2D', place: 'Edna Mall Cinema', seats: ['C4', 'C5'], qty: 2, total: 370, ref: 'UCK7Q2M4XP', when: Date.now() - 6 * 864e5, remind: false }];
+  let mine = S('tktMine2') || [{ id: 'TK-40388', eid: 'ev4', section: 'Lower · Block 207', seats: ['C3', 'C4'], qty: 2, total: 610, ref: 'UCK9T4X7MB', remind: true }, { id: 'TK-40211', eid: 'ev2', section: 'Hall 1 · 2D', place: 'Edna Mall Cinema', seats: ['C4', 'C5'], qty: 2, total: 370, ref: 'UCK7Q2M4XP', when: TK.at(-6, 20), remind: false },
+    { id: 'TK-40152', eid: 'ev12', section: 'Upper · Block 305', seats: ['B2'], qty: 1, total: 85, ref: 'UCK5M8R1ZD', when: TK.at(-9, 15), st: 'Cancelled' },
+    { id: 'TK-40097', eid: 'ev16', section: '1 × Regular', names: [['Regular', 205]], seats: [], qty: 1, total: 205, ref: 'UCK4H6W3LC', when: TK.at(-13, 21), st: 'Expired' },
+    { id: 'TK-40018', eid: 'ev5', section: '1 × Seat', names: [['Seat', 100]], seats: [], qty: 1, total: 100, ref: 'UCK2B9Y5TN', when: TK.at(-20, 6) }];
+  // Active before the event; after it Redeemed (scanned at the gate), Expired (never used) or Cancelled
+  const status = t => t.st || ((t.when || TK.find(t.eid).when) < Date.now() ? 'Redeemed' : 'Active');
   let sold = S('tktSold') || [];
-  const saveMine = () => W('tktMine', mine);
+  const saveMine = () => W('tktMine2', mine);
 
   /* ── Navigation ── */
   const q = new URLSearchParams(location.search);
@@ -505,11 +510,11 @@
     return [date, time, cell('Type', t.names ? t.names[i][0] : t.section), cell('City', e.city), cell('Ticket', (i + 1) + ' of ' + t.qty), cell('Paid', money(t.names ? t.names[i][1] : t.total / t.qty))].join('');
   }
   function pass(t, e, i) {
-    const when = t.when || e.when, past = when < Date.now();
-    return `<article class="pass" aria-label="Ticket ${i + 1} of ${people(t)}"><div class="p-top"><div class="p-pic">${TKUI.art(e, 92)}<span class="live${past ? ' off' : ''}">${past ? 'Used' : 'Active'}</span>${past ? '' : `<button class="bell${t.remind ? ' on' : ''}" aria-pressed="${!!t.remind}" aria-label="Remind me" onclick="toggleRemind('${t.id}')">${TI.bell}</button>`}</div>
+    const when = t.when || e.when, st = status(t), past = st !== 'Active', dead = past && st !== 'Redeemed';
+    return `<article class="pass" aria-label="Ticket ${i + 1} of ${people(t)}"><div class="p-top"><div class="p-pic">${TKUI.art(e, 92)}<span class="live ${st.toLowerCase()}">${st}</span>${past ? '' : `<button class="bell${t.remind ? ' on' : ''}" aria-pressed="${!!t.remind}" aria-label="Remind me" onclick="toggleRemind('${t.id}')">${TI.bell}</button>`}</div>
         ${e.trip ? `<h1 class="route"><span>Addis Ababa<i></i>${TI.bus}</span><span>${e.trip.to}</span></h1><p>${e.venue}</p>` : `<h1>${e.t}</h1><p>${t.place || e.venue}</p>`}</div>
       <div class="p-mid">${passCells(e, t, i, when)}</div>
-      <div class="p-end"><button class="p-qr-pic" onclick="showQR(${i})" aria-label="Show QR code"><img class="p-qr" data-qr="${qrText(t, i)}" alt=""></button><span class="p-qr-tx"><button class="p-qr-btn" onclick="showQR(${i})">${TI.qr}Show QR Code</button>
+      <div class="p-end${dead ? ' dead' : ''}"><button class="p-qr-pic" ${dead ? 'disabled ' : ''}onclick="showQR(${i})" aria-label="Show QR code"><img class="p-qr" data-qr="${qrText(t, i)}" alt=""></button><span class="p-qr-tx"><button class="p-qr-btn" ${dead ? 'disabled ' : ''}onclick="showQR(${i})">${TI.qr}Show QR Code</button>
         <span class="p-id">${TI.tag}<b>${codeOf(t, i)}</b><button class="p-copy" onclick="copyId('${codeOf(t, i)}')" aria-label="Copy ticket ID">${TI.copy}</button></span></span></div></article>`;
   }
   const qrText = (t, i) => 'MPESA-TKT|' + t.id + '|' + codeOf(t, i);
@@ -551,9 +556,9 @@
 
   /* ── My tickets ── */
   function mineScreen() {
-    const now = Date.now(), up = mine.filter(t => (t.when || TK.find(t.eid).when) >= now), past = mine.filter(t => !up.includes(t)), L = mineTab === 'up' ? up : past;
+    const up = mine.filter(t => status(t) === 'Active'), past = mine.filter(t => !up.includes(t)), L = mineTab === 'up' ? up : past;
     return `<div class="seg"><button class="${mineTab === 'up' ? 'on' : ''}" onclick="mineTab='up';paint()">Upcoming</button><button class="${mineTab === 'past' ? 'on' : ''}" onclick="mineTab='past';paint()">Past</button></div>
-      ${L.length ? L.flatMap(t => Array.from({ length: people(t) }, (_, i) => [t, i])).map(([t, i]) => { const e = TK.find(t.eid), w = t.when || e.when, d = TK.dayOf(w), n = people(t); return `<button class="my-t${mineTab === 'past' ? ' past' : ''}" onclick="openT='${t.id}';openI=${i};go('ticket')"><span class="mt-pic">${TKUI.art(e, 44)}</span><span class="mt-tx"><b>${e.t}</b><small>${t.place || e.venue}</small><small>${t.seats[i] ? 'Seat ' + t.seats[i] : (t.names ? t.names[i][0] : t.section) + (n > 1 ? ` · ${i + 1} of ${n}` : '')}</small><i class="st ${mineTab === 'past' ? 'ended' : 'active'}">${mineTab === 'past' ? 'Used' : 'Active'}</i></span><span class="mt-day"><b>${d.d}</b><small>${d.mon}</small><small>${TK.hr(w)}</small></span></button>`; }).join('')
+      ${L.length ? L.flatMap(t => Array.from({ length: people(t) }, (_, i) => [t, i])).map(([t, i]) => { const e = TK.find(t.eid), w = t.when || e.when, d = TK.dayOf(w), n = people(t); return `<button class="my-t${mineTab === 'past' ? ' past' : ''}" onclick="openT='${t.id}';openI=${i};go('ticket')"><span class="mt-pic">${TKUI.art(e, 44)}</span><span class="mt-tx"><b>${e.t}</b><small>${t.place || e.venue}</small><small>${t.seats[i] ? 'Seat ' + t.seats[i] : (t.names ? t.names[i][0] : t.section) + (n > 1 ? ` · ${i + 1} of ${n}` : '')}</small><i class="st ${status(t).toLowerCase()}">${status(t)}</i></span><span class="mt-day"><b>${d.d}</b><small>${d.mon}</small><small>${TK.hr(w)}</small></span></button>`; }).join('')
       : `<div class="card empty-p2">${mineTab === 'up' ? 'No upcoming tickets' : 'No past tickets'}</div>`}`;
   }
 
