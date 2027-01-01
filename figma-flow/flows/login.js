@@ -2,7 +2,7 @@
 (function () {
   var A = AppFlow, LOGIN = 'M-PESA No. Login.html', LL = 'Lehulum Login.html', HOME = '>Lehulum Home.html';
   A.add('login', 'Login', [
-    ['M-PESA no. signing in', [['Login', LOGIN], ['PIN entered', '', "_keys()"], ['Home', HOME, '_go()']]],
+    ['M-PESA no. signing in', [['Login', LOGIN], ['PIN entered', '', "_keys('123')"], ['Home', HOME, "_keys('4')"]]],
     ['PIN page', [['Sign in', LL, 'closeBio()', 600], ['PIN entered', '', "_keys('123')"], ['Home', HOME, "_keys('4')"]]],
     ['Fingerprint & Face ID', [['Fingerprint', LL, '', 800], ['Face ID', '', "setBioMode('face')"], ['Home', HOME, 'scanBio()']]],
     ['Wrong PIN', [['Sign in', LL, 'closeBio()', 600], ['Wrong PIN', '', "_keys('9999')", 900]]],

@@ -407,6 +407,8 @@
   
 
   /* Continue Button */
+  .continue-btn[hidden] { display: none !important; }
+  .continue-btn[hidden] + .footer-links { margin-top: 16px; }
   .continue-btn {
     display: flex;
     width: 328px;
@@ -599,7 +601,7 @@
 
       <!-- M-PESA Logo - Centered -->
       <div class="mpesa-logo">
-        <img src="assets/m-pesa-white-logo.svg" alt="M-PESA">
+        <img src="assets/M-PESA-white-logo.svg" alt="M-PESA">
       </div>
 
       <!-- User Info - Overlapping bottom -->
@@ -649,8 +651,8 @@
         </button>
       </div>
 
-      <!-- Continue Button -->
-      <button class="continue-btn" id="continueBtn">Continue</button>
+      <!-- No Continue button: the 4th digit signs in by itself (kept hidden, not removed) -->
+      <button class="continue-btn" id="continueBtn" hidden>Continue</button>
 
       <!-- Footer Links -->
       <div class="footer-links">
@@ -727,6 +729,8 @@
     if (pin.length < 4) {
       pin += value;
       updatePinDisplay();
+      // 4th digit: check the PIN straight away (short pause so the last dot shows)
+      if (pin.length === 4) setTimeout(() => continueBtn.click(), 180);
     }
   }
 
