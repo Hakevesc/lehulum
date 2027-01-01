@@ -2,6 +2,7 @@
 // Design zips rebuild every screen as editable layers. Text layers are fixed-width,
 // auto-height boxes that never re-wrap; shadows are left out unless asked for.
 // v5: ticket shapes (a mask layer inside the frame) and tilted cards. v6: PIN pages on or off (ui.html leaves them out).
+// v7: Create Design System (colours, text styles and text components on the "Design System" page).
 // Row = title card (white: red product name, black flow title) + steps in order.
 figma.showUI(__html__, { width: 400, height: 720 });
 
@@ -81,6 +82,11 @@ figma.ui.onmessage = async function (msg) {
     await prepareDesign({});
     var missing = (msg.families || []).filter(function (f) { return !FONTS[f]; });
     figma.ui.postMessage({ type: 'fonts', missing: missing });
+    return;
+  }
+  if (msg.type === 'system') {
+    try { var r0 = await buildSystem(); figma.ui.postMessage({ type: 'system', colors: r0.colors, texts: r0.texts, comps: r0.comps }); }
+    catch (e) { figma.ui.postMessage({ type: 'error', message: String(e && e.message || e) }); }
     return;
   }
   if (msg.type !== 'import') return;
@@ -286,4 +292,159 @@ async function designScreen(flowTitle, index, step) {
   var kids = step.tree.c || [];
   for (var i = 0; i < kids.length; i++) await buildNode(kids[i], page, 0, 0);
   return page;
+}
+
+// ---------------------------------------------------------------------------
+// Design system: the app's colours (variables), text styles and one text component per style.
+// Everything is found by name first and only added when missing, so running it again never undoes an edit made in Figma.
+var DS_PAGE = 'Design System', DS_SET = 'M-PESA Colors', DS_SHEET = 'M-PESA Foundations';
+var DS_COLORS = [
+  ['Brand/Primary', 'FE353D'], ['Brand/Primary Dark', 'C41520'], ['Brand/Primary Darker', 'A41016'], ['Brand/Primary Tint', 'FFE9EA'], ['Brand/Primary Light', 'FFF1F2'],
+  ['Text/Primary', '1C1C21'], ['Text/Secondary', '55555E'], ['Text/Muted', '7C7C87'], ['Text/Disabled', 'A5A5AE'], ['Text/On Primary', 'FFFFFF'],
+  ['Surface/Background', 'F5F5F5'], ['Surface/Card', 'FFFFFF'], ['Surface/Field', 'F8F8F9'], ['Surface/Neutral', 'F1F1F4'],
+  ['Border/Default', 'E6E6EA'], ['Border/Field', 'EFEFF2'], ['Border/Strong', 'D8D8DE'],
+  ['Status/Success', '16A34A'], ['Status/Success Bright', '1FC83B'], ['Status/Success Light', 'E8F9EC'], ['Status/Warning', 'F59E0B'], ['Status/Warning Dark', 'B45309'], ['Status/Warning Light', 'FEF3C7']
+];
+// name, size, weight, line height %, letter spacing px, colour, sample
+var DS_TEXTS = [
+  ['Title/Hero', 30, 800, 108, -0.6, 'Text/Primary', 'Activate Term Loan'],
+  ['Title/Large', 22, 700, 125, 0, 'Text/Primary', 'You Are Not Eligible'],
+  ['Title/Page', 17, 500, 125, 0.3, 'Text/Primary', 'Saving & Credit'],
+  ['Title/Card', 17, 700, 125, 0, 'Text/Primary', 'Loan Benefits'],
+  ['Title/Section', 15, 600, 125, 0, 'Text/Primary', 'Upcoming Payments'],
+  ['Title/List Item', 13.5, 600, 130, 0, 'Text/Primary', '30 Days - Salary Advance'],
+  ['Amount/Large', 28, 700, 120, -0.4, 'Text/Primary', '30,000.00'],
+  ['Amount/Medium', 16, 700, 125, 0, 'Text/Primary', '5,000.00 ETB'],
+  ['Amount/Small', 13.5, 700, 125, 0, 'Text/Primary', '1,530.00 ETB'],
+  ['Amount/Row', 12.5, 700, 145, 0, 'Text/Primary', '3,000.00 ETB'],
+  ['Body/Large', 14, 400, 130, 0, 'Text/Primary', 'Aster Mequanent'],
+  ['Body/Default', 13, 400, 150, 0, 'Text/Secondary', 'Your request is being processed.'],
+  ['Body/Small', 12.5, 400, 125, 0, 'Text/Muted', 'Available limit'],
+  ['Label/Large', 14, 600, 130, 0, 'Text/Primary', 'Enter Your M-PESA PIN'],
+  ['Label/Default', 13, 500, 125, 0, 'Text/Muted', 'Total Savings'],
+  ['Label/Menu', 12, 500, 125, 0, 'Text/Primary', 'Term Loan'],
+  ['Button/Large', 15, 500, 125, 0, 'Text/On Primary', 'Continue'],
+  ['Button/Small', 13, 600, 125, 0, 'Text/On Primary', 'Apply'],
+  ['Button/Link', 12.5, 600, 125, 0, 'Brand/Primary', 'See all'],
+  ['Button/Keypad', 24, 500, 125, 0, 'Text/Primary', '1234567890'],
+  ['Caption/Default', 12, 400, 125, 0, 'Text/Muted', 'Accrued interest'],
+  ['Caption/Small', 11, 400, 140, 0, 'Text/Muted', 'Repay in'],
+  ['Caption/Badge', 11, 600, 125, 0, 'Brand/Primary', 'Salary Advance']
+];
+function hexRgb(h) { return { r: parseInt(h.slice(0, 2), 16) / 255, g: parseInt(h.slice(2, 4), 16) / 255, b: parseInt(h.slice(4, 6), 16) / 255 }; }
+
+async function buildSystem() {
+  await prepareDesign({});
+  if (!FONTS.Switzer) throw new Error('Switzer is not installed in Figma. Install it (free at fontshare.com), restart Figma and try again.');
+  var made = { colors: 0, texts: 0, comps: 0 };
+
+  // Colours
+  var sets = await figma.variables.getLocalVariableCollectionsAsync();
+  var set = sets.filter(function (c) { return c.name === DS_SET; })[0] || figma.variables.createVariableCollection(DS_SET);
+  var vars = {};
+  (await figma.variables.getLocalVariablesAsync('COLOR')).forEach(function (v) { if (v.variableCollectionId === set.id) vars[v.name] = v; });
+  DS_COLORS.forEach(function (c) {
+    if (vars[c[0]]) return;
+    var v = vars[c[0]] = figma.variables.createVariable(c[0], set, 'COLOR');
+    v.setValueForMode(set.modes[0].modeId, hexRgb(c[1]));
+    made.colors++;
+  });
+  function paint(name) {
+    var hex = DS_COLORS.filter(function (c) { return c[0] === name; })[0][1];
+    return figma.variables.setBoundVariableForPaint({ type: 'SOLID', color: hexRgb(hex) }, 'color', vars[name]);
+  }
+
+  // Text styles
+  var styles = {};
+  (await figma.getLocalTextStylesAsync()).forEach(function (s) { styles[s.name] = s; });
+  for (var i = 0; i < DS_TEXTS.length; i++) {
+    var d = DS_TEXTS[i], name = 'M-PESA/' + d[0];
+    if (styles[name]) { await figma.loadFontAsync(styles[name].fontName); continue; }
+    var fn = pickFont({ family: 'Switzer', weight: d[2], italic: false }, '');
+    await figma.loadFontAsync(fn);
+    var s = styles[name] = figma.createTextStyle();
+    s.name = name; s.fontName = fn; s.fontSize = d[1];
+    s.lineHeight = { value: d[3], unit: 'PERCENT' };
+    s.letterSpacing = { value: d[4], unit: 'PIXELS' };
+    made.texts++;
+  }
+
+  // The page and its sheet (below whatever is already there)
+  var page = figma.root.children.filter(function (p) { return p.name.trim().toLowerCase() === DS_PAGE.toLowerCase(); })[0];
+  if (!page) { page = figma.createPage(); page.name = DS_PAGE; }
+  await page.loadAsync();
+  await figma.setCurrentPageAsync(page);
+  var inter = { family: 'Switzer', style: pickFont({ family: 'Switzer', weight: 500, italic: false }, '').style };
+  await figma.loadFontAsync(inter);
+  function find(parent, name) { return parent.children.filter(function (n) { return n.name === name; })[0]; }
+  function box(parent, name, dir, gap) {
+    var f = find(parent, name); if (f) return f;
+    f = figma.createFrame(); f.name = name; f.fills = [];
+    f.layoutMode = dir; f.itemSpacing = gap; f.primaryAxisSizingMode = 'AUTO'; f.counterAxisSizingMode = 'AUTO'; f.clipsContent = false;
+    parent.appendChild(f);
+    return f;
+  }
+  function note(parent, chars, size, color) {
+    var t = figma.createText(); t.fontName = inter; t.fontSize = size; t.characters = chars; t.fills = [paint(color)];
+    t.name = chars; parent.appendChild(t); return t;
+  }
+  var sheet = find(page, DS_SHEET);
+  if (!sheet) {
+    var x = startX(), y = startY();
+    sheet = box(page, DS_SHEET, 'VERTICAL', 48);
+    sheet.fills = [{ type: 'SOLID', color: WHITE }];
+    sheet.paddingLeft = sheet.paddingRight = sheet.paddingTop = sheet.paddingBottom = 64; sheet.cornerRadius = 24;
+    sheet.x = x; sheet.y = y;
+    note(sheet, 'M-PESA Foundations', 32, 'Text/Primary');
+  }
+  function group(area, name) {
+    var a = find(sheet, area) || box(sheet, area, 'VERTICAL', 28);
+    if (!find(a, area)) note(a, area, 22, 'Text/Primary');
+    var g = find(a, name); if (g) return g;
+    g = box(a, name, 'VERTICAL', 14);
+    note(g, name, 14, 'Text/Muted');
+    return g;
+  }
+
+  // Colour swatches, filled with the variables
+  DS_COLORS.forEach(function (c) {
+    var p = c[0].split('/'), row = box(group('Colors', p[0]), 'Swatches', 'HORIZONTAL', 16);
+    if (find(row, p[1])) return;
+    var card = box(row, p[1], 'VERTICAL', 6), sw = figma.createRectangle();
+    sw.name = 'Swatch'; sw.resize(140, 80); sw.cornerRadius = 14; sw.fills = [paint(c[0])]; sw.strokes = [paint('Border/Default')]; sw.strokeWeight = 1; sw.strokeAlign = 'INSIDE';
+    card.appendChild(sw);
+    note(card, p[1], 13, 'Text/Primary'); note(card, '#' + c[1], 12, 'Text/Muted');
+  });
+
+  // Text components: one per style, with an editable "Text" property
+  var have = {};
+  page.findAllWithCriteria({ types: ['COMPONENT'] }).forEach(function (n) { have[n.name] = true; });
+  for (var j = 0; j < DS_TEXTS.length; j++) {
+    var q = DS_TEXTS[j], cname = 'Text/' + q[0];
+    if (have[cname]) continue;
+    var line = box(group('Typography', q[0].split('/')[0]), q[0].split('/')[1], 'HORIZONTAL', 24);
+    line.counterAxisAlignItems = 'CENTER';
+    if (!line.children.length) {
+      var info = note(line, q[0].split('/')[1] + '  ' + q[1] + ' / ' + q[2], 12, 'Text/Muted');
+      info.textAutoResize = 'HEIGHT'; info.resize(170, info.height);
+    }
+    // white text sits on a red plate so it can be seen
+    var host = q[5] === 'Text/On Primary' ? box(line, 'Plate', 'HORIZONTAL', 0) : line;
+    if (host !== line) { host.fills = [paint('Brand/Primary')]; host.cornerRadius = 10; host.paddingLeft = host.paddingRight = 16; host.paddingTop = host.paddingBottom = 10; }
+    var comp = figma.createComponent();
+    comp.name = cname; comp.fills = [];
+    comp.layoutMode = 'HORIZONTAL'; comp.primaryAxisSizingMode = 'AUTO'; comp.counterAxisSizingMode = 'AUTO';
+    host.appendChild(comp);
+    var tx = figma.createText();
+    tx.fontName = styles['M-PESA/' + q[0]].fontName; tx.characters = q[6]; tx.name = 'Text';
+    comp.appendChild(tx);
+    await tx.setTextStyleIdAsync(styles['M-PESA/' + q[0]].id);
+    tx.fills = [paint(q[5])];
+    tx.componentPropertyReferences = { characters: comp.addComponentProperty('Text', 'TEXT', q[6]) };
+    made.comps++;
+  }
+  figma.currentPage.selection = [sheet];
+  figma.viewport.scrollAndZoomIntoView([sheet]);
+  figma.notify('Design System ready.');
+  return made;
 }

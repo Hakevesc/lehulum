@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top Up With M-PESA — Safaricom App</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Pop-up inside the Safaricom app, over "Confirm purchase" when airtime is too low:
+     pay the top up with M-PESA instead and get a bonus bundle.
+     Close or Not Now → the purchase sheet; Connect M-PESA there opens the pop-up again. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root { --Red: #FE353D; --Ink: #161D33; --Grey: #66727F; --Green: #00B84A; }
+  body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #FFF; font-family: Montserrat, sans-serif; color: var(--Ink); }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  button:focus-visible { outline: 3px solid rgba(254,53,61,0.35); outline-offset: 2px; }
+  .phone-frame { position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 36px; background: #868784; box-shadow: 0 20px 60px rgba(0,0,0,0.12); }
+
+  /* The Safaricom screen behind */
+  .head { position: absolute; top: 50px; left: 0; right: 0; height: 28px; text-align: center; font-size: 18.5px; font-weight: 600; line-height: 28px; color: #2B3038; }
+  .head svg { position: absolute; left: 23px; top: 2px; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .cat { position: absolute; top: 108px; left: 20px; font-size: 19px; font-weight: 600; color: #2B3038; }
+  .buy { position: absolute; left: 0; right: 0; top: 145px; bottom: 0; padding: 0 30px; border-radius: 30px 30px 0 0; background: #FFF; }
+  .grip { width: 48px; height: 5px; margin: 11px auto 14px; border-radius: 3px; background: #C5C8CE; }
+  .buy-top { display: flex; align-items: center; justify-content: space-between; height: 34px; font-size: 19.5px; font-weight: 700; }
+  .round { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #F1F3F4; color: var(--Grey); }
+  .round svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .k { margin: 28px 0 9px; font-size: 14px; font-weight: 500; color: var(--Grey); }
+  .pack { padding: 30px 30px 0; height: 174px; border: 1px solid #E5E7EA; border-radius: 20px; text-align: center; }
+  .pack b { display: block; font-size: 23px; line-height: 30px; font-weight: 700; }
+  .pack p { display: flex; justify-content: space-between; margin-top: 24px; padding-top: 14px; border-top: 1px solid #F1F2F4; font-size: 15.5px; }
+  .pack p span:last-child { font-weight: 500; }
+  .way { display: flex; align-items: center; gap: 10px; height: 71px; margin-bottom: 10px; padding: 0 20px; border: 1px solid #E5E7EA; border-radius: 16px; }
+  .way.on { border: 2px solid #67CF93; background: #F6FCF8; }
+  .way i { flex-shrink: 0; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 15px; background: #E3F7EA; }
+  .way i svg { width: 22px; height: 22px; fill: none; stroke: #67CF93; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .way > span { flex: 1; min-width: 0; font-size: 13.5px; color: #A2A8AF; }
+  .way > span b { display: block; margin-top: 5px; font-weight: 500; color: #6E7680; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .way > .low { flex: none; padding: 0 10px; height: 18px; line-height: 18px; border-radius: 9px; background: #EAEEEC; font-size: 10px; font-weight: 600; letter-spacing: 0.4px; color: #A2A8AF; white-space: nowrap; }
+  .connect { flex-shrink: 0; height: 27px; padding: 0 15px; border-radius: 14px; background: var(--Green); color: #FFF; font-size: 10px; font-weight: 600; letter-spacing: 0.4px; }
+  .short { margin: 14px 0 0; font-size: 12.5px; line-height: 16px; color: #B3261E; }
+  .confirm { position: absolute; left: 30px; right: 30px; bottom: 70px; height: 51px; border-radius: 26px; background: #8CE0AE; color: #E6F8ED; font-size: 14px; font-weight: 500; line-height: 51px; text-align: center; }
+
+  /* The pop-up */
+  .scrim { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 22px; background: rgba(22,29,51,0.5); transition: opacity 0.2s, visibility 0.2s; }
+  .scrim.off { opacity: 0; visibility: hidden; }
+  .pop { position: relative; width: 100%; padding: 0 22px 14px; border-radius: 30px; background: #FFF; text-align: center; animation: in 0.4s cubic-bezier(.2,1.1,.4,1); }
+  @keyframes in { from { transform: translateY(24px) scale(0.95); opacity: 0; } }
+  .stage { position: relative; height: 178px; margin: 0 -22px; border-radius: 30px 30px 0 0; background: linear-gradient(180deg, #FFE4E5 0%, #FFF4F4 62%, #FFF 100%); }
+  .halo { position: absolute; left: 50%; top: 4px; width: 168px; height: 168px; margin-left: -84px; border-radius: 50%; background: rgba(255,255,255,0.65); }
+  .icon { position: absolute; left: 50%; top: 32px; width: 112px; height: 112px; margin-left: -56px; display: grid; place-items: center; border-radius: 34px; background: linear-gradient(160deg, #FF5F66, var(--Red) 60%); box-shadow: 0 14px 30px rgba(254,53,61,0.28); }
+  .icon svg { width: 66px; height: 66px; fill: none; stroke: #FFF; stroke-width: 2.3; stroke-linecap: round; }
+  .icon circle { fill: #FFF; stroke: none; }
+  .pop .close { position: absolute; top: 14px; right: 14px; z-index: 2; background: #FFF; }
+  .tag { position: absolute; display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 13px 0 6px; border-radius: 19px; background: #FFF; box-shadow: 0 6px 18px rgba(160,30,40,0.14); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .tag i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--Red); }
+  .tag svg { width: 14px; height: 14px; fill: none; stroke: #FFF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .tag.min { left: 14px; top: 34px; transform: rotate(-7deg); }
+  .tag.data { right: 18px; top: 104px; transform: rotate(6deg); }
+  .logo { display: block; height: 24px; margin: 4px auto 14px; }
+  .pop h1 { font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.4px; }
+  .pop h1 em { font-style: normal; color: var(--Red); }
+  .pop p { margin-top: 10px; font-size: 14px; line-height: 21px; color: var(--Grey); }
+  .go { width: 100%; height: 54px; margin-top: 22px; border-radius: 27px; background: var(--Red); color: #FFF; font-size: 15px; font-weight: 700; }
+  .go:active { background: #E0262D; }
+  .later { width: 100%; height: 48px; margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--Grey); }
+  @media (prefers-reduced-motion: reduce) { .pop { animation: none; } .scrim { transition: none; } }
+  @media (max-width: 480px) { body { padding: 0; } .phone-frame { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="phone-frame" id="phoneFrame">
+  <div class="head"><svg viewBox="0 0 24 24"><path d="M21 12H3M10 19l-7-7 7-7"/></svg>Buy packages</div>
+  <div class="cat">Choose a category</div>
+  <div class="buy">
+    <div class="grip"></div>
+    <div class="buy-top">Confirm purchase<span class="round"><svg viewBox="0 0 24 24"><path d="M19 5 5 19M5 5l14 14"/></svg></span></div>
+    <div class="k" style="margin-top:20px">Buy package</div>
+    <div class="pack"><b>Unlimited Safari Minutes</b><p><span>24 hrs</span><span>5 Br</span></p></div>
+    <div class="k">Pay with</div>
+    <div class="way on"><i><svg viewBox="0 0 24 24"><path d="M20 8V4H4v16h16v-4"/><rect x="12" y="8" width="9" height="8" rx="1"/><path d="M16.5 12h.01"/></svg></i><span>Airtime<b>Bal 4.50 Br</b></span><span class="low">Low balance</span></div>
+    <div class="way"><i><svg viewBox="0 0 24 24" style="stroke:#E58A8D"><rect x="6.5" y="2" width="11" height="20" rx="2"/><path d="M7 14c3 0 3-4 6-3 2 .6 3-1 5-1"/></svg></i><span>M-PESA<b>Balance unavailable</b></span><button class="connect" type="button" onclick="show(true)">Connect M-PESA</button></div>
+    <p class="short">You do not have enough funds to purchase this package.</p>
+    <div class="confirm">Confirm purchase</div>
+  </div>
+
+  <div class="scrim" id="scrim">
+    <div class="pop" role="dialog" aria-modal="true" aria-labelledby="popTitle">
+      <button class="round close" type="button" aria-label="Close" onclick="show(false)"><svg viewBox="0 0 24 24"><path d="M19 5 5 19M5 5l14 14"/></svg></button>
+      <div class="stage">
+        <div class="halo"></div>
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M2.5 9.2a14 14 0 0 1 19 0M6 13a9 9 0 0 1 12 0M9.3 16.6a4.2 4.2 0 0 1 5.4 0"/><circle cx="12" cy="19.8" r="1.3"/></svg></div>
+        <div class="tag min"><i><svg viewBox="0 0 24 24"><path d="M3 9.5a13 13 0 0 1 18 0M6.5 13.5a8 8 0 0 1 11 0M10 17.3a3 3 0 0 1 4 0"/></svg></i>100 MB</div>
+        <div class="tag data"><i><svg viewBox="0 0 24 24"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></svg></i>Data</div>
+      </div>
+      <img class="logo" src="assets/M-PESA-red-logo.svg" alt="M-PESA">
+      <h1 id="popTitle">Top Up With M-PESA,<br><em>Get 100 MB Free</em></h1>
+      <p>Low On Airtime? Pay With M-PESA.</p>
+      <button class="go" type="button" onclick="location.href='Airtime_Buy.html'">Top Up With M-PESA</button>
+      <button class="later" type="button" onclick="show(false)">Not Now</button>
+    </div>
+  </div>
+</div>
+<script>
+  function show(on) { document.getElementById('scrim').classList.toggle('off', !on); }
+  document.getElementById('scrim').addEventListener('click', function (e) { if (e.target === this) show(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') show(false); });
+</script>
+<!-- Export to Figma button (shared exporter) -->
+<script src="figma-export.js"></script>
+</body>
+</html>

@@ -57,7 +57,7 @@ Every new page must be added to the App Hub list in **both** `index.html` and `4
 Build in **English**. Multilingual text follows the Income Protection pattern (`T` keyed labels, `PH` English→translation phrases, `RX` patterns, `localize()`), and translations are reviewed through the CSV exported from the flow-export page (Type, Key, English, Amharic, Afaan Oromoo, Tigrinya, Af-Soomaali). Don't add language-specific screens.
 
 ### Figma
-Each product gets a `flow-export.html` (copy `Manage Income Protection/flow-export.html`) listing its flows as steps; it captures editable layers with `figma-flow/figma-capture.js` and the zip is imported with the **M-PESA Flow Import (Lehulum)** plugin (`figma-flow/plugin`). Add your feature's flows there when it's done.
+Every service's flows are listed in `figma-flow/flows/` and exported from one page, `Flow Export.html` (pick the service there); it captures editable layers with `figma-flow/figma-capture.js` and the zip is imported with the **M-PESA Flow Import (Lehulum)** plugin (`figma-flow/plugin`). Add your feature's flows there when it's done.
 
 ### Definition of done (every feature)
 1. All screens/states below exist and are reachable by tapping (no dead buttons, no `alert()`).
@@ -65,7 +65,7 @@ Each product gets a `flow-export.html` (copy `Manage Income Protection/flow-expo
 3. Registered in `index.html` + `404.html`.
 4. Checked in the preview at 375×812: no console errors, bottom bar pinned, text not clipped.
 5. Minimal text respected.
-6. Flows added to a `flow-export.html` if the product has one.
+6. Flows added to the service's file in `figma-flow/flows/`.
 
 ---
 

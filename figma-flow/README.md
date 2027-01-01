@@ -9,10 +9,8 @@ Same pipeline as the Merchant Lite App export (M-PESA Por), set up for Lehulum.
 |---|---|
 | `figma-capture.js` | Turns a rendered screen into a layer tree: frames, gradients, borders, editable text runs, inline SVG icons as vectors, photos as PNG. Each icon/image becomes one asset. |
 | `plugin/` | Figma plugin **M-PESA Flow Import (Lehulum)**. Reads the zip and builds each flow as a section: title card, then every screen in order. |
-| `../Manage Income Protection/flow-export.html` | The Income Protection flows (steps and the actions that reach each state) and the Export buttons. |
-| `../Voucher Promo - Flow Export.html` | The Merchant Payment voucher promo flows. |
-| `../Tickets - Flow Export.html` | The Buy Ticket flows: browse, concert, cinema, match, bus, trips, theatre, training, My tickets. |
-| `../Term Loan - Flow Export.html` | The Term Loan flows: activate, eligibility, credit score, offers, apply, Quick Apply, failed / pending, repay, details, opt-out, FAQ. Awash offers. |
+| `../Flow Export.html` | The one export page: pick a service, tick its flows, check the screens, export. `?s=bills` opens a service directly. |
+| `flows/*.js` | The flows of every service, in the order of the pages in the Figma file. `app.js` holds what they share. |
 | `zip.js` | Writes and reads the `.zip`, so no page waits for another site. `plugin/ui.html` has the same code inline: change both. |
 
 ## Zip layout
@@ -30,7 +28,17 @@ assets/images/<id>.png                 every photo / raster once
 2. Pick a flow (or **Export all flows**), keep **Design (editable)**, export.
 3. In Figma desktop: install **Switzer** first (free, fontshare.com/fonts/switzer) and restart Figma.
 4. Plugins → Development → Import plugin from manifest → `figma-flow/plugin/manifest.json`.
-5. Run the plugin (the window says **v6**), drop the zip, tick or untick **PIN pages**, Import.
+5. Run the plugin (the window says **v8**), drop the zip, tick or untick **PIN pages**, use the arrows to change the order, Import.
+
+## Design system
+
+**Create Design System** in the plugin adds, on the page named `Design System` (made if missing):
+
+- Color variables, collection `M-PESA Colors` (`Brand/Primary`, `Text/Muted`…).
+- Text styles `M-PESA/…` (`Title/Page`, `Amount/Large`…), Switzer.
+- One component per text style (`Text/Title/Page`) with an editable **Text** property.
+
+It only adds what is missing, by name, so edits made in Figma stay. The lists are `DS_COLORS` and `DS_TEXTS` in `plugin/code.js`. Imported screens don't use them yet.
 
 ## Import rules
 

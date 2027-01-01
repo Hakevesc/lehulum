@@ -13,7 +13,13 @@
   .flows{flex:1;min-height:120px;overflow:auto;border:1px solid #eceef2;border-radius:10px}
   .flows label{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer}
   .flows label + label{border-top:1px solid #f0f1f3}
-  .flows small{margin-left:auto;color:#9aa0a6}
+  .flows small{margin-left:auto;color:#9aa0a6;white-space:nowrap}
+  .mv{display:flex;flex-shrink:0;margin:-4px -4px -4px 0}
+  .mv button{width:26px;height:26px;display:grid;place-items:center;border-radius:7px;background:none;color:#4b5563}
+  .mv button:hover:not(:disabled){background:#f0f1f3;color:#16181d}
+  .mv button:focus-visible{outline:2px solid #1e7cf4}
+  .mv button:disabled{opacity:.25}
+  .mv svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
   .empty{padding:14px;color:#9aa0a6;text-align:center}
   .opt{display:flex;align-items:center;gap:8px;color:#4b5563}
   button{height:38px;border:none;border-radius:19px;background:#1e7cf4;color:#fff;font:inherit;font-weight:700;cursor:pointer}
@@ -29,7 +35,7 @@
   .clr.sel{color:#16181d}
 </style>
 
-<h1>M-PESA Flow Import · Lehulum <span style="color:#FE353D">v6</span></h1>
+<h1>M-PESA Flow Import · Lehulum <span style="color:#FE353D">v8</span></h1>
 <p>Drop the <b>.zip</b> from Flow Export (or PNG screens). Each flow becomes a row: title card, then its screens in order. <b>Design</b> zips import as editable layers, with every icon and image included.</p>
 <div class="drop" id="drop"><b>Drop .zip or PNGs here</b>or click to choose<input type="file" id="file" accept=".zip,.png,image/png" multiple hidden></div>
 <div><label class="k" for="product">Product</label><input type="text" id="product" value="Income Protection"></div>
@@ -40,6 +46,7 @@
 <label class="opt"><input type="checkbox" id="shadows"> Keep shadows</label>
 <div class="status err" id="fontMsg"></div>
 <button id="go" disabled>Import</button>
+<button id="ds" style="width:100%;height:38px;margin-top:8px;border:1px solid #D8D8DE;border-radius:19px;background:#FFF;color:#1C1C21;font:600 12px Inter,sans-serif;cursor:pointer">Create Design System</button>
 <div class="status" id="msg"></div>
 <div id="grip" title="Drag to resize"><svg viewBox="0 0 12 12"><path d="M11 3 3 11M11 7 7 11"/></svg></div>
 
@@ -123,16 +130,30 @@
   $('pins').onchange = counts;
   function render() {
     $('flows').innerHTML = flows.length ? flows.map(function (f, i) {
-      return '<label><input type="checkbox" data-i="' + i + '" checked> ' + f.title + '<small></small></label>';
+      return '<label><input type="checkbox" data-i="' + i + '"' + (f.off ? '' : ' checked') + '> ' + f.title + '<small></small><span class="mv">' + arrow(i, -1, 'up', 'm6 15 6-6 6 6') + arrow(i, 1, 'down', 'm6 9 6 6 6-6') + '</span></label>';
     }).join('') : '<div class="empty">No screens yet.</div>';
     $('go').disabled = !flows.length;
     $('clear').disabled = !flows.length;
     $('selAll').disabled = !flows.length;
     counts(); syncSel();
     document.querySelectorAll('#flows input').forEach(function (c) { c.onchange = syncSel; });
+    document.querySelectorAll('#flows .mv button').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); move(+b.dataset.i, +b.dataset.d); }; });
+  }
+  // Arrows on the right of a flow: change the order the flows are placed in Figma. Ticks move with their flow.
+  function arrow(i, d, name, path) {
+    return '<button type="button" data-i="' + i + '" data-d="' + d + '" title="Move ' + name + '" aria-label="Move ' + name + '"' + (flows[i + d] ? '' : ' disabled') + '><svg viewBox="0 0 24 24"><path d="' + path + '"/></svg></button>';
+  }
+  function move(i, d) {
+    var box = $('flows'), top = box.scrollTop, j = i + d, f = flows[i];
+    if (!flows[j]) return;
+    flows[i] = flows[j]; flows[j] = f; render();
+    var row = box.children[j], btns = row.querySelectorAll('.mv button'), b = btns[d < 0 ? 0 : 1];
+    box.scrollTop = top; row.scrollIntoView({ block: 'nearest' });
+    (b.disabled ? btns[d < 0 ? 1 : 0] : b).focus();
   }
   // One button: Select all when anything is unticked, Deselect all when everything is ticked.
   function syncSel() {
+    document.querySelectorAll('#flows input').forEach(function (c) { flows[+c.dataset.i].off = !c.checked; });
     var boxes = document.querySelectorAll('#flows input'), all = boxes.length && [].every.call(boxes, function (c) { return c.checked; });
     $('selAll').textContent = all ? 'Deselect all' : 'Select all';
   }
@@ -152,7 +173,7 @@
     if (mf) {
       var m = JSON.parse(await mf.async('string'));
       if (m.product) $('product').value = m.product;
-      if (m.needs && m.needs > 6) say('This zip needs plugin v' + m.needs + ' — re-import figma-flow/plugin/manifest.json from the repo.', true);
+      if (m.needs && m.needs > 8) say('This zip needs plugin v' + m.needs + ' — re-import figma-flow/plugin/manifest.json from the repo.', true);
       if (m.mode === 'design') {
         if (flows.length && mode !== 'design') throw new Error('Mixing PNG and design zips: import them one at a time.');
         mode = 'design';
@@ -235,8 +256,15 @@
     $('go').disabled = true; say('Placing screens…');
     parent.postMessage({ pluginMessage: { type: 'import', shadows: $('shadows').checked, mode: mode, assets: mode === 'design' ? assets : null, product: $('product').value.trim() || 'Flows', section: $('section').checked, flows: pick } }, '*');
   };
+  $('ds').onclick = function () { this.disabled = true; say('Creating…'); parent.postMessage({ pluginMessage: { type: 'system' } }, '*'); };
   onmessage = function (e) {
     var m = e.data.pluginMessage; if (!m) return;
+    if (m.type === 'system') {
+      if (m.colors == null) return;
+      $('ds').disabled = false;
+      return say(m.colors + m.texts + m.comps ? 'Added ' + m.colors + ' colors, ' + m.texts + ' text styles, ' + m.comps + ' components.' : 'Design System is up to date.');
+    }
+    if (m.type === 'error') $('ds').disabled = false;
     if (m.type === 'fonts') { $('fontMsg').innerHTML = m.missing.length ? 'Not installed in Figma: <b>' + m.missing.join(', ') + '</b>. Text would fall back to Inter and wrap differently. Install it (Switzer is free at fontshare.com), restart Figma, then import.' : ''; return; }
     $('go').disabled = false;
     if (m.type === 'progress') { $('go').disabled = true; return say(m.text); }
